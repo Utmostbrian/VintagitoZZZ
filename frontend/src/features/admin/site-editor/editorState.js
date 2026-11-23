@@ -35,6 +35,12 @@ export const newBrand = (file) => withKey({ nombre: '', imagen: null, upload: fi
 /** Una marca recién añadida aún sin nombre: el nombre es el texto alternativo de su logo (RNF-04). */
 export const missingBrandName = (draft) => draft.brands.some((brand) => !brand.nombre.trim());
 
+/** Dos marcas con el mismo nombre se repetirían en la portada y compartirían el bloque de su logo. */
+export function duplicateBrandName(draft) {
+  const slugs = draft.brands.map((brand) => toSlug(brand.nombre));
+  return new Set(slugs).size < slugs.length;
+}
+
 async function resolveUploads(items, { blockOf, altTextOf, imageField }) {
   const resolved = [];
   // En serie a propósito: son pocas imágenes y el reemplazo de cada bloque no debe competir con otro.
