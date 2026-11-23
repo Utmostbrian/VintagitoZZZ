@@ -1,0 +1,119 @@
+import { useId } from 'react';
+import { formatPrice } from '@/lib/money';
+import { formatWeekAxis, formatWeekLong } from './format';
+
+const HEIGHT = 240;
+const GRID_STEPS = 4;
+// El SVG escala con su contenedor: en teléfono se dibuja más angosto para que el texto siga legible.
+const LAYOUTS = [
+  { width: 720, className: 'hidden sm:block' },
+  { width: 360, className: 'sm:hidden' },
+];
+const POINT_INSET = 28;
+
+/** Paso «redondo» (1, 2 o 5 × 10ⁿ) para que el eje muestre montos legibles. */
+function niceStep(rawStep) {
+  if (rawStep <= 0) return 1;
+  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+  return [1, 2, 5, 10].map((factor) => factor * magnitude).find((step) => step >= rawStep);
+}
+
+function buildGeometry(weeks, width) {
+  const plot = { left: 64, right: width - 16, top: 24, bottom: HEIGHT - 32 };
+  const firstX = plot.left + POINT_INSET;
+  const lastX = plot.right - POINT_INSET;
+  const step = niceStep(Math.max(...weeks.map((week) => week.monto)) / GRID_STEPS);
+  const top = step * GRID_STEPS;
+  const x = (index) => firstX + (weeks.length > 1 ? (index / (weeks.length - 1)) * (lastX - firstX) : 0);
+  const y = (amount) => plot.bottom - (amount / top) * (plot.bottom - plot.top);
+  const points = weeks.map((week, index) => ({ ...week, x: x(index), y: y(week.monto) }));
+  const ticks = Array.from({ length: GRID_STEPS + 1 }, (_, index) => ({ value: index * step, y: y(index * step) }));
+  return { plot, points, ticks };
+}
+
+function ChartSvg({ weeks, width, className }) {
+  const gradientId = useId();
+  const { plot, points, ticks } = buildGeometry(weeks, width);
+  const line = points.map((point) => `${point.x},${point.y}`).join(' ');
+  const area = `${points[0].x},${plot.bottom} ${line} ${points.at(-1).x},${plot.bottom}`;
+  return (
+    <svg viewBox={`0 0 ${width} ${HEIGHT}`} className={`mt-6 h-auto w-full ${className}`} aria-hidden="true">
+      <defs>
+        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--color-ink)" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="var(--color-ink)" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      {ticks.map((tick) => (
+        <g key={tick.value}>
+          <line x1={plot.left} x2={plot.right} y1={tick.y} y2={tick.y} stroke="var(--color-field)" />
+          <text x={plot.left - 12} y={tick.y + 4} textAnchor="end" className="fill-strong/70 text-[11px]">
+            {formatPrice(tick.value)}
+          </text>
+        </g>
+      ))}
+      <polygon points={area} fill={`url(#${gradientId})`} />
+      <polyline points={line} fill="none" stroke="var(--color-ink)" strokeWidth="2" />
+      {points.map((point) => (
+        <g key={point.desde}>
+          <circle cx={point.x} cy={point.y} r="5" className="fill-ink" />
+          <text x={point.x} y={point.y - 12} textAnchor="middle" className="fill-strong/70 text-[11px]">
+            {formatPrice(point.monto)}
+          </text>
+          <text x={point.x} y={HEIGHT - 8} textAnchor="middle" className="fill-strong/70 text-[11px]">
+            {formatWeekAxis(point)}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function WeeklyTable({ weeks }) {
+  return (
+    <table className="sr-only">
+      <caption>Ventas por semana del periodo</caption>
+      <thead>
+        <tr>
+          <th scope="col">Semana</th>
+          <th scope="col">Ventas</th>
+        </tr>
+      </thead>
+      <tbody>
+        {weeks.map((week) => (
+          <tr key={week.desde}>
+            <th scope="row">{formatWeekLong(week)}</th>
+            <td>{formatPrice(week.monto)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** «Actividad de la tienda»: ventas por semana en SVG propio; la tabla oculta da los mismos datos a lectores de pantalla. */
+export function SalesChart({ weeks, total }) {
+  const titleId = useId();
+
+  return (
+    <section aria-labelledby={titleId} className="min-w-0">
+      <div className="flex items-start justify-between gap-4 px-6">
+        <div>
+          <h3 id={titleId} className="text-[0.95rem] font-medium text-strong">
+            Actividad de la tienda
+          </h3>
+          <p className="mt-1 text-xs text-strong/70">Ventas por semana del periodo</p>
+        </div>
+        <p className="flex items-center gap-2 text-xs text-strong">
+          <span aria-hidden="true" className="size-2.5 rounded-full bg-ink" />
+          Ventas
+        </p>
+      </div>
+      {LAYOUTS.map((layout) => (
+        <ChartSvg key={layout.width} weeks={weeks} {...layout} />
+      ))}
+      <WeeklyTable weeks={weeks} />
+      <p className="mt-4 px-6 text-xs text-strong/70">Ventas totales: {formatPrice(total)}</p>
+    </section>
+  );
+}
