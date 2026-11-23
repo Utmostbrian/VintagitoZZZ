@@ -35,10 +35,12 @@ export function useCartItems() {
   });
   // Quitar prendas no vuelve a pedir las fichas; agregar una (desde las recomendadas) sí, porque falta la suya.
   const { status, data, reload } = useAsync(() => loadCartProducts(idsRef.current, reconcile), []);
-  const hasUnloadedItem = Boolean(data) && ids.some((id) => !data.productsById.has(id));
+  // La recarga depende de qué fichas faltan y no solo de si falta alguna: una prenda agregada
+  // mientras otra recarga sigue en curso también tiene que pedirse.
+  const unloadedIdsKey = data ? ids.filter((id) => !data.productsById.has(id)).join(',') : '';
   useEffect(() => {
-    if (hasUnloadedItem) reload();
-  }, [hasUnloadedItem, reload]);
+    if (unloadedIdsKey) reload();
+  }, [unloadedIdsKey, reload]);
 
   const announceLost = useCallback(
     (lostIds) => {

@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToastProvider } from '@/components/ui/Toast';
@@ -49,6 +49,11 @@ async function goToOrderForm(user) {
   await user.type(screen.getByLabelText(/teléfono/i), '+591 700-00009');
   await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
 }
+
+const notFeaturedProducts = () => availableProducts().filter((product) => !product.destacado);
+const recommendedAddButtons = () => screen.findAllByRole('button', { name: /^Agregar .* al carrito$/ });
+const productAddedBy = (addButton) => db.products.find((product) => addButton.getAttribute('aria-label') === `Agregar ${product.titulo} al carrito`);
+const pageTitle = () => screen.getByRole('heading', { level: 1, name: 'Mi carrito' });
 
 const cartList = () => screen.getByRole('region', { name: 'Producto' });
 const summarySubtotal = () => within(screen.getByRole('region', { name: 'Resumen del pedido' })).getByText('Subtotal').nextElementSibling;
@@ -133,12 +138,11 @@ describe('CartPage (P-04 a P-06)', () => {
 
   it('una prenda agregada desde las recomendadas entra a la lista, al subtotal y al pedido (RF-07)', async () => {
     const user = userEvent.setup();
-    const featuredIds = new Set(db.products.filter((product) => product.destacado).map((product) => product._id));
-    const [inCart] = availableProducts().filter((product) => !featuredIds.has(product._id));
+    const [inCart] = notFeaturedProducts();
     renderCart([inCart._id]);
 
-    const [addButton] = await screen.findAllByRole('button', { name: /^Agregar .* al carrito$/ });
-    const added = db.products.find((product) => addButton.getAttribute('aria-label') === `Agregar ${product.titulo} al carrito`);
+    const [addButton] = await recommendedAddButtons();
+    const added = productAddedBy(addButton);
     await user.click(addButton);
 
     expect(await within(cartList()).findByText(added.titulo)).toBeInTheDocument();
@@ -147,6 +151,96 @@ describe('CartPage (P-04 a P-06)', () => {
     await user.click(sendOrderButton());
     await screen.findByRole('region', { name: 'Pedido registrado' });
     expect(db.orders.at(-1).items.map((item) => item.product_id)).toEqual([inCart._id, added._id]);
+  });
+
+  it('dos recomendadas agregadas mientras la ficha de la primera aún carga entran ambas a la lista y al pedido (RF-07)', async () => {
+    const user = userEvent.setup();
+    const [inCart] = notFeaturedProducts();
+    renderCart([inCart._id]);
+    const [firstButton] = await recommendedAddButtons();
+    const first = productAddedBy(firstButton);
+    // Sin respuesta propia, la petición sigue al handler real tras la espera: simula el arranque en frío de la API.
+    server.use(
+      http.get('*/api/productos/:id', async () => {
+        await delay(300);
+      }),
+    );
+
+    await user.click(firstButton);
+    const [secondButton] = await recommendedAddButtons();
+    const second = productAddedBy(secondButton);
+    await user.click(secondButton);
+
+    expect(await within(await screen.findByRole('region', { name: 'Producto' }, { timeout: 3000 })).findByText(second.titulo)).toBeInTheDocument();
+    expect(within(cartList()).getByText(first.titulo)).toBeInTheDocument();
+    expect(summarySubtotal()).toHaveTextContent(price(inCart.precio + first.precio + second.precio));
+    await goToOrderForm(user);
+    await user.click(sendOrderButton());
+    await screen.findByRole('region', { name: 'Pedido registrado' }, { timeout: 3000 });
+    expect(db.orders.at(-1).items.map((item) => item.product_id)).toEqual([inCart._id, first._id, second._id]);
+  });
+
+  it('al quitar una prenda con el teclado el foco pasa al botón de la prenda vecina (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [first, second] = availableProducts();
+    renderCart([first._id, second._id]);
+
+    (await screen.findByRole('button', { name: `Quitar ${first.titulo} del carrito` })).focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: `Quitar ${second.titulo} del carrito` })).toHaveFocus();
+  });
+
+  it('al quitar la última prenda con el teclado el foco pasa al título de la página (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [only] = availableProducts();
+    renderCart([only._id]);
+
+    (await screen.findByRole('button', { name: `Quitar ${only.titulo} del carrito` })).focus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(pageTitle()).toHaveFocus();
+  });
+
+  it('«Volver al carrito» lleva el foco al título de la página (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    renderCart([product._id]);
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+
+    screen.getByRole('button', { name: 'Volver al carrito' }).focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: 'Confirmar Compra' })).toBeInTheDocument();
+    expect(pageTitle()).toHaveFocus();
+  });
+
+  it('si la verificación de stock vacía el carrito en el paso de datos, agregar una recomendada vuelve a la revisión del carrito (RF-08)', async () => {
+    const user = userEvent.setup();
+    const [lost] = notFeaturedProducts();
+    renderCart([lost._id]);
+    await goToOrderForm(user);
+    server.use(
+      http.post(
+        '*/api/productos/disponibilidad',
+        async ({ request }) => {
+          const { ids } = await request.json();
+          return HttpResponse.json(ids.map((id) => ({ id, estado_stock: 'vendida' })));
+        },
+        { once: true },
+      ),
+    );
+    await user.click(sendOrderButton());
+    await screen.findByText('Tu carrito está vacío');
+
+    const [addButton] = await recommendedAddButtons();
+    const added = productAddedBy(addButton);
+    await user.click(addButton);
+
+    expect(await screen.findByText(added.titulo)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar Compra' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Tus datos' })).not.toBeInTheDocument();
   });
 
   it('si una ficha falla con 5xx muestra el error y conserva el carrito, sin dejar pedir lo demás (RNF-04)', async () => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -51,6 +51,9 @@ export default function CartPage() {
   const { status, items, total, reload, verify, announceLost } = useCartItems();
   const order = useOrderSubmission({ items, total, verify, announceLost });
   const [step, setStep] = useState('cart');
+  const titleRef = useRef(null);
+  // El título no se desmonta entre pasos: recibe el foco cuando desaparece el control que lo tenía (WCAG 2.4.3).
+  const focusTitle = () => titleRef.current?.focus();
 
   if (order.status === 'done') {
     return (
@@ -61,13 +64,23 @@ export default function CartPage() {
   }
 
   const isEmpty = status === 'success' && !items.length;
-  const currentStep = isEmpty ? 'cart' : step;
+  // Un carrito vaciado en el paso de datos vuelve a empezar por la revisión cuando recibe otra prenda.
+  if (isEmpty && step !== 'cart') setStep('cart');
+
+  const removeItem = (id) => {
+    if (items.length === 1) focusTitle();
+    remove(id);
+  };
+  const backToCart = () => {
+    setStep('cart');
+    focusTitle();
+  };
 
   const renderContent = () => {
     if (status === 'loading') return <CartLayout main={<Skeleton className="h-96 rounded-cart" />} summary={<Skeleton className="h-96" />} />;
     if (status === 'error') return <LoadError onRetry={reload} />;
     if (isEmpty) return <EmptyCart />;
-    if (currentStep === 'form') {
+    if (step === 'form') {
       return (
         <CartLayout
           main={
@@ -75,7 +88,7 @@ export default function CartPage() {
               sending={order.status === 'sending'}
               submitError={order.error}
               onSubmit={order.submit}
-              onBack={() => setStep('cart')}
+              onBack={backToCart}
             />
           }
           summary={<CartSummary items={items} total={total} showItems />}
@@ -84,7 +97,7 @@ export default function CartPage() {
     }
     return (
       <CartLayout
-        main={<CartItemList items={items} onRemove={remove} />}
+        main={<CartItemList items={items} onRemove={removeItem} />}
         summary={
           <CartSummary items={items} total={total}>
             <Button type="button" size="lg" onClick={() => setStep('form')} className="mt-24 w-full">
@@ -99,11 +112,11 @@ export default function CartPage() {
   return (
     <div className="page-container py-12">
       <header className="mb-10">
-        <h1 className="font-display text-[2.5rem] uppercase sm:text-[3.6rem]">Mi carrito</h1>
-        <p className="mt-2 text-lg sm:text-[1.4rem]">{STEP_SUBTITLES[currentStep]}</p>
+        <h1 ref={titleRef} tabIndex={-1} className="font-display text-[2.5rem] uppercase sm:text-[3.6rem]">Mi carrito</h1>
+        <p className="mt-2 text-lg sm:text-[1.4rem]">{STEP_SUBTITLES[step]}</p>
       </header>
       {renderContent()}
-      {currentStep === 'cart' && status !== 'error' && <RecommendedProducts excludedIds={ids} />}
+      {step === 'cart' && status !== 'error' && <RecommendedProducts excludedIds={ids} />}
     </div>
   );
 }
