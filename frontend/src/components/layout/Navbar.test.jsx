@@ -50,6 +50,14 @@ describe('Navbar', () => {
     expect(underlined.map((link) => link.textContent)).toEqual(['Catálogo']);
   });
 
+  // jsdom no calcula cajas: bajo lg el ícono mide 41×38 y el pseudo-elemento lo desborda 3 px por lado (47×44).
+  it('el carrito da 44 px de área táctil sin agrandar ni mover el ícono', () => {
+    renderNavbar('/');
+    const cart = screen.getByRole('link', { name: /Carrito/ });
+    expect(cart).toHaveClass('relative', 'before:absolute', 'before:-inset-[3px]', "before:content-['']");
+    expect(cart.firstElementChild).toHaveClass('h-[38px]', 'w-[41px]');
+  });
+
   it('busca prendas en el catálogo desde la barra superior (RF-03)', async () => {
     const user = userEvent.setup();
     const router = renderNavbar('/');

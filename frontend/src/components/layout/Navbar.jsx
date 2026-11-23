@@ -90,7 +90,10 @@ export function Navbar() {
             <img src={LOGO.src} alt="VINTAGITOZZZ" width={LOGO.width} height={LOGO.height} className="h-auto w-44 lg:w-[249.15px]" />
           </Link>
           <SearchForm />
-          <Link to="/carrito" className="relative ml-auto flex shrink-0 items-center justify-center lg:mt-[30px] lg:ml-0">
+          <Link
+            to="/carrito"
+            className="relative ml-auto flex shrink-0 items-center justify-center before:absolute before:-inset-[3px] before:content-[''] lg:mt-[30px] lg:ml-0"
+          >
             <Icon name="cart-header" className="h-[38px] w-[41px] lg:h-[51.93px] lg:w-[55.93px]" label={`Carrito, ${count} prendas`} />
             {count > 0 && (
               <span aria-hidden="true" className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-paper text-sm font-bold text-ink">
