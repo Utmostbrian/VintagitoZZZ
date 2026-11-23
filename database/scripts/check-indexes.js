@@ -1,6 +1,8 @@
 import { connect, disconnect } from '../src/lib/connection.js';
+import { loadEnvFile } from '../src/lib/env.js';
 import { checkQueryPlans } from '../src/lib/queryPlans.js';
 
+loadEnvFile();
 const connection = await connect();
 try {
   const { db } = connection;

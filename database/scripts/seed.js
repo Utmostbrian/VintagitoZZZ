@@ -1,7 +1,8 @@
 import { connect, disconnect } from '../src/lib/connection.js';
-import { assertNotProduction, readRequired } from '../src/lib/env.js';
+import { assertNotProduction, loadEnvFile, readRequired } from '../src/lib/env.js';
 import { seedDatabase } from '../src/seed/seedDatabase.js';
 
+loadEnvFile();
 const dbName = readRequired('MONGODB_DB');
 assertNotProduction(dbName);
 await connect();

@@ -1,8 +1,9 @@
 import { connect, disconnect } from '../src/lib/connection.js';
-import { assertNotProduction, readRequired } from '../src/lib/env.js';
+import { assertNotProduction, loadEnvFile, readRequired } from '../src/lib/env.js';
 import { hashPassword, MIN_PASSWORD_LENGTH } from '../src/lib/passwords.js';
 import { User } from '../src/models/user.js';
 
+loadEnvFile();
 assertNotProduction(readRequired('MONGODB_DB'));
 const email = readRequired('ADMIN_EMAIL').toLowerCase();
 const password = readRequired('ADMIN_PASSWORD');

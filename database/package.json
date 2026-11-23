@@ -18,9 +18,9 @@
     "migrate:status": "migrate-mongo status",
     "migrate:down": "migrate-mongo down",
     "migrate:create": "migrate-mongo create",
-    "seed": "node --env-file-if-exists=.env scripts/seed.js",
-    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",
-    "indexes:check": "node --env-file-if-exists=.env scripts/check-indexes.js"
+    "seed": "node scripts/seed.js",
+    "admin:create": "node scripts/create-admin.js",
+    "indexes:check": "node scripts/check-indexes.js"
   },
   "dependencies": {
     "argon2": "0.45.2",

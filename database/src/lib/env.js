@@ -8,6 +8,20 @@ export function readRequired(name) {
   return value;
 }
 
+/**
+ * Carga el archivo de entorno de los scripts: `.env` (dev) o el que indique DB_ENV_FILE, por ejemplo
+ * `.env.staging`. Sin archivo, las variables llegan del entorno (CI y Render).
+ */
+export function loadEnvFile() {
+  const file = process.env.DB_ENV_FILE;
+  if (file) return process.loadEnvFile(file);
+  try {
+    process.loadEnvFile('.env');
+  } catch {
+    // Sin .env local.
+  }
+}
+
 /** Solo se trabaja sobre dev y staging: producción necesita permiso explícito del responsable. */
 export function assertNotProduction(dbName) {
   if (!/_(dev|staging|test)$/.test(dbName) || process.env.NODE_ENV === 'production') {

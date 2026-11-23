@@ -1,10 +1,6 @@
-import { assertNotProduction, readRequired } from './src/lib/env.js';
+import { assertNotProduction, loadEnvFile, readRequired } from './src/lib/env.js';
 
-try {
-  process.loadEnvFile();
-} catch {
-  // En CI y en Render las variables llegan del entorno, sin archivo .env.
-}
+loadEnvFile();
 
 const databaseName = readRequired('MONGODB_DB');
 assertNotProduction(databaseName);
