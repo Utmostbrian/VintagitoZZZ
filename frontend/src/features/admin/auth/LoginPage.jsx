@@ -66,7 +66,7 @@ export default function LoginPage() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <Link to="/admin/recuperar" className="mt-3 self-end py-1 text-[0.8rem] text-paper hover:underline">
+        <Link to="/admin/recuperar" className="mt-1 flex min-h-11 items-center self-end text-[0.8rem] text-paper hover:underline">
           ¿Olvidaste tu contraseña?
         </Link>
         <label className="flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-paper">

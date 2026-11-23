@@ -47,6 +47,11 @@ describe('LoginPage (P-08)', () => {
     expect(screen.getByTestId('location')).toHaveTextContent('/admin/inventario');
   });
 
+  it('el enlace «¿Olvidaste tu contraseña?» tiene un área táctil de 44 px de alto', async () => {
+    renderAdmin('/admin/login');
+    expect(await screen.findByRole('link', { name: '¿Olvidaste tu contraseña?' })).toHaveClass('min-h-11');
+  });
+
   it('con «Recuérdame» deja el correo escrito para la próxima vez, sin guardar la clave', async () => {
     const user = userEvent.setup();
     const { unmount } = renderAdmin('/admin/login');
