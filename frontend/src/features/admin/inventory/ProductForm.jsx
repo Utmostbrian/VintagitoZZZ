@@ -13,8 +13,10 @@ import { uploadImages } from './uploadImages';
 const CONDITION_MAX = 10;
 // El wireframe no tiene control de publicación: la prenda nueva sale publicada; editar no la toca.
 const NEW_PRODUCT_PUBLICATION = 'publicada';
-// Medida y posición del diálogo y de su huella en el wireframe P-10 (lienzo de 1440 con la barra lateral).
-const INVENTORY_FRAME = 'sm:max-w-[849px] xl:translate-x-[98.5px] xl:-translate-y-[2px] [--paw-top:-148px] [--paw-right:-56.35px]';
+// Huella del formulario en sus wireframes: PATA.png de 219.338 px girada 24.9954° sobre la esquina del diálogo.
+export const FORM_PAW = '[--paw-top:-82.05px] [--paw-right:-73.22px]';
+// Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
+const INVENTORY_FRAME = `sm:max-w-[849px] xl:translate-x-[98.5px] xl:-translate-y-[2px] ${FORM_PAW}`;
 
 const toNumberOrNull = (value) => (value === '' ? null : Number(value));
 
@@ -196,13 +198,6 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
                 options={radioOptions(taxonomies.types, draft.tipo_id)}
                 onSelect={(tipo_id) => update({ tipo_id })}
               />
-              <Dropdown
-                label="Colección"
-                legend="Colección de la prenda"
-                type="radio"
-                options={radioOptions(taxonomies.collections, draft.coleccion_id)}
-                onSelect={(coleccion_id) => update({ coleccion_id })}
-              />
               <button
                 type="button"
                 onClick={() => toggleCollectionModal(true)}
@@ -219,6 +214,17 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
               <SpecField label="Ancho" type="number" min="0" suffix="cm" {...bind('ancho')} />
             </div>
 
+            {/* La prenda exige categoría y colección (TRD §3), pero la fila del wireframe solo tiene dos lugares: la colección baja al hueco libre. */}
+            <div className="mt-6">
+              <Dropdown
+                label="Colección"
+                legend="Colección de la prenda"
+                type="radio"
+                options={radioOptions(taxonomies.collections, draft.coleccion_id)}
+                onSelect={(coleccion_id) => update({ coleccion_id })}
+              />
+            </div>
+
             <div className="mt-auto pt-8 text-2xl">
               <SpecField
                 label="Precio"
@@ -226,7 +232,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
                 min="0"
                 step="any"
                 suffix={currencySymbol}
-                valueClassName="text-[40px] font-medium leading-none"
+                valueClassName="text-[42px] font-medium leading-none"
                 {...bind('precio')}
               />
             </div>
@@ -238,7 +244,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
             <Button
               type="submit"
               disabled={status.busy || status.uploading}
-              className="mt-5 h-[65px] w-[253px] rounded-[10px]! px-0 font-sans! text-2xl font-medium"
+              className="mt-[15px] h-[65px] w-[253px] rounded-[10px]! px-0 font-sans! text-2xl! font-semibold"
             >
               Guardar cambios
             </Button>
