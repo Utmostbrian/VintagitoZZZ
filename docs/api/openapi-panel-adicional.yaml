@@ -23,7 +23,7 @@ paths:
   /api/auth/recuperar/verificar:
     post:
       summary: Valida el código y entrega un token de un solo uso para cambiar la contraseña
-      description: El código vence a los 10 minutos y se invalida tras 5 intentos fallidos.
+      description: El código vence a los 10 minutos y se invalida tras 5 intentos fallidos. El reset_token vence a los 10 minutos de emitido.
       requestBody:
         required: true
         content:
@@ -52,7 +52,7 @@ paths:
               properties: { reset_token: { type: string }, password: { type: string, minLength: 8 } }
       responses:
         '204': { description: Contraseña cambiada }
-        '401': { description: Token inválido o usado }
+        '401': { description: 'Token inválido, usado o vencido' }
         '422': { $ref: '#/components/responses/Invalid' }
   /api/auth/perfil:
     patch:

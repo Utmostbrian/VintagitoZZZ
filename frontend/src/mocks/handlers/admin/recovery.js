@@ -5,6 +5,7 @@ import { apiPath, errorResponse } from '../../http';
 
 // Contrato en docs/api/openapi-panel-adicional.yaml.
 const CODE_LIFETIME_MS = 10 * 60_000;
+const RESET_TOKEN_LIFETIME_MS = 10 * 60_000;
 const MAX_FAILED_CODE_ATTEMPTS = 5;
 const INVALID_CODE = 'El código no es válido o ya venció';
 
@@ -42,12 +43,13 @@ export const recoveryHandlers = [
     if (!reset || reset.token || Date.now() > reset.expiresAt) return errorResponse(401, 'CODIGO_INVALIDO', INVALID_CODE);
     if (reset.code !== codigo) return rejectCode(normalizedEmail, reset);
     reset.token = crypto.randomUUID();
+    reset.expiresAt = Date.now() + RESET_TOKEN_LIFETIME_MS;
     return HttpResponse.json({ reset_token: reset.token });
   }),
 
   http.post(apiPath('/api/auth/recuperar/cambiar'), async ({ request }) => {
     const { reset_token: resetToken, password = '' } = await request.json();
-    const entry = resetToken && findReset((reset) => reset.token === resetToken);
+    const entry = resetToken && findReset((reset) => reset.token === resetToken && Date.now() <= reset.expiresAt);
     if (!entry) return errorResponse(401, 'TOKEN_INVALIDO', 'El enlace de recuperación ya no es válido. Pide un código nuevo.');
     if (!isStrongPassword(password)) {
       return errorResponse(422, 'CLAVE_DEBIL', 'La contraseña debe tener al menos 8 caracteres, con mayúsculas y minúsculas');
