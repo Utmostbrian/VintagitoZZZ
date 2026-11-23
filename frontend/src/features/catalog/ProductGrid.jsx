@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { ProductCard } from './ProductCard';
 
-// Columnas fijas de 261 px (CATÁLOGO) o 257 px (Colección) con el paso de 338 px de los wireframes.
+// Columnas de 261 px (CATÁLOGO) o 257 px (Colección) y huecos medidos sobre los 1276 px útiles del
+// wireframe; en pantallas más angostas el hueco se reduce en la misma proporción.
 const GRID_VARIANTS = {
-  catalog: 'lg:grid-cols-[repeat(4,261px)] lg:gap-x-[77px]',
-  collection: 'lg:grid-cols-[repeat(4,257px)] lg:gap-x-[81px] lg:justify-center',
+  catalog: 'lg:grid-cols-[repeat(4,minmax(0,261px))] lg:gap-x-[calc(77/1276*100%)]',
+  collection: 'lg:grid-cols-[repeat(4,minmax(0,257px))] lg:gap-x-[calc(81/1276*100%)] lg:pl-[2px]',
 };
 
 /** Pide la página siguiente cuando el final de la grilla entra en pantalla (RF-05: scroll infinito). */

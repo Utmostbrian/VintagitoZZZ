@@ -7,10 +7,25 @@ import { formatPrice } from '@/lib/money';
 import { productHref } from './productLink';
 import { useAddToCart } from './useAddToCart';
 
-// CATÁLOGO usa tarjetas de 261 px y Colección de 257 px; la foto mide 285 px de alto en ambas.
+// CATÁLOGO usa tarjetas de 261 px y Colección de 257 px; la foto mide 285 px de alto en ambas. En
+// Colección el wireframe corre 2 px a la izquierda la etiqueta, el texto y el carrito.
 const CARD_VARIANTS = {
-  catalog: { width: 261, sizes: '(min-width: 1024px) 261px, (min-width: 640px) 33vw, 50vw', image: 'aspect-[261/285]' },
-  collection: { width: 257, sizes: '(min-width: 1024px) 257px, (min-width: 640px) 33vw, 50vw', image: 'aspect-[257/285]' },
+  catalog: {
+    width: 261,
+    sizes: '(min-width: 1024px) 261px, (min-width: 640px) 33vw, 50vw',
+    image: 'aspect-[261/285]',
+    badge: 'left-px',
+    body: 'pl-[14px]',
+    cart: 'right-[9px]',
+  },
+  collection: {
+    width: 257,
+    sizes: '(min-width: 1024px) 257px, (min-width: 640px) 33vw, 50vw',
+    image: 'aspect-[257/285]',
+    badge: '-left-px',
+    body: 'pl-[12px]',
+    cart: 'right-[7px]',
+  },
 };
 const PHOTO_HEIGHT = 285;
 
@@ -25,7 +40,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
 
   return (
     <article className="relative flex flex-col">
-      <Link to={href} onClick={trackSelect} className={`block border-2 border-ink ${card.image}`}>
+      <Link to={href} onClick={trackSelect} className={`block overflow-hidden border-2 border-ink ${card.image}`}>
         <ResponsiveImage
           source={product.imagenes[0]}
           alt={product.titulo}
@@ -37,15 +52,15 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
       </Link>
       <StockBadge
         status={product.estado_stock}
-        className="absolute top-[calc(100%-112px)] left-px flex h-[27px] w-[119px] items-center px-[6px] py-0 text-xl leading-none"
+        className={`absolute top-[calc(100%-112px)] ${card.badge} flex h-[27px] w-[119px] items-center pt-0 pr-[6px] pb-[3px] pl-[7.5px] text-xl leading-none`}
       />
-      <div className="relative h-[111px] border-2 border-t-0 border-ink pt-[38px] pr-11 pl-[15px]">
+      <div className={`relative h-[111px] border-2 border-t-0 border-ink pt-[40px] pr-11 ${card.body}`}>
         <h3 className="truncate font-sans text-base leading-none">
           <Link to={href} onClick={trackSelect}>
             {product.titulo}
           </Link>
         </h3>
-        <p className="mt-[15px] font-heading text-[1.85rem] leading-none">{formatPrice(product.precio)}</p>
+        <p className="mt-[13px] font-heading text-[1.85rem] leading-none">{formatPrice(product.precio)}</p>
         <button
           type="button"
           onClick={(event) => {
@@ -54,7 +69,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
           }}
           disabled={!available || inCart}
           aria-label={inCart ? `${product.titulo} ya está en el carrito` : `Agregar ${product.titulo} al carrito`}
-          className="absolute right-[3px] bottom-[11px] flex size-11 items-center justify-center disabled:opacity-40"
+          className={`absolute ${card.cart} bottom-[7px] flex size-11 items-center justify-center disabled:opacity-40`}
         >
           <Icon name="cart-card" className="h-[25.13px] w-[28.96px]" />
         </button>

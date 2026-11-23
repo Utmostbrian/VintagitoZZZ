@@ -3,7 +3,9 @@ import { useSite } from '@/context/SiteContext';
 
 const headingClass = 'font-heading text-2xl uppercase';
 const linkClass = 'inline-flex min-h-11 items-center text-xl hover:underline';
-const listClass = 'mt-3 space-y-2 lg:mt-[29px]';
+const listClass = 'mt-3 space-y-2 lg:mt-[12px] lg:space-y-[7px]';
+// En el wireframe los íconos sociales empiezan 3 px más arriba que el texto de las otras columnas.
+const socialListClass = 'mt-3 space-y-2 lg:mt-[9px] lg:space-y-[7px]';
 
 /** Pie negro con navegación, nosotros y perfiles sociales editables (RF-28). */
 export function Footer() {
@@ -11,7 +13,7 @@ export function Footer() {
   const profiles = data?.site.perfiles ?? [];
   return (
     <footer id="contacto" className="bg-ink text-paper">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 sm:grid-cols-2 lg:h-[365px] lg:grid-cols-[284px_286.6px_393.86px_238px] lg:gap-0 lg:pt-[60px] lg:pr-0 lg:pb-0 lg:pl-[120.55px]">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 sm:grid-cols-2 lg:h-[365px] lg:grid-cols-[minmax(0,284px)_minmax(0,286.6px)_minmax(0,393.86px)_238px] lg:gap-0 lg:pt-[58px] lg:pr-0 lg:pb-0 lg:pl-[120.55px]">
         <nav aria-labelledby="footer-nav">
           <h2 id="footer-nav" className={headingClass}>
             Navegación
@@ -36,7 +38,7 @@ export function Footer() {
           <h2 id="footer-social" className={headingClass}>
             Síguenos
           </h2>
-          <ul className={listClass}>
+          <ul className={socialListClass}>
             {profiles.map((profile) => (
               <li key={profile.plataforma}>
                 <a href={profile.url} target="_blank" rel="noreferrer" className={`${linkClass} gap-5`}>

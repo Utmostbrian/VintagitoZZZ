@@ -58,7 +58,7 @@ function CartAction({ product }) {
       type="button"
       onClick={addToCart}
       disabled={inCart}
-      className="h-[77px] w-full max-w-[336px] rounded-xl bg-ink text-[2rem] text-paper hover:bg-strong disabled:opacity-60"
+      className="h-[77px] w-full max-w-[336px] rounded-xl bg-ink text-[2rem] text-paper lg:text-[36px] lg:font-semibold hover:bg-strong disabled:opacity-60"
     >
       {inCart ? 'Ya está en el carrito' : 'Llevar al Carrito'}
     </button>
@@ -70,20 +70,20 @@ function ProductDetails({ product }) {
   return (
     <div className="grid gap-8 px-6 pt-16 pb-8 sm:px-10 md:grid-cols-[minmax(0,496px)_1fr] md:gap-[43px] md:pt-[78px] md:pr-10 md:pb-[84.5px] md:pl-[70px]">
       <Gallery key={product._id} title={product.titulo} images={product.imagenes} />
-      <div className="flex flex-col text-2xl lg:text-[2rem] lg:leading-[1.2]">
-        <p aria-hidden="true" className="max-w-[310px] font-display text-[3.5rem] leading-none uppercase">
+      <div className="flex flex-col text-2xl lg:h-[760px] lg:text-[32.5px] lg:leading-[42px]">
+        <p aria-hidden="true" className="max-w-[310px] font-display text-[3.5rem] leading-none uppercase lg:-mt-[9.5px] lg:text-[2rem] lg:leading-[59px]">
           {product.titulo}
         </p>
-        <div className="mt-10 lg:mt-[140px]">
+        <div className="mt-10 lg:mt-[123px]">
           {product.talla_etiqueta && <p>{`Talla ${product.talla_etiqueta}`}</p>}
           {product.condicion && <ConditionMeter value={product.condicion} />}
           {largo != null && <p>{`Largo: ${largo} cm`}</p>}
           {pecho != null && <p>{`Ancho: ${pecho} cm`}</p>}
         </div>
-        <p className="mt-10 flex items-baseline gap-6 md:mt-auto">
-          Precio: <span className="text-[4rem] leading-none">{formatPrice(product.precio)}</span>
+        <p className="mt-10 flex items-baseline gap-6 md:mt-auto lg:font-medium">
+          Precio: <span className="text-[4rem] leading-none lg:tracking-[3px]">{formatPrice(product.precio)}</span>
         </p>
-        <div className="mt-8">
+        <div className="mt-8 lg:mt-[24.5px]">
           <CartAction product={product} />
         </div>
       </div>

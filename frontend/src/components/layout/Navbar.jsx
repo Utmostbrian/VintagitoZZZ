@@ -6,17 +6,21 @@ import { useCart } from '@/hooks/useCart';
 const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.19 };
 
 // Posición y subrayado de cada opción del menú medidos sobre los wireframes de 1440 px; el subrayado
-// solo existe en Catálogo y Colecciones, cada uno con la altura y el largo que trae su pantalla.
+// solo existe en Catálogo y Colecciones, cada uno con la altura y el largo que trae su pantalla. Las
+// clases after: van solo en la opción activa: en Tailwind 4 cualquier after: crea el pseudo-elemento.
 const MENU_ITEMS = {
-  home: 'lg:left-[10.17%]',
-  catalog: 'lg:left-[31.06%] after:-left-[0.9px] after:top-[48.5px] after:w-[140px]',
-  collections: 'lg:left-[55.54%] after:-left-[2.9px] after:top-[40.5px] after:w-[186.5px]',
-  contact: 'lg:left-[80.04%]',
+  home: { position: 'lg:left-[10.17%]' },
+  catalog: { position: 'lg:left-[31.06%]', underline: 'lg:after:left-[0.25px] lg:after:top-[44.5px] lg:after:w-[140px]' },
+  collections: { position: 'lg:left-[55.54%]', underline: 'lg:after:-left-[2.27px] lg:after:top-[36.5px] lg:after:w-[186.5px]' },
+  contact: { position: 'lg:left-[80.04%]' },
 };
-const itemClass = 'relative font-heading text-xl leading-none whitespace-nowrap lg:text-[2.2rem]';
-const underlineClass = "after:absolute after:h-[3px] after:bg-ink after:content-['']";
-const menuLinkClass = (item, active) =>
-  `${itemClass} ${MENU_ITEMS[item]} ${active ? underlineClass : ''} inline-flex min-h-11 items-center lg:absolute lg:top-[36px] lg:block lg:min-h-0`;
+const itemClass = 'relative font-heading text-xl leading-none whitespace-nowrap lg:text-[36px]';
+const underlineClass =
+  "after:absolute after:bottom-1 after:left-0 after:h-[3px] after:w-full after:bg-ink after:content-[''] lg:after:bottom-auto";
+const menuLinkClass = (item, active) => {
+  const { position, underline } = MENU_ITEMS[item];
+  return `${itemClass} ${position} ${active ? `${underlineClass} ${underline}` : ''} inline-flex min-h-11 items-center lg:absolute lg:top-[35px] lg:block lg:min-h-0`;
+};
 
 function SearchForm() {
   const navigate = useNavigate();
@@ -29,7 +33,7 @@ function SearchForm() {
     <form
       role="search"
       onSubmit={submit}
-      className="relative order-last w-full lg:order-none lg:mt-10 lg:mr-[7.64%] lg:ml-[12.84%] lg:max-w-[699px] lg:flex-1"
+      className="relative order-last w-full lg:order-none lg:mt-10 lg:mr-[calc(110/1298.93*100%)] lg:ml-[calc(184.86/1298.93*100%)] lg:max-w-[699px] lg:flex-1"
     >
       <label htmlFor="site-search" className="sr-only">
         Buscar prendas
@@ -44,7 +48,7 @@ function SearchForm() {
       <button
         type="submit"
         aria-label="Buscar"
-        className="absolute -top-px right-[39px] flex size-11 items-center justify-center text-ink"
+        className="absolute -top-px right-[19px] flex size-11 items-center justify-center text-ink"
       >
         <Icon name="search-header" className="size-5" />
       </button>

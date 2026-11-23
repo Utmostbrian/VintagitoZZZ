@@ -22,15 +22,15 @@ export default function CatalogPage() {
       {banner && <PageBanner variant="catalog" photo={banner} title={banner.titulo} subtitle={banner.subtitulo} />}
       {site.status === 'error' && <h1 className="sr-only">Catálogo</h1>}
       <div className={`${CATALOG_CONTAINER} flex flex-col pt-12 pb-16 lg:pt-14 lg:pb-[76px]`}>
-        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[19px] font-heading text-[2rem] text-paper lg:ml-[3px]">
+        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:ml-[3px] lg:text-[50.5px]">
           Todo
         </h2>
-        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:mt-[21px] lg:ml-px lg:flex-nowrap lg:gap-[55px]">
+        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:mt-[21px] lg:ml-px lg:gap-x-[55px] min-[90rem]:-mr-[17px]">
           <select
             aria-label="Categorías"
             value={selectedType}
             onChange={(event) => setValue('tipo', event.target.value)}
-            className="h-11 w-full appearance-none border-4 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_center] bg-no-repeat pl-3 font-sans text-xl sm:w-[300px] lg:h-10"
+            className="h-11 w-full shrink-0 appearance-none border-2 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_top_11.25px] bg-no-repeat pl-3 font-heading text-lg sm:w-[300px] lg:h-10 lg:pb-[3px] lg:pl-[7px] lg:text-[19.5px]"
           >
             <option value="">Categorías</option>
             {(types.data ?? []).map((type) => (
@@ -40,7 +40,7 @@ export default function CatalogPage() {
             ))}
           </select>
           {site.data && (
-            <div className="flex flex-wrap gap-3 lg:flex-nowrap lg:gap-[28px]" aria-label="Estilos" role="group">
+            <div className="flex flex-wrap gap-3 lg:-mt-[2px] lg:flex-nowrap lg:gap-[28px] lg:self-start" aria-label="Estilos" role="group">
               {site.data.styles.map((style) => (
                 <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)}>
                   {style.nombre}

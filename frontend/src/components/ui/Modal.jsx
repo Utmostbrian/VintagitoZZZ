@@ -28,7 +28,8 @@ function PawCloseButton({ onClose, className }) {
 /**
  * Ventana emergente del wireframe (tarjeta de 1076 px con la huella en la esquina): atrapa el foco,
  * cierra con Escape o la huella y devuelve el foco al control que la abrió (RNF-04). El wireframe no
- * tiene título visible, así que `title` solo nombra el diálogo para lectores de pantalla.
+ * tiene título visible, así que `title` solo nombra el diálogo para lectores de pantalla. En el
+ * wireframe la tarjeta queda 3,5 px a la derecha del centro (x = 184 en 1440 px).
  */
 export function Modal({ open, onClose, title, children, className = '' }) {
   const dialogRef = useRef(null);
@@ -71,7 +72,7 @@ export function Modal({ open, onClose, title, children, className = '' }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="relative w-full max-w-[1079px]"
+        className="relative w-full max-w-[1079px] lg:translate-x-[3.5px]"
       >
         <div className="flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)">
           <PawCloseButton onClose={onClose} className="sm:absolute sm:-top-[80.05px] sm:-right-[60.22px] sm:m-0 sm:w-[168.14px]" />

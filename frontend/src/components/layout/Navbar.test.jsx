@@ -41,6 +41,15 @@ describe('Navbar', () => {
     expect(link.querySelector('[style*="triangle-down"]')).not.toBeNull();
   });
 
+  // En Tailwind 4 una clase after: crea el pseudo-elemento aunque no sea la opción activa, y en 360 px
+  // el subrayado de 186,5 px ensanchaba «Colecciones» hasta romper el menú en tres filas.
+  it('solo la opción activa lleva las clases del subrayado', () => {
+    renderNavbar('/catalogo');
+    const links = within(menu()).getAllByRole('link');
+    const underlined = links.filter((link) => link.className.includes('after:'));
+    expect(underlined.map((link) => link.textContent)).toEqual(['Catálogo']);
+  });
+
   it('busca prendas en el catálogo desde la barra superior (RF-03)', async () => {
     const user = userEvent.setup();
     const router = renderNavbar('/');
