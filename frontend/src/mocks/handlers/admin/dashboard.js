@@ -15,12 +15,19 @@ const SOLD_STATES = new Set(['pagado', 'entregado']);
 const AGING_THRESHOLD_DAYS = 60;
 
 const time = (iso) => (iso ? new Date(iso).getTime() : null);
-const inRange = (iso, { from, to }) => time(iso) !== null && time(iso) >= from && time(iso) < to;
+const toIso = (instant) => new Date(instant).toISOString();
+
+function inRange(iso, { from, to }) {
+  const instant = time(iso);
+  return instant !== null && instant >= from && instant < to;
+}
 
 const soldItems = (range) =>
   db.orders.filter((order) => SOLD_STATES.has(order.estado_flujo) && inRange(order.fecha_pago, range)).flatMap((order) => order.items);
 
 const sumBy = (items, amount) => items.reduce((total, item) => total + amount(item), 0);
+
+const salesAmount = (range) => sumBy(soldItems(range), (item) => item.precio_unitario);
 
 function profit(range) {
   const items = soldItems(range);
@@ -68,7 +75,7 @@ function weeklySales(range) {
   const weeks = [];
   for (let from = range.from; from < range.to; from += WEEK_MS) {
     const week = { from, to: Math.min(from + WEEK_MS, range.to) };
-    weeks.push({ desde: new Date(week.from).toISOString(), hasta: new Date(week.to).toISOString(), monto: sumBy(soldItems(week), (item) => item.precio_unitario) });
+    weeks.push({ desde: toIso(week.from), hasta: toIso(week.to), monto: salesAmount(week) });
   }
   return weeks;
 }
@@ -86,10 +93,10 @@ function dashboardSummary(range) {
   const previous = { from: range.from - (range.to - range.from), to: range.from };
   const currentProfit = profit(range);
   return {
-    periodo: { desde: new Date(range.from).toISOString(), hasta: new Date(range.to).toISOString() },
-    periodo_anterior: { desde: new Date(previous.from).toISOString(), hasta: new Date(previous.to).toISOString() },
+    periodo: { desde: toIso(range.from), hasta: toIso(range.to) },
+    periodo_anterior: { desde: toIso(previous.from), hasta: toIso(previous.to) },
     kpis: {
-      ventas: { valor: sumBy(soldItems(range), (item) => item.precio_unitario), anterior: sumBy(soldItems(previous), (item) => item.precio_unitario) },
+      ventas: { valor: salesAmount(range), anterior: salesAmount(previous) },
       ganancia: { valor: currentProfit.valor, anterior: profit(previous).valor, prendas_sin_costo: currentProfit.sinCosto },
       pedidos_pendientes: { valor: pendingOrdersAt(range.to), anterior: pendingOrdersAt(previous.to) },
       prendas_disponibles: { valor: availableAt(range.to).length, anterior: availableAt(previous.to).length },
