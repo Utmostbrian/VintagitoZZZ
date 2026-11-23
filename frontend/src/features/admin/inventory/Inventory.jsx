@@ -9,6 +9,7 @@ import { ForecastView } from './ForecastView';
 import { InventorySummary } from './InventorySummary';
 import { ProductForm } from './ProductForm';
 import { ProductsPanel } from './ProductsPanel';
+import { RetryAlert } from './RetryAlert';
 import { TaxonomyManager } from './TaxonomyManager';
 import { useProductPages } from './useProductPages';
 
@@ -62,12 +63,7 @@ export default function Inventory() {
       {pages.data ? <InventorySummary summary={pages.data.resumen} /> : <Skeleton className="h-64 w-full rounded-(--radius-panel)" />}
 
       {taxonomies.status === 'error' && (
-        <div role="alert" className="flex items-center gap-4">
-          <p>No se pudieron cargar las categorías: {taxonomies.error.message}</p>
-          <button type="button" onClick={taxonomies.reload} className="min-h-11 underline">
-            Reintentar
-          </button>
-        </div>
+        <RetryAlert message={`No se pudieron cargar las categorías: ${taxonomies.error.message}`} onRetry={taxonomies.reload} />
       )}
 
       {taxonomies.data && (

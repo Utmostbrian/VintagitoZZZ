@@ -4,12 +4,11 @@ import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { env } from '@/lib/env';
 import { getForecast, trainForecast } from '@/services/adminService';
+import { nameById } from './nameById';
+import { RetryAlert } from './RetryAlert';
 
 const ORIGIN_LABELS = { modelo: 'Modelo entrenado', promedio_movil: 'Promedio móvil' };
 const dateFormatter = new Intl.DateTimeFormat(env.locale, { dateStyle: 'medium', timeStyle: 'short' });
-const LINK_BUTTON = 'min-h-11 underline';
-
-const nameById = (items, id) => items.find((item) => item._id === id)?.nombre ?? '—';
 
 /** Suma las semanas de cada estilo + tipo: el rango que se lee es el total del horizonte. */
 function groupByStyleAndType(rows) {
@@ -84,17 +83,16 @@ export function ForecastView({ taxonomies }) {
         <h2 id="prediccion-titulo" className="text-lg font-semibold text-ink">
           Predicción de demanda
         </h2>
-        <button type="button" onClick={handleTrain} disabled={training} className={`${LINK_BUTTON} disabled:opacity-50`}>
+        <button type="button" onClick={handleTrain} disabled={training} className="min-h-11 underline disabled:opacity-50">
           {training ? 'Entrenando…' : 'Volver a entrenar'}
         </button>
       </div>
       {forecast.status === 'error' && (
-        <div role="alert" className="mt-4 flex flex-wrap items-center gap-4">
-          <p>El servicio de predicción no responde. El inventario sigue disponible; prueba de nuevo en unos minutos.</p>
-          <button type="button" onClick={forecast.reload} className={LINK_BUTTON}>
-            Reintentar
-          </button>
-        </div>
+        <RetryAlert
+          message="El servicio de predicción no responde. El inventario sigue disponible; prueba de nuevo en unos minutos."
+          onRetry={forecast.reload}
+          className="mt-4 flex-wrap"
+        />
       )}
       {forecast.status === 'loading' && !forecast.data && <Skeleton className="mt-4 h-24 w-full" />}
       {forecast.data && <ForecastBody forecast={forecast.data} taxonomies={taxonomies} />}

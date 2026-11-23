@@ -2,13 +2,13 @@ import { Icon } from '@/components/ui/Icon';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatPrice } from '@/lib/money';
 import { CategoryFilter } from './CategoryFilter';
+import { nameById } from './nameById';
+import { RetryAlert } from './RetryAlert';
 import { PAGE_SIZE } from './useProductPages';
 
 const STOCK_LABELS = { disponible: 'Disponible', reservada: 'Reservada', vendida: 'Agotado' };
 const PUBLICATION_LABELS = { borrador: 'Borrador', programada: 'Programada' };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
-
-const nameById = (items, id) => items.find((item) => item._id === id)?.nombre ?? '—';
 
 function SearchForm({ query, onSearch }) {
   return (
@@ -163,12 +163,7 @@ export function ProductsPanel({ pages, taxonomies, onAdd, onEdit, onDelete }) {
       </div>
 
       {pages.status === 'error' && (
-        <div role="alert" className="mt-4 flex items-center gap-4">
-          <p>No se pudo cargar el inventario: {pages.error.message}</p>
-          <button type="button" onClick={pages.reload} className="min-h-11 underline">
-            Reintentar
-          </button>
-        </div>
+        <RetryAlert message={`No se pudo cargar el inventario: ${pages.error.message}`} onRetry={pages.reload} className="mt-4" />
       )}
 
       <div className="mt-4 overflow-x-auto">

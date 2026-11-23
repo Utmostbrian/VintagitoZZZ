@@ -28,12 +28,10 @@ function RenameForm({ item, onRename, onCancel }) {
   );
 }
 
-/** Lista de estilos o tipos: alta, renombrado y borrado (el API responde 409 si están en uso). */
-function TaxonomyList({ title, singular, items, service, onChanged }) {
+/** Ejecuta un cambio y avisa con el resultado o con el mensaje del API (p. ej. el 409 si está en uso). */
+function useTaxonomyAction(onChanged) {
   const { notify } = useToast();
-  const [editingId, setEditingId] = useState(null);
-
-  const run = async (action, message) => {
+  return async (action, message) => {
     try {
       await action();
       notify(message);
@@ -44,6 +42,12 @@ function TaxonomyList({ title, singular, items, service, onChanged }) {
       return false;
     }
   };
+}
+
+/** Lista de estilos o tipos: alta, renombrado y borrado (el API responde 409 si están en uso). */
+function TaxonomyList({ title, singular, items, service, onChanged }) {
+  const run = useTaxonomyAction(onChanged);
+  const [editingId, setEditingId] = useState(null);
 
   async function handleAdd(event) {
     event.preventDefault();
@@ -91,18 +95,9 @@ function TaxonomyList({ title, singular, items, service, onChanged }) {
 /** Colecciones: la portada y el estilo se editan en el modal «Editar presentación de la colección». */
 function CollectionList({ collections, styles, onChanged }) {
   const { notify } = useToast();
+  const run = useTaxonomyAction(onChanged);
   const [editing, setEditing] = useState(null);
   const closeModal = useCallback(() => setEditing(null), []);
-
-  async function handleRemove(collection) {
-    try {
-      await adminCollections.remove(collection._id);
-      notify(`${collection.nombre} eliminada.`);
-      onChanged();
-    } catch (error) {
-      notify(error.message);
-    }
-  }
 
   return (
     <div>
@@ -114,7 +109,7 @@ function CollectionList({ collections, styles, onChanged }) {
             <button type="button" onClick={() => setEditing({ collection })} aria-label={`Editar ${collection.nombre}`} className={ICON_BUTTON}>
               <Icon name="pencil" className="size-5" />
             </button>
-            <button type="button" onClick={() => handleRemove(collection)} aria-label={`Eliminar ${collection.nombre}`} className={ICON_BUTTON}>
+            <button type="button" onClick={() => run(() => adminCollections.remove(collection._id), `${collection.nombre} eliminada.`)} aria-label={`Eliminar ${collection.nombre}`} className={ICON_BUTTON}>
               <Icon name="trash" className="size-5" />
             </button>
           </li>
