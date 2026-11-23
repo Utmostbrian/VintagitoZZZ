@@ -7,7 +7,7 @@ inventario, pedidos, finanzas, redes y la portada desde un panel con roles.
 Este repositorio contiene el **frontend** descrito en el TRD v1.4 y el PRD v1.4 del proyecto, junto
 con los datos semilla, los scripts de medios y el contrato de los endpoints que el panel necesita.
 
-[![CI](https://github.com/Utmostbrian/VintagitoZZZ/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/Utmostbrian/VintagitoZZZ/actions/workflows/ci.yml)
+[![CI](https://github.com/Utmostbrian/VintagitoZZZ/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Utmostbrian/VintagitoZZZ/actions/workflows/ci.yml)
 
 ## Contenido
 
@@ -181,15 +181,15 @@ npm run lint
 npm run build
 ```
 
-Cada push y pull request a `develop` o `main` corre en GitHub Actions: `npm ci`, lint, pruebas,
+Cada push y pull request a `dev` o `main` corre en GitHub Actions: `npm ci`, lint, pruebas,
 build y `npm audit --audit-level=high`. Un pull request entra solo con la integración en verde.
 
 ## Entornos y despliegue
 
 | Entorno | Rama | Frontend | Datos y medios |
 |---|---|---|---|
-| Desarrollo | local | Vite en `:5173` con mock o Core API local | Atlas `vintagitozzz_dev`, Cloudinary `vintagitozzz/dev` |
-| Staging | `develop` | Vercel (vista previa) | Atlas `vintagitozzz_staging`, Cloudinary `vintagitozzz/staging` |
+| Desarrollo | `dev` y local | Vite en `:5173` con mock o Core API local | Atlas `vintagitozzz_dev`, Cloudinary `vintagitozzz/dev` |
+| Staging | promoción desde `dev` | Vercel (vista previa) | Atlas `vintagitozzz_staging`, Cloudinary `vintagitozzz/staging` |
 | Producción | `main` | Vercel | Atlas `vintagitozzz_prod`, Cloudinary `vintagitozzz/prod` |
 
 El trabajo diario ocurre en desarrollo y staging. Producción forma parte del repositorio, pero
@@ -198,7 +198,7 @@ responsable del proyecto**.
 
 ## Contribuir
 
-Ramas `feat/<modulo>` desde `develop`, pull request hacia `develop` y commits en español con
+Ramas `feat/<modulo>` desde `dev`, pull request hacia `dev` y commits en español con
 [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/). El detalle está en
 [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md).
 

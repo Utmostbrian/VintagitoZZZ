@@ -1,12 +1,12 @@
-# Integración continua: cada push y pull request a develop o main corre lint, pruebas y build
+# Integración continua: cada push y pull request a dev o main corre lint, pruebas y build
 # del frontend con la misma versión de Node que fija .nvmrc (TRD §8, «Control de versiones»).
 name: CI
 
 on:
   push:
-    branches: [develop, main]
+    branches: [dev, main]
   pull_request:
-    branches: [develop, main]
+    branches: [dev, main]
 
 permissions:
   contents: read

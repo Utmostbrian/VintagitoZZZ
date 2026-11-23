@@ -2,13 +2,13 @@
 
 ## Ramas (GitFlow simplificado, TRD §8)
 
-- `main`: código estable de producción. Solo recibe cambios desde `develop` y **solo con permiso
+- `main`: código estable de producción. Solo recibe cambios desde `dev` y **solo con permiso
   explícito del responsable del proyecto** para cada publicación. Nadie trabaja directo sobre `main`.
-- `develop`: integra el trabajo y alimenta el entorno de pruebas (staging).
-- `feat/<modulo>`: una rama por unidad de trabajo, creada desde `develop` actualizado.
+- `dev`: integra el trabajo (entorno `dev` de GitHub); de aquí se promueve a staging (entorno `Staging`).
+- `feat/<modulo>`: una rama por unidad de trabajo, creada desde `dev` actualizado.
   Ejemplos: `feat/landing-p01`, `feat/panel-acceso`.
 
-Todo entra a `develop` por pull request, con la integración continua en verde y revisión del Tech Lead.
+Todo entra a `dev` por pull request, con la integración continua en verde y revisión del Tech Lead.
 
 ## Mensajes de commit
 
