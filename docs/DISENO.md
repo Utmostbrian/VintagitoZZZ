@@ -98,7 +98,9 @@ Además:
   wireframes que la dibujan (Ventana emergente, Inicio _ Añadir producto, Inventario _ Añadir colección,
   Inventario _ Elegir colección de la prenda e Inventario_ Añadir_editar_producto) la traen como dos
   trazos blancos de 9 px que coinciden con el archivo (IoU 0,996) en una caja de 52,88 × 52,88 sin giro;
-  en el SVG de la Ventana emergente, en `x = 1204,55, y = 908,61`. Se pinta en blanco con `invert`.
+  en el SVG de la Ventana emergente, en `x = 1204,55, y = 908,61`. Se pinta en blanco con un `<filter>`
+  SVG de `feColorMatrix` propio de cada huella, no con `invert` de CSS, que Safari e iOS ignoran en un
+  `<image>` dentro de un SVG.
 - El favicon es la cara del gato recortada sin margen: `/favicon.ico` (16, 32 y 48 px),
   `/favicon.png` (512 px) y `/apple-touch-icon.png` (180 px, fondo blanco).
 - Los íconos de interfaz que no están en `Assets/ICONOS` (buscador, carrito, flechas) se copian

@@ -42,6 +42,23 @@ describe('Modal', () => {
     expect(close.querySelector('path')).toBeNull();
   });
 
+  it('la cruz se pinta en blanco con un filtro SVG propio de cada huella, no con la clase invert que WebKit ignora', () => {
+    render(<NestedModals innerOpen />);
+    const crosses = screen
+      .getAllByRole('button', { name: 'Cerrar' })
+      .map((button) => button.querySelector('image[href="/assets/mascot/fokin-x.svg"]'))
+      .filter(Boolean);
+    expect(crosses).toHaveLength(2);
+    const filterIds = crosses.map((cross) => {
+      expect(cross).not.toHaveClass('invert');
+      const filterId = cross.getAttribute('filter').match(/^url\(#(.+)\)$/)[1];
+      const filter = cross.ownerSVGElement.querySelector(`filter[id="${filterId}"]`);
+      expect(filter.querySelector('feColorMatrix')).toHaveAttribute('values', '0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0');
+      return filterId;
+    });
+    expect(new Set(filterIds).size).toBe(2);
+  });
+
   it('pone el foco en la huella al abrir y lo mantiene dentro del diálogo (RNF-04)', async () => {
     const { dialog } = renderModal();
     const close = within(dialog).getByRole('button', { name: 'Cerrar' });
