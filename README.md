@@ -1,7 +1,7 @@
 # VintagitoZZZ
 
 Tienda en línea de prendas vintage únicas (una unidad por SKU), con carrito sin cuenta, pedido por
-WhatsApp y panel administrativo. Este repositorio implementa el **frontend** del TRD v1.3.
+WhatsApp y panel administrativo. Este repositorio implementa el **frontend** del TRD v1.4.
 
 > README en construcción: la versión completa se publica al cerrar el frontend.
 

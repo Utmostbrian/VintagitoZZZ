@@ -33,7 +33,8 @@ async function parseBody(response) {
 
 /**
  * Petición al Core API. `options` acepta method, query, body (JSON o FormData) y headers.
- * Envía cookies para el refresh token y el access token en Authorization.
+ * Envía cookies para el refresh token y el access token en Authorization. El tiempo máximo
+ * es holgado porque el plan gratuito de Render tarda en despertar (TRD v1.4 §7).
  */
 export async function apiRequest(path, options = {}) {
   const { method = 'GET', query, body, headers = {} } = options;
@@ -47,6 +48,7 @@ export async function apiRequest(path, options = {}) {
       ...headers,
     },
     body: body && !isForm ? JSON.stringify(body) : body,
+    signal: AbortSignal.timeout(env.apiTimeoutMs),
   });
   const payload = await parseBody(response);
   if (!response.ok) throw new ApiError(response.status, payload);

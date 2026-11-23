@@ -2,8 +2,8 @@
 # Sube a Cloudinary, con el CLI oficial (cld), las fotos de prendas y de la landing
 # que lista seed/media-sources.json.
 #
-# Por qué así: el TRD (4.7) pide guardar en la base de datos la clave relativa del
-# archivo y no la URL. Cada imagen se sube con public_id = <CLOUDINARY_FOLDER>/<clave>,
+# Por qué así: el TRD v1.4 (4.7) pide guardar en MongoDB solo el public_id relativo
+# y no la URL. Cada imagen se sube con public_id = <CLOUDINARY_FOLDER>/<clave>,
 # de modo que el frontend arma la URL con la misma clave en cualquier entorno (dev,
 # staging) cambiando solo la carpeta. Cloudinary acepta HEIC y entrega WebP o AVIF
 # con f_auto, así que las fotos del celular se suben sin convertir.

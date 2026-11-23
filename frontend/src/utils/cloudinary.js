@@ -1,13 +1,14 @@
-import { env } from './env';
+import { env } from '@/lib/env';
 
-/** Anchos que se piden a Cloudinary para srcset (RNF-02: varios tamaños en WebP/AVIF). */
-export const RESPONSIVE_WIDTHS = [240, 360, 480, 720, 960, 1440];
+/** Anchos responsivos del TRD v1.4 §2 (w_400, w_800, w_1200), entregados en WebP/AVIF por el CDN. */
+export const RESPONSIVE_WIDTHS = [400, 800, 1200];
 
 const isLocalAsset = (source) => source.startsWith('/') || /^https?:\/\//.test(source);
 
 /**
- * Convierte la clave relativa guardada en la base de datos (TRD 4.7) en la URL de entrega.
- * Las rutas que empiezan con «/» son recursos del equipo UI servidos desde public/.
+ * Construye la URL de transformación (f_auto,q_auto,w_<ancho>) a partir del public_id relativo
+ * guardado en MongoDB (TRD v1.4 §2 y 4.7). Las rutas que empiezan con «/» son recursos
+ * estáticos del equipo UI servidos desde public/assets.
  */
 export function imageUrl(source, { width } = {}) {
   if (isLocalAsset(source)) return source;

@@ -1,4 +1,4 @@
-import { imageSrcSet, imageUrl } from '@/lib/media';
+import { imageSrcSet, imageUrl } from '@/utils/cloudinary';
 
 /**
  * Imagen de Cloudinary con srcset, ancho y alto declarados (RNF-02, CLS) y carga diferida

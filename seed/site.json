@@ -1,12 +1,12 @@
 {
-  "_nota": "Contenido editable de la landing (colección site_content, social_links y social_posts del TRD). En producción lo carga el administrador desde el panel; este archivo solo alimenta desarrollo y pruebas. Las claves de imagen son relativas a la carpeta de Cloudinary del entorno.",
+  "_nota": "Contenido editable de la landing (colección site_content, social_links y social_posts del TRD). En producción lo carga el administrador desde el panel; este archivo solo alimenta desarrollo y pruebas. cloudinary_public_id es relativo a la carpeta de Cloudinary del entorno (TRD v1.4 4.7).",
   "bloques": {
     "portada": {
-      "clave_archivo": "site/conjunto-1",
+      "cloudinary_public_id": "site/conjunto-1",
       "texto_alternativo": "Prendas vintage de VintagitoZZZ extendidas sobre una manta gris"
     },
     "catalogo": {
-      "clave_archivo": "site/conjunto-2",
+      "cloudinary_public_id": "site/conjunto-2",
       "texto_alternativo": "Poleras y chompas vintage del catálogo",
       "titulo": "Catálogo",
       "subtitulo": "El estilo que buscas"
@@ -19,18 +19,18 @@
           "titulo": "¿Qué Hacemos?",
           "texto": "Nos dedicamos a la venta de ropa de segunda mano, seleccionando prendas vintage, streetwear y deportivas. Buscamos ofrecer piezas únicas, con buenos estilos y a precios accesibles, para que encuentres algo que realmente vaya contigo.",
           "imagenes": [
-            { "clave_archivo": "products/polo_ralph_lauren_azul1", "texto_alternativo": "Polo Ralph Lauren azul" },
-            { "clave_archivo": "site/conjunto-2", "texto_alternativo": "Conjunto de poleras vintage" },
-            { "clave_archivo": "products/russell_sudadera_chompa1", "texto_alternativo": "Chompa Russell" }
+            { "cloudinary_public_id": "products/polo_ralph_lauren_azul1", "texto_alternativo": "Polo Ralph Lauren azul" },
+            { "cloudinary_public_id": "site/conjunto-2", "texto_alternativo": "Conjunto de poleras vintage" },
+            { "cloudinary_public_id": "products/russell_sudadera_chompa1", "texto_alternativo": "Chompa Russell" }
           ]
         },
         {
           "titulo": "Nuestra visión",
           "texto": "Creemos que no necesitas ropa nueva para tener un buen estilo. Vintagitozzz nace con la idea de darle una segunda oportunidad a las prendas, ofrecer una alternativa diferente a la moda tradicional y demostrar que cada persona puede crear su propio estilo sin seguir reglas.",
           "imagenes": [
-            { "clave_archivo": "products/nike_sudadera_negra1", "texto_alternativo": "Sudadera Nike negra con capucha" },
-            { "clave_archivo": "site/conjunto-3", "texto_alternativo": "Conjunto de prendas deportivas vintage" },
-            { "clave_archivo": "products/polo_ralph_lauren_sudadera_azul1", "texto_alternativo": "Sudadera Polo Ralph Lauren azul" }
+            { "cloudinary_public_id": "products/nike_sudadera_negra1", "texto_alternativo": "Sudadera Nike negra con capucha" },
+            { "cloudinary_public_id": "site/conjunto-3", "texto_alternativo": "Conjunto de prendas deportivas vintage" },
+            { "cloudinary_public_id": "products/polo_ralph_lauren_sudadera_azul1", "texto_alternativo": "Sudadera Polo Ralph Lauren azul" }
           ]
         }
       ],
@@ -56,16 +56,16 @@
     { "nombre": "Nike", "imagen": "/assets/brands/nike.webp", "orden": 13 }
   ],
   "categorias_portada": [
-    { "tipo": "camisetas", "clave_archivo": "products/star_treck_poelra_negra1", "orden": 1 },
-    { "tipo": "soleras", "clave_archivo": "products/nike_90s_solera1", "orden": 2 },
-    { "tipo": "chompas", "clave_archivo": "products/nike_sudadera_negra1", "orden": 3 },
-    { "tipo": "pantalones", "clave_archivo": "products/polo_jeans_company_azul1", "orden": 4 }
+    { "tipo": "camisetas", "cloudinary_public_id": "products/star_treck_poelra_negra1", "orden": 1 },
+    { "tipo": "soleras", "cloudinary_public_id": "products/nike_90s_solera1", "orden": 2 },
+    { "tipo": "chompas", "cloudinary_public_id": "products/nike_sudadera_negra1", "orden": 3 },
+    { "tipo": "pantalones", "cloudinary_public_id": "products/polo_jeans_company_azul1", "orden": 4 }
   ],
   "colecciones_portada": [
-    { "estilo": "streetwear", "clave_archivo": "products/nike_sudadera_morada1", "orden": 1, "visible": true },
-    { "estilo": "deportivos", "clave_archivo": "products/adidas_nfl_solera1", "orden": 2, "visible": true },
-    { "estilo": "vintage", "clave_archivo": "products/liquid_blue_90s1", "orden": 3, "visible": true },
-    { "estilo": "old-money", "clave_archivo": "products/polo_ralph_lauren_big_logo_azul1", "orden": 4, "visible": true }
+    { "estilo": "streetwear", "cloudinary_public_id": "products/nike_sudadera_morada1", "orden": 1, "visible": true },
+    { "estilo": "deportivos", "cloudinary_public_id": "products/adidas_nfl_solera1", "orden": 2, "visible": true },
+    { "estilo": "vintage", "cloudinary_public_id": "products/liquid_blue_90s1", "orden": 3, "visible": true },
+    { "estilo": "old-money", "cloudinary_public_id": "products/polo_ralph_lauren_big_logo_azul1", "orden": 4, "visible": true }
   ],
   "perfiles": [
     {

@@ -18,6 +18,16 @@ export const adminGarmentTypes = resource('/api/admin/tipos');
 export const adminOrders = resource('/api/admin/pedidos');
 export const adminCustomers = resource('/api/admin/clientes');
 export const adminDocuments = resource('/api/admin/documentos');
+
+/** Documentos privados en Cloudinary (type: authenticated): el servidor devuelve una URL firmada de 5 minutos (TRD v1.4 4.7). */
+export const getDocumentDownloadUrl = (id) => apiRequest(`/api/admin/documentos/${encodeURIComponent(id)}`);
+
+export const uploadDocument = ({ file, ...link }) => {
+  const form = new FormData();
+  form.append('archivo', file);
+  Object.entries(link).forEach(([key, value]) => value && form.append(key, value));
+  return apiRequest('/api/admin/documentos', { method: 'POST', body: form });
+};
 export const adminSocialPosts = resource('/api/admin/social/publicaciones');
 export const adminSocialProfiles = resource('/api/admin/redes/perfiles');
 

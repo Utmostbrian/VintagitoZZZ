@@ -1,6 +1,6 @@
 # Arquitectura del frontend
 
-Implementa la capa de interfaz del TRD v1.3 (§2). Las decisiones de arquitectura D-01 a D-08 y
+Implementa la capa de interfaz del TRD v1.4 (§2). Las decisiones de arquitectura D-01 a D-08 y
 los contratos de API viven en el TRD; este documento explica cómo se reflejan en el código.
 
 ## Estructura (`frontend/src/`)
@@ -19,7 +19,8 @@ features/admin/       AdminRoutes, shell/ (AdminLayout, sections, RequireRole, P
 features/dev/         UiKitPage (/dev/ui-kit: estados visuales antes de armar vistas)
 services/             apiClient, productService, orderService, siteService, authService, adminService
 hooks/  context/      useCart, useAsync, CartContext, SiteContext, AuthContext
-lib/                  env, media (Cloudinary), money, analytics
+lib/                  env, money, analytics
+utils/cloudinary.js   URLs de transformación f_auto,q_auto,w_<ancho> desde el public_id (TRD v1.4 §2)
 mocks/                MSW: db.js sobre seed/, handlers por dominio
 ```
 
@@ -31,9 +32,14 @@ mocks/                MSW: db.js sobre seed/, handlers por dominio
   backend como datos iniciales. `catalog.json` y `site.json` salen del inventario y de los assets
   reales del cliente; `orders.dev.json` y `users.dev.json` son **sintéticos** y nunca van a producción.
 - **Configuración por entorno** en variables `VITE_*` (`frontend/.env.example`).
-- **Imágenes**: la base de datos guarda claves relativas (`products/fubu_solera1`); `lib/media.js`
-  arma la URL de Cloudinary con `VITE_CLOUDINARY_CLOUD_NAME` y `VITE_CLOUDINARY_FOLDER`
-  (`f_auto,q_auto`, srcset de 240 a 1440 px).
+- **Imágenes (TRD v1.4 §2 y 4.7, D-09)**: MongoDB guarda solo el `public_id` relativo
+  (`products/fubu_solera1`); `utils/cloudinary.js` arma la URL del CDN con
+  `VITE_CLOUDINARY_CLOUD_NAME` y `VITE_CLOUDINARY_FOLDER` (`vintagitozzz/dev`, `/staging`, `/prod`),
+  con `f_auto,q_auto` y srcset `w_400`, `w_800`, `w_1200`.
+- **Documentos privados**: viven en Cloudinary con `type: authenticated`; el panel nunca arma su URL,
+  pide `GET /api/admin/documentos/:id` y abre la URL firmada de 5 minutos que devuelve el servidor.
+- **Arranque en frío**: el plan gratuito de Render tarda en despertar; `apiClient` usa
+  `VITE_API_TIMEOUT_MS` holgado y cada pantalla muestra un estado de carga claro (TRD v1.4 §7).
 
 ## Mock del API (MSW)
 
@@ -43,7 +49,7 @@ incluidas las reglas de negocio que el frontend necesita probar: reserva todo o 
 acceso tras 5 intentos, rutas públicas sin `costo`. Cuando el Core API esté listo basta
 `VITE_API_MOCK=false` y `VITE_API_URL`.
 
-## Endpoints que piden los wireframes y no están en el TRD v1.3
+## Endpoints que piden los wireframes y no están en el TRD v1.4
 
 Los wireframes del panel incluyen pantallas que el TRD no lista. El frontend los consume con estos
 contratos propuestos; el equipo de backend debe validarlos antes de implementarlos:
@@ -54,6 +60,16 @@ contratos propuestos; el equipo de backend debe validarlos antes de implementarl
 | Perfil del administrador (nombre, correo, contraseña) | `PATCH /api/auth/perfil` |
 | Mi página: carrusel de marcas, destacados y colecciones de portada | `PATCH /api/admin/sitio` |
 | Inventario: subir fotos de una prenda | `POST /api/admin/productos/imagenes` |
+
+## Despliegue (TRD v1.4 §8, costo $0)
+
+| Entorno | Frontend | Core API y servicio de IA | Datos y medios |
+|---|---|---|---|
+| Desarrollo | Vite en :5173 (mock MSW o Core API local) | Express :4000, FastAPI :8000 | Atlas M0 `vintagitozzz_dev` + Cloudinary `vintagitozzz/dev` |
+| Pruebas (staging) | Vercel, rama `develop` (vistas previas) | Render Free | Atlas M0 `vintagitozzz_staging` + Cloudinary `vintagitozzz/staging` |
+| Producción | Vercel, rama `main` | Render Free | Atlas M0 `vintagitozzz_prod` + Cloudinary `vintagitozzz/prod` |
+
+Este repositorio solo trabaja en desarrollo y staging. Producción queda fuera de su alcance.
 
 ## Seguridad en el frontend (TRD §5)
 

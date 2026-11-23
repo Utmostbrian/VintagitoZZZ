@@ -12,6 +12,9 @@ function readRequired(name) {
 export const env = {
   apiUrl: import.meta.env.VITE_API_URL ?? '',
   apiMock: import.meta.env.VITE_API_MOCK === 'true',
+  apiTimeoutMs: Number(readRequired('VITE_API_TIMEOUT_MS')),
+  uploadMaxMb: Number(readRequired('VITE_UPLOAD_MAX_MB')),
+  docsMaxMb: Number(readRequired('VITE_DOCS_MAX_MB')),
   cloudinaryCloudName: readRequired('VITE_CLOUDINARY_CLOUD_NAME'),
   cloudinaryFolder: readRequired('VITE_CLOUDINARY_FOLDER').replace(/^\/+|\/+$/g, ''),
   currencyCode: readRequired('VITE_CURRENCY_CODE'),
