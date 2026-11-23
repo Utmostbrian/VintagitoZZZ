@@ -9,3 +9,6 @@ const priceFormatter = new Intl.NumberFormat(env.locale, {
 
 /** Precio con la moneda configurada para el entorno (PRD: una sola moneda en esta fase). */
 export const formatPrice = (amount) => priceFormatter.format(amount);
+
+/** Símbolo de la moneda configurada («Bs» en es-BO), para rotular campos de precio. */
+export const currencySymbol = priceFormatter.formatToParts(0).find((part) => part.type === 'currency').value;
