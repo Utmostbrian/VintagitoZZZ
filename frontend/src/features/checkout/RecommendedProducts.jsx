@@ -7,10 +7,7 @@ import { focusNeighbourButton } from './focusNeighbourButton';
 // Una fila del wireframe CARRITO.
 const RECOMMENDED_COUNT = 4;
 
-/**
- * «Prendas que te pueden interesar»: destacadas disponibles que no están en el carrito. La tarjeta
- * agregada sale de la lista, así que el foco pasa a la vecina (o a `onFocusLost`) y `announce` dice qué se agregó.
- */
+/** La tarjeta agregada sale de la lista, así que el foco pasa a la vecina (o a `onFocusLost`). */
 export function RecommendedProducts({ excludedIds, onFocusLost, announce }) {
   const headingId = useId();
   const { status, data } = useAsync(listFeaturedProducts, []);

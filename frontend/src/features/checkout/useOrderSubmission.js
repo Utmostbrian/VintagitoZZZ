@@ -6,12 +6,7 @@ import { createOrder } from '@/services/orderService';
 const CONFLICT_STATUS = 409;
 const IDLE = { status: 'idle', result: null, error: null };
 
-/**
- * Envío del pedido (TRD 4.1). Un intento es un contenido de carrito: mientras no cambie, la
- * Idempotency-Key se conserva para que el reintento manual tras un fallo de red no duplique el
- * pedido, y begin_checkout se registra una sola vez (CP-05). Nunca reintenta solo. `submit`
- * devuelve los ids retirados del carrito por falta de stock.
- */
+/** La Idempotency-Key y begin_checkout duran lo que el contenido del carrito, para que el reintento manual no duplique el pedido (TRD 4.1, CP-05). */
 export function useOrderSubmission({ items, total, verify, announceLost }) {
   const { clear, removeMany } = useCart();
   const attemptRef = useRef(null);

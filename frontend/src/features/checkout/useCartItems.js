@@ -5,11 +5,7 @@ import { getProduct } from '@/services/productService';
 
 const NOT_FOUND_STATUS = 404;
 
-/**
- * Carga la ficha de cada prenda del carrito y verifica su stock (RF-08). Una ficha que ya no
- * existe (404) no tumba la pantalla: la verificación de stock la retira del carrito. Cualquier
- * otro fallo (5xx, timeout) sí la tumba, para no armar el pedido sin esa prenda.
- */
+/** Un 404 lo retira la verificación de stock (RF-08); otro fallo tumba la carga para no armar el pedido sin esa prenda. */
 async function loadCartProducts(ids, reconcile) {
   const results = await Promise.allSettled(ids.map(getProduct));
   const failure = results.find((result) => result.status === 'rejected' && result.reason?.status !== NOT_FOUND_STATUS);
@@ -33,8 +29,7 @@ export function useCartItems(announce) {
   });
   // Quitar prendas no vuelve a pedir las fichas; agregar una (desde las recomendadas) sí, porque falta la suya.
   const { status, data, reload } = useAsync(() => loadCartProducts(idsRef.current, reconcile), []);
-  // La recarga depende de qué fichas faltan y no solo de si falta alguna: una prenda agregada
-  // mientras otra recarga sigue en curso también tiene que pedirse.
+  // Clave por fichas faltantes, no booleana: una prenda agregada durante otra recarga también se pide.
   const unloadedIdsKey = data ? ids.filter((id) => !data.productsById.has(id)).join(',') : '';
   useEffect(() => {
     if (unloadedIdsKey) reload();
