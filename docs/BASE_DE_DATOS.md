@@ -2,7 +2,8 @@
 
 Implementa el modelo de datos del TRD v1.4 (§3) sobre MongoDB Atlas M0. Las colecciones, campos y
 estados son los del TRD; este documento explica cómo se reflejan en el código, cómo se migra cada
-entorno y qué cambió frente al TRD (detalle en [`CAMBIOS_PRD_TRD.md`](CAMBIOS_PRD_TRD.md)).
+entorno y qué cambió frente al TRD (detalle en [`CAMBIOS_PRD_TRD.md`](CAMBIOS_PRD_TRD.md)). El avance del área y
+sus pendientes están en [`AVANCE_BASE_DE_DATOS.md`](AVANCE_BASE_DE_DATOS.md).
 
 ## Estructura (`database/`)
 
