@@ -1,0 +1,202 @@
+// @vitest-environment node
+// El mock lee multipart con el FormData de Node: undici rechaza el File de jsdom.
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { env } from '@/lib/env';
+import { db } from '../../db';
+
+const API = 'http://localhost';
+const ADMIN_EMAIL = 'admin@vintagitozzz.test';
+const CURATOR_EMAIL = 'curador@vintagitozzz.test';
+
+const call = (path, { method = 'GET', body } = {}) =>
+  fetch(`${API}${path}`, {
+    method,
+    headers: body instanceof FormData || !body ? {} : { 'Content-Type': 'application/json' },
+    body: body instanceof FormData || !body ? body : JSON.stringify(body),
+  });
+
+const signIn = (email) => call('/api/auth/login', { method: 'POST', body: { email, password: env.mockAdminPassword } });
+
+const imageForm = (type, sizeBytes = 10) => {
+  const form = new FormData();
+  form.append('archivo', new File([new Uint8Array(sizeBytes)], 'foto', { type }));
+  return form;
+};
+
+const anyCollection = () => db.collections[0];
+const validProduct = () => ({
+  titulo: 'Chompa de prueba',
+  tipo_id: db.types[0]._id,
+  coleccion_id: anyCollection()._id,
+  precio: 120,
+  costo: 40,
+  estado_publicacion: 'borrador',
+});
+
+// test/setup.js limpia localStorage, que el entorno node no trae sin --localstorage-file.
+vi.stubGlobal('localStorage', { clear: () => {} });
+
+afterEach(() => call('/api/auth/logout', { method: 'POST' }));
+
+describe('GET /api/admin/productos (mock, TRD §4 y §5)', () => {
+  it('exige sesión', async () => {
+    expect((await call('/api/admin/productos')).status).toBe(401);
+  });
+
+  it('devuelve la página, el total y el resumen del inventario completo', async () => {
+    await signIn(ADMIN_EMAIL);
+    const body = await (await call('/api/admin/productos?limite=6')).json();
+    const unsold = db.products.filter((product) => product.estado_stock !== 'vendida');
+    expect(body.items).toHaveLength(6);
+    expect(body.total).toBe(db.products.length);
+    expect(body.siguiente_cursor).toBe(body.items.at(-1)._id);
+    expect(body.resumen.total).toBe(db.products.length);
+    expect(body.resumen.disponibles + body.resumen.reservadas + body.resumen.agotados).toBe(db.products.length);
+    expect(body.resumen.valor_inventario).toBe(unsold.reduce((sum, product) => sum + product.precio, 0));
+  });
+
+  it('continúa desde el cursor sin repetir prendas', async () => {
+    await signIn(ADMIN_EMAIL);
+    const first = await (await call('/api/admin/productos?limite=6')).json();
+    const second = await (await call(`/api/admin/productos?limite=6&cursor=${first.siguiente_cursor}`)).json();
+    const firstIds = new Set(first.items.map((item) => item._id));
+    expect(second.items.some((item) => firstIds.has(item._id))).toBe(false);
+  });
+
+  it('busca por nombre o SKU y filtra por tipo de prenda', async () => {
+    await signIn(ADMIN_EMAIL);
+    const target = db.products[3];
+    const bySku = await (await call(`/api/admin/productos?q=${target.sku.toLowerCase()}`)).json();
+    expect(bySku.items.map((item) => item._id)).toEqual([target._id]);
+    const type = db.types.find((item) => item._id === target.tipo_id);
+    const byType = await (await call(`/api/admin/productos?tipo=${type.slug}&limite=60`)).json();
+    expect(byType.items.every((item) => item.tipo_id === type._id)).toBe(true);
+    expect(byType.total).toBe(db.products.filter((product) => product.tipo_id === type._id).length);
+  });
+
+  it('nunca entrega el costo al curador', async () => {
+    db.products[0].costo = 30;
+    await signIn(CURATOR_EMAIL);
+    const body = await (await call('/api/admin/productos')).json();
+    expect(body.items.every((item) => !('costo' in item))).toBe(true);
+    const single = await (await call(`/api/admin/productos/${db.products[0]._id}`)).json();
+    expect(single).not.toHaveProperty('costo');
+  });
+});
+
+describe('alta, edición y baja de prendas (mock, RF-16 y RF-17)', () => {
+  it('crea la prenda con SKU correlativo y el estilo de su colección', async () => {
+    await signIn(ADMIN_EMAIL);
+    const response = await call('/api/admin/productos', { method: 'POST', body: validProduct() });
+    const created = await response.json();
+    expect(response.status).toBe(201);
+    expect(created.estilo_id).toBe(anyCollection().estilo_id);
+    expect(created.costo).toBe(40);
+    const numbers = db.products.map((product) => Number(product.sku.match(/\d+$/)[0]));
+    expect(Number(created.sku.match(/\d+$/)[0])).toBe(Math.max(...numbers));
+    expect(new Set(db.products.map((product) => product.sku)).size).toBe(db.products.length);
+  });
+
+  it('rechaza con 422 una prenda programada sin fecha o con precio inválido', async () => {
+    await signIn(ADMIN_EMAIL);
+    const scheduled = await call('/api/admin/productos', { method: 'POST', body: { ...validProduct(), estado_publicacion: 'programada' } });
+    expect(scheduled.status).toBe(422);
+    const noPrice = await call('/api/admin/productos', { method: 'POST', body: { ...validProduct(), precio: 0 } });
+    expect(noPrice.status).toBe(422);
+  });
+
+  it('ignora el costo que envía un curador', async () => {
+    await signIn(CURATOR_EMAIL);
+    await call('/api/admin/productos', { method: 'POST', body: validProduct() });
+    expect(db.products.at(-1).costo).toBeNull();
+  });
+
+  it('edita sin cambiar el slug y fija fecha_publicacion al publicar', async () => {
+    await signIn(ADMIN_EMAIL);
+    const created = await (await call('/api/admin/productos', { method: 'POST', body: validProduct() })).json();
+    const response = await call(`/api/admin/productos/${created._id}`, {
+      method: 'PATCH',
+      body: { titulo: 'Nuevo nombre', estado_publicacion: 'publicada' },
+    });
+    const updated = await response.json();
+    expect(response.status).toBe(200);
+    expect(updated.titulo).toBe('Nuevo nombre');
+    expect(updated.slug).toBe(created.slug);
+    expect(updated.fecha_publicacion).not.toBeNull();
+  });
+
+  it('borra una prenda sin pedidos y responde 409 si un pedido la referencia', async () => {
+    await signIn(ADMIN_EMAIL);
+    const created = await (await call('/api/admin/productos', { method: 'POST', body: validProduct() })).json();
+    expect((await call(`/api/admin/productos/${created._id}`, { method: 'DELETE' })).status).toBe(204);
+    const ordered = db.orders[0].items[0].product_id;
+    expect((await call(`/api/admin/productos/${ordered}`, { method: 'DELETE' })).status).toBe(409);
+  });
+});
+
+describe('POST /api/admin/productos/imagenes (mock, TRD v1.4 4.7)', () => {
+  it('devuelve el public_id de la foto subida', async () => {
+    await signIn(CURATOR_EMAIL);
+    const response = await call('/api/admin/productos/imagenes', { method: 'POST', body: imageForm('image/webp') });
+    expect(response.status).toBe(201);
+    expect((await response.json()).public_id).toMatch(/^products\//);
+  });
+
+  it('rechaza tipos no admitidos (415) y archivos sobre el tope (413)', async () => {
+    await signIn(ADMIN_EMAIL);
+    expect((await call('/api/admin/productos/imagenes', { method: 'POST', body: imageForm('image/gif') })).status).toBe(415);
+    const tooBig = imageForm('image/png', env.uploadMaxMb * 1024 * 1024 + 1);
+    expect((await call('/api/admin/productos/imagenes', { method: 'POST', body: tooBig })).status).toBe(413);
+  });
+});
+
+describe('taxonomías (mock, TRD §4)', () => {
+  it('crea una colección con su portada y el slug de su nombre, y lo conserva al renombrarla', async () => {
+    await signIn(ADMIN_EMAIL);
+    const body = { nombre: 'Gorras 90s', estilo_id: db.styles[0]._id, portada: 'products/gorras' };
+    const created = await (await call('/api/admin/colecciones', { method: 'POST', body })).json();
+    expect(created.slug).toBe('gorras-90s');
+    expect(created.portada).toBe('products/gorras');
+    const renamed = await (await call(`/api/admin/colecciones/${created._id}`, { method: 'PATCH', body: { nombre: 'Gorras' } })).json();
+    expect(renamed.slug).toBe('gorras-90s');
+  });
+
+  it('responde 409 al borrar un estilo, colección o tipo con prendas', async () => {
+    await signIn(ADMIN_EMAIL);
+    const { estilo_id, coleccion_id, tipo_id } = db.products[0];
+    expect((await call(`/api/admin/estilos/${estilo_id}`, { method: 'DELETE' })).status).toBe(409);
+    expect((await call(`/api/admin/colecciones/${coleccion_id}`, { method: 'DELETE' })).status).toBe(409);
+    expect((await call(`/api/admin/tipos/${tipo_id}`, { method: 'DELETE' })).status).toBe(409);
+  });
+
+  it('borra un tipo sin prendas', async () => {
+    await signIn(ADMIN_EMAIL);
+    const created = await (await call('/api/admin/tipos', { method: 'POST', body: { nombre: 'Gorras' } })).json();
+    expect((await call(`/api/admin/tipos/${created._id}`, { method: 'DELETE' })).status).toBe(204);
+    expect(db.types.some((type) => type._id === created._id)).toBe(false);
+  });
+});
+
+describe('predicción de demanda (mock, RF-23)', () => {
+  it('no la entrega al curador', async () => {
+    await signIn(CURATOR_EMAIL);
+    expect((await call('/api/admin/predicciones')).status).toBe(403);
+  });
+
+  it('devuelve rangos por estilo y tipo con su origen y fecha de entrenamiento', async () => {
+    await signIn(ADMIN_EMAIL);
+    const body = await (await call('/api/admin/predicciones')).json();
+    expect(body.origen).toBe('promedio_movil');
+    expect(Date.parse(body.fecha_entrenamiento)).not.toBeNaN();
+    expect(body.predicciones.length).toBeGreaterThan(0);
+    body.predicciones.forEach((row) => {
+      expect(row.minimo).toBeLessThanOrEqual(row.esperado);
+      expect(row.esperado).toBeLessThanOrEqual(row.maximo);
+    });
+  });
+
+  it('acepta un entrenamiento a pedido con 202', async () => {
+    await signIn(ADMIN_EMAIL);
+    expect((await call('/api/admin/predicciones/entrenar', { method: 'POST' })).status).toBe(202);
+  });
+});
