@@ -138,6 +138,7 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Ticket «Resumen del pedido» | CARRITO | 537 × 1051,79 en `x = 832, y = 462,53`, dientes de 46,07 px, `#e4e4e4`, sombra 10/4 con desviación 8 al 25 % |
 | Botón «Confirmar Compra» | CARRITO | 429 × 79,33 en `x = 890, y = 1025,53`, píldora negra, texto Coolvetica 40 |
 | Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 79 px |
+| Desplegable «Colecciones» | Colección Old Money | caja de 223 × 248 en `x = 796, y = 224` con borde 4 sin borde superior; filas de 62 px; texto DM Sans 31; triángulo de 28,6 × 15,8 en `x = 992,2`, `y = 168,3` cerrado y `y = 163` abierto |
 
 En CARRITO, las filas 2 y 3 no repiten las medidas de la fila 1 (la foto de la fila 2 baja 6 px y se corre
 8 px a la derecha, el separador de la fila 3 está 8 px a la derecha). La lista usa las medidas de la fila 1
@@ -157,8 +158,8 @@ Cada pantalla se compara contra su wireframe antes de abrir o actualizar su PR:
 
 1. Las medidas, posiciones, rotaciones y recortes se leen del SVG de la pantalla (copia sin imágenes
    con `scripts/wireframes/strip-svg.py`), no se estiman sobre el PNG.
-2. Captura de página completa con Playwright (navegador Brave en modo headless) en una ventana de 1224 px (1440 px de diseño),
-   con el mock y las fotos de `vintagitozzz/dev`.
+2. Captura de página completa con Playwright (navegador Brave en modo headless) en una ventana de
+   1224 px (1440 px de diseño), con el mock y las fotos de `vintagitozzz/dev`.
 3. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
    posición, tamaño y alineación. Las fotos y los textos de negocio pueden cambiar; la estructura no.
 4. Tabla de medidas en el PR: para cada bloque (barra, menú, banner, títulos, tarjetas, botones,

@@ -1,6 +1,7 @@
-import { useState } from 'react';
-import { Link, useMatch, useNavigate, useSearchParams } from 'react-router';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Link, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
+import { useSite } from '@/context/SiteContext';
 import { useCart } from '@/hooks/useCart';
 
 const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.19 };
@@ -11,7 +12,7 @@ const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.1
 const MENU_ITEMS = {
   home: { position: 'lg:left-[10.17%]' },
   catalog: { position: 'lg:left-[31.06%]', underline: 'lg:after:left-[0.25px] lg:after:top-[44.5px] lg:after:w-[140px]' },
-  collections: { position: 'lg:left-[55.54%]', underline: 'lg:after:-left-[2.27px] lg:after:top-[36.5px] lg:after:w-[186.5px]' },
+  collections: { underline: 'lg:after:-left-[2.27px] lg:after:top-[36.5px] lg:after:w-[186.5px]' },
   contact: { position: 'lg:left-[80.04%]' },
 };
 const itemClass = 'relative font-heading text-xl leading-none whitespace-nowrap lg:text-[36px]';
@@ -64,24 +65,97 @@ function SearchForm() {
   );
 }
 
-/** «Colecciones» lleva a la sección del inicio; dentro de una colección va subrayado con el triángulo cerrado del wireframe. */
+// Wireframe Colección Old Money: caja de 223 × 248 colgada del borde del menú en x = 796, filas de 62 px
+// y la fila bajo el puntero o el foco en negro. El triángulo cerrado baja 5,25 px respecto del abierto.
+const DROPDOWN_CLASS =
+  'absolute top-full left-1/2 z-20 w-[223px] -translate-x-1/2 border-4 border-ink bg-paper lg:top-[71px] lg:-left-[3.77px] lg:translate-x-0 lg:border-t-0';
+const DROPDOWN_LINK_CLASS =
+  'relative -mx-1 flex h-[62px] items-center justify-center font-sans text-[31px] leading-none hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper lg:pl-2';
+
+function useCoverCollections() {
+  const { data } = useSite();
+  if (!data) return [];
+  const styleBySlug = new Map(data.styles.map((style) => [style.slug, style]));
+  return data.site.colecciones_portada.map((card) => styleBySlug.get(card.estilo)).filter(Boolean);
+}
+
+// Cierra el desplegable al tocar o enfocar fuera de él; Escape además devuelve el foco al triángulo.
+function useDismiss(open, close, toggleRef) {
+  const containerRef = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const closeOutside = (event) => {
+      if (!containerRef.current?.contains(event.target)) close();
+    };
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return;
+      close();
+      toggleRef.current?.focus();
+    };
+    document.addEventListener('pointerdown', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    document.addEventListener('keydown', closeOnEscape);
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside);
+      document.removeEventListener('focusin', closeOutside);
+      document.removeEventListener('keydown', closeOnEscape);
+    };
+  }, [open, close, toggleRef]);
+  return containerRef;
+}
+
+/**
+ * «Colecciones» lleva a la sección del inicio. Dentro de una colección va subrayado y su triángulo abre la lista de
+ * «Nuestras Colecciones», como en el wireframe Colección Old Money.
+ */
 function CollectionsItem() {
   const insideCollection = useMatch('/colecciones/:slug') !== null;
+  const collections = useCoverCollections();
+  const { pathname } = useLocation();
+  // Se guarda la ruta en la que se abrió: al cambiar de página el desplegable queda cerrado.
+  const [openedAt, setOpenedAt] = useState(null);
+  const open = insideCollection && openedAt === pathname;
+  const close = useCallback(() => setOpenedAt(null), []);
+  const toggleRef = useRef(null);
+  const itemRef = useDismiss(open, close, toggleRef);
+  const listId = useId();
+
   return (
-    <li>
+    <li
+      ref={itemRef}
+      className="relative flex items-center lg:absolute lg:top-[35px] lg:left-[55.54%] lg:block"
+    >
       <Link
         to="/#colecciones"
         aria-current={insideCollection ? 'page' : undefined}
-        className={menuLinkClass('collections', insideCollection)}
+        className={`${itemClass} ${insideCollection ? `${underlineClass} ${MENU_ITEMS.collections.underline}` : ''} inline-flex min-h-11 items-center lg:block lg:min-h-0`}
       >
         Colecciones
-        {insideCollection && (
-          <Icon
-            name="triangle-down"
-            className="ml-2 h-[15.75px] w-[28.58px] lg:absolute lg:top-[14.25px] lg:left-[192.43px] lg:ml-0"
-          />
-        )}
       </Link>
+      {insideCollection && (
+        <button
+          ref={toggleRef}
+          type="button"
+          aria-label="Ver colecciones"
+          aria-expanded={open}
+          aria-controls={listId}
+          onClick={() => setOpenedAt(open ? null : pathname)}
+          className={`relative flex size-11 items-center justify-center before:absolute before:-inset-x-2 before:-inset-y-[14px] before:content-[''] lg:absolute lg:left-[192.43px] lg:size-auto ${open ? 'lg:top-[10px]' : 'lg:top-[15.25px]'}`}
+        >
+          <Icon name="triangle-down" className={`h-[15.75px] w-[28.58px] ${open ? 'rotate-180' : ''}`} />
+        </button>
+      )}
+      {open && (
+        <ul id={listId} aria-label="Colecciones" className={DROPDOWN_CLASS}>
+          {collections.map((style) => (
+            <li key={style.slug} className="last:-mb-1">
+              <Link to={`/colecciones/${style.slug}`} onClick={close} className={DROPDOWN_LINK_CLASS}>
+                {style.nombre}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </li>
   );
 }

@@ -25,6 +25,7 @@ está escrito aquí.
 | 16 | PRD (carrito) y barra superior pública | El ícono del carrito no muestra el número de prendas | Implementado el 23/11/2026 |
 | 17 | PRD P-01 (portada) y cambio 3 | «Algunos de Nuestros Favoritos» cambia cada 2,5 s con transición de cartas | Implementado el 23/11/2026 |
 | 18 | PRD RNF-03 (adaptación a pantallas) y regla de medidas de `DISENO.md` | Escala 0,85 desde lg | Implementado el 23/11/2026 |
+| 19 | PRD (navegación por estilo) y cambio 7 | Desplegable de «Colecciones» dentro de una colección | Implementado el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -146,7 +147,7 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 |---|---|---|
 | Aviso de cookies | TRD §5 (analítica tras consentimiento) | Sin GA4. Los eventos propios (`POST /api/eventos`) se envían sin cookies ni identificadores del dispositivo, así que no necesitan aviso. |
 | Panel lateral «Filtros» (talla, precio y otros) | PRD RF-05 | Los filtros del wireframe Catálogo: desplegable «Categorías» (tipo de prenda) y chips de colección. |
-| Página índice `/colecciones` | Navegación por estilo (PRD) | El enlace «Colecciones» del menú lleva a «Nuestras Colecciones» de la portada; cada colección conserva su página. |
+| Página índice `/colecciones` | Navegación por estilo (PRD) | El enlace «Colecciones» del menú lleva a «Nuestras Colecciones» de la portada; cada colección conserva su página y, dentro de ella, el triángulo abre el desplegable del cambio 19. |
 | `/dev/ui-kit` | Herramienta interna | Se borra. |
 | Menú desplegable móvil del sitio y del panel | RNF-03 | Los mismos elementos del wireframe se reacomodan en el ancho del celular, sin piezas nuevas. |
 | Avisos flotantes (toasts) | Sin requisito | La confirmación es la que dibuja el wireframe (por ejemplo «Ventana guardar» en Mi página o la prenda que aparece en el carrito). |
@@ -317,6 +318,30 @@ demasiado zoom; tiene que verse un poco más alejada.
 - `100dvh` se achica junto con la página, así que el alto de la ventana se toma de
   `--viewport-height` (`100dvh` dividido por la escala). Ningún componente usa `dvh` ni `vh` directo.
 - La tolerancia de las medidas pasa a ser ±1 px contra el SVG × 0,85 ([`DISENO.md`](DISENO.md)).
+
+## 19. Desplegable de «Colecciones»
+
+**Hoy:** dentro de una colección «Colecciones» va subrayado con un triángulo que no hace nada.
+
+**Pedido del responsable (23/11/2026):** el desplegable se construye tal como lo dibuja el wireframe
+«Colección Old Money».
+
+- El triángulo es un botón («Ver colecciones»): cerrado apunta hacia abajo y abierto, hacia arriba.
+- La caja mide 223 × 248 px, cuelga del borde inferior del menú y tapa ese borde entre sus lados.
+  Cada fila mide 62 px y lleva el nombre en DM Sans de 31 px, centrado.
+- La fila bajo el puntero o con el foco va en negro con letra blanca, como la fila «Vintage» del
+  wireframe.
+- Las colecciones son las de «Nuestras Colecciones» de la portada (`colecciones_portada` visibles, en
+  su orden), así que el desplegable cambia cuando el equipo cambia esa sección.
+- Se cierra al elegir una colección, al tocar o enfocar fuera de él, con Escape (el foco vuelve al
+  triángulo) y al cambiar de página.
+- Fuera de una colección no hay triángulo ni desplegable, como en los wireframes Home, Catálogo y
+  Nosotros.
+
+**Diferencias que quedan con el wireframe:** el wireframe ordena Deportivos, Streetwear, Old Money y
+Vintage, un orden que no coincide con el de los datos; la página sigue el orden de
+`colecciones_portada` para no fijar nombres en el código. El texto «Colecciones» del wireframe se
+corre 4 px a la izquierda al abrirse; acá no se mueve.
 
 ## Fuentes consultadas (22/11/2026)
 

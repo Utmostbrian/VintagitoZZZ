@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { SiteProvider } from '@/context/SiteContext';
+import { db } from '@/mocks/db';
 import { Navbar } from './Navbar';
 
 const renderNavbar = (url) => {
@@ -25,20 +26,79 @@ describe('Navbar', () => {
     expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
   });
 
-  // Cambio 7: el wireframe Colección dibuja el triángulo cerrado y nunca la lista abierta.
-  it.each(['/catalogo', '/colecciones/vintage'])('en %s no hay desplegable de colecciones', async (url) => {
-    renderNavbar(url);
-    const link = within(menu()).getByRole('link', { name: 'Colecciones' });
-    expect(link).toHaveAttribute('href', '/#colecciones');
+  it('en el catálogo no hay desplegable de colecciones: su wireframe no dibuja el triángulo', () => {
+    renderNavbar('/catalogo');
     expect(within(menu()).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
   });
 
-  it('dentro de una colección «Colecciones» va subrayado con el triángulo del wireframe', () => {
+  it('dentro de una colección «Colecciones» va subrayado con el triángulo cerrado del wireframe', () => {
     renderNavbar('/colecciones/vintage');
     const link = within(menu()).getByRole('link', { name: 'Colecciones' });
     expect(link).toHaveAttribute('aria-current', 'page');
-    expect(link.querySelector('[style*="triangle-down"]')).not.toBeNull();
+    expect(link).toHaveAttribute('href', '/#colecciones');
+    const toggle = within(menu()).getByRole('button', { name: 'Ver colecciones' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle.querySelector('[style*="triangle-down"]')).not.toHaveClass('rotate-180');
+    expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+  });
+
+  describe('desplegable de colecciones (wireframe Colección Old Money)', () => {
+    const coverCollections = () =>
+      db.site.colecciones_portada
+        .filter((card) => card.visible)
+        .sort((a, b) => a.orden - b.orden)
+        .map((card) => db.styles.find((style) => style.slug === card.estilo));
+
+    const openDropdown = async (user) => {
+      await user.click(within(menu()).getByRole('button', { name: 'Ver colecciones' }));
+      return within(menu()).findByRole('list', { name: 'Colecciones' });
+    };
+
+    it('el triángulo abierto apunta hacia arriba y lista las colecciones de «Nuestras Colecciones»', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+
+      const toggle = within(menu()).getByRole('button', { name: 'Ver colecciones' });
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(toggle.querySelector('[style*="triangle-down"]')).toHaveClass('rotate-180');
+      const links = within(list).getAllByRole('link');
+      expect(links.map((link) => link.textContent)).toEqual(coverCollections().map((style) => style.nombre));
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(
+        coverCollections().map((style) => `/colecciones/${style.slug}`),
+      );
+    });
+
+    it('Escape cierra el desplegable y devuelve el foco al triángulo', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      await openDropdown(user);
+
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+      expect(within(menu()).getByRole('button', { name: 'Ver colecciones' })).toHaveFocus();
+    });
+
+    it('elegir una colección la abre y cierra el desplegable', async () => {
+      const user = userEvent.setup();
+      const router = renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+      const [target] = coverCollections();
+
+      await user.click(within(list).getByRole('link', { name: target.nombre }));
+      expect(router.state.location.pathname).toBe(`/colecciones/${target.slug}`);
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    it('se cierra al hacer clic fuera del menú', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      await openDropdown(user);
+
+      await user.click(screen.getByRole('search'));
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
   });
 
   // En Tailwind 4 una clase after: crea el pseudo-elemento aunque no sea la opción activa, y en 360 px
