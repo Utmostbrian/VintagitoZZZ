@@ -25,7 +25,7 @@ está escrito aquí.
 
 - `POST /api/auth/recuperar`, `POST /api/auth/recuperar/verificar`, `POST /api/auth/recuperar/cambiar`
 - `PATCH /api/auth/perfil`
-- `PATCH /api/admin/sitio`
+- `GET /api/admin/sitio` y `PATCH /api/admin/sitio`
 - `POST /api/admin/productos/imagenes`
 
 ## 2. Código de recuperación por correo con Brevo

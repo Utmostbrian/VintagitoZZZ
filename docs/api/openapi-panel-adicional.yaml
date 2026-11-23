@@ -77,6 +77,24 @@ paths:
         '409': { description: El correo ya está en uso }
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/sitio:
+    get:
+      summary: Contenido editable de la portada para «Mi página», incluidas las colecciones ocultas
+      description: Solo admin. A diferencia de GET /api/sitio, devuelve las colecciones de portada con visible false (el wireframe las muestra con «Mostrar») y los límites de destacados y colecciones que valida el PATCH.
+      security: [{ bearer: [] }]
+      responses:
+        '200':
+          description: Contenido de la portada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  bloques: { type: object }
+                  limites_portada: { type: object, properties: { destacados: { type: integer, example: 6 }, colecciones: { type: integer, example: 4 } } }
+                  marcas: { type: array, items: { type: object } }
+                  colecciones_portada: { type: array, items: { type: object } }
+        '401': { description: Sin sesión }
+        '403': { description: Rol sin permiso }
     patch:
       summary: Guarda carrusel de marcas, destacados y colecciones de portada (Mi página)
       description: Solo admin. Reemplaza las listas enviadas; destacados hasta 6 y colecciones de portada hasta 4 (wireframes de Mi página). Las imágenes se suben antes con PUT /api/admin/sitio/imagenes/:bloque o POST /api/admin/productos/imagenes.
@@ -98,7 +116,7 @@ paths:
                 colecciones_portada:
                   type: array
                   maxItems: 4
-                  items: { type: object, required: [estilo, cloudinary_public_id, orden, visible], properties: { estilo: { type: string }, cloudinary_public_id: { type: string }, orden: { type: integer }, visible: { type: boolean } } }
+                  items: { type: object, required: [estilo, cloudinary_public_id, orden, visible], properties: { estilo: { type: string }, cloudinary_public_id: { type: string }, texto_alternativo: { type: string }, orden: { type: integer }, visible: { type: boolean } } }
       responses:
         '200': { description: Contenido guardado; GET /api/sitio ya lo refleja }
         '403': { description: Rol sin permiso }
