@@ -6,13 +6,19 @@
     "node": ">=26"
   },
   "workspaces": [
-    "frontend"
+    "frontend",
+    "database"
   ],
   "scripts": {
     "dev": "npm run dev --workspace frontend",
     "build": "npm run build --workspace frontend",
-    "lint": "npm run lint --workspace frontend",
-    "test": "npm run test --workspace frontend",
-    "media:upload": "scripts/cloudinary/upload-media.sh"
+    "lint": "npm run lint --workspaces",
+    "test": "npm run test --workspaces",
+    "media:upload": "scripts/cloudinary/upload-media.sh",
+    "db:migrate": "npm run migrate --workspace database",
+    "db:migrate:status": "npm run migrate:status --workspace database",
+    "db:seed": "npm run seed --workspace database",
+    "db:admin:create": "npm run admin:create --workspace database",
+    "db:indexes:check": "npm run indexes:check --workspace database"
   }
 }

@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { clearChatHistory } from '@/lib/chatHistory';
 import { setAccessToken } from '@/services/apiClient';
 import * as authService from '@/services/authService';
 
@@ -16,6 +17,7 @@ export function AuthProvider({ children }) {
 
   const applySession = useCallback((session) => {
     setAccessToken(session.access_token);
+    clearChatHistory(session.usuario.id);
     setState({ status: 'authenticated', user: session.usuario });
     return session.usuario;
   }, []);
@@ -32,6 +34,7 @@ export function AuthProvider({ children }) {
   const signOut = useCallback(async () => {
     await authService.logout().catch(() => {});
     setAccessToken(null);
+    clearChatHistory();
     setState({ status: 'anonymous', user: null });
   }, []);
 

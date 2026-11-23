@@ -2,12 +2,13 @@ import catalogSeed from '@seed/catalog.json';
 import siteSeed from '@seed/site.json';
 import ordersSeed from '@seed/orders.dev.json';
 import usersSeed from '@seed/users.dev.json';
+import documentsSeed from '@seed/documents.dev.json';
 
 /**
  * Base de datos en memoria del mock. Reproduce las colecciones del TRD §3 a partir de los
  * seeds versionados para que el frontend funcione sin el Core API. Se reinicia al recargar.
  */
-const SOLD_STATES = new Set(['pagado', 'entregado']);
+export const SOLD_STATES = new Set(['pagado', 'entregado']);
 const RESERVED_STATES = new Set(['pendiente', 'confirmado']);
 
 const toId = (prefix, value) => `${prefix}-${value}`;
@@ -78,6 +79,7 @@ export function createDatabase() {
     orders,
     customers: ordersSeed.clientes.map((customer) => ({ _id: customer.id, segmento: 'nuevo', ...customer })),
     users: structuredClone(usersSeed.usuarios),
+    documents: structuredClone(documentsSeed.documentos),
     site: structuredClone(siteSeed),
     events: [],
     idempotency: new Map(),

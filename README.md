@@ -33,8 +33,8 @@ con los datos semilla, los scripts de medios y el contrato de los endpoints que 
 | Ruta | Pantalla |
 |---|---|
 | `/` | Portada: foto principal, franja de marcas, categorías, colecciones, destacados y redes |
-| `/catalogo` | Catálogo con categorías y estilos; ficha de la prenda en ventana emergente (`?prenda=<slug>`) |
-| `/colecciones/:slug` | Colección de un estilo; se abre desde «Nuestras Colecciones» de la portada (deportivos, old money, streetwear, vintage) |
+| `/catalogo` | Catálogo con filtros por estilo, tipo y precio; ficha de la prenda en modal (`?prenda=<slug>`) |
+| `/colecciones`, `/colecciones/:slug` | Colecciones por estilo (streetwear, deportivos, vintage, old money, y2k) |
 | `/carrito` | Carrito, datos de contacto y confirmación del pedido por WhatsApp |
 | `/nosotros` | ¿Quiénes Somos? |
 
@@ -58,7 +58,8 @@ Reglas de negocio que el frontend respeta y el mock reproduce:
 - El enlace `wa.me` no lleva datos personales del cliente.
 - El acceso al panel se bloquea 15 minutos tras 5 intentos fallidos.
 - El carrito guarda solo IDs y fechas en `localStorage`; el token de acceso vive en memoria.
-- La analítica es solo `POST /api/eventos`, sin cookies ni identificadores, así que no hay aviso de cookies.
+- Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
+  visitante, así que no hay aviso de cookies ni GA4 (`docs/CAMBIOS_PRD_TRD.md`, cambio 7).
 
 ## Stack
 
@@ -210,6 +211,7 @@ Ramas `feat/<modulo>` desde `dev`, pull request hacia `dev` y commits en españo
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Ramas, commits y revisión |
 | [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml) | Endpoints del panel que no están en el TRD v1.4 |
 | [`docs/CAMBIOS_PRD_TRD.md`](docs/CAMBIOS_PRD_TRD.md) | Cambios propuestos a la próxima versión del PRD y el TRD |
+| [`docs/BITACORA.md`](docs/BITACORA.md) | Estado de cada unidad, fusiones en `dev`, conflictos resueltos y pendientes |
 
 ## Créditos y licencias
 

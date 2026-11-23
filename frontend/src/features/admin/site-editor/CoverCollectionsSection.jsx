@@ -1,0 +1,50 @@
+import { useState } from 'react';
+import { CollectionCardModal } from './CollectionCardModal';
+import { EditorSection, TextAction } from './EditorSection';
+import { updateByKey } from './editorState';
+import { PresentationCard } from './PresentationCard';
+
+/** Colecciones de la portada (RF-26): «Quitar» oculta la tarjeta sin borrar su imagen y «Mostrar» la vuelve a publicar. */
+export function CoverCollectionsSection({ covers, styles, limit, onChange }) {
+  const [editing, setEditing] = useState(null);
+  const styleNames = new Map(styles.map((style) => [style.slug, style.nombre]));
+
+  const update = (key, changes) => onChange(updateByKey(covers, key, changes));
+
+  const apply = (card) => {
+    update(card.key, card);
+    setEditing(null);
+  };
+
+  return (
+    <EditorSection title="Colecciones" description={`Edita hasta ${limit} colecciones para la portada.`}>
+      <ul aria-label="Colecciones de portada" className="mb-6 grid grid-cols-2 gap-4 lg:flex lg:gap-6.5">
+        {covers.map((card) => {
+          const title = styleNames.get(card.estilo) ?? card.estilo;
+          return (
+            <PresentationCard
+              key={card.key}
+              title={title}
+              source={card.cloudinary_public_id}
+              file={card.upload}
+              alt={card.texto_alternativo ?? title}
+            >
+              <TextAction onClick={() => setEditing(card)}>Editar</TextAction>
+              <span aria-hidden="true">·</span>
+              <TextAction onClick={() => update(card.key, { visible: !card.visible })}>{card.visible ? 'Quitar' : 'Mostrar'}</TextAction>
+            </PresentationCard>
+          );
+        })}
+      </ul>
+      {editing && (
+        <CollectionCardModal
+          card={editing}
+          styles={styles}
+          usedSlugs={covers.filter((card) => card.key !== editing.key).map((card) => card.estilo)}
+          onApply={apply}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </EditorSection>
+  );
+}

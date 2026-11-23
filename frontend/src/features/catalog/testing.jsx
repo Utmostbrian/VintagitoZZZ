@@ -46,7 +46,8 @@ export function renderCatalogRoute({ path, element, url }) {
             <ProductModal />
           </SiteProvider>
         ),
-        children: [{ index: true, element: <h1>Inicio</h1> }, { path, element }],
+        // La portada se monta como índice; las demás pantallas dejan «Inicio» como destino de las redirecciones.
+        children: path === '/' ? [{ index: true, element }] : [{ index: true, element: <h1>Inicio</h1> }, { path, element }],
       },
     ],
     { initialEntries: [url] },

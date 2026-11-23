@@ -6,10 +6,8 @@
 - Complementos de [Lucide](https://lucide.dev) (licencia ISC), mismo trazo de 2 px y caja
   de 24 px que el set del equipo, para los íconos que aparecen en los wireframes y no
   vienen en la carpeta: search, shopping-cart, x, send, chevron-down, chevron-left,
-  chevron-right, arrow-left, arrow-up-right, heart, message-circle, play, pencil,
-  check.
+  chevron-right, arrow-left, arrow-up-right, heart, message-circle, play, pause, pencil,
+  log-out, upload, check.
 - Copiados como trazo del wireframe que los dibuja: arrow-back («Seguir comprando» del
   wireframe CARRITO).
 - Marcas de redes de [Simple Icons](https://simpleicons.org) (CC0): instagram, tiktok.
-- Trazados copiados de los wireframes de alta fidelidad del equipo UI (CATÁLOGO y Colección),
-  con su caja original: cart-header, cart-card, search-header, triangle-down.

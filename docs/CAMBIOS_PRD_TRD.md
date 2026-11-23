@@ -1,6 +1,6 @@
 # Cambios propuestos al PRD y al TRD (sobre la v1.4)
 
-Este documento junta los cambios que salieron durante la construcción del frontend y que deben
+Este documento junta los cambios que salieron durante la construcción del frontend y de la base de datos, y que deben
 pasar a la próxima versión del PRD y del TRD. Cada cambio indica la sección afectada, qué dice hoy
 el documento, qué se propone y por qué. Hasta que el equipo los apruebe, el código sigue lo que
 está escrito aquí.
@@ -14,6 +14,13 @@ está escrito aquí.
 | 5 | PRD (inventario) y TRD (modelo `products`) | Datos que no venían en el inventario del cliente | Pendiente del cliente |
 | 6 | PRD (pendiente «Nombres de estilos, colecciones y tipos de prenda») y TRD §3 (`estilos`) | Las colecciones son las de los wireframes | Decidido el 23/11/2026 |
 | 7 | PRD y TRD en lo que los wireframes no dibujan | Solo existe la interfaz de los wireframes | Decidido el 23/11/2026 |
+| 8 | TRD §3 (modelo de datos) | Colecciones `password_resets` y `refresh_tokens` | Implementado en `database/` |
+| 9 | TRD §3 (`products`) | Campo `slug` único en la prenda | Implementado en `database/` |
+| 10 | TRD §3 (índices de `orders`) | Índice único de `idempotency_key` parcial | Implementado en `database/` |
+| 11 | TRD §3 (`site_content`, `social_links`, `social_posts`) | Campos que trae `seed/site.json` y el TRD no lista | Implementado en `database/` |
+| 12 | TRD §3 (índices de `products`) | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado en `database/` |
+| 13 | TRD §8 (entornos) y PRD §6 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
+| 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 Reporte implementado en el mock; `monto`, `categoria` e índice de gastos en `database/` |
 
 ## 1. Endpoints adicionales del panel
 
@@ -25,7 +32,7 @@ está escrito aquí.
 
 - `POST /api/auth/recuperar`, `POST /api/auth/recuperar/verificar`, `POST /api/auth/recuperar/cambiar`
 - `PATCH /api/auth/perfil`
-- `PATCH /api/admin/sitio`
+- `GET /api/admin/sitio` y `PATCH /api/admin/sitio`
 - `POST /api/admin/productos/imagenes`
 
 ## 2. Código de recuperación por correo con Brevo
@@ -119,6 +126,9 @@ ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el
 - **TRD §3:** los datos iniciales de `estilos` son estos cinco; `seed/catalog.json` ya los trae y
   `colecciones_portada` de `seed/site.json` lista las cuatro de la portada en el orden del wireframe
   (Streetwear, Deportivos, Vintage, Old Money).
+- **Panel (wireframe «Añadir colección»):** el diálogo solo pide imagen y nombre. Como cada
+  colección es su estilo, el `estilo_id` que exige el TRD §3 se toma del estilo con el mismo nombre
+  (sin distinguir mayúsculas ni tildes) o se crea uno con ese nombre.
 
 ## 7. Solo existe la interfaz de los wireframes
 
@@ -137,6 +147,10 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 | Avisos flotantes (toasts) | Sin requisito | La confirmación es la que dibuja el wireframe (por ejemplo «Ventana guardar» en Mi página o el contador del carrito). |
 | Esqueletos de carga y bloques de error con ilustración | TRD §7 (arranque en frío) | Una línea de texto con la tipografía del wireframe mientras carga o si falla. |
 | Aviso visible de prenda que dejó de estar disponible y de prenda agregada desde «Prendas que te pueden interesar» | PRD RF-08 y RF-11 («la pantalla nombra la prenda perdida»), RNF-04 | La prenda sale de la lista y el contador cambia; el texto del aviso se anuncia al lector de pantalla (`role="status"`). |
+| Botón para agregar una red y edición de publicaciones (agregar, ocultar, reordenar y vincular prendas) en Redes sociales | PRD RF-28, TRD `SocialService.vincular` y `/api/admin/social/publicaciones` | Los dos campos del wireframe P-13 con «Editar» y «Quitar», «Guardar cambios» y la «Vista en vivo» con las publicaciones que guarda el job de Instagram. |
+| Periodo, tabla de datos, lista aparte de consultas disponibles y enlace «Ver reporte» bajo la respuesta del Chat IA | PRD RF-24 («periodo y enlace al reporte»), TRD §4.4 | La burbuja «Asistente» lleva solo texto: la cifra va en el texto y las consultas sugeridas, como líneas del mismo texto. La lista de conversaciones nombra la sección del reporte junto a la hora. |
+| Enlace «Ver reportes» en el aviso de asistente no disponible | RNF-09 | Una línea de texto que remite a los reportes; el campo de mensaje sigue activo. |
+| Textos de estado vacío en la columna «Conversaciones» | Sin requisito | La columna queda como en el wireframe: título, buscador y «+ Nueva conversación». |
 
 **Excepción (decisión del responsable, 23/11/2026):** la página 404 se mantiene. Una ruta
 desconocida muestra «Página no encontrada» con la ilustración `mascot/error.webp` y el botón «Volver al
@@ -148,6 +162,101 @@ se construyen tal cual.
 El paso de datos del pedido (nombre, teléfono y aviso de privacidad) y la confirmación con el enlace de
 WhatsApp no están dibujados, pero sin ellos no hay pedido (RF-09). Se conservan dentro de la
 tarjeta «Producto» y del ticket del wireframe CARRITO, con sus medidas, hasta que el equipo UI los dibuje.
+
+## 8. Colecciones de autenticación
+
+**Hoy:** el TRD §3 no tiene dónde guardar el código de recuperación (cambio 2) ni los refresh tokens,
+aunque el §4 pide que `/api/auth/refresh` rote el token y responda `401` si «ya se usó».
+
+**Propuesta:** dos colecciones con índice TTL sobre `expira_en`, que borra solo lo vencido:
+
+| Colección | Campos | Reglas |
+|---|---|---|
+| `password_resets` | `user_id`, `codigo_hash`, `intentos`, `expira_en`, `usado_en` | Código de 6 dígitos con argon2id, nunca en claro. Vence a los 10 minutos y se invalida tras 5 intentos. |
+| `refresh_tokens` | `user_id`, `token_hash`, `expira_en`, `revocado_en`, `reemplazado_por` | SHA-256 del token con índice único. Al rotar, el anterior queda revocado y apunta al nuevo. |
+
+## 9. `slug` de la prenda
+
+**Hoy:** la colección `products` del TRD no tiene `slug`, pero el frontend abre la ficha con
+`?prenda=<slug>` y `seed/catalog.json` ya trae uno por prenda.
+
+**Propuesta:** `products.slug` en minúsculas con índice único (`slug_unique`).
+
+## 10. Idempotency-Key en las ventas importadas
+
+**Hoy:** el TRD define `{ idempotency_key: 1 }` como índice único. Las ventas importadas por CSV
+(RF-22) no tienen clave: con el índice único, la segunda venta importada choca con la primera.
+
+**Propuesta:** índice único **parcial** (`idempotency_key: { $exists: true }`). Los pedidos web llevan
+la clave; en las ventas importadas el campo no existe. Se usa `$exists` y no `$type: 'string'` porque
+el planificador de MongoDB no aplica un filtro `$type` a una búsqueda por igualdad, y la consulta de
+idempotencia terminaba en COLLSCAN. Por la misma razón el índice `paid_at` usa `$exists`.
+
+## 11. Contenido de la landing y redes
+
+**Hoy:** el TRD §3 define `site_content` con `bloque`, `cloudinary_public_id`, `texto_alternativo` y
+`actualizado_por`, y `social_links` con `plataforma`, `url`, `visible` y `orden`.
+
+**Propuesta:** lo que ya usa el frontend en `seed/site.json` y en el contrato de «Mi página»:
+
+| Colección | Campos que se agregan |
+|---|---|
+| `site_content` | `titulo`, `subtitulo`, `texto`, `secciones` y `llamado` (bloque «Nosotros»); `items` para los bloques de lista `marcas`, `categorias_portada` y `colecciones_portada`. `texto_alternativo` sigue siendo obligatorio cuando el bloque tiene imagen (RF-26). |
+| `social_links` | `usuario` y `lema`, que muestra la sección de redes del wireframe |
+| `social_posts` | `titulo` (tarjetas de TikTok) |
+
+## 12. Índices del catálogo
+
+**Hoy:** el TRD §3 tiene índices por estilo, colección y tipo/talla ordenados por `fecha_publicacion`.
+El catálogo sin filtros y el orden por precio (`precio_asc` y `precio_desc` del frontend) no tienen
+índice, y `explain` mostraba SORT en memoria, que el TRD prohíbe.
+
+**Propuesta:**
+
+- Índices nuevos `catalog_newest` `{ estado_publicacion, estado_stock, fecha_publicacion: -1, sku }` y
+  `catalog_price` `{ estado_publicacion, estado_stock, precio, sku }`.
+- El SKU entra como desempate en todos los índices del catálogo, igual que en el mock del frontend.
+  Sin desempate, dos prendas con la misma fecha o el mismo precio pueden repetirse o saltarse entre
+  páginas de la paginación por cursor.
+- `precio_desc` ordena por `{ precio: -1, sku: -1 }` para recorrer el mismo índice al revés. El mock
+  usa `sku: 1` en ese caso; la diferencia solo cambia el orden entre prendas de igual precio.
+
+## 13. Solo dev y staging en Atlas
+
+**Hoy:** el TRD §8 y el PRD §6 listan tres bases: `vintagitozzz_dev`, `vintagitozzz_staging` y
+`vintagitozzz_prod`.
+
+**Decisión del responsable (23/11/2026):** el trabajo en la base se hace solo en dev y staging.
+Producción no se crea y queda prohibida hasta que el responsable lo autorice de forma explícita,
+igual que la rama `main`. Las dos bases viven en el cluster M0 que ya tenía la organización
+(`Project 0`, cluster `vintagitoZZZ`, AWS `sa-east-1`). Cada base tiene su propio usuario con
+`readWrite` únicamente sobre ella. Los scripts de `database/` rechazan cualquier base que no termine
+en `_dev` o `_staging` ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
+
+**Propuesta al TRD §8:** el TRD supone que Atlas y Render comparten región. Render no tiene región en
+Sudamérica, así que con el cluster en São Paulo cada consulta del Core API cruza regiones. Se
+mantiene São Paulo por cercanía con Bolivia y porque el cluster ya existía; si la latencia del
+catálogo supera el p95 de 120 ms (TRD §7), la alternativa es un M0 en `us-east-1` junto a Render.
+
+## 14. Contrato del reporte de Finanzas (P-11, RF-20 y RF-21)
+
+**Hoy:** el TRD no define de dónde salen los gastos ni qué devuelve el reporte que alimenta los
+KPIs, el gráfico, la dona y la tabla de reportes del wireframe SUPER_ADMIN 05.
+
+**Propuesta** (contrato en [`docs/api/openapi-panel-adicional.yaml`](api/openapi-panel-adicional.yaml)):
+
+- `documents` suma `monto` y `categoria`: los gastos del reporte son los documentos con monto.
+- Nuevo reporte `finanzas` con KPIs y su período anterior, serie semanal y gastos por categoría.
+- CSV con BOM UTF-8 y separador «;», que Excel en español abre sin pasos extra.
+
+**Por qué:** sin estos campos el wireframe de Finanzas no se puede llenar con datos del servidor.
+La bandeja de pedidos, la ficha de cliente, la biblioteca de documentos y la importación de ventas
+no están dibujadas en el wireframe, así que el panel no las construye (ver cambio 7).
+
+**En la base de datos:** `BusinessDocument` acepta `monto` (mayor que 0, `null` si el documento no es
+un gasto) y `categoria`, y la migración `20261123190000-indice-gastos-de-documentos` crea el índice
+parcial `expenses_by_date` (`{ fecha_documento: 1 }` con `monto > 0`) para sumar los gastos de un
+período sin recorrer la colección ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
 
 ## Fuentes consultadas (22/11/2026)
 

@@ -2,6 +2,8 @@ import { useEffect, useId, useRef } from 'react';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
+// Cuenta global: con modales anidados el orden de limpieza de React no es fiable para restaurar el scroll.
+let openModalCount = 0;
 
 function PawCloseButton({ onClose, className }) {
   const clipId = useId();
@@ -32,7 +34,7 @@ function PawCloseButton({ onClose, className }) {
  * wireframe la tarjeta queda 3,5 px a la derecha del centro (x = 184 en 1440 px).
  * Las ventanas del panel que no dibujan la huella usan `hideClose` y traen sus medidas en `classNames`:
  * `frame` y `box` reemplazan el ancho y el marco de la tarjeta, `title` muestra el título con su estilo
- * y `backdrop` se suma al fondo.
+ * y `backdrop` se suma al fondo. Un `frame` puede mover la huella con las variables `--paw-top` y `--paw-right`.
  */
 export function Modal({ open, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);
@@ -58,10 +60,12 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
       }
     };
     document.addEventListener('keydown', handleKey);
+    openModalCount += 1;
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = '';
+      openModalCount -= 1;
+      if (!openModalCount) document.body.style.overflow = '';
       opener?.focus?.();
     };
   }, [open, onClose]);
@@ -81,7 +85,7 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
           className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? 'sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)'}`}
         >
           {!hideClose && (
-            <PawCloseButton onClose={onClose} className="sm:absolute sm:-top-[80.05px] sm:-right-[60.22px] sm:m-0 sm:w-[168.14px]" />
+            <PawCloseButton onClose={onClose} className="sm:absolute sm:top-[var(--paw-top,-80.05px)] sm:right-[var(--paw-right,-60.22px)] sm:m-0 sm:w-[168.14px]" />
           )}
           <div className={`min-h-0 flex-1 overflow-y-auto ${className}`}>
             <h2 id={titleId} className={classNames.title ?? 'sr-only'}>

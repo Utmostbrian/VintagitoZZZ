@@ -453,7 +453,6 @@ describe('CartPage (P-04 a P-06)', () => {
 
   it('CP-05: dos toques seguidos crean un solo pedido y un solo begin_checkout', async () => {
     const user = userEvent.setup();
-    localStorage.setItem('vtz-cookies-aceptadas', 'true');
     const [product] = availableProducts();
     const requests = recordOrderRequests();
     renderCart([product._id]);
@@ -471,7 +470,6 @@ describe('CartPage (P-04 a P-06)', () => {
 
   it('CP-05: el reintento manual tras un fallo de red reutiliza la Idempotency-Key y no repite begin_checkout', async () => {
     const user = userEvent.setup();
-    localStorage.setItem('vtz-cookies-aceptadas', 'true');
     const [product] = availableProducts();
     const requests = recordOrderRequests();
     server.use(http.post('*/api/pedidos', () => HttpResponse.error(), { once: true }));

@@ -24,10 +24,6 @@ FONTS_OUT="$PUBLIC_DIR/fonts"
 # Coolvetica y Moon Get: fuentes de display del diseño, uso autorizado solo para este proyecto universitario.
 LICENSED_FONTS_OUT="$PUBLIC_DIR/fonts/licensed"
 
-# Los logos de marca vienen numerados por mesa de trabajo; este es su orden en el archivo .af.
-# Dickies sale del wireframe Home, que usa otra versión que la de Mesa de trabajo13.
-BRAND_SLUGS=(carhartt nike polo-ralph-lauren adidas puma the-north-face zara marlboro tommy-hilfiger columbia nfl starter)
-
 mkdir -p "$ICONS_OUT" "$MASCOT_OUT" "$BRANDS_OUT" "$FONTS_OUT" "$LICENSED_FONTS_OUT"
 
 to_kebab_ascii() {
@@ -71,7 +67,7 @@ import_favicon() {
   rm -f "$square"
 }
 
-# Huellas, gatos, íconos sociales y el logo de Dickies solo vienen incrustados en los SVG de los wireframes.
+# Huellas, gatos e íconos sociales solo vienen incrustados en los SVG de los wireframes.
 import_wireframe_images() {
   local workdir
   workdir="$(mktemp -d)"
@@ -80,19 +76,12 @@ import_wireframe_images() {
   (cd "$workdir" && find assets -name '*.png') | while read -r image; do
     local target="$PUBLIC_DIR/${image%.png}.webp"
     mkdir -p "$(dirname "$target")"
-    if [[ "$image" == assets/brands/* ]]; then
-      magick "$workdir/$image" -trim +repage -resize 400x200 -quality 90 "$target"
-    else
-      magick "$workdir/$image" -resize '800x800>' -quality 90 "$target"
-    fi
+    magick "$workdir/$image" -resize '800x800>' -quality 90 "$target"
   done
 }
 
 import_brands() {
-  for index in "${!BRAND_SLUGS[@]}"; do
-    local source="$ASSETS_DIR/LOGOS MARCAS/Mesa de trabajo$((index + 1)).png"
-    magick "$source" -trim +repage -resize 400x200 -quality 90 "$BRANDS_OUT/${BRAND_SLUGS[$index]}.webp"
-  done
+  python3 "$REPO_ROOT/scripts/assets/brand-logos.py" "$ASSETS_DIR" "$BRANDS_OUT"
 }
 
 to_woff2() {

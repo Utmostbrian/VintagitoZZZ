@@ -40,6 +40,7 @@
       }
     }
   },
+  "limites_portada": { "destacados": 6, "colecciones": 4 },
   "marcas": [
     { "nombre": "Carhartt", "imagen": "/assets/brands/carhartt.webp", "orden": 1 },
     { "nombre": "Starter", "imagen": "/assets/brands/starter.webp", "orden": 2 },

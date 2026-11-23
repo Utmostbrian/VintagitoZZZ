@@ -1,0 +1,559 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
+import { afterEach, describe, expect, it } from 'vitest';
+import { AuthProvider } from '@/context/AuthContext';
+import { env } from '@/lib/env';
+import { MISSING_PHOTO_MESSAGE } from '@/lib/imageUpload';
+import { formatPrice } from '@/lib/money';
+import { db } from '@/mocks/db';
+import { effectiveStock } from '@/mocks/http';
+import { server } from '@/mocks/server';
+import { login, logout } from '@/services/authService';
+import { contrastRatio } from '@/test/contrast';
+import { addPhoto, photo } from '@/test/productPhotos';
+import AdminRoutes from '../AdminRoutes';
+import { RequireRole } from '../shell/RequireRole';
+import Inventory from './Inventory';
+import { PAGE_SIZE } from './useProductPages';
+
+const ADMIN_EMAIL = 'admin@vintagitozzz.test';
+const CURATOR_EMAIL = 'curador@vintagitozzz.test';
+
+/** `insidePanel` monta la pantalla en las rutas reales del panel, con el lienzo de AdminLayout. */
+async function mountInventory({ email = ADMIN_EMAIL, path = '/admin/inventario', insidePanel = false, aside = null } = {}) {
+  await login({ email, password: env.mockAdminPassword });
+  const page = insidePanel ? (
+    <Routes>
+      <Route path="/admin/*" element={<AdminRoutes />} />
+    </Routes>
+  ) : (
+    <RequireRole>
+      <Inventory />
+    </RequireRole>
+  );
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <AuthProvider>
+        {aside}
+        {page}
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
+async function renderInventory(options) {
+  await mountInventory(options);
+  return within(await screen.findByRole('table', { name: 'Productos' }));
+}
+
+/** Los desplegables negros del wireframe: se abren con su botón y se elige una opción. */
+async function pick(user, scope, dropdown, option) {
+  await user.click(scope.getByRole('button', { name: dropdown }));
+  await user.click(scope.getByRole('radio', { name: option }));
+}
+
+const openAddForm = async (user) => {
+  await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+  return within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+};
+
+const productRows = (table) => table.getAllByRole('row').slice(1);
+const unsold = () => db.products.filter((product) => effectiveStock(product) !== 'vendida');
+/** Clases que achican el control desde lg también con puntero táctil (RNF-04: 44 px). */
+const coarsePointerShrinks = (control) => [...control.classList].filter((name) => /^lg:(min-)?h-/.test(name));
+const WCAG_AA_NORMAL = 4.5;
+const WCAG_AA_LARGE = 3;
+
+afterEach(() => logout());
+
+describe('Inventario: resumen (P-10, RF-16)', () => {
+  it('muestra totales, disponibles, agotados y el valor del inventario que entrega el API', async () => {
+    await renderInventory();
+    const summary = within(screen.getByRole('region', { name: 'Resumen del inventario' }));
+    const totals = within(summary.getByLabelText('Totales'));
+    const sold = db.products.length - unsold().length;
+    expect(totals.getByText('Total productos').nextSibling).toHaveTextContent(String(db.products.length));
+    expect(totals.getByText('Agotados').nextSibling).toHaveTextContent(String(sold));
+    // Intl separa símbolo y monto con un espacio duro; Testing Library normaliza el DOM a espacio simple.
+    const value = formatPrice(unsold().reduce((sum, product) => sum + product.precio, 0)).replace(/\s/g, ' ');
+    expect(summary.getByText(value)).toBeInTheDocument();
+  });
+
+  it('los textos grises del resumen y del encabezado cumplen contraste AA sobre el lienzo del panel', async () => {
+    await renderInventory({ insidePanel: true });
+    const summary = within(screen.getByRole('region', { name: 'Resumen del inventario' }));
+    const texts = [
+      screen.getByText(/Gestiona tus productos/),
+      ...summary.getAllByText('Disponibles'),
+      ...summary.getAllByText('Agotados'),
+      summary.getByText('Total productos'),
+    ];
+    texts.forEach((text) => expect(contrastRatio(text)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL));
+  });
+});
+
+describe('Inventario: solo lo que dibuja el wireframe P-10', () => {
+  it('mientras carga muestra una línea de texto, sin bloques grises de carga', async () => {
+    await mountInventory();
+    expect(await screen.findByText('Cargando inventario…')).toHaveAttribute('role', 'status');
+    expect(document.querySelector('.animate-pulse')).toBeNull();
+    await screen.findByRole('region', { name: 'Resumen del inventario' });
+    expect(screen.queryByText('Cargando inventario…')).not.toBeInTheDocument();
+  });
+
+  it('si falla la carga de prendas deja solo el aviso de error, sin la línea de carga', async () => {
+    server.use(
+      http.get('*/api/admin/productos', () =>
+        HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 }),
+      ),
+    );
+    await mountInventory();
+    expect(await screen.findByText(/No se pudo cargar el inventario/)).toBeInTheDocument();
+    expect(screen.queryByText('Cargando inventario…')).not.toBeInTheDocument();
+  });
+
+  it('no muestra predicción de demanda ni el gestor de estilos, colecciones y tipos', async () => {
+    await renderInventory();
+    expect(screen.queryByRole('region', { name: /Predicción/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Estilos, colecciones y tipos' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Inventario: tabla de productos', () => {
+  it('lee ?q= del buscador de la barra superior y busca por SKU', async () => {
+    const target = db.products[4];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    expect(productRows(table)[0]).toHaveTextContent(target.titulo);
+    expect(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' })).toHaveValue(target.sku);
+  });
+
+  it('conserva el foco en el buscador al buscar con Enter', async () => {
+    const user = userEvent.setup();
+    const target = db.products[4];
+    const table = await renderInventory();
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' }), `${target.sku}{Enter}`);
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    expect(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' })).toHaveFocus();
+  });
+
+  it('toma el ?q= nuevo cuando otra parte del panel lo cambia con la tabla abierta', async () => {
+    const user = userEvent.setup();
+    const target = db.products[4];
+    const table = await renderInventory({ aside: <Link to={`/admin/inventario?q=${target.sku}`}>Buscar desde fuera</Link> });
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' }), 'borrador sin enviar');
+    await user.click(screen.getByRole('link', { name: 'Buscar desde fuera' }));
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    expect(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' })).toHaveValue(target.sku);
+  });
+
+  it('el texto de ayuda del buscador cumple contraste AA sobre su fondo', async () => {
+    await renderInventory();
+    const search = screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' });
+    expect(contrastRatio(search, { textPrefix: 'placeholder:text' })).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+  });
+
+  it('filtra por categoría', async () => {
+    const user = userEvent.setup();
+    const table = await renderInventory();
+    const type = db.types.find((item) => item.slug === 'pantalones');
+    await user.click(screen.getByRole('button', { name: /Categoría/ }));
+    await user.click(screen.getByRole('checkbox', { name: type.nombre }));
+    await waitFor(() => productRows(table).forEach((row) => expect(row).toHaveTextContent(type.nombre)));
+  });
+
+  it('pagina por cursor sin repetir prendas', async () => {
+    const user = userEvent.setup();
+    const table = await renderInventory();
+    const firstPage = productRows(table).map((row) => row.textContent);
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+    expect(await screen.findByText(`Mostrando 7–12 de ${db.products.length} productos`)).toBeInTheDocument();
+    await waitFor(() => expect(productRows(table)[0].textContent).not.toBe(firstPage[0]));
+    expect(productRows(table).some((row) => firstPage.includes(row.textContent))).toBe(false);
+    await user.click(screen.getByRole('button', { name: /Anterior/ }));
+    await waitFor(() => expect(productRows(table)[0].textContent).toBe(firstPage[0]));
+  });
+
+  it('al volver a un filtro anterior empieza otra vez en la primera página', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+    expect(await screen.findByText(`Mostrando 7–12 de ${db.products.length} productos`)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Categoría/ }));
+    await user.click(screen.getByRole('checkbox', { name: db.types.find((item) => item.slug === 'pantalones').nombre }));
+    await user.click(screen.getByRole('checkbox', { name: 'Todo' }));
+    expect(await screen.findByText(`Mostrando 1–6 de ${db.products.length} productos`)).toBeInTheDocument();
+  });
+
+  it('las opciones del desplegable solo bajan de 44 px con puntero fino', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: /Categoría/ }));
+    const option = screen.getByRole('checkbox', { name: 'Todo' }).closest('label');
+    expect(option).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-7');
+    expect(option).not.toHaveClass('lg:min-h-7');
+  });
+
+  it('búsqueda, filtro y «+ Añadir producto» solo bajan de 44 px con puntero fino', async () => {
+    await renderInventory();
+    [screen.getByRole('search'), screen.getByRole('button', { name: /Categoría/ }), screen.getByRole('button', { name: '+ Añadir producto' })].forEach(
+      (control) => {
+        expect(control).toHaveClass('min-h-11');
+        expect(coarsePointerShrinks(control)).toEqual([]);
+      },
+    );
+  });
+
+  it('el diálogo de borrado abre con el foco en «Cancelar»: repetir Enter no borra la prenda', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    table.getByRole('button', { name: `Eliminar ${target.titulo}` }).focus();
+    await user.keyboard('{Enter}');
+    const dialog = within(screen.getByRole('dialog', { name: '¿Eliminar producto?' }));
+    expect(dialog.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(db.products).toContain(target);
+  });
+
+  it('tras borrar una prenda el foco pasa al título «Productos» en vez de perderse en la página', async () => {
+    const user = userEvent.setup();
+    const ordered = new Set(db.orders.flatMap((order) => order.items.map((item) => item.product_id)));
+    const target = db.products.find((product) => !ordered.has(product._id));
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Eliminar ${target.titulo}` }));
+    await user.click(within(screen.getByRole('dialog', { name: '¿Eliminar producto?' })).getByRole('button', { name: 'Eliminar' }));
+    expect(await table.findByText('No hay prendas que coincidan con la búsqueda.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Productos' })).toHaveFocus();
+  });
+
+  it('vuelve a la página anterior al borrar la única prenda de la última página', async () => {
+    const user = userEvent.setup();
+    const ordered = new Set(db.orders.flatMap((order) => order.items.map((item) => item.product_id)));
+    const deletable = db.products.filter((product) => !ordered.has(product._id)).slice(0, PAGE_SIZE + 1);
+    db.products.splice(0, db.products.length, ...deletable);
+    const table = await renderInventory();
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Eliminar ${deletable.at(-1).titulo}` }));
+    const dialog = within(screen.getByRole('dialog', { name: '¿Eliminar producto?' }));
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }));
+    expect(await screen.findByText(`Mostrando 1–${PAGE_SIZE} de ${PAGE_SIZE} productos`)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(/eliminada/)).not.toBeInTheDocument();
+    expect(productRows(table)).toHaveLength(PAGE_SIZE);
+    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('los encabezados de la tabla cumplen contraste AA sobre su fondo', async () => {
+    const table = await renderInventory();
+    table.getAllByRole('columnheader').forEach((header) => expect(contrastRatio(header)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL));
+  });
+
+  it('si el API rechaza el borrado, lo dice en una línea dentro del diálogo y lo deja abierto', async () => {
+    const user = userEvent.setup();
+    const ordered = db.products.find((product) => product._id === db.orders[0].items[0].product_id);
+    const table = await renderInventory({ path: `/admin/inventario?q=${ordered.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Eliminar ${ordered.titulo}` }));
+    const dialog = within(screen.getByRole('dialog', { name: '¿Eliminar producto?' }));
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }));
+    expect(await dialog.findByRole('alert')).toHaveTextContent(/está en un pedido/);
+    expect(dialog.getByRole('button', { name: 'Eliminar' })).toBeEnabled();
+  });
+
+  it('el diálogo de borrado lleva solo el título, el aviso y los dos botones del wireframe', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Eliminar ${target.titulo}` }));
+    const dialog = screen.getByRole('dialog', { name: '¿Eliminar producto?' });
+    expect(within(dialog).queryByText(target.sku, { exact: false })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
+  it('crea una prenda publicada sin aviso flotante', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Chompa sintética');
+    await pick(user, form, 'Categoría', db.types[2].nombre);
+    await pick(user, form, 'Colección', db.collections[0].nombre);
+    await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '150');
+    await addPhoto(user, form);
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(db.products.at(-1).titulo).toBe('Chompa sintética'));
+    expect(db.products.at(-1)).toMatchObject({ tipo_id: db.types[2]._id, coleccion_id: db.collections[0]._id, estado_publicacion: 'publicada' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(/guardada/)).not.toBeInTheDocument();
+  });
+
+  it('no envía una prenda nueva sin fotos: pide una foto en una línea y deja el formulario abierto', async () => {
+    let posted = false;
+    server.use(
+      http.post('*/api/admin/productos', () => {
+        posted = true;
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Chompa sin foto');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await form.findByRole('alert')).toHaveTextContent(MISSING_PHOTO_MESSAGE);
+    expect(posted).toBe(false);
+    expect(screen.getByRole('dialog', { name: 'Añadir prenda' })).toBeInTheDocument();
+  });
+
+  it('el formulario trae solo los campos del wireframe: sin costo, publicación ni destacado', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    expect(form.queryByRole('spinbutton', { name: 'Costo' })).not.toBeInTheDocument();
+    expect(form.queryByRole('combobox', { name: 'Publicación' })).not.toBeInTheDocument();
+    expect(form.queryByRole('checkbox', { name: /Destacar/ })).not.toBeInTheDocument();
+  });
+
+  it('elegir una opción del desplegable la marca y cierra la lista', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    const collection = db.collections[1];
+    await pick(user, form, 'Colección', collection.nombre);
+    expect(form.queryByRole('radio', { name: collection.nombre })).not.toBeInTheDocument();
+    await user.click(form.getByRole('button', { name: 'Colección' }));
+    expect(form.getByRole('radio', { name: collection.nombre })).toBeChecked();
+    await user.keyboard('{Escape}');
+    expect(form.queryByRole('radio', { name: collection.nombre })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Añadir prenda' })).toBeInTheDocument();
+  });
+
+  it('muestra el error del API sin cerrar el formulario', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    const form = within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+    await addPhoto(user, form);
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await form.findByRole('alert')).toHaveTextContent('El nombre es obligatorio');
+  });
+
+  it('edita el precio de una prenda existente', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    const price = form.getByRole('spinbutton', { name: 'Precio' });
+    await user.clear(price);
+    await user.type(price, '999');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(db.products[1].precio).toBe(999));
+  });
+
+  it('editar no toca el costo, la publicación ni el destacado que ya tenía la prenda', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    Object.assign(target, { costo: 40, estado_publicacion: 'borrador', destacado: { desde: '2099-01-01T00:00:00.000Z', hasta: '2099-02-01T00:00:00.000Z' } });
+    const before = { costo: target.costo, estado_publicacion: target.estado_publicacion, destacado: target.destacado };
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '1');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(db.products[1]).toMatchObject(before);
+  });
+
+  it('quita la foto principal y elige otra foto como portada', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    target.imagenes = ['products/portada', 'products/segunda', 'products/tercera'];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.click(form.getByRole('button', { name: 'Usar foto 3 como portada' }));
+    await user.click(form.getByRole('button', { name: 'Quitar foto 2' }));
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(db.products[1].imagenes).toEqual(['products/tercera', 'products/segunda']));
+  });
+
+  it('no deja guardar una prenda publicada al quitarle la única foto', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    Object.assign(target, { estado_publicacion: 'publicada', imagenes: ['products/unica'] });
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.click(form.getByRole('button', { name: 'Quitar foto 1' }));
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await form.findByRole('alert')).toHaveTextContent(MISSING_PHOTO_MESSAGE);
+    expect(db.products[1].imagenes).toEqual(['products/unica']);
+  });
+
+  it('una prenda en borrador puede quedarse sin fotos', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    Object.assign(target, { estado_publicacion: 'borrador', imagenes: ['products/unica'] });
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.click(form.getByRole('button', { name: 'Quitar foto 1' }));
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(db.products[1].imagenes).toEqual([]));
+  });
+
+  it('el rótulo «Nombre de la prenda» se lee con contraste de texto grande', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    const name = within(screen.getByRole('dialog', { name: 'Añadir prenda' })).getByRole('textbox', { name: 'Nombre de la prenda' });
+    expect(contrastRatio(name, { textPrefix: 'placeholder:text' })).toBeGreaterThanOrEqual(WCAG_AA_LARGE);
+  });
+
+  it('rechaza en el navegador fotos de otro tipo o sobre el tope', async () => {
+    const user = userEvent.setup({ applyAccept: false });
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    const form = within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+    const big = new File([new Uint8Array(env.uploadMaxMb * 1024 * 1024 + 1)], 'grande.jpg', { type: 'image/jpeg' });
+    await user.upload(form.getByLabelText('Subir imágenes'), big);
+    expect(await form.findByRole('alert')).toHaveTextContent(`${env.uploadMaxMb} MB`);
+    await user.upload(form.getByLabelText('Subir imágenes'), new File(['gif'], 'foto.gif', { type: 'image/gif' }));
+    expect(await form.findByRole('alert')).toHaveTextContent('JPEG, PNG o WebP');
+  });
+
+  it('si una foto falla al subir, conserva las ya subidas y nombra la que falló', async () => {
+    let uploads = 0;
+    server.use(
+      http.post('*/api/admin/productos/imagenes', () => {
+        uploads += 1;
+        if (uploads === 2) return HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 });
+        return HttpResponse.json({ public_id: `products/foto-${uploads}` }, { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.upload(form.getByLabelText('Subir imágenes'), [photo('primera.jpg'), photo('segunda.jpg'), photo('tercera.jpg')]);
+    expect(await form.findByRole('alert')).toHaveTextContent('«segunda.jpg»: Servicio no disponible');
+    expect(form.getByRole('button', { name: 'Quitar foto 1' })).toBeInTheDocument();
+    await user.upload(form.getByLabelText('Subir imágenes'), [photo('segunda.jpg'), photo('tercera.jpg')]);
+    expect(await form.findByRole('button', { name: 'Quitar foto 3' })).toBeInTheDocument();
+    expect(uploads).toBe(4);
+  });
+
+  it('los controles del formulario y de la colección solo bajan de 44 px con puntero fino', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    const formControls = [form.getByRole('button', { name: 'Categoría' }), form.getByRole('button', { name: '+ Añadir colección' })];
+    await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    [...formControls, modal.getByRole('button', { name: 'Guardar' }), modal.getByRole('button', { name: 'Cancelar' })].forEach((control) => {
+      expect(control.className).toMatch(/(^| )min-h-1[12]( |$)/);
+      expect(coarsePointerShrinks(control)).toEqual([]);
+    });
+  });
+
+  it('crea una colección desde «+ Añadir colección» con su estilo homónimo y la deja elegida', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    expect(modal.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(modal.queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+    await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar presentación de la colección' })).not.toBeInTheDocument());
+    const createdStyle = db.styles.find((style) => style.nombre === 'Gorras');
+    expect(db.collections.at(-1)).toMatchObject({ nombre: 'Gorras', estilo_id: createdStyle._id });
+    await user.click(form.getByRole('button', { name: 'Colección' }));
+    expect(await form.findByRole('radio', { name: 'Gorras' })).toBeChecked();
+  });
+
+  it('una colección nueva reutiliza el estilo que ya tiene su nombre', async () => {
+    const user = userEvent.setup();
+    const existingStyle = { _id: 'sty-gorras', nombre: 'Gorras', slug: 'gorras', activo: true };
+    db.styles.push(existingStyle);
+    const styleCount = db.styles.length;
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), existingStyle.nombre.toUpperCase());
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar presentación de la colección' })).not.toBeInTheDocument());
+    expect(db.styles).toHaveLength(styleCount);
+    expect(db.collections.at(-1).estilo_id).toBe(existingStyle._id);
+  });
+
+  it('si falla el alta de la colección, el reintento reutiliza el estilo ya creado', async () => {
+    server.use(
+      http.post('*/api/admin/colecciones', () =>
+        HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 }),
+        { once: true },
+      ),
+    );
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    expect(await modal.findByRole('alert')).toHaveTextContent('Servicio no disponible');
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar presentación de la colección' })).not.toBeInTheDocument());
+    const gorrasStyles = db.styles.filter((style) => style.nombre === 'Gorras');
+    expect(gorrasStyles).toHaveLength(1);
+    expect(db.collections.at(-1)).toMatchObject({ nombre: 'Gorras', estilo_id: gorrasStyles[0]._id });
+  });
+
+  it('conserva el formulario abierto y su borrador si falla la recarga de categorías', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    const draftName = 'Chaqueta en borrador';
+    await user.type(within(screen.getByRole('dialog', { name: 'Añadir prenda' })).getByRole('textbox', { name: 'Nombre de la prenda' }), draftName);
+    await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
+    server.use(
+      http.get('*/api/admin/tipos', () =>
+        HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 }),
+      ),
+    );
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/No se pudieron cargar las categorías/)).toBeInTheDocument();
+    const form = within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+    expect(form.getByRole('textbox', { name: 'Nombre de la prenda' })).toHaveValue(draftName);
+    expect(screen.getByRole('table', { name: 'Productos', hidden: true })).toBeInTheDocument();
+  });
+});
+
+describe('Inventario: curador (TRD §5)', () => {
+  it('el curador da de alta prendas con el mismo formulario, sin costo', async () => {
+    const user = userEvent.setup();
+    await renderInventory({ email: CURATOR_EMAIL });
+    const form = await openAddForm(user);
+    expect(form.getByRole('button', { name: 'Guardar cambios' })).toBeInTheDocument();
+    expect(form.queryByRole('spinbutton', { name: 'Costo' })).not.toBeInTheDocument();
+  });
+});

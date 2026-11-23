@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
-import { db } from '../../db';
+import { db, SOLD_STATES } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { requireRole } from '../auth';
 
@@ -10,7 +10,6 @@ import { requireRole } from '../auth';
  */
 const DAY_MS = 86_400_000;
 const WEEK_MS = 7 * DAY_MS;
-const SOLD_STATES = new Set(['pagado', 'entregado']);
 // Umbral propuesto en el PRD («Antigüedad del inventario»); en el Core API sale de su configuración.
 const AGING_THRESHOLD_DAYS = 60;
 

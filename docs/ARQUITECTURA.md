@@ -6,19 +6,20 @@ los contratos de API viven en el TRD; este documento explica cómo se reflejan e
 ## Estructura (`frontend/src/`)
 
 ```
-components/ui/        Button, Badge, Modal, Icon, ResponsiveImage
+components/ui/        Button, Badge, Modal, Skeleton, Icon, ResponsiveImage
 components/layout/    Navbar, Footer, PublicLayout, NotFound
 features/landing/     LandingPage (Hero, StyleGrid, FeaturedGrid, SocialSection), AboutPage
-features/catalog/     CatalogPage, CollectionPage, PageBanner, Chip, ProductBrowser, ProductGrid,
-                      ProductCard, ProductModal, ConditionMeter
+features/catalog/     CatalogPage, CollectionsPage, CollectionPage, ProductCard, ProductModal,
+                      FilterPanel, ActiveFilterChips, ConditionMeter
 features/checkout/    CartPage (CartSummary, CheckoutForm, WhatsAppOrderButton)
 features/admin/       AdminRoutes, shell/ (AdminLayout, sections, RequireRole, ProfileMenu),
                       auth/, dashboard/, inventory/ (ProductForm, ForecastView),
                       finance/ (OrdersInbox, ReportsView, DocumentsLibrary),
                       assistant/ (AssistantChat), social/ (SocialEditor), site-editor/ (SiteEditor)
+features/dev/         UiKitPage (/dev/ui-kit: estados visuales antes de armar vistas)
 services/             apiClient, productService, orderService, siteService, authService, adminService
-hooks/  context/      useCart, useAsync, useScrollToHash, CartContext, SiteContext, AuthContext
-lib/                  env, money, analytics
+hooks/  context/      useCart, useAsync, CartContext, SiteContext, AuthContext
+lib/                  env, money, analytics, chatHistory
 utils/cloudinary.js   URLs de transformación f_auto,q_auto,w_<ancho> desde el public_id (TRD v1.4 §2)
 mocks/                MSW: db.js sobre seed/, handlers por dominio
 ```
@@ -78,7 +79,9 @@ del proyecto** para cada publicación; ningún cambio llega a `main` sin esa aut
 
 - Access token solo en memoria; refresh en cookie HttpOnly (`credentials: 'include'`).
 - El carrito guarda solo IDs y fechas en `localStorage`.
+- El historial del Chat IA (`lib/chatHistory.js`) trae cifras que solo ve el administrador: se guarda en
+  `localStorage` con una clave por usuario y se borra al cerrar sesión o cuando entra otro usuario.
 - Los permisos por sección (`features/admin/shell/sections.js`) son solo de interfaz; el servidor
   los repite en cada ruta.
-- La analítica es solo `POST /api/eventos`, enviada sin cookies ni token (`anonymous` en `apiRequest`),
-  así que no hay aviso de cookies (cambio 7 de `docs/CAMBIOS_PRD_TRD.md`).
+- Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
+  visitante, así que no hay aviso de cookies ni GA4 (`docs/CAMBIOS_PRD_TRD.md`, cambio 7).
