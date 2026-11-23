@@ -8,6 +8,7 @@ import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { apiPath, errorResponse } from '@/mocks/http';
 import { server } from '@/mocks/server';
+import { addPhoto } from '@/test/productPhotos';
 import { RequireRole } from '../shell/RequireRole';
 import Dashboard from './Dashboard';
 
@@ -111,6 +112,7 @@ describe('Dashboard (P-09, RF-27)', () => {
     await user.click(form.getByRole('button', { name: 'Colección' }));
     await user.click(form.getByRole('radio', { name: db.collections[0].nombre }));
     await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '90');
+    await addPhoto(user, form);
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(db.products.at(-1)).toMatchObject({ titulo: 'Short desde Inicio', estado_publicacion: 'publicada' });
@@ -148,6 +150,7 @@ describe('Dashboard (P-09, RF-27)', () => {
     await user.click(form.getByRole('button', { name: 'Colección' }));
     await user.click(form.getByRole('radio', { name: db.collections[0].nombre }));
     await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '90');
+    await addPhoto(user, form);
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     expect(await screen.findByText(`${db.products.length} productos en total`)).toBeInTheDocument();
   });

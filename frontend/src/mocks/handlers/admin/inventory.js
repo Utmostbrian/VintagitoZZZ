@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/lib/env';
-import { ACCEPTED_IMAGE_TYPES, maxImageBytes } from '@/lib/imageUpload';
+import { ACCEPTED_IMAGE_TYPES, MISSING_PHOTO_MESSAGE, lacksRequiredPhoto, maxImageBytes } from '@/lib/imageUpload';
 import { db } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { currentUser, requireRole } from '../auth';
@@ -50,6 +50,7 @@ function validateProduct(product) {
     return 'El estado va de 1 a 10';
   }
   if (!PUBLICATION_STATES.includes(product.estado_publicacion)) return 'Estado de publicación inválido';
+  if (lacksRequiredPhoto(product)) return MISSING_PHOTO_MESSAGE;
   if (product.estado_publicacion === 'programada' && !(Date.parse(product.publicar_en) > Date.now())) {
     return 'La fecha de publicación debe ser futura';
   }

@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { MISSING_PHOTO_MESSAGE, lacksRequiredPhoto } from '@/lib/imageUpload';
 import { currencySymbol } from '@/lib/money';
 import { adminProducts } from '@/services/adminService';
 import { CollectionModal } from './CollectionModal';
@@ -141,9 +142,13 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
 
   async function handleSubmit(event) {
     event.preventDefault();
+    const payload = payloadFrom(draft, product);
+    if (lacksRequiredPhoto({ ...product, ...payload })) {
+      setStatus({ busy: false, uploading: false, error: MISSING_PHOTO_MESSAGE });
+      return;
+    }
     setStatus({ busy: true, uploading: false, error: null });
     try {
-      const payload = payloadFrom(draft, product);
       const saved = product ? await adminProducts.update(product._id, payload) : await adminProducts.create(payload);
       onSaved(saved);
     } catch (error) {

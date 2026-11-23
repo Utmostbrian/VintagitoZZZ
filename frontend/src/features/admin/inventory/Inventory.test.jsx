@@ -5,12 +5,14 @@ import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AuthProvider } from '@/context/AuthContext';
 import { env } from '@/lib/env';
+import { MISSING_PHOTO_MESSAGE } from '@/lib/imageUpload';
 import { formatPrice } from '@/lib/money';
 import { db } from '@/mocks/db';
 import { effectiveStock } from '@/mocks/http';
 import { server } from '@/mocks/server';
 import { login, logout } from '@/services/authService';
 import { contrastRatio } from '@/test/contrast';
+import { addPhoto, photo } from '@/test/productPhotos';
 import AdminRoutes from '../AdminRoutes';
 import { RequireRole } from '../shell/RequireRole';
 import Inventory from './Inventory';
@@ -286,11 +288,30 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await pick(user, form, 'Categoría', db.types[2].nombre);
     await pick(user, form, 'Colección', db.collections[0].nombre);
     await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '150');
+    await addPhoto(user, form);
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() => expect(db.products.at(-1).titulo).toBe('Chompa sintética'));
     expect(db.products.at(-1)).toMatchObject({ tipo_id: db.types[2]._id, coleccion_id: db.collections[0]._id, estado_publicacion: 'publicada' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(screen.queryByText(/guardada/)).not.toBeInTheDocument();
+  });
+
+  it('no envía una prenda nueva sin fotos: pide una foto en una línea y deja el formulario abierto', async () => {
+    let posted = false;
+    server.use(
+      http.post('*/api/admin/productos', () => {
+        posted = true;
+        return HttpResponse.json({}, { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Chompa sin foto');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await form.findByRole('alert')).toHaveTextContent(MISSING_PHOTO_MESSAGE);
+    expect(posted).toBe(false);
+    expect(screen.getByRole('dialog', { name: 'Añadir prenda' })).toBeInTheDocument();
   });
 
   it('el formulario trae solo los campos del wireframe: sin costo, publicación ni destacado', async () => {
@@ -321,6 +342,7 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await renderInventory();
     await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
     const form = within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+    await addPhoto(user, form);
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     expect(await form.findByRole('alert')).toHaveTextContent('El nombre es obligatorio');
   });
@@ -368,10 +390,24 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await waitFor(() => expect(db.products[1].imagenes).toEqual(['products/tercera', 'products/segunda']));
   });
 
-  it('quita la única foto de la prenda', async () => {
+  it('no deja guardar una prenda publicada al quitarle la única foto', async () => {
     const user = userEvent.setup();
     const target = db.products[1];
-    target.imagenes = ['products/unica'];
+    Object.assign(target, { estado_publicacion: 'publicada', imagenes: ['products/unica'] });
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.click(form.getByRole('button', { name: 'Quitar foto 1' }));
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await form.findByRole('alert')).toHaveTextContent(MISSING_PHOTO_MESSAGE);
+    expect(db.products[1].imagenes).toEqual(['products/unica']);
+  });
+
+  it('una prenda en borrador puede quedarse sin fotos', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    Object.assign(target, { estado_publicacion: 'borrador', imagenes: ['products/unica'] });
     const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
     await waitFor(() => expect(productRows(table)).toHaveLength(1));
     await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
@@ -402,7 +438,6 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
   });
 
   it('si una foto falla al subir, conserva las ya subidas y nombra la que falló', async () => {
-    const photo = (name) => new File([name], name, { type: 'image/jpeg' });
     let uploads = 0;
     server.use(
       http.post('*/api/admin/productos/imagenes', () => {

@@ -2,6 +2,7 @@
 // El mock lee multipart con el FormData de Node: undici rechaza el File de jsdom.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { env } from '@/lib/env';
+import { MISSING_PHOTO_MESSAGE } from '@/lib/imageUpload';
 import { db } from '../../db';
 
 const API = 'http://localhost';
@@ -105,6 +106,25 @@ describe('alta, edición y baja de prendas (mock, RF-16 y RF-17)', () => {
     expect(noPrice.status).toBe(422);
   });
 
+  it('rechaza con 422 publicar o programar una prenda sin fotos y acepta el borrador sin fotos', async () => {
+    await signIn(ADMIN_EMAIL);
+    const tomorrow = new Date(Date.now() + 86_400_000).toISOString();
+    const published = await call('/api/admin/productos', { method: 'POST', body: { ...validProduct(), estado_publicacion: 'publicada' } });
+    expect(published.status).toBe(422);
+    expect((await published.json()).error.mensaje).toBe(MISSING_PHOTO_MESSAGE);
+    const scheduled = { ...validProduct(), estado_publicacion: 'programada', publicar_en: tomorrow, imagenes: [] };
+    expect((await call('/api/admin/productos', { method: 'POST', body: scheduled })).status).toBe(422);
+    expect((await call('/api/admin/productos', { method: 'POST', body: validProduct() })).status).toBe(201);
+  });
+
+  it('rechaza con 422 quitar la última foto de una prenda publicada y la deja como estaba', async () => {
+    await signIn(ADMIN_EMAIL);
+    const { _id: id, imagenes } = db.products.find((product) => product.estado_publicacion === 'publicada');
+    const response = await call(`/api/admin/productos/${id}`, { method: 'PATCH', body: { imagenes: [] } });
+    expect(response.status).toBe(422);
+    expect(db.products.find((product) => product._id === id).imagenes).toEqual(imagenes);
+  });
+
   it('ignora el costo que envía un curador', async () => {
     await signIn(CURATOR_EMAIL);
     await call('/api/admin/productos', { method: 'POST', body: validProduct() });
@@ -116,7 +136,7 @@ describe('alta, edición y baja de prendas (mock, RF-16 y RF-17)', () => {
     const created = await (await call('/api/admin/productos', { method: 'POST', body: validProduct() })).json();
     const response = await call(`/api/admin/productos/${created._id}`, {
       method: 'PATCH',
-      body: { titulo: 'Nuevo nombre', estado_publicacion: 'publicada' },
+      body: { titulo: 'Nuevo nombre', estado_publicacion: 'publicada', imagenes: ['products/sintetica'] },
     });
     const updated = await response.json();
     expect(response.status).toBe(200);
