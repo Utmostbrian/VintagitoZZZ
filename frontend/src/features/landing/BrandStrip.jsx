@@ -14,10 +14,10 @@ function BrandList({ brands, hidden = false }) {
   );
 }
 
-/** Franja inclinada de marcas bajo la portada (wireframe Home); la lista se duplica para que el carrusel no tenga corte. */
+/** Franja inclinada de marcas bajo la portada (wireframe Home); la lista se duplica para que el loop no tenga corte y se detiene bajo el puntero. */
 export function BrandStrip({ brands }) {
   return (
-    <div className="relative z-10 -mx-4 -mt-10 flex -rotate-3 overflow-hidden border-y-4 border-ink bg-paper py-4 md:-mt-16 md:py-5">
+    <div className="relative z-10 -mx-4 -mt-10 flex -rotate-3 overflow-hidden border-y-4 border-ink bg-paper py-4 md:-mt-16 md:py-5 hover:*:[animation-play-state:paused]">
       <BrandList brands={brands} />
       <BrandList brands={brands} hidden />
     </div>

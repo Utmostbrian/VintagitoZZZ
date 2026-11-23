@@ -1,10 +1,11 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { saveAnalyticsConsent } from '@/lib/analytics';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
+import { FEATURED_AUTOPLAY_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
 import { renderPublicPage } from './testUtils';
 
@@ -40,7 +41,7 @@ describe('LandingPage (P-01)', () => {
     expect(names).toEqual(db.site.marcas.map((brand) => brand.nombre));
   });
 
-  it('abre cualquier prenda destacada en un toque y rota el carrusel con los botones (RF-06, RF-12)', async () => {
+  it('abre la prenda central en un toque y trae al centro la que se toca a un lado (RF-06, RF-12)', async () => {
     const user = userEvent.setup();
     const featured = featuredProducts();
     renderPublicPage(<LandingPage />);
@@ -49,8 +50,44 @@ describe('LandingPage (P-01)', () => {
     expect(firstLink).toHaveAttribute('href', `/?prenda=${featured[0]._id}`);
     expect(firstLink).toHaveAttribute('aria-current', 'true');
 
-    await user.click(within(carousel).getByRole('button', { name: 'Ver favorito siguiente' }));
+    await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
     expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
+  });
+
+  describe('carrusel de favoritos en loop', () => {
+    beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+    afterEach(() => vi.useRealTimers());
+
+    it('avanza solo y vuelve a la primera prenda después de la última', async () => {
+      const featured = featuredProducts();
+      renderPublicPage(<LandingPage />);
+      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+      await within(carousel).findByRole('link', { name: featured[0].titulo });
+
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
+
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * (featured.length - 1)));
+      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
+    });
+
+    it('se detiene con el botón de pausa y sigue al reanudar (WCAG 2.2.2)', async () => {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const featured = featuredProducts();
+      renderPublicPage(<LandingPage />);
+      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+      await within(carousel).findByRole('link', { name: featured[0].titulo });
+
+      await user.click(within(carousel).getByRole('button', { name: 'Pausar carrusel' }));
+      await user.unhover(carousel);
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
+
+      await user.click(within(carousel).getByRole('button', { name: 'Reanudar carrusel' }));
+      await user.unhover(carousel);
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
+    });
   });
 
   it('registra view_item_list de destacados cuando la analítica está aceptada (RF-25)', async () => {
