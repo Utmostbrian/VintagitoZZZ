@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+/*
+ * Tokens de diseño de VintagitoZZZ (TRD §2, PRD «Brief de producto y marca»).
+ * Valores medidos en los wireframes de alta fidelidad del equipo UI/UX (lienzo de 1440 px).
+ * Un cambio de paleta o tipografía se hace solo en este archivo.
+ */
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans-variable.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans-variable-italic.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Sin licencia de webfont todavía: si el archivo no está, cae a la fuente de respaldo. */
+@font-face {
+  font-family: 'Coolvetica';
+  src: url('/fonts/licensed/coolvetica-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Moon Get';
+  src: url('/fonts/licensed/moon-get-heavy.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+@theme {
+  /* Tipografía: display para títulos grandes y logotipo, heading para navegación, botones y títulos, sans para texto. */
+  --font-display: 'Moon Get', 'Arial Rounded MT Bold', 'Helvetica Neue', sans-serif;
+  --font-heading: 'Coolvetica', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+
+  /* Color: blanco y negro con grises; la foto de la prenda es el único color de la página. */
+  --color-ink: #000000;
+  --color-paper: #ffffff;
+  --color-canvas: #f7f7fa;
+  --color-receipt: #e4e4e4;
+  --color-field: #e5e3eb;
+  --color-line: #737373;
+  --color-muted: #777482;
+  --color-subtle: #aaa4b6;
+  --color-strong: #292735;
+  --color-chart-secondary: #7d7d7d;
+  --color-chart-tertiary: #d9d9d9;
+  --color-overlay: rgb(0 0 0 / 0.25);
+
+  /* Radios: tarjetas de producto rectas; paneles y modales muy redondeados; botones en píldora. */
+  --radius-badge: 4px;
+  --radius-panel: 8px;
+  --radius-card: 16px;
+  --radius-cart: 32px;
+  --radius-modal: 48px;
+
+  --shadow-float: 0 12px 24px rgb(0 0 0 / 0.18);
+  --shadow-receipt: 8px 10px 16px rgb(0 0 0 / 0.18);
+
+  /* Ancho útil del contenido público: 87 px a 1363 px en el lienzo de 1440 px. */
+  --container-page: 1276px;
+  --container-admin: 880px;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  .bg-ink :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: var(--color-paper);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-(--container-page) px-4 sm:px-6 lg:px-0;
+  }
+}
