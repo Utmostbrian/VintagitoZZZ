@@ -16,13 +16,13 @@ const FEATURED_LIST = 'destacados';
 export const FEATURED_AUTOPLAY_MS = 4000;
 
 // Medidas del wireframe Home: tarjeta de 265 px, vecinas a 312 px del centro y extremas a 600 px, giradas.
-// Bajo md las extremas caen fuera de la pantalla, así que se ocultan para que el teclado no las alcance (WCAG 2.4.11).
+// Las extremas recién asoman desde 897 px de ancho; se ocultan bajo lg para que el teclado no enfoque nada fuera de la pantalla (WCAG 2.4.11).
 const SLOT_CLASSES = {
-  [-2]: 'z-8 -translate-x-[226%] rotate-y-35 blur-[2px] max-md:hidden',
+  [-2]: 'z-8 -translate-x-[226%] rotate-y-35 blur-[2px] max-lg:hidden',
   [-1]: 'z-9 -translate-x-[118%]',
   0: 'z-10 shadow-float',
   1: 'z-9 translate-x-[118%]',
-  2: 'z-8 translate-x-[226%] -rotate-y-35 blur-[2px] max-md:hidden',
+  2: 'z-8 translate-x-[226%] -rotate-y-35 blur-[2px] max-lg:hidden',
 };
 
 const SLOT_BASE_CLASS =

@@ -79,18 +79,18 @@ describe('LandingPage (P-01)', () => {
     expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveFocus();
   });
 
-  it('saca del recorrido de teclado en móvil las tarjetas extremas que quedan fuera de la pantalla (WCAG 2.4.11)', async () => {
+  it('saca del recorrido de teclado bajo lg las tarjetas extremas que quedan fuera de la pantalla (WCAG 2.4.11)', async () => {
     const featured = featuredProducts();
     renderPublicPage(<LandingPage />);
     const carousel = await screen.findByRole('region', { name: /Favoritos/ });
     await within(carousel).findByRole('link', { name: featured[0].titulo });
 
-    // jsdom no evalúa Tailwind: la evidencia a 375 px es la captura de Playwright del PR.
+    // jsdom no evalúa Tailwind: la medición en navegador de 768 a 1024 px es la evidencia de Playwright del PR.
     const outerCards = [featured[2], featured.at(-2)].map((product) =>
       within(carousel).getByRole('button', { name: `Ver ${product.titulo}` }),
     );
-    for (const card of outerCards) expect(card).toHaveClass('max-md:hidden');
-    expect(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` })).not.toHaveClass('max-md:hidden');
+    for (const card of outerCards) expect(card).toHaveClass('max-lg:hidden');
+    expect(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` })).not.toHaveClass('max-lg:hidden');
   });
 
   describe('carrusel de favoritos en loop', () => {
