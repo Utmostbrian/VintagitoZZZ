@@ -62,7 +62,7 @@
   --radius-panel: 8px;
   --radius-card: 16px;
   --radius-cart: 32px;
-  --radius-modal: 48px;
+  --radius-modal: 54px;
 
   --shadow-float: 0 12px 24px rgb(0 0 0 / 0.18);
   --shadow-receipt: 8px 10px 16px rgb(0 0 0 / 0.18);
@@ -79,6 +79,21 @@
 
   body {
     @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  [role='switch'] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
   }
 
   :focus-visible {
