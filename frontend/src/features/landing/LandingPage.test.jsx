@@ -6,7 +6,7 @@ import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { imageUrl } from '@/utils/cloudinary';
 import { BrandStrip } from './BrandStrip';
-import { FEATURED_AUTOPLAY_MS } from './FeaturedGrid';
+import { FEATURED_AUTOPLAY_MS, FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
 import { renderCatalogRoute } from '@/features/catalog/testing';
 
@@ -145,6 +145,51 @@ describe('LandingPage (P-01)', () => {
       act(() => centerLink.blur());
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
       expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
+    });
+  });
+
+  describe('transición de cartas del carrusel', () => {
+    afterEach(() => {
+      delete Element.prototype.animate;
+      delete window.matchMedia;
+    });
+
+    const renderCarousel = async () => {
+      const featured = featuredProducts();
+      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+      await within(carousel).findByRole('link', { name: featured[0].titulo });
+      return { carousel, featured };
+    };
+
+    it('anima solo transform u opacity con la curva y la duración de la carta, y en reposo no deja transformación', async () => {
+      const user = userEvent.setup();
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      const { carousel, featured } = await renderCarousel();
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+
+      expect(animate).toHaveBeenCalled();
+      for (const [keyframes, options] of animate.mock.calls) {
+        expect(options).toEqual({ duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING });
+        const animated = new Set(keyframes.flatMap((frame) => Object.keys(frame)).filter((key) => key !== 'offset'));
+        expect([...animated].every((key) => key === 'transform' || key === 'opacity')).toBe(true);
+        expect(keyframes.at(-1)).toEqual(animated.has('transform') ? { transform: 'none' } : { opacity: 1 });
+      }
+    });
+
+    it('con movimiento reducido no rota sola ni anima el cambio de carta', async () => {
+      const user = userEvent.setup();
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      window.matchMedia = (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' });
+      const { carousel, featured } = await renderCarousel();
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+
+      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
+      expect(animate).not.toHaveBeenCalled();
     });
   });
 

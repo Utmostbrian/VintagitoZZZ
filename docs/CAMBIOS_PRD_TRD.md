@@ -21,6 +21,9 @@ está escrito aquí.
 | 12 | TRD §3 (índices de `products`) | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado en `database/` |
 | 13 | TRD §8 (entornos) y PRD §6 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
 | 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 Reporte implementado en el mock; `monto`, `categoria` e índice de gastos en `database/` |
+| 15 | PRD P-01 (portada) y cambio 3 | Los carruseles no llevan botón de pausa ni de reproducir | Implementado el 23/11/2026 |
+| 16 | PRD (carrito) y barra superior pública | El ícono del carrito no muestra el número de prendas | Implementado el 23/11/2026 |
+| 17 | PRD P-01 (portada) y cambio 3 | «Algunos de Nuestros Favoritos» cambia cada 2,5 s con transición de cartas | Implementado el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -77,8 +80,9 @@ de marcas como un listado, sin movimiento.
 
 - **Favoritos:** carrusel en abanico como en el wireframe Home, que avanza solo y vuelve a la
   primera prenda después de la última. Tocar una tarjeta lateral la trae al centro; la central abre
-  la ficha. Se detiene con el puntero o el foco dentro; no lleva botón de pausa porque el wireframe
-  no lo dibuja (23/11/2026). Con «reducir movimiento» no avanza solo.
+  la ficha. Cambia cada 2,5 s con una transición de cartas (cambio 17). Se detiene con el puntero o
+  el foco dentro; no lleva botón de pausa porque el wireframe no lo dibuja (cambio 15). Con «reducir
+  movimiento» no avanza solo ni anima el cambio.
 - **Marcas:** franja inclinada que se desplaza en loop continuo, se detiene bajo el puntero y
   queda quieta con «reducir movimiento».
 
@@ -257,6 +261,47 @@ no están dibujadas en el wireframe, así que el panel no las construye (ver cam
 un gasto) y `categoria`, y la migración `20261123190000-indice-gastos-de-documentos` crea el índice
 parcial `expenses_by_date` (`{ fecha_documento: 1 }` con `monto > 0`) para sumar los gastos de un
 período sin recorrer la colección ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
+
+## 15. Carruseles sin botón de pausa
+
+**Hoy:** el cambio 3 agregó un botón «Pausar»/«Reanudar» en los dos carruseles de la portada para cumplir
+WCAG 2.2.2.
+
+**Decisión del responsable (23/11/2026):** el wireframe Home no dibuja ese botón, así que se quita
+(cambio 7). Los carruseles se detienen solos:
+
+- **Favoritos:** con el puntero o el foco dentro; sigue al salir.
+- **Marcas:** con el puntero encima. No se detiene con el teclado porque no tiene nada enfocable y
+  agregarle un punto de tabulación sería otra pieza que el wireframe no dibuja.
+- Con «reducir movimiento» del sistema ninguno de los dos se mueve.
+
+Se borran `PlaybackToggle.jsx` y `/assets/icons/pause.svg`. Un test falla si vuelve a aparecer en la
+portada un botón con nombre «Pausar» o «Reanudar».
+
+## 16. Ícono del carrito sin número
+
+**Hoy:** la barra superior mostraba sobre el ícono del carrito un círculo con la cantidad de prendas.
+
+**Decisión del responsable (23/11/2026):** el wireframe solo dibuja el ícono, así que el número se
+quita. La cantidad sigue en el nombre accesible del enlace («Carrito, 2 prendas») para el lector de
+pantalla.
+
+## 17. Favoritos cada 2,5 s con transición de cartas
+
+**Hoy:** «Algunos de Nuestros Favoritos» avanzaba cada 4 s y las tarjetas se movían animando su
+posición y su tamaño.
+
+**Pedido del responsable (23/11/2026):** más rápido y con una transición más suave, como cartas.
+
+- Avanza cada 2,5 s (`FEATURED_AUTOPLAY_MS`).
+- La prenda que sale se desliza y pasa detrás con un giro de 5° y escala 0,96; la que entra sube
+  desde atrás a su lugar. Dura 600 ms (`FEATURED_TRANSITION_MS`) con la curva
+  `cubic-bezier(0.22, 1, 0.36, 1)` (`FEATURED_EASING`).
+- Solo se animan `transform` y `opacity`, que el navegador resuelve en la GPU.
+- En reposo las cinco cajas, recortes, sombras y desenfoques son los del wireframe Home: el giro y la
+  escala existen solo durante el cambio.
+- Con «reducir movimiento» no avanza solo y el cambio de carta no se anima.
+- No agrega controles visibles.
 
 ## Fuentes consultadas (22/11/2026)
 

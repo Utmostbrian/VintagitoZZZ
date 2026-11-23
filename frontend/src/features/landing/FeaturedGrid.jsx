@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
@@ -11,7 +11,11 @@ import { carouselSlots } from './carouselSlots';
 const FEATURED_LIST = 'destacados';
 
 /** Tiempo que cada favorito queda al centro antes de que el carrusel avance solo. */
-export const FEATURED_AUTOPLAY_MS = 4000;
+export const FEATURED_AUTOPLAY_MS = 2500;
+export const FEATURED_TRANSITION_MS = 600;
+export const FEATURED_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const CARD_TILT_DEG = 5;
+const CARD_DIP_SCALE = 0.96;
 
 // Bajo lg: tarjeta central con una vecina asomando a cada lado. Desde lg: las cinco cajas, recortes, sombras y
 // desenfoques del SVG Home (tarjeta central de 266×342 en x=593); las extremas se ocultan bajo lg para que el
@@ -25,7 +29,7 @@ const SLOT_CLASSES = {
 };
 
 const SLOT_BASE_CLASS =
-  'absolute inset-0 transition-[translate,left,top,width,height,filter] duration-500 motion-reduce:transition-none lg:inset-auto lg:translate-x-0 *:block *:size-full *:overflow-hidden *:rounded-(--radius-card) *:transition-[clip-path] *:duration-500 *:lg:rounded-none';
+  'absolute inset-0 transition-[translate] duration-(--card-ms) ease-(--card-ease) motion-reduce:transition-none lg:inset-auto lg:translate-x-0 *:block *:size-full *:overflow-hidden *:rounded-(--radius-card) *:transition-[clip-path] *:duration-(--card-ms) *:ease-(--card-ease) *:lg:rounded-none';
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -44,8 +48,59 @@ function FeaturedImage({ product }) {
   );
 }
 
-function useAutoplay(count, setActive) {
-  const [reducedMotion] = useState(prefersReducedMotion);
+const layoutBox = (element) => ({
+  x: element.offsetLeft + element.offsetWidth / 2,
+  y: element.offsetTop + element.offsetHeight / 2,
+  width: element.offsetWidth,
+  height: element.offsetHeight,
+});
+
+// FLIP: cada carta arranca dibujada en su caja anterior y vuelve a la del wireframe solo con transform, así el
+// giro y la escala existen durante el cambio y en reposo no queda ninguna transformación.
+function cardKeyframes(before, after, offset) {
+  const wrapsAround = Math.abs(offset - before.offset) > 1;
+  if (wrapsAround || !before.box.width || !after.width) return [{ opacity: 0 }, { opacity: 1 }];
+  const dx = before.box.x - after.x;
+  const dy = before.box.y - after.y;
+  const scaleX = before.box.width / after.width;
+  const scaleY = before.box.height / after.height;
+  const tilt = offset === 0 ? 0 : Math.sign(offset - before.offset) * CARD_TILT_DEG;
+  const dip = (scale) => ((scale + 1) / 2) * CARD_DIP_SCALE;
+  const halfway = `translate(${dx / 2}px, ${dy / 2}px) rotate(${tilt}deg) scale(${dip(scaleX)}, ${dip(scaleY)})`;
+  return [
+    { transform: `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})` },
+    { transform: halfway, offset: 0.5 },
+    { transform: 'none' },
+  ];
+}
+
+function useCardTransitions(slots, reducedMotion) {
+  const cards = useRef(new Map());
+  const previous = useRef(new Map());
+
+  useLayoutEffect(() => {
+    const current = new Map();
+    for (const { id, offset } of slots) {
+      const element = cards.current.get(id);
+      if (!element) continue;
+      const box = layoutBox(element);
+      const before = previous.current.get(id);
+      if (before && before.offset !== offset && !reducedMotion) {
+        const timing = { duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING };
+        element.animate?.(cardKeyframes(before, box, offset), timing);
+      }
+      current.set(id, { box, offset });
+    }
+    previous.current = current;
+  });
+
+  return (id) => (element) => {
+    if (element) cards.current.set(id, element);
+    else cards.current.delete(id);
+  };
+}
+
+function useAutoplay(count, setActive, reducedMotion) {
   const [interrupted, setInterrupted] = useState(false);
 
   useEffect(() => {
@@ -69,7 +124,10 @@ function useAutoplay(count, setActive) {
 function FeaturedCarousel({ products }) {
   const location = useLocation();
   const [active, setActive] = useState(0);
-  const interruptionHandlers = useAutoplay(products.length, setActive);
+  const [reducedMotion] = useState(prefersReducedMotion);
+  const interruptionHandlers = useAutoplay(products.length, setActive, reducedMotion);
+  const slots = carouselSlots(products.length, active).map((slot) => ({ ...slot, id: products[slot.index]._id }));
+  const registerCard = useCardTransitions(slots, reducedMotion);
   const centerLinkRef = useRef(null);
   const focusCenterOnMove = useRef(false);
 
@@ -86,15 +144,22 @@ function FeaturedCarousel({ products }) {
   };
 
   return (
-    <div {...interruptionHandlers} className="relative w-full">
+    <div
+      {...interruptionHandlers}
+      style={{ '--card-ms': `${FEATURED_TRANSITION_MS}ms`, '--card-ease': FEATURED_EASING }}
+      className="relative w-full"
+    >
       <div className="relative mx-auto mt-10 h-[262px] w-[200px] md:h-[342px] md:w-[266px] lg:mt-[28px] lg:h-[342px] lg:w-full">
-        {carouselSlots(products.length, active).map(({ index, offset }) => {
+        {slots.map(({ index, offset, id }) => {
           const product = products[index];
           const slotClass = `${SLOT_BASE_CLASS} ${SLOT_CLASSES[offset]}`;
           return offset === 0 ? (
             <Link
               key={product._id}
-              ref={centerLinkRef}
+              ref={(element) => {
+                centerLinkRef.current = element;
+                registerCard(id)(element);
+              }}
               to={productHref(location, product._id)}
               aria-current
               onClick={() => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: FEATURED_LIST, posicion: index })}
@@ -105,6 +170,7 @@ function FeaturedCarousel({ products }) {
           ) : (
             <button
               key={product._id}
+              ref={registerCard(id)}
               type="button"
               aria-label={`Ver ${product.titulo}`}
               onClick={() => bringToCenter(index)}
