@@ -30,14 +30,22 @@ function useLoadMoreOnScroll(pages) {
 }
 
 /** Grilla de prendas de los wireframes CATÁLOGO y Colección, con sus estados en una línea de texto. */
-export function ProductGrid({ pages, listName, variant }) {
+export function ProductGrid({ pages, listName, variant, search }) {
   const sentinel = useLoadMoreOnScroll(pages);
 
   if (pages.status === 'loading') return <p role="status">Cargando prendas…</p>;
   if (pages.status === 'error') {
     return <p role="alert">No pudimos cargar las prendas. Revisa tu conexión y vuelve a abrir la página.</p>;
   }
-  if (!pages.items.length) return <p>No encontramos prendas con estos filtros. Prueba con otra categoría o estilo.</p>;
+  if (!pages.items.length) {
+    return (
+      <p>
+        {search
+          ? `No encontramos prendas para «${search}». Cambia o borra el texto del buscador.`
+          : 'No encontramos prendas con estos filtros. Prueba con otra categoría o estilo.'}
+      </p>
+    );
+  }
 
   return (
     <>

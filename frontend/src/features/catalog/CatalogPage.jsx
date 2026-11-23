@@ -52,7 +52,7 @@ export default function CatalogPage() {
             </div>
           )}
         </div>
-        <ProductBrowser listName={LIST_NAME} variant="catalog" />
+        <ProductBrowser filters={query} listName={LIST_NAME} variant="catalog" />
       </div>
     </>
   );
