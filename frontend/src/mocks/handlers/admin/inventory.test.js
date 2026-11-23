@@ -169,6 +169,16 @@ describe('taxonomías (mock, TRD §4)', () => {
     expect((await call(`/api/admin/tipos/${tipo_id}`, { method: 'DELETE' })).status).toBe(409);
   });
 
+  it('al cambiar el estilo de una colección, sus prendas pasan al estilo nuevo', async () => {
+    await signIn(ADMIN_EMAIL);
+    const { _id: productId, coleccion_id, estilo_id: oldStyle } = db.products[0];
+    const style = await (await call('/api/admin/estilos', { method: 'POST', body: { nombre: 'Estilo sintético' } })).json();
+    await call(`/api/admin/colecciones/${coleccion_id}`, { method: 'PATCH', body: { estilo_id: style._id } });
+    const product = await (await call(`/api/admin/productos/${productId}`)).json();
+    expect(product.estilo_id).toBe(style._id);
+    expect(db.products.some((item) => item.estilo_id === oldStyle && item.coleccion_id === coleccion_id)).toBe(false);
+  });
+
   it('borra un tipo sin prendas', async () => {
     await signIn(ADMIN_EMAIL);
     const created = await (await call('/api/admin/tipos', { method: 'POST', body: { nombre: 'Gorras' } })).json();

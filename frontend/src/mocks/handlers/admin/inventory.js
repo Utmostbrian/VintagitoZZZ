@@ -181,7 +181,7 @@ const productHandlers = [
  * CRUD de una taxonomía. `usedBy` lista qué colecciones apuntan a ella: si alguna la usa, borrarla
  * responde 409 (TRD §4). El slug nace del nombre y no cambia al renombrar, así los enlaces siguen vivos (RF-16).
  */
-function taxonomyHandlers({ path, collection, prefix, label, fields, required, usedBy }) {
+function taxonomyHandlers({ path, collection, prefix, label, fields, required, usedBy, onUpdated = () => {} }) {
   const items = () => db[collection];
   const missingField = (item) => required.find((field) => !String(item[field] ?? '').trim());
   return [
@@ -209,6 +209,7 @@ function taxonomyHandlers({ path, collection, prefix, label, fields, required, u
       const missing = missingField(updated);
       if (missing) return invalid(`Falta ${missing}`);
       Object.assign(current, updated);
+      onUpdated(current);
       return HttpResponse.json(current);
     }),
 
@@ -223,6 +224,13 @@ function taxonomyHandlers({ path, collection, prefix, label, fields, required, u
       return new HttpResponse(null, { status: 204 });
     }),
   ];
+}
+
+/** La prenda hereda el estilo de su colección (applyServerFields), así que lo sigue al cambiar. */
+function syncProductStyles(collection) {
+  db.products.filter((product) => product.coleccion_id === collection._id).forEach((product) => {
+    product.estilo_id = collection.estilo_id;
+  });
 }
 
 /** Semana a la que pertenece una venta, contada hacia atrás desde la última venta registrada. */
@@ -297,6 +305,7 @@ export const inventoryHandlers = [
     fields: ['nombre', 'estilo_id', 'portada', 'fecha_lanzamiento', 'activa', 'orden'],
     required: ['nombre', 'estilo_id'],
     usedBy: [{ collection: 'products', field: 'coleccion_id' }],
+    onUpdated: syncProductStyles,
   }),
   ...taxonomyHandlers({
     path: '/api/admin/tipos',
