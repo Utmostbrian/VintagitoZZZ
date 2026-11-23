@@ -13,6 +13,13 @@ const SECTION_LAYOUTS = [
   { section: 'lg:mt-[255px]', raise: '-translate-y-8 md:-translate-y-16', title: 'lg:mt-[50px]' },
 ];
 
+// Fotos del SVG sobre un ancho de 979: laterales de 374×502 y central de 375×503 que se monta 73 px sobre la
+// izquierda y 71 px sobre la derecha.
+const COLLAGE_PHOTO_CLASSES = {
+  side: 'aspect-374/502 w-[38.2022%]',
+  center: 'relative z-10 -mr-[7.2523%] -ml-[7.4566%] aspect-375/503 w-[38.3044%]',
+};
+
 /** Tres fotos superpuestas (wireframe Acerca de Nosotros): la central encima y más arriba que las laterales. */
 function Collage({ images, raise }) {
   return (
@@ -27,7 +34,7 @@ function Collage({ images, raise }) {
             width={375}
             height={502}
             sizes={COLLAGE_IMAGE_SIZES}
-            className={`aspect-374/502 w-[38.3%] object-cover ${isCenter ? `relative z-10 -mx-[7.5%] ${raise}` : ''}`}
+            className={`object-cover ${isCenter ? `${COLLAGE_PHOTO_CLASSES.center} ${raise}` : COLLAGE_PHOTO_CLASSES.side}`}
           />
         );
       })}
@@ -105,7 +112,7 @@ function AboutContent({ about }) {
 export default function AboutPage() {
   const { status, data } = useSite();
   return (
-    <div className="mx-auto max-w-page overflow-x-clip px-4 pt-12 pb-24 md:pt-20 lg:max-w-none lg:px-0 lg:pt-[100.5px] lg:pb-[161px]">
+    <div className="mx-auto max-w-page overflow-x-clip px-4 pt-12 pb-24 md:pt-20 lg:max-w-none lg:px-0 lg:pt-[100.5px] lg:pb-[160px]">
       <AsyncStatus status={status} errorText="No pudimos cargar esta página." />
       {status === 'success' && <AboutContent about={data.site.bloques.nosotros} />}
     </div>

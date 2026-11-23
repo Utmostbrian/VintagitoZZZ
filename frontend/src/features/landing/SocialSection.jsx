@@ -152,7 +152,7 @@ export function SocialSection({ profiles }) {
   const shownProfiles = profiles.filter((profile) => PLATFORM_CARDS[profile.plataforma]);
 
   return (
-    <section id="redes" aria-labelledby={titleId} className="flex scroll-mt-24 flex-col items-center px-4 py-16 text-center lg:px-0 lg:pt-[65px] lg:pb-[150px]">
+    <section id="redes" aria-labelledby={titleId} className="flex scroll-mt-24 flex-col items-center px-4 py-16 text-center lg:px-0 lg:pt-[65px] lg:pb-[81px]">
       <h2 id={titleId} className="flex flex-col items-center font-heading leading-none lg:self-start lg:wf-ml-498">
         <span className="text-2xl md:text-[50px]">Ven y siguenos en</span>
         <span className="text-4xl md:text-[70px] lg:-mt-[14px]">¡Nuestras Redes!</span>
