@@ -48,12 +48,15 @@ desplazamiento horizontal desde 360 px (RNF-03).
 | Inicio de sesión del panel | `/assets/mascot/logoprincipal.webp` en círculo blanco |
 | Chat IA | `/assets/mascot/logo-logosinfondo.webp` como avatar de «VINTAGITO IA» |
 | Error 404 | `/assets/mascot/error.webp` |
+| Botón de cerrar de los modales | `/assets/mascot/pata.webp` girada 35° con una cruz blanca sobre la almohadilla; en la ficha, botón de 120 × 114 px que sobresale 56 px arriba y 38 px a la derecha de la tarjeta (64 px dentro de la esquina en móvil) |
+| Favicon | `/favicon.ico` (16, 32 y 48 px), `/favicon.png` (512 px) y `/apple-touch-icon.png` (180 px, fondo blanco): la cara del gato recortada sin margen |
 | Íconos | `<Icon name="…">` con los SVG de `/assets/icons/` (ver `NOTICE.md`) |
 
-El gato asomado con las patas (`Assets/MASCOTA/gato_asomandose.png`, entregado por el equipo UI el
-23/11/2026) se importa como `gato-asomandose.webp` con transparencia. Recursos de los wireframes que
-**todavía no** vienen en `Assets/` (huellas de pata, botón de cerrar con huella): se usa el recurso
-más cercano de la tabla o un ícono del set, y queda anotado como pendiente para el equipo UI.
+El gato asomado con las patas (`Assets/MASCOTA/gato_asomandose.png`) y la huella
+(`Assets/MASCOTA/PATA.png`) los entregó el equipo UI el 23/11/2026; se importan con transparencia y la
+huella se recorta al dibujo. Lo que todavía no viene en `Assets/` se toma del archivo de Figma de los
+wireframes; si tampoco está ahí, se usa el recurso más cercano de la tabla y queda anotado como
+pendiente para el equipo UI.
 
 ## Medidas clave (lienzo de 1440 px)
 

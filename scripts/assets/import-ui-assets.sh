@@ -52,10 +52,25 @@ import_mascot() {
         -draw "color 0,0 floodfill" -draw "color %[fx:w-1],0 floodfill" \
         -draw "color 0,%[fx:h-1] floodfill" -draw "color %[fx:w-1],%[fx:h-1] floodfill" \
         -resize 800x800 -quality 90 "$MASCOT_OUT/$name.webp"
+    elif [[ "$name" == "pata" ]]; then
+      # Recortada al dibujo para que el área táctil del botón de cerrar sea la pata.
+      magick "$image" -trim +repage -resize 400x400 -quality 90 "$MASCOT_OUT/$name.webp"
     else
       magick "$image" -resize 800x800 -quality 90 "$MASCOT_OUT/$name.webp"
     fi
   done
+}
+
+# Sin margen para que la cara del gato llene la pestaña en 16 y 32 px.
+import_favicon() {
+  local square="$PUBLIC_DIR/.favicon-square.png"
+  magick "$ASSETS_DIR/MASCOTA/img_logo_LOGOsinfondo.png" -trim +repage \
+    -background none -gravity center -extent "%[fx:max(w,h)]x%[fx:max(w,h)]" "$square"
+  magick "$square" -define icon:auto-resize=48,32,16 "$PUBLIC_DIR/favicon.ico"
+  magick "$square" -resize 512x512 "$PUBLIC_DIR/favicon.png"
+  # iOS pinta de negro la transparencia y el contorno negro del gato se perdería.
+  magick "$square" -resize 180x180 -background white -flatten "$PUBLIC_DIR/apple-touch-icon.png"
+  rm -f "$square"
 }
 
 import_brands() {
@@ -84,6 +99,7 @@ import_fonts() {
 
 import_icons
 import_mascot
+import_favicon
 import_brands
 import_fonts
 echo "Recursos importados en $PUBLIC_DIR"

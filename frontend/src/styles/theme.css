@@ -81,6 +81,21 @@
     @apply bg-paper font-sans text-ink antialiased;
   }
 
+  a[href],
+  button:not(:disabled),
+  summary,
+  select,
+  label[for],
+  [role='button'],
+  [role='tab'],
+  [role='switch'] {
+    cursor: pointer;
+  }
+
+  :disabled {
+    cursor: not-allowed;
+  }
+
   :focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
