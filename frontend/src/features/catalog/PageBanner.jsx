@@ -34,7 +34,7 @@ const VARIANTS = {
 export function PageBanner({ photo, title, titleDetail, subtitle, variant }) {
   const styles = VARIANTS[variant];
   return (
-    <section className={`relative isolate bg-paper ${styles.frame}`}>
+    <section className={`relative isolate bg-ink ${styles.frame}`}>
       <div className="absolute inset-0 -z-10 overflow-hidden">
         {photo && (
           <ResponsiveImage
