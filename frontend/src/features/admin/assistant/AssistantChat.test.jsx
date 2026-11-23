@@ -60,6 +60,14 @@ describe('Chat IA (P-12, RF-24)', () => {
     expect(within(thread()).getByRole('link', { name: 'Ver reporte en Inventario' })).toHaveAttribute('href', '/admin/inventario');
   });
 
+  it('anuncia el hilo como una lista de mensajes dentro de la región que se actualiza', async () => {
+    await renderChat();
+    await ask('¿Cuánto vendí?');
+    await within(thread()).findByRole('table');
+    const messages = within(thread()).getByRole('list');
+    expect(within(messages).getByText('¿Cuánto vendí?')).toBeInTheDocument();
+  });
+
   it('guarda la conversación en el historial del navegador y la recupera al volver', async () => {
     const view = await renderChat();
     await ask('¿Cuánto vendí?');

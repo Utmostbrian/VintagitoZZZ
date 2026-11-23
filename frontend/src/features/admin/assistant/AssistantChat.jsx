@@ -102,23 +102,25 @@ export default function AssistantChat() {
             </h2>
           </header>
 
-          <ol aria-label="Mensajes de la conversación" role="log" className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-6 md:px-6">
-            {active && (
-              <li className="text-center text-xs text-muted uppercase">
-                {formatDay(startedAt)} · {formatTime(startedAt)}
-              </li>
-            )}
-            <ChatMessage message={{ ...GREETING, fecha: messages[0]?.fecha }} />
-            {messages.map((message) => (
-              <ChatMessage key={message.id} message={message} />
-            ))}
-            {waiting && (
-              <li role="status" className="text-sm text-muted">
-                VINTAGITO IA está escribiendo…
-              </li>
-            )}
-            <li ref={endRef} aria-hidden="true" />
-          </ol>
+          <div role="log" aria-label="Mensajes de la conversación" className="flex-1 overflow-y-auto px-4 py-6 md:px-6">
+            <ol className="flex flex-col gap-6">
+              {active && (
+                <li className="text-center text-xs text-muted uppercase">
+                  {formatDay(startedAt)} · {formatTime(startedAt)}
+                </li>
+              )}
+              <ChatMessage message={{ ...GREETING, fecha: messages[0]?.fecha }} />
+              {messages.map((message) => (
+                <ChatMessage key={message.id} message={message} />
+              ))}
+              {waiting && (
+                <li role="status" className="text-sm text-muted">
+                  VINTAGITO IA está escribiendo…
+                </li>
+              )}
+              <li ref={endRef} aria-hidden="true" />
+            </ol>
+          </div>
 
           <Composer inputRef={inputRef} disabled={waiting} onSend={send} />
         </section>
