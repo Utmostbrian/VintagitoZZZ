@@ -99,8 +99,21 @@
 }
 
 @layer base {
+  /* Escala pedida por el responsable (23/11/2026): desde lg todo se dibuja al 85 % del wireframe. Bajo lg queda en 1
+     para no achicar los objetivos táctiles de 44 px. */
+  :root {
+    --design-scale: 1;
+    /* 100dvh se escala junto con la página; dividirlo por la escala devuelve el alto real de la ventana. */
+    --viewport-height: calc(100dvh / var(--design-scale));
+
+    @variant lg {
+      --design-scale: 0.85;
+    }
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
+    zoom: var(--design-scale);
   }
 
   body {

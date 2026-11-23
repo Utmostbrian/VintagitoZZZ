@@ -19,7 +19,7 @@ function Brand({ isPageHeading, subtitle }) {
  */
 export function AuthLayout({ title, subtitle, children }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-paper text-ink">
+    <div className="flex min-h-(--viewport-height) flex-col bg-paper text-ink">
       <main className="flex justify-center px-4 pt-6 md:pt-[70px]">
         <div className="flex w-full max-w-[502px] flex-col overflow-hidden rounded-[30px] bg-ink">
           <Brand isPageHeading={!title} subtitle={subtitle} />

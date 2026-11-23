@@ -88,7 +88,7 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
         className={`relative w-full ${classNames.frame ?? 'max-w-[1079px] lg:translate-x-[3.5px]'}`}
       >
         <div
-          className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? 'sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)'}`}
+          className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? 'sm:max-h-[calc(var(--viewport-height)-128px)] sm:rounded-(--radius-modal)'}`}
         >
           {!hideClose && (
             <PawCloseButton onClose={onClose} className="sm:absolute sm:top-[var(--paw-top,-80.05px)] sm:right-[var(--paw-right,-60.22px)] sm:m-0 sm:w-[168.14px]" />

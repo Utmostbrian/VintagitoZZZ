@@ -10,6 +10,18 @@ Los wireframes están en el lienzo de **1440 px** (solo versión escritorio). La
 construye con el mismo componente y los puntos de quiebre de Tailwind (`sm`, `md`, `lg`), sin
 desplazamiento horizontal desde 360 px (RNF-03).
 
+## Escala 0,85 desde lg (pedido del responsable, 23/11/2026)
+
+Desde lg (1024 px de ancho) la página se dibuja al 85 % del wireframe: `html` lleva
+`zoom: var(--design-scale)` y `--design-scale` vale 0,85 desde lg y 1 debajo (`theme.css`). Bajo lg no
+se escala para no achicar los objetivos táctiles de 44 px.
+
+- Las medidas del código siguen siendo las del SVG; la escala se aplica una sola vez sobre `html`.
+- El alto de la ventana se usa siempre como `var(--viewport-height)` y nunca con `dvh` o `vh`
+  directos: `100dvh` también queda al 85 % y `--viewport-height` lo compensa.
+- Con la escala, el ancho de diseño de 1440 px corresponde a una ventana de 1224 px (1440 × 0,85).
+  Las medidas se comparan en esa ventana contra el SVG × 0,85.
+
 ## Regla obligatoria (decisión del responsable, 23/11/2026)
 
 - Solo existen las pantallas, ventanas emergentes y desplegables que están en los wireframes. No se
@@ -36,7 +48,8 @@ desplazamiento horizontal desde 360 px (RNF-03).
   | Añadir colección | 04 · Inventario _ Añadir colección |
   | Eliminar producto | 04 · Inventario _ Eliminar producto |
 
-- Adaptación universal: a 1440 px cada pantalla es idéntica a su wireframe; en cualquier otro ancho,
+- Adaptación universal: con el ancho de diseño de 1440 px (ventana de 1224 px por la escala 0,85)
+  cada pantalla es idéntica a su wireframe; en cualquier otro ancho,
   del celular de 360 px a monitores grandes, se reacomodan las mismas piezas con los mismos colores,
   tipografías, bordes, radios y recursos, sin agregar piezas ni cambiar el estilo.
 
@@ -140,15 +153,16 @@ Los PNG renderizados de cada wireframe están en
 
 ## Cómo se verifica la fidelidad con el wireframe
 
-Cada pantalla se compara contra su PNG a 1440 px antes de abrir o actualizar su PR:
+Cada pantalla se compara contra su wireframe antes de abrir o actualizar su PR:
 
 1. Las medidas, posiciones, rotaciones y recortes se leen del SVG de la pantalla (copia sin imágenes
    con `scripts/wireframes/strip-svg.py`), no se estiman sobre el PNG.
-2. Captura de página completa con Playwright (navegador Brave en modo headless) a 1440 px de ancho,
+2. Captura de página completa con Playwright (navegador Brave en modo headless) en una ventana de 1224 px (1440 px de diseño),
    con el mock y las fotos de `vintagitozzz/dev`.
 3. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
    posición, tamaño y alineación. Las fotos y los textos de negocio pueden cambiar; la estructura no.
 4. Tabla de medidas en el PR: para cada bloque (barra, menú, banner, títulos, tarjetas, botones,
-   mascota) la caja del SVG frente a `getBoundingClientRect()` de la pantalla construida. Solo se
-   admite el redondeo a píxel del navegador (±1 px); cualquier otra diferencia se corrige.
+   mascota) la caja del SVG × 0,85 frente a `getBoundingClientRect()` de la pantalla construida en
+   una ventana de 1224 px. Solo se admite el redondeo a píxel del navegador (±1 px); cualquier otra
+   diferencia se corrige.
 5. Captura a 360 px para comprobar que la versión móvil no tenga desplazamiento horizontal (RNF-03).

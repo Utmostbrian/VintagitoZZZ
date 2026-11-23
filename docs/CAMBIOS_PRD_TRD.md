@@ -24,6 +24,7 @@ está escrito aquí.
 | 15 | PRD P-01 (portada) y cambio 3 | Los carruseles no llevan botón de pausa ni de reproducir | Implementado el 23/11/2026 |
 | 16 | PRD (carrito) y barra superior pública | El ícono del carrito no muestra el número de prendas | Implementado el 23/11/2026 |
 | 17 | PRD P-01 (portada) y cambio 3 | «Algunos de Nuestros Favoritos» cambia cada 2,5 s con transición de cartas | Implementado el 23/11/2026 |
+| 18 | PRD RNF-03 (adaptación a pantallas) y regla de medidas de `DISENO.md` | Escala 0,85 desde lg | Implementado el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -302,6 +303,20 @@ posición y su tamaño.
   escala existen solo durante el cambio.
 - Con «reducir movimiento» no avanza solo y el cambio de carta no se anima.
 - No agrega controles visibles.
+
+## 18. Escala 0,85 desde lg
+
+**Hoy:** a 1440 px cada pantalla medía exactamente lo mismo que su wireframe.
+
+**Pedido del responsable (23/11/2026):** en un MacBook de unos 1470 px lógicos la página se ve con
+demasiado zoom; tiene que verse un poco más alejada.
+
+- Desde lg (1024 px) todo se dibuja al 85 % con `zoom` sobre `html`. El valor vive en un solo token,
+  `--design-scale` de `theme.css`.
+- Bajo lg la escala es 1, para que los objetivos táctiles sigan midiendo 44 px.
+- `100dvh` se achica junto con la página, así que el alto de la ventana se toma de
+  `--viewport-height` (`100dvh` dividido por la escala). Ningún componente usa `dvh` ni `vh` directo.
+- La tolerancia de las medidas pasa a ser ±1 px contra el SVG × 0,85 ([`DISENO.md`](DISENO.md)).
 
 ## Fuentes consultadas (22/11/2026)
 
