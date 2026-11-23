@@ -88,6 +88,13 @@ describe('P-11 Finanzas', () => {
     document.querySelectorAll('thead.bg-canvas').forEach((head) => expect(head).toHaveClass('text-strong'));
   });
 
+  it('usa texto con contraste AA sobre el lienzo canvas en las etiquetas de los KPI y el «Total» de la dona', async () => {
+    renderWithToast(<Finance />);
+    const kpis = within(await screen.findByRole('list', { name: 'Indicadores del período' }));
+    ['Ingresos', 'Gastos', 'Ganancia neta', 'Pedidos'].forEach((label) => expect(kpis.getByText(label)).toHaveClass('text-strong'));
+    expect(within(screen.getByRole('region', { name: 'Gastos por categoría' })).getByText('Total')).toHaveClass('text-strong');
+  });
+
   it('reúne pedidos, documentos, reportes e importación bajo los reportes financieros', async () => {
     renderWithToast(<Finance />);
     const regions = ['Reportes financieros', 'Pedidos', 'Documentos', 'Reportes', 'Importar ventas'];

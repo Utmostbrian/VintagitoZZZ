@@ -36,6 +36,13 @@ describe('Bandeja de pedidos (RF-18)', () => {
     expect(within(row).getByText('Historial')).toHaveClass('min-h-11');
   });
 
+  it('el control del historial conserva el triángulo de despliegue', async () => {
+    renderWithToast(<OrdersInbox />);
+    const row = await findOrderRow('ORD-2026-813');
+    // Un summary con display flex deja de ser list-item y el navegador ya no pinta su marcador.
+    expect(within(row).getByText('Historial')).not.toHaveClass('flex');
+  });
+
   it('pide confirmación antes de cancelar', async () => {
     const user = userEvent.setup();
     vi.spyOn(window, 'confirm').mockReturnValue(false);

@@ -55,7 +55,7 @@ export function ExpenseDonut({ categories, total }) {
           ))}
         </svg>
         <p className="absolute inset-0 flex flex-col items-center justify-center text-center">
-          <span className="text-xl text-line">Total</span>
+          <span className="text-xl text-strong">Total</span>
           <span className="font-heading text-4xl text-ink">{formatPrice(total)}</span>
         </p>
       </div>

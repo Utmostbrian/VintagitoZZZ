@@ -18,7 +18,7 @@ export function FinanceKpis({ kpis }) {
         <li key={key} className="flex items-center gap-4 xl:justify-center xl:border-l xl:border-ink xl:first:border-l-0">
           <Icon name={icon} className="size-14 text-ink" />
           <div>
-            <p className="text-sm uppercase text-line">{label}</p>
+            <p className="text-sm uppercase text-strong">{label}</p>
             <p className="font-heading text-3xl leading-tight text-ink">{format(kpis[key].valor)}</p>
             <p className="text-xs text-ink">{formatChange(kpis[key].valor, kpis[key].anterior)}</p>
           </div>

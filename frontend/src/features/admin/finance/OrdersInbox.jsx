@@ -20,7 +20,8 @@ const dateTimeFormatter = new Intl.DateTimeFormat(env.locale, { dateStyle: 'shor
 function OrderHistory({ order }) {
   return (
     <details className="mt-1 text-xs text-line">
-      <summary className="flex min-h-11 cursor-pointer items-center">Historial</summary>
+      {/* El interlineado centra el texto sin sacar al summary de list-item, que es lo que pinta el triángulo. */}
+      <summary className="min-h-11 cursor-pointer leading-11">Historial</summary>
       <ol aria-label={`Historial de ${order.codigo_orden}`} className="mt-1 space-y-1">
         {order.historial_estados.map((entry) => (
           <li key={`${entry.estado}-${entry.fecha}`}>
