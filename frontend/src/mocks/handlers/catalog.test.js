@@ -18,3 +18,10 @@ describe('GET /api/productos (mock)', () => {
     expect(new Set(ids).size).toBe(10);
   });
 });
+
+describe('GET /api/productos?q (mock)', () => {
+  it('busca por SKU además del nombre', async () => {
+    const body = await (await fetch(`${API}/api/productos?q=vtz-0002`)).json();
+    expect(body.items.map((item) => item.sku)).toEqual(['VTZ-0002']);
+  });
+});
