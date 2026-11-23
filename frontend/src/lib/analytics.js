@@ -12,13 +12,18 @@ export const EVENT_NAMES = Object.freeze({
 
 const CONSENT_STORAGE_KEY = 'vtz-cookies-aceptadas';
 
-export const hasAnalyticsConsent = () => {
+const readConsent = () => {
   try {
-    return localStorage.getItem(CONSENT_STORAGE_KEY) === 'true';
+    return localStorage.getItem(CONSENT_STORAGE_KEY);
   } catch {
-    return false;
+    return null;
   }
 };
+
+export const hasAnalyticsConsent = () => readConsent() === 'true';
+
+/** Verdadero si el visitante ya aceptó o rechazó el aviso de cookies (RNF-07). */
+export const hasAnsweredAnalyticsConsent = () => readConsent() !== null;
 
 export const saveAnalyticsConsent = (accepted) => {
   try {
