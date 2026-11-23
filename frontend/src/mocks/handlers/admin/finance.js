@@ -1,2 +1,7 @@
-/** Handlers del mock para la sección del panel «finance». Los completa la unidad dueña de esa sección. */
-export const financeHandlers = [];
+import { financeDocumentHandlers } from './financeDocuments';
+import { financeImportHandlers } from './financeImport';
+import { financeOrderHandlers } from './financeOrders';
+import { financeReportHandlers } from './financeReports';
+
+/** Handlers del mock para Finanzas (RF-18 a RF-22): pedidos, clientes, documentos, reportes e importación. */
+export const financeHandlers = [...financeOrderHandlers, ...financeDocumentHandlers, ...financeReportHandlers, ...financeImportHandlers];

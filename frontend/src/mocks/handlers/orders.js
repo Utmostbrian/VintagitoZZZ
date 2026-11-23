@@ -14,7 +14,7 @@ function validateOrder(body) {
   return missing;
 }
 
-function nextOrderCode() {
+export function nextOrderCode() {
   db.orderSequence += 1;
   return `ORD-${new Date().getFullYear()}-${800 + db.orderSequence}`;
 }
