@@ -5,6 +5,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { useSite } from '@/context/SiteContext';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
+import { collectionCover } from './collectionCover';
 import { Chip } from './Chip';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
@@ -31,7 +32,7 @@ export default function CollectionPage() {
 
   const style = site.data.styles.find((item) => item.slug === slug);
   if (!style) return <NotFound />;
-  const cover = site.data.site.colecciones_portada.find((item) => item.estilo === slug && item.visible);
+  const cover = collectionCover(site.data, slug);
   const collections = style.colecciones ?? [];
 
   return (

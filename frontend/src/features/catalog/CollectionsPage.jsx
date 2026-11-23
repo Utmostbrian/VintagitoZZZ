@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useSite } from '@/context/SiteContext';
+import { collectionCover } from './collectionCover';
 
 const COVER_SIZES = '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw';
 
@@ -29,7 +30,7 @@ export default function CollectionsPage() {
       {site.status === 'success' && (
         <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {site.data.styles.map((style) => {
-            const cover = site.data.site.colecciones_portada.find((item) => item.estilo === style.slug && item.visible);
+            const cover = collectionCover(site.data, style.slug);
             return (
               <li key={style.slug}>
                 <Link to={`/colecciones/${style.slug}`} className="group relative block aspect-[4/3] overflow-hidden border-4 border-ink bg-ink">
