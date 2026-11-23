@@ -19,7 +19,7 @@ features/admin/       AdminRoutes, shell/ (AdminLayout, sections, RequireRole, P
 features/dev/         UiKitPage (/dev/ui-kit: estados visuales antes de armar vistas)
 services/             apiClient, productService, orderService, siteService, authService, adminService
 hooks/  context/      useCart, useAsync, CartContext, SiteContext, AuthContext
-lib/                  env, money, analytics
+lib/                  env, money, analytics, chatHistory
 utils/cloudinary.js   URLs de transformación f_auto,q_auto,w_<ancho> desde el public_id (TRD v1.4 §2)
 mocks/                MSW: db.js sobre seed/, handlers por dominio
 ```
@@ -79,6 +79,8 @@ del proyecto** para cada publicación; ningún cambio llega a `main` sin esa aut
 
 - Access token solo en memoria; refresh en cookie HttpOnly (`credentials: 'include'`).
 - El carrito guarda solo IDs y fechas en `localStorage`.
+- El historial del Chat IA (`lib/chatHistory.js`) trae cifras que solo ve el administrador: se guarda en
+  `localStorage` con una clave por usuario y se borra al cerrar sesión o cuando entra otro usuario.
 - Los permisos por sección (`features/admin/shell/sections.js`) son solo de interfaz; el servidor
   los repite en cada ruta.
 - Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del

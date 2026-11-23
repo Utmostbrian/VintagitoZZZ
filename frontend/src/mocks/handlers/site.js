@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { db } from '../db';
 import { apiPath } from '../http';
 
-const byOrder = (a, b) => a.orden - b.orden;
+export const byOrder = (a, b) => a.orden - b.orden;
 
 /** El seed vincula publicaciones por slug de prenda; la API responde product_ids como social_posts (TRD §3, RF-14). */
 function toPublicPost({ productos, ...post }) {

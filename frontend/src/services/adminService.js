@@ -28,7 +28,6 @@ export const uploadDocument = ({ file, ...link }) => {
   Object.entries(link).forEach(([key, value]) => value && form.append(key, value));
   return apiRequest('/api/admin/documentos', { method: 'POST', body: form });
 };
-export const adminSocialPosts = resource('/api/admin/social/publicaciones');
 export const adminSocialProfiles = resource('/api/admin/redes/perfiles');
 
 export const uploadProductImage = (file) => {

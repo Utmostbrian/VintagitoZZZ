@@ -56,6 +56,12 @@
   --color-chart-secondary: #7d7d7d;
   --color-chart-tertiary: #d9d9d9;
   --color-field-border: #999999;
+  /* P-13 Redes: campo bloqueado y textos de las tarjetas de la vista en vivo. */
+  --color-locked-field: #e3e3e3;
+  --color-locked-border: #999999;
+  --color-ink-soft: #111111;
+  --color-caption: #626262;
+  --color-caption-dark: #bbbbbb;
   --color-overlay: rgb(0 0 0 / 0.25);
   /* Tinte en multiplicar sobre la foto de portada y degradado bajo los rótulos de las tarjetas (wireframe Home). */
   --color-hero-tint: #c3bfbf;

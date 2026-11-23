@@ -146,6 +146,10 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 | Avisos flotantes (toasts) | Sin requisito | La confirmación es la que dibuja el wireframe (por ejemplo «Ventana guardar» en Mi página o el contador del carrito). |
 | Esqueletos de carga y bloques de error con ilustración | TRD §7 (arranque en frío) | Una línea de texto con la tipografía del wireframe mientras carga o si falla. |
 | Aviso visible de prenda que dejó de estar disponible y de prenda agregada desde «Prendas que te pueden interesar» | PRD RF-08 y RF-11 («la pantalla nombra la prenda perdida»), RNF-04 | La prenda sale de la lista y el contador cambia; el texto del aviso se anuncia al lector de pantalla (`role="status"`). |
+| Botón para agregar una red y edición de publicaciones (agregar, ocultar, reordenar y vincular prendas) en Redes sociales | PRD RF-28, TRD `SocialService.vincular` y `/api/admin/social/publicaciones` | Los dos campos del wireframe P-13 con «Editar» y «Quitar», «Guardar cambios» y la «Vista en vivo» con las publicaciones que guarda el job de Instagram. |
+| Periodo, tabla de datos, lista aparte de consultas disponibles y enlace «Ver reporte» bajo la respuesta del Chat IA | PRD RF-24 («periodo y enlace al reporte»), TRD §4.4 | La burbuja «Asistente» lleva solo texto: la cifra va en el texto y las consultas sugeridas, como líneas del mismo texto. La lista de conversaciones nombra la sección del reporte junto a la hora. |
+| Enlace «Ver reportes» en el aviso de asistente no disponible | RNF-09 | Una línea de texto que remite a los reportes; el campo de mensaje sigue activo. |
+| Textos de estado vacío en la columna «Conversaciones» | Sin requisito | La columna queda como en el wireframe: título, buscador y «+ Nueva conversación». |
 
 **Excepción (decisión del responsable, 23/11/2026):** la página 404 se mantiene. Una ruta
 desconocida muestra «Página no encontrada» con la ilustración `mascot/error.webp` y el botón «Volver al
