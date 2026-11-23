@@ -14,7 +14,7 @@ export function StyleGrid({ cards, styles }) {
   const shownCards = cards.filter((card) => styleBySlug.has(card.estilo));
 
   return (
-    <section aria-labelledby={titleId} className="mx-auto max-w-page px-4 py-16 text-center">
+    <section id="colecciones" aria-labelledby={titleId} className="mx-auto max-w-page scroll-mt-24 px-4 py-16 text-center">
       <img
         src="/assets/mascot/pose4.webp"
         alt=""

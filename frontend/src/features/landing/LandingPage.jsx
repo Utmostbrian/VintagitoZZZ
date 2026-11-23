@@ -1,5 +1,4 @@
-import { SectionError } from '@/components/ui/SectionError';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { useSite } from '@/context/SiteContext';
 import { CategoryGrid } from './CategoryGrid';
 import { FeaturedGrid } from './FeaturedGrid';
@@ -8,9 +7,8 @@ import { SocialSection } from './SocialSection';
 import { StyleGrid } from './StyleGrid';
 
 function SiteSections() {
-  const { status, data, reload } = useSite();
-  if (status === 'loading') return <Skeleton className="h-[420px] md:h-[592px]" />;
-  if (status === 'error') return <SectionError message="No pudimos cargar la portada." onRetry={reload} />;
+  const { status, data } = useSite();
+  if (status !== 'success') return <AsyncStatus status={status} errorText="No pudimos cargar la portada." />;
   const { site, styles } = data;
   return (
     <>

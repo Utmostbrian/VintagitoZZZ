@@ -2,8 +2,7 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
-import { SectionError } from '@/components/ui/SectionError';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
 
@@ -46,14 +45,7 @@ export function CategoryGrid({ cards }) {
       <h2 id={titleId} className="font-display text-4xl md:text-[4rem]">
         Nuestras Categorías
       </h2>
-      {types.status === 'loading' && (
-        <div className={GRID_CLASS}>
-          {cards.map((card) => (
-            <Skeleton key={card.tipo} className="aspect-[267/342] rounded-(--radius-card)" />
-          ))}
-        </div>
-      )}
-      {types.status === 'error' && <SectionError message="No pudimos cargar las categorías." onRetry={types.reload} />}
+      <AsyncStatus status={types.status} errorText="No pudimos cargar las categorías." />
       {types.status === 'success' && (
         <ul className={GRID_CLASS}>
           {shownCards.map((card) => (

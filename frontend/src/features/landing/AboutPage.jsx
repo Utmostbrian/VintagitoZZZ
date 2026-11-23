@@ -1,8 +1,7 @@
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
-import { SectionError } from '@/components/ui/SectionError';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { useSite } from '@/context/SiteContext';
 
 const COLLAGE_IMAGE_SIZES = '(min-width: 1024px) 375px, 38vw';
@@ -89,11 +88,10 @@ function AboutContent({ about }) {
 
 /** «¿Quiénes Somos?» (P-01, wireframe Acerca de Nosotros) con los textos de bloques.nosotros (RF-12). */
 export default function AboutPage() {
-  const { status, data, reload } = useSite();
+  const { status, data } = useSite();
   return (
     <div className="mx-auto max-w-page overflow-x-clip px-4 pt-12 pb-24 md:pt-20">
-      {status === 'loading' && <Skeleton className="h-[480px] rounded-(--radius-card)" />}
-      {status === 'error' && <SectionError message="No pudimos cargar esta página." onRetry={reload} />}
+      <AsyncStatus status={status} errorText="No pudimos cargar esta página." />
       {status === 'success' && <AboutContent about={data.site.bloques.nosotros} />}
     </div>
   );

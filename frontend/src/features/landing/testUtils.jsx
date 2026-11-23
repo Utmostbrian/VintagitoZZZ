@@ -1,6 +1,5 @@
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { ToastProvider } from '@/components/ui/Toast';
 import { CartProvider } from '@/context/CartContext';
 import { SiteProvider } from '@/context/SiteContext';
 
@@ -10,10 +9,8 @@ export function renderPublicPage(element, path = '/') {
     initialEntries: [path],
   });
   return render(
-    <ToastProvider>
-      <CartProvider>
-        <RouterProvider router={router} />
-      </CartProvider>
-    </ToastProvider>,
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>,
   );
 }

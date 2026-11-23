@@ -2,8 +2,7 @@ import { useId } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
-import { SectionError } from '@/components/ui/SectionError';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { listSocialPosts } from '@/services/siteService';
@@ -121,7 +120,6 @@ function SocialCard({ profile, posts }) {
             <Icon name="arrow-up-right" className="size-7" />
           </a>
         </header>
-        {posts.status === 'loading' && <Skeleton className="aspect-[2/1] rounded-(--radius-badge)" />}
         {posts.status === 'success' && <Posts posts={shownPosts} />}
         <hr className="border-current opacity-30" />
         <a href={profile.url} {...EXTERNAL_LINK} className="flex items-center justify-between gap-3">
@@ -147,7 +145,7 @@ export function SocialSection({ profiles }) {
         <span className="text-2xl md:text-[2.75rem]">Ven y siguenos en</span>
         <span className="text-4xl md:text-[4rem]">¡Nuestras Redes!</span>
       </h2>
-      {posts.status === 'error' && <SectionError message="No pudimos cargar las publicaciones." onRetry={posts.reload} />}
+      <AsyncStatus status={posts.status} errorText="No pudimos cargar las publicaciones." />
       <ul className="mt-6 grid gap-8 lg:grid-cols-2">
         {shownProfiles.map((profile) => (
           <SocialCard key={profile.plataforma} profile={profile} posts={posts} />

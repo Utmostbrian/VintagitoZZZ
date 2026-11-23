@@ -129,7 +129,7 @@ describe('LandingPage (P-01)', () => {
     });
   });
 
-  it('registra view_item_list de destacados cuando la analítica está aceptada (RF-25)', async () => {
+  it('registra view_item_list de destacados sin pedir consentimiento (RF-25)', async () => {
     renderPublicPage(<LandingPage />);
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toContain('view_item_list'));
     expect(db.events.find((event) => event.tipo === 'view_item_list')).toMatchObject({ lista: 'destacados' });
@@ -152,14 +152,24 @@ describe('LandingPage (P-01)', () => {
     );
   });
 
-  it('ofrece reintentar cuando los destacados no cargan', async () => {
+  it('muestra una línea de texto mientras carga la portada, sin bloques de esqueleto (cambio 7)', () => {
+    const { container } = renderPublicPage(<LandingPage />);
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando…');
+    expect(container.querySelector('.animate-pulse')).toBeNull();
+  });
+
+  it('avisa con una sola línea de texto, sin botón de reintentar, cuando los favoritos no cargan (cambio 7)', async () => {
     server.use(http.get('*/api/productos/destacados', () => HttpResponse.json({}, { status: 503 })));
-    const user = userEvent.setup();
     renderPublicPage(<LandingPage />);
-    const retry = await screen.findByRole('button', { name: 'Reintentar' });
-    server.resetHandlers();
-    await user.click(retry);
-    const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-    expect(await within(carousel).findByRole('link', { name: featuredProducts()[0].titulo })).toBeInTheDocument();
+    const alert = await screen.findByRole('alert');
+    expect(alert.tagName).toBe('P');
+    expect(alert).toHaveTextContent('No pudimos cargar los favoritos.');
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
+  });
+
+  it('lleva el id colecciones en «Nuestras Colecciones», destino del menú (cambio 7)', async () => {
+    renderPublicPage(<LandingPage />);
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    expect(collections).toHaveAttribute('id', 'colecciones');
   });
 });

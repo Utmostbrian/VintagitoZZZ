@@ -1,8 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
-import { SectionError } from '@/components/ui/SectionError';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
@@ -140,12 +139,7 @@ export function FeaturedGrid() {
         <span className="text-2xl md:text-[2.75rem]">Algunos de Nuestros</span>
         <span className="text-4xl md:text-[4rem]">Favoritos</span>
       </h2>
-      {featured.status === 'loading' && (
-        <Skeleton className="mx-auto mt-10 h-[262px] w-[200px] rounded-(--radius-card) md:h-[342px] md:w-[265px]" />
-      )}
-      {featured.status === 'error' && (
-        <SectionError message="No pudimos cargar los favoritos." onRetry={featured.reload} />
-      )}
+      <AsyncStatus status={featured.status} errorText="No pudimos cargar los favoritos." />
       {featured.status === 'success' &&
         (featured.data.length ? (
           <FeaturedCarousel products={featured.data} />
