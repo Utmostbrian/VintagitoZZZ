@@ -70,9 +70,10 @@ describe('Recuperación de contraseña (mock, docs/api/openapi-panel-adicional.y
   });
 
   it('el plazo del reset_token corre desde la verificación, no desde el envío del código', async () => {
-    await post('/api/auth/recuperar', { email: ADMIN_EMAIL });
     const issuedAt = Date.now();
-    const now = vi.spyOn(Date, 'now').mockReturnValue(issuedAt + CODE_LIFETIME_MS - 1);
+    const now = vi.spyOn(Date, 'now').mockReturnValue(issuedAt);
+    await post('/api/auth/recuperar', { email: ADMIN_EMAIL });
+    now.mockReturnValue(issuedAt + CODE_LIFETIME_MS - 1);
     const resetToken = (await (await verify(issuedCode())).json()).reset_token;
     now.mockReturnValue(issuedAt + CODE_LIFETIME_MS + RESET_TOKEN_LIFETIME_MS - 2);
     const response = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave1' });
