@@ -120,6 +120,10 @@ Además:
   del SVG Home, con el recorte de su pattern y el giro que se aparta del de la franja (−2,684°). La
   franja los dibuja a la mitad (`srcset … 2x`), separados 29 px (el promedio del SVG). Un logo subido
   desde Mi página, sin esa geometría, queda dentro de la caja común de 122×65 px.
+- Las imágenes rasterizadas de `/assets/mascot/`, `/assets/icons/` y `/assets/social/` se importan con
+  un lado mayor de hasta 1200 px, el doble del gato más grande que dibuja un wireframe (576 px en la
+  portada). Dos quedan bajo el doble por su original: `gato-brazos-arriba.webp` (1081 px para 765
+  dibujados) y `gato-acostado.webp` (500 px incrustados en el wireframe para 516 dibujados).
 - `/assets/mascot/pata.webp` es el botón de cerrar de las ventanas emergentes y aparece en seis
   pantallas del panel.
 - `/assets/mascot/fokin-x.svg` (`Assets/MASCOTA/fokin_x.svg`) es la X a mano sobre esa pata. Los cinco
