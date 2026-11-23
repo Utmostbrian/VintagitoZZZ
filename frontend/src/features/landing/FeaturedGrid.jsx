@@ -1,6 +1,5 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
-import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { SectionError } from '@/components/ui/SectionError';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -9,6 +8,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { listFeaturedProducts } from '@/services/productService';
 import { carouselSlots } from './carouselSlots';
+import { PlaybackToggle } from './PlaybackToggle';
 
 const FEATURED_LIST = 'destacados';
 
@@ -16,12 +16,13 @@ const FEATURED_LIST = 'destacados';
 export const FEATURED_AUTOPLAY_MS = 4000;
 
 // Medidas del wireframe Home: tarjeta de 265 px, vecinas a 312 px del centro y extremas a 600 px, giradas.
+// Bajo md las extremas caen fuera de la pantalla, así que se ocultan para que el teclado no las alcance (WCAG 2.4.11).
 const SLOT_CLASSES = {
-  [-2]: 'z-8 -translate-x-[226%] rotate-y-35 blur-[2px]',
+  [-2]: 'z-8 -translate-x-[226%] rotate-y-35 blur-[2px] max-md:hidden',
   [-1]: 'z-9 -translate-x-[118%]',
   0: 'z-10 shadow-float',
   1: 'z-9 translate-x-[118%]',
-  2: 'z-8 translate-x-[226%] -rotate-y-35 blur-[2px]',
+  2: 'z-8 translate-x-[226%] -rotate-y-35 blur-[2px] max-md:hidden',
 };
 
 const SLOT_BASE_CLASS =
@@ -72,6 +73,20 @@ function FeaturedCarousel({ products }) {
   const location = useLocation();
   const [active, setActive] = useState(0);
   const { playing, toggle, interruptionHandlers } = useAutoplay(products.length, setActive);
+  const centerLinkRef = useRef(null);
+  const focusCenterOnMove = useRef(false);
+
+  // La tarjeta lateral activada se desmonta al pasar al centro como enlace; el foco la sigue (WCAG 2.4.3).
+  useEffect(() => {
+    if (!focusCenterOnMove.current) return;
+    focusCenterOnMove.current = false;
+    centerLinkRef.current?.focus();
+  }, [active]);
+
+  const bringToCenter = (index) => {
+    focusCenterOnMove.current = true;
+    setActive(index);
+  };
 
   return (
     <div {...interruptionHandlers}>
@@ -82,6 +97,7 @@ function FeaturedCarousel({ products }) {
           return offset === 0 ? (
             <Link
               key={product._id}
+              ref={centerLinkRef}
               to={productHref(location, product._id)}
               aria-current
               onClick={() => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: FEATURED_LIST, posicion: index })}
@@ -94,7 +110,7 @@ function FeaturedCarousel({ products }) {
               key={product._id}
               type="button"
               aria-label={`Ver ${product.titulo}`}
-              onClick={() => setActive(index)}
+              onClick={() => bringToCenter(index)}
               className={`${slotClass} cursor-pointer`}
             >
               <FeaturedImage product={product} />
@@ -103,14 +119,7 @@ function FeaturedCarousel({ products }) {
         })}
       </div>
       {products.length > 1 && (
-        <button
-          type="button"
-          onClick={toggle}
-          aria-label={playing ? 'Pausar carrusel' : 'Reanudar carrusel'}
-          className="mx-auto mt-8 flex size-11 items-center justify-center rounded-full bg-ink text-paper transition-colors hover:bg-strong"
-        >
-          <Icon name={playing ? 'pause' : 'play'} className="size-5" />
-        </button>
+        <PlaybackToggle playing={playing} onToggle={toggle} target="carrusel" className="mx-auto mt-8" />
       )}
     </div>
   );

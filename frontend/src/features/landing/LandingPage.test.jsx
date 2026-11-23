@@ -41,6 +41,19 @@ describe('LandingPage (P-01)', () => {
     expect(names).toEqual(db.site.marcas.map((brand) => brand.nombre));
   });
 
+  it('pausa y reanuda la franja de marcas con un botón (WCAG 2.2.2)', async () => {
+    const user = userEvent.setup();
+    const { container } = renderPublicPage(<LandingPage />);
+    await screen.findByRole('list', { name: 'Marcas' });
+    const brandLists = () => [...container.querySelectorAll('ul.animate-marquee')];
+
+    await user.click(screen.getByRole('button', { name: 'Pausar marcas' }));
+    for (const list of brandLists()) expect(list).toHaveStyle({ animationPlayState: 'paused' });
+
+    await user.click(screen.getByRole('button', { name: 'Reanudar marcas' }));
+    for (const list of brandLists()) expect(list).not.toHaveStyle({ animationPlayState: 'paused' });
+  });
+
   it('abre la prenda central en un toque y trae al centro la que se toca a un lado (RF-06, RF-12)', async () => {
     const user = userEvent.setup();
     const featured = featuredProducts();
@@ -52,6 +65,32 @@ describe('LandingPage (P-01)', () => {
 
     await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
     expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('deja el foco en la prenda que llega al centro al activarla con el teclado (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const featured = featuredProducts();
+    renderPublicPage(<LandingPage />);
+    const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+    await within(carousel).findByRole('link', { name: featured[0].titulo });
+
+    within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }).focus();
+    await user.keyboard('{Enter}');
+    expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveFocus();
+  });
+
+  it('saca del recorrido de teclado en móvil las tarjetas extremas que quedan fuera de la pantalla (WCAG 2.4.11)', async () => {
+    const featured = featuredProducts();
+    renderPublicPage(<LandingPage />);
+    const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+    await within(carousel).findByRole('link', { name: featured[0].titulo });
+
+    // jsdom no evalúa Tailwind: la evidencia a 375 px es la captura de Playwright del PR.
+    const outerCards = [featured[2], featured.at(-2)].map((product) =>
+      within(carousel).getByRole('button', { name: `Ver ${product.titulo}` }),
+    );
+    for (const card of outerCards) expect(card).toHaveClass('max-md:hidden');
+    expect(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` })).not.toHaveClass('max-md:hidden');
   });
 
   describe('carrusel de favoritos en loop', () => {
