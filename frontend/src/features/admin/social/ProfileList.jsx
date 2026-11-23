@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { IconButton, RowControls } from './RowControls';
+import { AddButton, IconButton, RowControls } from './RowControls';
 
 function ProfileRow({ profile, index, total, onChange, onMove, onRemove }) {
   const [editing, setEditing] = useState(!profile._id);
@@ -57,9 +57,7 @@ export function ProfileList({ profiles, onChange, onMove, onRemove, onAdd }) {
           />
         ))}
       </div>
-      <button type="button" onClick={onAdd} className="mt-5 flex min-h-11 items-center rounded-panel border border-ink px-4 text-sm hover:bg-canvas">
-        + Agregar red
-      </button>
+      <AddButton onClick={onAdd}>+ Agregar red</AddButton>
     </section>
   );
 }

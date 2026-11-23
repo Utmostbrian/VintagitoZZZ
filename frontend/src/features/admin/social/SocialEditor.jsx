@@ -51,29 +51,27 @@ function SocialForm({ initial }) {
   }
 
   return (
-    <>
-      <div className="flex flex-col-reverse gap-4 md:flex-row md:items-start md:gap-10">
-        <div className="min-w-0 flex-1 space-y-12">
-          <ProfileList profiles={draft.perfiles} {...listActions(setDraft, 'perfiles', newProfile)} />
-          <PostList
-            posts={draft.publicaciones}
-            titles={titles}
-            onProductPicked={(product) => setTitles((current) => ({ ...current, [product._id]: product.titulo }))}
-            {...listActions(setDraft, 'publicaciones', newPost)}
-          />
-        </div>
-        <div className="flex flex-col gap-2 md:w-48 md:items-end">
-          <Button size="sm" className="rounded-panel font-sans font-semibold" disabled={saving || !hasChanges(saved, draft)} onClick={handleSave}>
-            {saving ? 'Guardando…' : 'Guardar cambios'}
-          </Button>
-          {errorMessage && (
-            <p role="alert" className="text-sm md:text-right">
-              No se guardó: {errorMessage}
-            </p>
-          )}
-        </div>
+    <div className="flex flex-col-reverse gap-4 md:flex-row md:items-start md:gap-10">
+      <div className="min-w-0 flex-1 space-y-12">
+        <ProfileList profiles={draft.perfiles} {...listActions(setDraft, 'perfiles', newProfile)} />
+        <PostList
+          posts={draft.publicaciones}
+          titles={titles}
+          onProductPicked={(product) => setTitles((current) => ({ ...current, [product._id]: product.titulo }))}
+          {...listActions(setDraft, 'publicaciones', newPost)}
+        />
       </div>
-    </>
+      <div className="flex flex-col gap-2 md:w-48 md:items-end">
+        <Button size="sm" className="rounded-panel font-sans font-semibold" disabled={saving || !hasChanges(saved, draft)} onClick={handleSave}>
+          {saving ? 'Guardando…' : 'Guardar cambios'}
+        </Button>
+        {errorMessage && (
+          <p role="alert" className="text-sm md:text-right">
+            No se guardó: {errorMessage}
+          </p>
+        )}
+      </div>
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { IconButton, RowControls } from './RowControls';
+import { AddButton, IconButton, RowControls } from './RowControls';
 import { ProductPicker } from './ProductPicker';
 
 const FIELD = 'min-h-11 w-full rounded-panel border border-line bg-paper px-4 text-sm';
@@ -93,9 +93,7 @@ export function PostList({ posts, titles, onChange, onMove, onRemove, onAdd, onP
           />
         ))}
       </div>
-      <button type="button" onClick={onAdd} className="mt-5 flex min-h-11 items-center rounded-panel border border-ink px-4 text-sm hover:bg-canvas">
-        + Agregar publicación
-      </button>
+      <AddButton onClick={onAdd}>+ Agregar publicación</AddButton>
     </section>
   );
 }

@@ -11,6 +11,14 @@ export function IconButton({ icon, label, iconClassName = '', ...props }) {
   );
 }
 
+export function AddButton({ children, onClick }) {
+  return (
+    <button type="button" onClick={onClick} className="mt-5 flex min-h-11 items-center rounded-panel border border-ink px-4 text-sm hover:bg-canvas">
+      {children}
+    </button>
+  );
+}
+
 /** Ocultar, reordenar y quitar: lo que RF-28 pide para perfiles y publicaciones. */
 export function RowControls({ index, total, hidden, onChange, onMove, onRemove, children }) {
   return (
