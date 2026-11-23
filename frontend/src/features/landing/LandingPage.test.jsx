@@ -40,6 +40,15 @@ describe('LandingPage (P-01)', () => {
     expect(names).toEqual(db.site.marcas.map((brand) => brand.nombre));
   });
 
+  it('dibuja cada logo a la mitad de su recurso, que trae la caja y el giro del SVG al doble', async () => {
+    renderPublicPage(<LandingPage />);
+    const brands = await screen.findByRole('list', { name: 'Marcas' });
+    const images = within(brands).getAllByRole('img');
+    // Con src el navegador lo tomaría como candidato 1x y dibujaría el logo al doble.
+    expect(images.map((image) => image.getAttribute('src'))).toEqual(images.map(() => null));
+    expect(images.map((image) => image.getAttribute('srcset'))).toEqual(db.site.marcas.map((brand) => `${brand.imagen} 2x`));
+  });
+
   it('pausa y reanuda la franja de marcas con un botón (WCAG 2.2.2)', async () => {
     const user = userEvent.setup();
     const { container } = renderPublicPage(<LandingPage />);

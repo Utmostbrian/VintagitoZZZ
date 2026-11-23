@@ -88,6 +88,10 @@ Imágenes que solo venían incrustadas en los wireframes y se importan con
 
 Además:
 
+- Los logos de `/assets/brands/` salen de `scripts/assets/brand-logos.py`: cada uno al doble de su caja
+  del SVG Home, con el recorte de su pattern y el giro que se aparta del de la franja (−2,684°). La
+  franja los dibuja a la mitad (`srcset … 2x`), separados 29 px (el promedio del SVG). Un logo subido
+  desde Mi página, sin esa geometría, queda dentro de la caja común de 122×65 px.
 - `/assets/mascot/pata.webp` es el botón de cerrar de las ventanas emergentes y aparece en seis
   pantallas del panel.
 - El favicon es la cara del gato recortada sin margen: `/favicon.ico` (16, 32 y 48 px),
