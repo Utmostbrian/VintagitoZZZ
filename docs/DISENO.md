@@ -109,6 +109,20 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Chips de colección | Ventana emergente | 163 × 38, radio 19, borde 2, separados 193 px |
 | Botón «Llevar al Carrito» | Ventana emergente | 336 × 77, radio 12, negro |
 | Fondo de la ventana emergente | Ventana emergente | negro al 25 % sobre toda la página |
+| Tarjeta «Producto» | CARRITO | 727 × 1068 en `x = 64, y = 454`, radio 45, borde 3; separadores `#737373` de 3 px y 636 de largo |
+| Fila de prenda | CARRITO | foto 195 × 193 con borde 2, 38,5 px bajo el separador y 47,5 px sobre el siguiente; ícono `basura.webp` de 29 × 35 |
+| Ticket «Resumen del pedido» | CARRITO | 537 × 1051,79 en `x = 832, y = 462,53`, dientes de 46,07 px, `#e4e4e4`, sombra 10/4 con desviación 8 al 25 % |
+| Botón «Confirmar Compra» | CARRITO | 429 × 79,33 en `x = 890, y = 1025,53`, píldora negra, texto Coolvetica 40 |
+| Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 79 px |
+
+En CARRITO, las filas 2 y 3 no repiten las medidas de la fila 1 (la foto de la fila 2 baja 6 px y se corre
+8 px a la derecha, el separador de la fila 3 está 8 px a la derecha). La lista usa las medidas de la fila 1
+para todas las prendas, así que desde la fila 2 hacia abajo la página queda 3 a 7 px más arriba que el
+wireframe; cada bloque conserva su distancia al bloque anterior.
+
+El texto en DM Sans de los wireframes usa el tamaño óptico 14 (la fuente estática de Figma). La
+variable lo ajusta solo al tamaño de letra y a 24 px queda 2,3 px más angosta, por eso el subtítulo del
+carrito fija `font-variation-settings: 'opsz' 14`.
 
 Los PNG renderizados de cada wireframe están en
 `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/wireframes/` (fuera del repo, por su peso).
