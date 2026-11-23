@@ -59,6 +59,8 @@ const openAddForm = async (user) => {
 
 const productRows = (table) => table.getAllByRole('row').slice(1);
 const unsold = () => db.products.filter((product) => effectiveStock(product) !== 'vendida');
+/** Clases que achican el control desde lg también con puntero táctil (RNF-04: 44 px). */
+const coarsePointerShrinks = (control) => [...control.classList].filter((name) => /^lg:(min-)?h-/.test(name));
 const WCAG_AA_NORMAL = 4.5;
 const WCAG_AA_LARGE = 3;
 
@@ -190,6 +192,42 @@ describe('Inventario: tabla de productos', () => {
     const option = screen.getByRole('checkbox', { name: 'Todo' }).closest('label');
     expect(option).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-7');
     expect(option).not.toHaveClass('lg:min-h-7');
+  });
+
+  it('búsqueda, filtro y «+ Añadir producto» solo bajan de 44 px con puntero fino', async () => {
+    await renderInventory();
+    [screen.getByRole('search'), screen.getByRole('button', { name: /Categoría/ }), screen.getByRole('button', { name: '+ Añadir producto' })].forEach(
+      (control) => {
+        expect(control).toHaveClass('min-h-11');
+        expect(coarsePointerShrinks(control)).toEqual([]);
+      },
+    );
+  });
+
+  it('el diálogo de borrado abre con el foco en «Cancelar»: repetir Enter no borra la prenda', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    table.getByRole('button', { name: `Eliminar ${target.titulo}` }).focus();
+    await user.keyboard('{Enter}');
+    const dialog = within(screen.getByRole('dialog', { name: '¿Eliminar producto?' }));
+    expect(dialog.getByRole('button', { name: 'Cancelar' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(db.products).toContain(target);
+  });
+
+  it('tras borrar una prenda el foco pasa al título «Productos» en vez de perderse en la página', async () => {
+    const user = userEvent.setup();
+    const ordered = new Set(db.orders.flatMap((order) => order.items.map((item) => item.product_id)));
+    const target = db.products.find((product) => !ordered.has(product._id));
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Eliminar ${target.titulo}` }));
+    await user.click(within(screen.getByRole('dialog', { name: '¿Eliminar producto?' })).getByRole('button', { name: 'Eliminar' }));
+    expect(await table.findByText('No hay prendas que coincidan con la búsqueda.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Productos' })).toHaveFocus();
   });
 
   it('vuelve a la página anterior al borrar la única prenda de la última página', async () => {
@@ -361,6 +399,40 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     expect(await form.findByRole('alert')).toHaveTextContent(`${env.uploadMaxMb} MB`);
     await user.upload(form.getByLabelText('Subir imágenes'), new File(['gif'], 'foto.gif', { type: 'image/gif' }));
     expect(await form.findByRole('alert')).toHaveTextContent('JPEG, PNG o WebP');
+  });
+
+  it('si una foto falla al subir, conserva las ya subidas y nombra la que falló', async () => {
+    const photo = (name) => new File([name], name, { type: 'image/jpeg' });
+    let uploads = 0;
+    server.use(
+      http.post('*/api/admin/productos/imagenes', () => {
+        uploads += 1;
+        if (uploads === 2) return HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 });
+        return HttpResponse.json({ public_id: `products/foto-${uploads}` }, { status: 201 });
+      }),
+    );
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.upload(form.getByLabelText('Subir imágenes'), [photo('primera.jpg'), photo('segunda.jpg'), photo('tercera.jpg')]);
+    expect(await form.findByRole('alert')).toHaveTextContent('«segunda.jpg»: Servicio no disponible');
+    expect(form.getByRole('button', { name: 'Quitar foto 1' })).toBeInTheDocument();
+    await user.upload(form.getByLabelText('Subir imágenes'), [photo('segunda.jpg'), photo('tercera.jpg')]);
+    expect(await form.findByRole('button', { name: 'Quitar foto 3' })).toBeInTheDocument();
+    expect(uploads).toBe(4);
+  });
+
+  it('los controles del formulario y de la colección solo bajan de 44 px con puntero fino', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    const formControls = [form.getByRole('button', { name: 'Categoría' }), form.getByRole('button', { name: '+ Añadir colección' })];
+    await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    [...formControls, modal.getByRole('button', { name: 'Guardar' }), modal.getByRole('button', { name: 'Cancelar' })].forEach((control) => {
+      expect(control.className).toMatch(/(^| )min-h-1[12]( |$)/);
+      expect(coarsePointerShrinks(control)).toEqual([]);
+    });
   });
 
   it('crea una colección desde «+ Añadir colección» con su estilo homónimo y la deja elegida', async () => {

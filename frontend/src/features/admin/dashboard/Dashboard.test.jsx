@@ -152,6 +152,23 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(await screen.findByText(`${db.products.length} productos en total`)).toBeInTheDocument();
   });
 
+  it('el alta desde Inicio conserva el formulario y su borrador si falla la recarga de categorías', async () => {
+    const user = userEvent.setup();
+    await renderDashboard();
+    await user.click(screen.getByRole('button', { name: 'Añadir producto' }));
+    const draftName = 'Chaqueta en borrador';
+    const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
+    await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), draftName);
+    await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
+    server.use(http.get(apiPath('/api/admin/tipos'), () => errorResponse(503, 'SERVICIO_NO_DISPONIBLE', 'Servicio no disponible')));
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/No se pudieron cargar las categorías/)).toBeInTheDocument();
+    const keptForm = within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+    expect(keptForm.getByRole('textbox', { name: 'Nombre de la prenda' })).toHaveValue(draftName);
+  });
+
   it('mientras cargan las categorías del alta lo dice en una línea', async () => {
     server.use(http.get(apiPath('/api/admin/tipos'), () => delay('infinite'), { once: true }));
     const user = userEvent.setup();

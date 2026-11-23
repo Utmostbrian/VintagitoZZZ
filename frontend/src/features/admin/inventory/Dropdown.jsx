@@ -35,7 +35,7 @@ export function Dropdown({ label, legend, type, options, onSelect, className = '
         aria-controls={listId}
         onKeyDown={handleKeyDown}
         onClick={() => setOpen((value) => !value)}
-        className={`flex min-h-11 items-center justify-center gap-2 rounded-[5.5px] border border-field bg-paper text-xs text-ink lg:min-h-10 ${className}`}
+        className={`flex min-h-11 items-center justify-center gap-2 rounded-[5.5px] border border-field bg-paper text-xs text-ink lg:pointer-fine:min-h-10 ${className}`}
       >
         {label}
         <span aria-hidden="true">⌄</span>

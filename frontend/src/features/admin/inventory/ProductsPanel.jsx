@@ -27,7 +27,7 @@ function SearchForm({ query, onSearch }) {
         event.preventDefault();
         onSearch(text.trim());
       }}
-      className="flex min-h-11 flex-1 items-center gap-3 rounded-[6px] bg-canvas px-3 sm:max-w-[380px] lg:mr-3 lg:min-h-[38px]"
+      className="flex min-h-11 flex-1 items-center gap-3 rounded-[6px] bg-canvas px-3 sm:max-w-[380px] lg:mr-3 lg:pointer-fine:min-h-[38px]"
     >
       <Icon name="search" className="size-5 shrink-0 text-muted" />
       <input
@@ -143,16 +143,16 @@ function TableBody({ pages, taxonomies, onEdit, onDelete }) {
 }
 
 /** Tarjeta «Productos» del wireframe P-10: búsqueda, filtro por categoría, tabla y paginación. */
-export function ProductsPanel({ pages, taxonomies, onAdd, onEdit, onDelete }) {
+export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, onDelete }) {
   return (
     <section aria-labelledby="productos-titulo" className="rounded-(--radius-panel) bg-paper px-5 py-6 lg:py-[13px]">
       <div className="flex flex-wrap items-center gap-4 lg:-mr-0.5 lg:gap-x-2">
-        <h2 id="productos-titulo" className="mr-auto text-lg font-semibold text-ink">
+        <h2 id="productos-titulo" ref={headingRef} tabIndex={-1} className="mr-auto text-lg font-semibold text-ink">
           Productos
         </h2>
         <SearchForm query={pages.query} onSearch={pages.search} />
         <CategoryFilter types={taxonomies.types} selected={pages.typeSlugs} onChange={pages.setTypeSlugs} />
-        <button type="button" onClick={onAdd} className="min-h-11 rounded-[6px] bg-ink px-3 text-sm text-paper hover:bg-strong lg:min-h-10 lg:w-32 lg:px-0 lg:text-[13px]">
+        <button type="button" onClick={onAdd} className="min-h-11 rounded-[6px] bg-ink px-3 text-sm text-paper hover:bg-strong lg:w-32 lg:pointer-fine:min-h-10 lg:px-0 lg:text-[13px]">
           + Añadir producto
         </button>
       </div>

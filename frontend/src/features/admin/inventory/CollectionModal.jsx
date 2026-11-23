@@ -8,7 +8,7 @@ import { uploadImages } from './uploadImages';
 // Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
 const COLLECTION_FRAME = 'sm:max-w-[923px] xl:translate-x-[99.5px] xl:-translate-y-[40px] [--radius-modal:30px]';
 const FIELD_CLASS = 'min-h-11 w-full rounded-[9.5px] border border-line bg-receipt px-4 text-base lg:min-h-[39px]';
-const ACTION_CLASS = 'w-[138px] lg:h-[42px] lg:min-h-0 rounded-[12px]! px-0 font-sans! text-2xl! font-semibold';
+const ACTION_CLASS = 'w-[138px] rounded-[12px]! lg:pointer-fine:h-[42px] lg:pointer-fine:min-h-0 px-0 font-sans! text-2xl! font-semibold';
 
 const isSameName = (left, right) => left.localeCompare(right, 'es', { sensitivity: 'base' }) === 0;
 
@@ -32,13 +32,9 @@ export function CollectionModal({ styles, onClose, onSaved }) {
 
   async function handleCover(files) {
     setStatus({ busy: true, error: null });
-    try {
-      const [portada] = await uploadImages(files.slice(0, 1));
-      update({ portada });
-      setStatus({ busy: false, error: null });
-    } catch (error) {
-      setStatus({ busy: false, error: error.message });
-    }
+    const { publicIds, error } = await uploadImages(files.slice(0, 1));
+    if (publicIds.length) update({ portada: publicIds[0] });
+    setStatus({ busy: false, error });
   }
 
   async function handleSubmit(event) {

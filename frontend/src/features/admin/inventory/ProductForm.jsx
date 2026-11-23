@@ -134,13 +134,9 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
 
   async function handleImages(files) {
     setStatus({ busy: false, uploading: true, error: null });
-    try {
-      const uploaded = await uploadImages(files);
-      setDraft((current) => ({ ...current, imagenes: [...current.imagenes, ...uploaded] }));
-      setStatus({ busy: false, uploading: false, error: null });
-    } catch (error) {
-      setStatus({ busy: false, uploading: false, error: error.message });
-    }
+    const { publicIds, error } = await uploadImages(files);
+    setDraft((current) => ({ ...current, imagenes: [...current.imagenes, ...publicIds] }));
+    setStatus({ busy: false, uploading: false, error });
   }
 
   async function handleSubmit(event) {
@@ -201,7 +197,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
               <button
                 type="button"
                 onClick={() => toggleCollectionModal(true)}
-                className="min-h-11 w-32 rounded-[5.5px] border border-field bg-paper text-xs text-strong lg:min-h-10"
+                className="min-h-11 w-32 rounded-[5.5px] border border-field bg-paper text-xs text-strong lg:pointer-fine:min-h-10"
               >
                 + Añadir colección
               </button>

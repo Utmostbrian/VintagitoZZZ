@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { adminProducts } from '@/services/adminService';
 import { DeleteProductDialog } from './DeleteProductDialog';
 import { InventorySummary } from './InventorySummary';
@@ -17,6 +17,8 @@ export default function Inventory() {
   const taxonomies = useTaxonomies();
   const [form, setForm] = useState(null);
   const [toDelete, setToDelete] = useState(null);
+  const productsHeadingRef = useRef(null);
+  const deletedRef = useRef(false);
 
   const closeForm = useCallback(() => setForm(null), []);
   const closeDelete = useCallback(() => setToDelete(null), []);
@@ -29,9 +31,17 @@ export default function Inventory() {
   // Un error sube al diálogo, que lo muestra y deja reintentar.
   async function handleDelete(product) {
     await adminProducts.remove(product._id);
+    deletedRef.current = true;
     closeDelete();
     pages.reloadAfterDelete();
   }
+
+  // Modal devuelve el foco a la papelera de la fila borrada, que desaparece con la recarga: pasa al título de la tabla.
+  useEffect(() => {
+    if (toDelete || !deletedRef.current) return;
+    deletedRef.current = false;
+    productsHeadingRef.current?.focus();
+  }, [toDelete]);
 
   return (
     <div className="space-y-6 px-4 py-8 sm:px-8 lg:-mx-6 lg:space-y-0 lg:p-0">
@@ -50,6 +60,7 @@ export default function Inventory() {
           <ProductsPanel
             pages={pages}
             taxonomies={taxonomies.loaded}
+            headingRef={productsHeadingRef}
             onAdd={() => setForm({ product: null })}
             onEdit={(product) => setForm({ product })}
             onDelete={setToDelete}

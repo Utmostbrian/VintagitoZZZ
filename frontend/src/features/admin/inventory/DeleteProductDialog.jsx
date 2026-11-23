@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 
@@ -10,6 +10,12 @@ const ACTION_CLASS = 'h-[49px] w-[161px] rounded-[15px]! px-0 font-sans! text-[1
 export function DeleteProductDialog({ product, onClose, onConfirm }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const cancelRef = useRef(null);
+
+  // Modal enfoca el primer control, «Eliminar»: sin esto, repetir Enter sobre la papelera borra la prenda.
+  useEffect(() => {
+    cancelRef.current.focus();
+  }, []);
 
   async function handleConfirm() {
     setBusy(true);
@@ -40,7 +46,7 @@ export function DeleteProductDialog({ product, onClose, onConfirm }) {
           <Button disabled={busy} onClick={handleConfirm} className={ACTION_CLASS}>
             Eliminar
           </Button>
-          <Button variant="outline" onClick={onClose} className={`${ACTION_CLASS} border-2`}>
+          <Button ref={cancelRef} variant="outline" onClick={onClose} className={`${ACTION_CLASS} border-2`}>
             Cancelar
           </Button>
         </div>

@@ -9,14 +9,22 @@ function imageFileError(file) {
   return null;
 }
 
-/** Sube las fotos válidas en orden y devuelve sus public_id; corta en la primera inválida. */
+/**
+ * Sube las fotos en orden y no lanza: devuelve los public_id subidos y, si una foto es inválida
+ * o su subida falla, el mensaje que la nombra. Las ya subidas se devuelven para que el
+ * reintento no las repita ni deje copias huérfanas en el servidor.
+ */
 export async function uploadImages(files) {
   const invalid = files.map(imageFileError).find(Boolean);
-  if (invalid) throw new Error(invalid);
+  if (invalid) return { publicIds: [], error: invalid };
   const publicIds = [];
   for (const file of files) {
-    const { public_id: publicId } = await uploadProductImage(file);
-    publicIds.push(publicId);
+    try {
+      const { public_id: publicId } = await uploadProductImage(file);
+      publicIds.push(publicId);
+    } catch (error) {
+      return { publicIds, error: `«${file.name}»: ${error.message}` };
+    }
   }
-  return publicIds;
+  return { publicIds, error: null };
 }
