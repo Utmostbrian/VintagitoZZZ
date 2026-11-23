@@ -1,6 +1,6 @@
 # Origen de los iconos
 
-- Iconos de `Assets/ICONOS` del equipo UI/UX: alcancia, bag, bar-chart, coins, cube,
+- Iconos de `Assets/ICONOS` del equipo UI/UX: alcancia, bag, bar-chart, coins, cube, edit,
   external-link, eye, home, layout, lock, mail, message, plus, refresh, share, trash,
   trending-down, trending-up.
 - Complementos de [Lucide](https://lucide.dev) (licencia ISC), mismo trazo de 2 px y caja
