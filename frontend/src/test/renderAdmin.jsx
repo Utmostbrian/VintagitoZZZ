@@ -1,6 +1,5 @@
 import { render } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
-import { ToastProvider } from '@/components/ui/Toast';
 import { AuthProvider } from '@/context/AuthContext';
 import AdminRoutes from '@/features/admin/AdminRoutes';
 import { CurrentLocation } from './CurrentLocation';
@@ -9,14 +8,12 @@ import { CurrentLocation } from './CurrentLocation';
 export function renderAdmin(path, { state } = {}) {
   return render(
     <MemoryRouter initialEntries={[{ pathname: path, state }]}>
-      <ToastProvider>
-        <AuthProvider>
-          <Routes>
-            <Route path="/admin/*" element={<AdminRoutes />} />
-          </Routes>
-          <CurrentLocation />
-        </AuthProvider>
-      </ToastProvider>
+      <AuthProvider>
+        <Routes>
+          <Route path="/admin/*" element={<AdminRoutes />} />
+        </Routes>
+        <CurrentLocation />
+      </AuthProvider>
     </MemoryRouter>,
   );
 }

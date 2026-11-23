@@ -62,6 +62,10 @@ export const authHandlers = [
     if (changesCredentials && currentPassword !== mockPasswordOf(activeSession.email)) {
       return errorResponse(401, 'CLAVE_ACTUAL_INCORRECTA', 'La contraseña actual no es correcta');
     }
+    if (changesCredentials) {
+      db.passwords.delete(activeSession.email);
+      db.passwords.set(email || activeSession.email, newPassword || currentPassword);
+    }
     Object.assign(activeSession, { ...(nombre ? { nombre } : {}), ...(email ? { email } : {}) });
     return HttpResponse.json(sessionPayload(activeSession).usuario);
   }),
