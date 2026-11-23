@@ -47,9 +47,6 @@ export const importSalesCsv = (file) => {
   return apiRequest('/api/admin/importar/ventas', { method: 'POST', body: form });
 };
 
-export const getForecast = () => apiRequest('/api/admin/predicciones');
-export const trainForecast = () => apiRequest('/api/admin/predicciones/entrenar', { method: 'POST' });
-
 export const askAssistant = (mensaje) => apiRequest('/api/admin/asistente', { method: 'POST', body: { mensaje } });
 
 export const replaceSiteImage = (block, { file, altText }) => {
