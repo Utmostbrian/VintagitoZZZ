@@ -35,17 +35,17 @@ function Collage({ images, raised }) {
 
 function CallToCatalog({ title, text }) {
   return (
-    <div className="relative mx-auto mt-28 max-w-[905px] rounded-(--radius-panel) bg-ink px-6 pt-24 pb-12 text-center text-paper md:pt-28">
+    <div className="relative mx-auto mt-52 max-w-[905px] rounded-(--radius-panel) bg-ink px-6 py-12 text-paper md:mt-[350px] md:px-14 md:py-16">
       <img
         src="/assets/mascot/pose13.webp"
         alt=""
         width="243"
-        height="200"
+        height="243"
         loading="lazy"
-        className="absolute -top-20 left-1/2 h-auto w-40 -translate-x-1/2 md:-top-28 md:w-[243px]"
+        className="absolute bottom-full left-1/2 h-auto w-40 -translate-x-1/2 translate-y-[8%] md:w-[243px]"
       />
-      <h2 className="font-display text-3xl md:text-[3.1rem]">{title}</h2>
-      <p className="mx-auto mt-4 max-w-2xl font-heading text-lg md:text-[1.4rem]">{text}</p>
+      <h2 className="font-display text-3xl md:text-[2.5rem]">{title}</h2>
+      <p className="mt-4 max-w-2xl font-heading text-lg md:text-[1.4rem]">{text}</p>
       <Button as={Link} to="/catalogo" variant="inverse" className="mt-8 md:min-h-[58px] md:min-w-[277px] md:text-2xl">
         Ver Catálogo
       </Button>
@@ -58,15 +58,18 @@ function AboutContent({ about }) {
     <>
       <header className="flex flex-col items-center gap-8 md:flex-row md:items-center md:justify-between">
         <div className="max-w-[745px]">
-          <h1 className="max-w-[9ch] font-display text-5xl leading-none md:text-[7.5rem]">{about.titulo}</h1>
+          {/* Sangría francesa: la segunda línea del título entra a la derecha como en el wireframe. */}
+          <h1 className="max-w-[9ch] font-display text-5xl leading-none md:box-content md:max-w-[6.5em] md:indent-[-2.5em] md:pl-[2.5em] md:text-[5.6rem]">
+            {about.titulo}
+          </h1>
           <p className="mt-6 text-lg md:text-2xl">{about.texto}</p>
         </div>
         <img
           src="/assets/mascot/logo-logosinfondo.webp"
           alt=""
-          width="315"
-          height="280"
-          className="h-auto w-48 md:w-[315px]"
+          width="491"
+          height="491"
+          className="h-auto w-48 md:w-[491px]"
         />
       </header>
       {about.secciones.map((section, index) => (

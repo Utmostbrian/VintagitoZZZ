@@ -21,7 +21,7 @@ export function StyleGrid({ cards, styles }) {
         width="485"
         height="300"
         loading="lazy"
-        className="mx-auto h-auto w-56 md:w-[485px]"
+        className="mx-auto aspect-485/300 w-56 object-cover md:w-[485px]"
       />
       <h2 id={titleId} className="mt-2 font-display text-4xl md:text-[4rem]">
         Nuestras Colecciones

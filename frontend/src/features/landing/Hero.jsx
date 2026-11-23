@@ -19,11 +19,11 @@ export function Hero({ cover, brands }) {
           <img
             src="/assets/mascot/logo-logosinfondo.webp"
             alt=""
-            width="370"
-            height="330"
-            className="h-auto w-52 md:w-[370px]"
+            width="575"
+            height="575"
+            className="h-auto w-52 md:-mt-24 md:w-[575px]"
           />
-          <h1 className="-mt-4 font-display text-[2.6rem] leading-none text-paper [text-shadow:0_4px_10px_rgb(0_0_0/0.55)] sm:text-6xl md:-mt-8 md:text-[5.6rem]">
+          <h1 className="-mt-4 font-display text-[min(2.6rem,9.5vw)] leading-none text-paper [text-shadow:0_4px_10px_rgb(0_0_0/0.55)] sm:text-6xl md:-mt-28 md:text-[4.4rem]">
             VINTAGITOZZZ
           </h1>
         </div>
