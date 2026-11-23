@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw';
+import { toIsoDay } from '@/features/admin/finance/financePeriods';
 import { db } from '../../db';
 import { apiPath, errorResponse } from '../../http';
 import { currentUser } from '../auth';
@@ -14,16 +15,16 @@ const isCsvFile = (file) => Boolean(file) && typeof file !== 'string' && (file.t
 const findBySlugOrName = (items, value) =>
   items.find((item) => item.slug === value.toLowerCase() || item.nombre.toLowerCase() === value.toLowerCase());
 
-const toDayMatches = (date, year, month, day) =>
-  !Number.isNaN(date.getTime()) && date.toISOString().startsWith(`${year}-${month}-${day}`);
+const toDayMatches = (date, isoDay) => !Number.isNaN(date.getTime()) && date.toISOString().startsWith(isoDay);
 
-/** Acepta AAAA-MM-DD o DD/MM/AAAA (formato de Excel en es-BO). */
+/** Acepta AAAA-MM-DD o DD/MM/AAAA (formato de Excel en es-BO); hoy cuenta como pasado en la zona local. */
 function parseSaleDate(value) {
   const iso = value.match(ISO_DATE);
   const latin = value.match(LATIN_DATE);
   const [year, month, day] = iso ? iso.slice(1) : latin ? [latin[3], latin[2], latin[1]] : [];
-  const date = new Date(`${year}-${month}-${day}T12:00:00Z`);
-  return year && toDayMatches(date, year, month, day) && date <= new Date() ? date : null;
+  const isoDay = `${year}-${month}-${day}`;
+  const date = new Date(`${isoDay}T12:00:00Z`);
+  return year && toDayMatches(date, isoDay) && isoDay <= toIsoDay(new Date()) ? date : null;
 }
 
 const parseAmount = (value) => (value === '' ? null : Number(value.replace(',', '.')));
@@ -66,16 +67,16 @@ export const financeImportHandlers = [
     if (denied) return denied;
     const file = (await request.formData()).get('archivo');
     if (!isCsvFile(file)) return errorResponse(422, 'DATOS_INVALIDOS', 'Sube un archivo CSV');
-    const [header = [], ...rows] = parseCsv(await file.text());
-    const columns = header.map((name) => name.trim().toLowerCase());
+    const [header = { cells: [] }, ...rows] = parseCsv(await file.text());
+    const columns = header.cells.map((name) => name.trim().toLowerCase());
     const missing = REQUIRED_COLUMNS.filter((name) => !columns.includes(name));
     if (missing.length) return errorResponse(422, 'DATOS_INVALIDOS', 'Faltan columnas obligatorias', { faltan: missing });
     if (!rows.length) return errorResponse(422, 'DATOS_INVALIDOS', 'El archivo no tiene ventas');
     const failed = [];
-    rows.forEach((cells, index) => {
+    rows.forEach(({ line, cells }) => {
       const record = Object.fromEntries(columns.map((name, position) => [name, (cells[position] ?? '').trim()]));
       const { sale, error } = validateRow(record);
-      if (error) failed.push({ fila: index + 2, error });
+      if (error) failed.push({ fila: line, error });
       else createImportedOrder(sale);
     });
     return HttpResponse.json({ importadas: rows.length - failed.length, fallidas: failed });

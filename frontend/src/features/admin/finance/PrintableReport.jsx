@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { ReportSummary, ReportTable } from './ReportTable';
 
@@ -7,9 +7,15 @@ const PRINT_ONLY_REPORT = '@media print { body > :not(.finance-print) { display:
 
 /** «Exportar PDF»: abre el diálogo de impresión del navegador con el reporte (Guardar como PDF). */
 export function PrintableReport({ title, report, onDone }) {
+  const printRequested = useRef(false);
+
   useEffect(() => {
     window.addEventListener('afterprint', onDone, { once: true });
-    window.print();
+    // StrictMode repite el efecto al montar en dev: sin esta marca el diálogo se abriría dos veces.
+    if (!printRequested.current) {
+      printRequested.current = true;
+      window.print();
+    }
     return () => window.removeEventListener('afterprint', onDone);
   }, [onDone]);
 

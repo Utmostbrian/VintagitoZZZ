@@ -23,16 +23,21 @@ export const csvResponse = (filename, columns, rows) =>
     headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${filename}"` },
   });
 
-/** Lee un CSV con «,» o «;» (se detecta en el encabezado), campos entre comillas y BOM opcional. */
+/**
+ * Lee un CSV con «,» o «;» (se detecta en el encabezado), campos entre comillas y BOM opcional.
+ * Cada fila conserva la línea del archivo donde empieza, para informar errores aunque haya líneas en blanco.
+ */
 export function parseCsv(text) {
   const content = text.replace(/^\uFEFF/, '');
   const firstLine = content.split(/\r?\n/, 1)[0];
   const delimiter = firstLine.split(';').length > firstLine.split(',').length ? ';' : ',';
-  const rows = [[]];
+  const rows = [{ line: 1, cells: [] }];
+  let line = 1;
   let cell = '';
   let quoted = false;
   for (let index = 0; index < content.length; index += 1) {
     const char = content[index];
+    if (char === '\n') line += 1;
     if (quoted) {
       if (char === '"' && content[index + 1] === '"') {
         cell += '"';
@@ -41,14 +46,14 @@ export function parseCsv(text) {
       else cell += char;
     } else if (char === '"') quoted = true;
     else if (char === delimiter) {
-      rows.at(-1).push(cell);
+      rows.at(-1).cells.push(cell);
       cell = '';
     } else if (char === '\n') {
-      rows.at(-1).push(cell.replace(/\r$/, ''));
-      rows.push([]);
+      rows.at(-1).cells.push(cell.replace(/\r$/, ''));
+      rows.push({ line, cells: [] });
       cell = '';
     } else cell += char;
   }
-  rows.at(-1).push(cell.replace(/\r$/, ''));
-  return rows.filter((row) => row.some((value) => value.trim() !== ''));
+  rows.at(-1).cells.push(cell.replace(/\r$/, ''));
+  return rows.filter((row) => row.cells.some((value) => value.trim() !== ''));
 }

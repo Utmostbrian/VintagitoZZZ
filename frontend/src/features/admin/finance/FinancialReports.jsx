@@ -74,7 +74,7 @@ export function FinancialReports() {
         <div className="relative overflow-x-auto">
           <table className="w-full min-w-[760px] text-sm">
             <caption className="sr-only">Reportes de {formatMonth(month)}</caption>
-            <thead className="bg-canvas text-xs uppercase text-line">
+            <thead className="bg-canvas text-xs uppercase text-strong">
               <tr>
                 {COLUMNS.map((column) => (
                   <th key={column} scope="col" className="px-4 py-3 text-center font-medium">

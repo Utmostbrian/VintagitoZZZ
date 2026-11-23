@@ -33,7 +33,8 @@ export const previousMonth = (today = new Date()) => recentMonths(2, today)[1];
 
 export function formatChange(value, previous) {
   if (!previous) return 'Sin datos del período anterior';
-  const percent = Math.round(((value - previous) / previous) * 100);
+  // Se divide por el valor absoluto para que una ganancia negativa que mejora no se lea como caída.
+  const percent = Math.round(((value - previous) / Math.abs(previous)) * 100);
   return `${percent > 0 ? '+' : ''}${percent}% vs. período anterior`;
 }
 

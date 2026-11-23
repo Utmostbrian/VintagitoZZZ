@@ -8,7 +8,7 @@ export function ReportTable({ caption, columns, rows }) {
     <div className="relative overflow-x-auto">
       <table className="w-full min-w-[560px] text-left text-sm">
         <caption className="sr-only">{caption}</caption>
-        <thead className="bg-canvas text-xs uppercase text-line">
+        <thead className="bg-canvas text-xs uppercase text-strong">
           <tr>
             {columns.map((column) => (
               <th key={column.clave} scope="col" className="px-4 py-3 font-medium">

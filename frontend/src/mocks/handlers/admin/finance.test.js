@@ -211,6 +211,20 @@ describe('POST /api/admin/importar/ventas (RF-22)', () => {
     expect(sales.resumen.find((item) => item.clave === 'importado').valor).toBe(60);
   });
 
+  it('numera la fila rechazada con su línea del archivo aunque haya líneas en blanco', async () => {
+    const csv = ['fecha;titulo;estilo;tipo;precio', '2026-09-10;Chaqueta;streetwear;camisetas;60', '', '2026-09-11;Sin precio;streetwear;camisetas;'].join('\n');
+    const body = await (await postForm('/api/admin/importar/ventas', { archivo: csvFile(csv) })).json();
+    expect(body.fallidas).toEqual([{ fila: 4, error: 'Precio inválido' }]);
+  });
+
+  it('acepta una venta de hoy aunque se importe antes del mediodía UTC', async () => {
+    vi.setSystemTime(new Date('2026-11-22T11:30:00Z'));
+    const csv = ['fecha;titulo;estilo;tipo;precio', '2026-11-22;Chaqueta;streetwear;camisetas;60', '2026-11-23;Mañana;streetwear;camisetas;60'].join('\n');
+    const body = await (await postForm('/api/admin/importar/ventas', { archivo: csvFile(csv) })).json();
+    expect(body.importadas).toBe(1);
+    expect(body.fallidas).toEqual([{ fila: 3, error: 'Fecha inválida o futura' }]);
+  });
+
   it('responde 422 si falta una columna obligatoria', async () => {
     const response = await postForm('/api/admin/importar/ventas', { archivo: csvFile('fecha,titulo\n2026-09-10,Algo') });
     expect(response.status).toBe(422);

@@ -81,6 +81,13 @@ describe('P-11 Finanzas', () => {
     expect(screen.getByRole('heading', { name: 'Reporte financiero 11–20 oct 2026' })).toBeInTheDocument();
   });
 
+  it('usa texto con contraste AA sobre el lienzo canvas en la bajada y las cabeceras de tabla', async () => {
+    renderWithToast(<Finance />);
+    expect(screen.getByText('Consulta el rendimiento financiero de tu tienda.')).toHaveClass('text-strong');
+    await waitFor(() => expect(document.querySelectorAll('thead.bg-canvas').length).toBeGreaterThanOrEqual(2));
+    document.querySelectorAll('thead.bg-canvas').forEach((head) => expect(head).toHaveClass('text-strong'));
+  });
+
   it('reúne pedidos, documentos, reportes e importación bajo los reportes financieros', async () => {
     renderWithToast(<Finance />);
     const regions = ['Reportes financieros', 'Pedidos', 'Documentos', 'Reportes', 'Importar ventas'];

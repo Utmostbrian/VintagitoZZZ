@@ -30,6 +30,12 @@ describe('Bandeja de pedidos (RF-18)', () => {
     expect(within(screen.getByRole('row', { name: /ORD-2026-813/ })).getByRole('list', { name: 'Historial de ORD-2026-813' })).toHaveTextContent('Confirmado');
   });
 
+  it('el control del historial mide al menos 44 px de alto para el dedo', async () => {
+    renderWithToast(<OrdersInbox />);
+    const row = await findOrderRow('ORD-2026-813');
+    expect(within(row).getByText('Historial')).toHaveClass('min-h-11');
+  });
+
   it('pide confirmación antes de cancelar', async () => {
     const user = userEvent.setup();
     vi.spyOn(window, 'confirm').mockReturnValue(false);

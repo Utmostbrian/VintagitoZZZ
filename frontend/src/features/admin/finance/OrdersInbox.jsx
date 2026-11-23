@@ -20,7 +20,7 @@ const dateTimeFormatter = new Intl.DateTimeFormat(env.locale, { dateStyle: 'shor
 function OrderHistory({ order }) {
   return (
     <details className="mt-1 text-xs text-line">
-      <summary className="min-h-6 cursor-pointer">Historial</summary>
+      <summary className="flex min-h-11 cursor-pointer items-center">Historial</summary>
       <ol aria-label={`Historial de ${order.codigo_orden}`} className="mt-1 space-y-1">
         {order.historial_estados.map((entry) => (
           <li key={`${entry.estado}-${entry.fecha}`}>
@@ -114,7 +114,7 @@ export function OrdersInbox() {
           <div className="relative overflow-x-auto">
             <table className="w-full min-w-[860px] text-left text-sm">
               <caption className="sr-only">Pedidos</caption>
-              <thead className="bg-canvas text-xs uppercase text-line">
+              <thead className="bg-canvas text-xs uppercase text-strong">
                 <tr>
                   {COLUMNS.map((column) => (
                     <th key={column} scope="col" className="px-4 py-3 font-medium">

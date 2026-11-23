@@ -29,6 +29,12 @@ describe('períodos de Finanzas', () => {
     expect(formatChange(50, 0)).toBe('Sin datos del período anterior');
   });
 
+  it('mantiene el sentido de la variación cuando el período anterior fue negativo', () => {
+    expect(formatChange(-50, -100)).toBe('+50% vs. período anterior');
+    expect(formatChange(100, -100)).toBe('+200% vs. período anterior');
+    expect(formatChange(-150, -100)).toBe('-50% vs. período anterior');
+  });
+
   it('rotula semanas, tramos y meses como en el wireframe', () => {
     expect(formatDayRange({ desde: '2026-10-01', hasta: '2026-10-07' })).toBe('01–07 oct');
     expect(formatDayRange({ desde: '2026-10-21', hasta: '2026-10-31' }, { withYear: true })).toBe('21–31 oct 2026');
