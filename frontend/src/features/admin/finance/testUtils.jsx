@@ -1,6 +1,4 @@
-import { render } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
-import { ToastProvider } from '@/components/ui/Toast';
 import { env } from '@/lib/env';
 
 const ADMIN_EMAIL = 'admin@vintagitozzz.test';
@@ -20,8 +18,6 @@ export function withAdminSessionAt(isoDate) {
     await authRequest('/api/auth/logout', {});
   });
 }
-
-export const renderWithToast = (ui) => render(<ToastProvider>{ui}</ToastProvider>);
 
 /** Intl separa la moneda con un espacio duro; el DOM normalizado usa espacios simples. */
 export const plain = (text) => text.replace(/\s+/g, ' ');

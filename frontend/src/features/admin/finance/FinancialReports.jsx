@@ -1,17 +1,27 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { formatPrice } from '@/lib/money';
 import { getReport } from '@/services/adminService';
 import { downloadReportCsv } from './fileExport';
 import { formatDayRange, formatMonth, monthThirds, previousMonth, recentMonths } from './financePeriods';
-import { ErrorNotice, Panel } from './Panel';
+import { ErrorNotice, LoadingNotice, Panel } from './Panel';
 import { PrintableReport } from './PrintableReport';
+import { SelectButton } from './SelectButton';
 
 const MONTHS_SHOWN = 12;
-const COLUMNS = ['Fecha', 'Ingresos', 'Gastos', 'Ganancias', 'Pedidos'];
+
+/**
+ * Columnas de la tabla del wireframe (1104 px de ancho útil). Los anchos y la sangría lateral
+ * centran cada texto en la misma x que el dibujo, que no reparte las columnas de forma pareja.
+ */
+const COLUMNS = [
+  { label: 'Fecha', width: 'w-[19.44%]', inset: 'pr-[5.11%]' },
+  { label: 'Ingresos', width: 'w-[18.43%]', inset: 'pl-[7.12%]' },
+  { label: 'Gastos', width: 'w-[12.17%]', inset: '' },
+  { label: 'Ganancias', width: 'w-[12.42%]', inset: '' },
+  { label: 'Pedidos', width: 'w-[12.52%]', inset: '' },
+];
 
 const loadThirds = (month) =>
   Promise.all(
@@ -20,33 +30,13 @@ const loadThirds = (month) =>
     ),
   );
 
-function MonthSelect({ months, value, onChange }) {
-  return (
-    <label className="relative">
-      <span className="sr-only">Mes</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="min-h-11 appearance-none rounded-badge border border-field bg-paper py-2 pr-7 pl-3.5 text-xs text-strong"
-      >
-        {months.map((month) => (
-          <option key={month} value={month}>
-            {formatMonth(month)}
-          </option>
-        ))}
-      </select>
-      <Icon name="chevron-down" className="pointer-events-none absolute top-1/2 right-3 size-2.5 -translate-y-1/2" />
-    </label>
-  );
-}
-
 function ExportButton({ children, label, onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="inline-flex min-h-11 items-center gap-1.5 rounded-badge border border-field bg-paper px-3.5 text-xs font-medium text-ink transition-colors hover:bg-canvas"
+      className="relative inline-flex h-10 w-[120px] items-center justify-between rounded-[6px] border border-field bg-paper px-[15px] text-xs font-medium text-ink transition-colors before:absolute before:inset-x-0 before:-inset-y-0.5 hover:bg-canvas"
     >
       {children}
       <Icon name="arrow-left" className="size-3 -rotate-90" />
@@ -54,70 +44,82 @@ function ExportButton({ children, label, onClick }) {
   );
 }
 
+function ThirdsTable({ month, thirds, onExportCsv, onExportPdf }) {
+  return (
+    <div className="relative mt-[18px] overflow-x-auto">
+      <table className="w-full min-w-[1024px] table-fixed border-separate border-spacing-0 text-xs">
+        <caption className="sr-only">Reportes de {formatMonth(month)}</caption>
+        <thead className="text-[10px] leading-none font-semibold uppercase text-strong">
+          <tr>
+            {COLUMNS.map((column) => (
+              <th key={column.label} scope="col" className={`bg-canvas pt-[11px] pb-[9px] text-center font-semibold first:rounded-l-[4px] ${column.width} ${column.inset}`}>
+                {column.label}
+              </th>
+            ))}
+            <th scope="col" className="rounded-r-[4px] bg-canvas">
+              <span className="sr-only">Exportar</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody className="text-ink">
+          {thirds.map((third) => {
+            const { kpis } = third.report;
+            const values = [third.label, formatPrice(kpis.ingresos.valor), formatPrice(kpis.gastos.valor), formatPrice(kpis.ganancia_neta.valor), kpis.pedidos.valor];
+            return (
+              <tr key={third.range.desde} className="group">
+                {values.map((value, index) => (
+                  <td key={COLUMNS[index].label} className={`border-b border-field pt-1.5 pb-[9px] text-center group-first:pt-2.5 group-last:border-0 group-last:pt-[7px] ${COLUMNS[index].inset}`}>
+                    {value}
+                  </td>
+                ))}
+                <td className="border-b border-field pt-1.5 pr-[1.68%] pb-[9px] group-first:pt-2.5 group-last:border-0 group-last:pt-[7px]">
+                  <div className="flex justify-end gap-4">
+                    <ExportButton label={`Exportar CSV del ${third.label}`} onClick={() => onExportCsv(third)}>
+                      Exportar CSV
+                    </ExportButton>
+                    <ExportButton label={`Exportar PDF del ${third.label}`} onClick={() => onExportPdf(third)}>
+                      Exportar PDF
+                    </ExportButton>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 /** «Reportes financieros» de P-11: el mes en tres tramos, cada uno exportable a CSV o PDF (RF-21). */
 export function FinancialReports() {
-  const { notify } = useToast();
-  const months = useMemo(() => recentMonths(MONTHS_SHOWN), []);
+  const monthOptions = useMemo(() => recentMonths(MONTHS_SHOWN).map((value) => ({ value, label: formatMonth(value) })), []);
   const [month, setMonth] = useState(previousMonth);
   const [printing, setPrinting] = useState(null);
+  const [exportError, setExportError] = useState(null);
   const thirds = useAsync(() => loadThirds(month), [month]);
   const stopPrinting = useCallback(() => setPrinting(null), []);
 
-  const exportCsv = ({ range }) =>
-    downloadReportCsv('finanzas', range).catch((error) => notify(error.message));
+  const exportCsv = ({ range }) => {
+    setExportError(null);
+    downloadReportCsv('finanzas', range).catch(setExportError);
+  };
 
   return (
     <Panel
       title="Reportes financieros"
       description="Consulta y exporta la información de tu negocio."
-      actions={<MonthSelect months={months} value={month} onChange={setMonth} />}
-      className="md:pb-3"
-    >
-      {thirds.status === 'loading' && <Skeleton className="h-48 rounded-(--radius-panel)" />}
-      {thirds.status === 'error' && <ErrorNotice error={thirds.error} onRetry={thirds.reload} />}
-      {thirds.status === 'success' && (
-        <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[760px] text-xs">
-            <caption className="sr-only">Reportes de {formatMonth(month)}</caption>
-            <thead className="bg-canvas text-[11px] uppercase text-strong">
-              <tr>
-                {COLUMNS.map((column) => (
-                  <th key={column} scope="col" className="px-4 py-2 text-center font-medium">
-                    {column}
-                  </th>
-                ))}
-                <th scope="col">
-                  <span className="sr-only">Exportar</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {thirds.data.map((third) => {
-                const { kpis } = third.report;
-                return (
-                  <tr key={third.range.desde} className="border-b border-receipt text-center text-ink last:border-0">
-                    <td className="px-4 py-3">{third.label}</td>
-                    <td className="px-4 py-3">{formatPrice(kpis.ingresos.valor)}</td>
-                    <td className="px-4 py-3">{formatPrice(kpis.gastos.valor)}</td>
-                    <td className="px-4 py-3">{formatPrice(kpis.ganancia_neta.valor)}</td>
-                    <td className="px-4 py-3">{kpis.pedidos.valor}</td>
-                    <td className="py-1.5 pl-4">
-                      <div className="flex justify-end gap-3">
-                        <ExportButton label={`Exportar CSV del ${third.label}`} onClick={() => exportCsv(third)}>
-                          Exportar CSV
-                        </ExportButton>
-                        <ExportButton label={`Exportar PDF del ${third.label}`} onClick={() => setPrinting(third)}>
-                          Exportar PDF
-                        </ExportButton>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+      actions={
+        <div className="-mt-px">
+          <SelectButton label="Mes" value={month} options={monthOptions} onChange={setMonth} withChevron />
         </div>
-      )}
+      }
+      className="pb-3"
+    >
+      {thirds.status === 'loading' && <LoadingNotice>Cargando reportes…</LoadingNotice>}
+      {thirds.status === 'error' && <ErrorNotice error={thirds.error} />}
+      {thirds.status === 'success' && <ThirdsTable month={month} thirds={thirds.data} onExportCsv={exportCsv} onExportPdf={setPrinting} />}
+      {exportError && <ErrorNotice error={exportError} />}
       {printing && <PrintableReport title={`Reporte financiero ${printing.label}`} report={printing.report} onDone={stopPrinting} />}
     </Panel>
   );

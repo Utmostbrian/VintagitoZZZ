@@ -1,36 +1,25 @@
 import { useMemo, useState } from 'react';
-import { Skeleton } from '@/components/ui/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
 import { getReport } from '@/services/adminService';
-import { PeriodSelect } from '../shell/PeriodSelect';
-import { DocumentsLibrary } from './DocumentsLibrary';
 import { ExpenseDonut } from './ExpenseDonut';
 import { FinanceKpis } from './FinanceKpis';
 import { FinancialReports } from './FinancialReports';
 import { lastDaysRange } from './financePeriods';
 import { IncomeExpenseChart } from './IncomeExpenseChart';
-import { OrdersInbox } from './OrdersInbox';
-import { ErrorNotice } from './Panel';
-import { ReportsExplorer } from './ReportsExplorer';
-import { SalesImport } from './SalesImport';
+import { ErrorNotice, LoadingNotice } from './Panel';
+import { SelectButton } from './SelectButton';
 
+const PERIOD_OPTIONS = [7, 30, 90].map((days) => ({ value: days, label: `Últimos ${days} días` }));
 const DEFAULT_PERIOD_DAYS = 30;
 
 function FinanceOverview({ overview }) {
-  if (overview.status === 'error') return <ErrorNotice error={overview.error} onRetry={overview.reload} />;
-  if (overview.status === 'loading') {
-    return (
-      <div className="space-y-8" role="status" aria-label="Cargando indicadores">
-        <Skeleton className="h-24 rounded-(--radius-panel)" />
-        <Skeleton className="h-80 rounded-(--radius-panel)" />
-      </div>
-    );
-  }
+  if (overview.status === 'error') return <ErrorNotice error={overview.error} />;
+  if (overview.status === 'loading') return <LoadingNotice>Cargando indicadores…</LoadingNotice>;
   const { kpis, serie, gastos_por_categoria: categories } = overview.data;
   return (
     <>
       <FinanceKpis kpis={kpis} />
-      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_376px]">
+      <div className="mt-[45px] grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_376px]">
         <IncomeExpenseChart serie={serie} />
         <ExpenseDonut categories={categories} total={kpis.gastos.valor} />
       </div>
@@ -38,27 +27,27 @@ function FinanceOverview({ overview }) {
   );
 }
 
-/** P-11 Finanzas (wireframe SUPER ADMIN 05) y, debajo, las secciones de RF-18 a RF-22 del TRD. */
+/** P-11 Finanzas (wireframe SUPER ADMIN 05): indicadores, evolución, gastos por categoría y reportes (RF-21). */
 export default function Finance() {
   const [periodDays, setPeriodDays] = useState(DEFAULT_PERIOD_DAYS);
   const range = useMemo(() => lastDaysRange(periodDays), [periodDays]);
   const overview = useAsync(() => getReport('finanzas', range), [range]);
 
   return (
-    <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
-      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <div className="flex flex-col">
+      <header className="mb-[53px] flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-4xl text-ink">Finanzas</h1>
-          <p className="mt-2 text-sm text-strong">Consulta el rendimiento financiero de tu tienda.</p>
+          <h1 className="mt-1.5 font-heading text-4xl text-ink">Finanzas</h1>
+          <p className="mt-1.5 text-sm text-strong">Consulta el rendimiento financiero de tu tienda.</p>
         </div>
-        <PeriodSelect label="Período" value={periodDays} onChange={setPeriodDays} />
+        <div className="mt-2">
+          <SelectButton label="Período" value={periodDays} options={PERIOD_OPTIONS} onChange={(days) => setPeriodDays(Number(days))} />
+        </div>
       </header>
       <FinanceOverview overview={overview} />
-      <FinancialReports />
-      <OrdersInbox />
-      <DocumentsLibrary />
-      <ReportsExplorer />
-      <SalesImport />
+      <div className="mt-6">
+        <FinancialReports />
+      </div>
     </div>
   );
 }

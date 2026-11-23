@@ -4,8 +4,8 @@ import { Panel } from './Panel';
 
 const TICK_COUNT = 3;
 const SERIES = [
-  { key: 'ingresos', label: 'Ingresos', stroke: 'stroke-chart-secondary', dot: 'bg-chart-secondary' },
-  { key: 'gastos', label: 'Gastos', stroke: 'stroke-ink', dot: 'bg-ink' },
+  { key: 'ingresos', label: 'Ingresos', stroke: 'stroke-muted', text: 'text-muted' },
+  { key: 'gastos', label: 'Gastos', stroke: 'stroke-ink', text: 'text-ink' },
 ];
 
 /** Paso «redondo» del eje (1, 2, 2,5 o 5 por potencia de 10) para que las marcas se lean fácil. */
@@ -32,10 +32,10 @@ export function IncomeExpenseChart({ serie }) {
   const ticks = Array.from({ length: TICK_COUNT + 1 }, (_, index) => index * step);
   const pointsByKey = Object.fromEntries(SERIES.map((series) => [series.key, toPoints(serie, series.key, top)]));
   const legend = (
-    <ul className="flex gap-6 text-xs text-line">
+    <ul className="mt-1 flex gap-[54px] text-[11px] xl:mr-[33px]">
       {SERIES.map((series) => (
-        <li key={series.key} className="flex items-center gap-1.5">
-          <span aria-hidden="true" className={`size-2 rounded-full ${series.dot}`} />
+        <li key={series.key} className={`flex items-center gap-1 ${series.text}`}>
+          <span aria-hidden="true" className="size-1 rounded-full bg-current" />
           {series.label}
         </li>
       ))}
@@ -43,10 +43,10 @@ export function IncomeExpenseChart({ serie }) {
   );
 
   return (
-    <Panel title="Evolución de ingresos y gastos" description={`Totales semanales · ${currencySymbol}`} actions={legend}>
-      <div className="relative mt-6 ml-10 h-51">
+    <Panel title="Evolución de ingresos y gastos" description={`Totales semanales · ${currencySymbol}`} actions={legend} className="min-h-[352px] pb-6">
+      <div className="relative mt-9 mr-[5px] ml-10 h-[186px]">
         {ticks.map((tick) => (
-          <span key={tick} className="absolute -left-10 -translate-y-1/2 text-xs text-line" style={{ bottom: `${(tick / top) * 100}%` }}>
+          <span key={tick} className="absolute -left-10 translate-y-1/2 text-[10px] leading-none text-muted" style={{ bottom: `${(tick / top) * 100}%` }}>
             {tickLabel(tick)}
           </span>
         ))}
@@ -58,14 +58,14 @@ export function IncomeExpenseChart({ serie }) {
             </linearGradient>
           </defs>
           {ticks.map((tick) => (
-            <line key={tick} x1="0" x2="100" y1={100 - (tick / top) * 100} y2={100 - (tick / top) * 100} className="stroke-receipt" vectorEffect="non-scaling-stroke" />
+            <line key={tick} x1="0" x2="100" y1={100 - (tick / top) * 100} y2={100 - (tick / top) * 100} className="stroke-field" vectorEffect="non-scaling-stroke" />
           ))}
           <polygon points={`0,100 ${toPath(pointsByKey.gastos)} 100,100`} fill="url(#finance-expense-fill)" />
           {SERIES.map((series) => {
             const points = pointsByKey[series.key];
             return (
               <g key={series.key} className={series.stroke} fill="none" vectorEffect="non-scaling-stroke">
-                <polyline points={toPath(points)} strokeWidth="2" vectorEffect="non-scaling-stroke" />
+                <polyline points={toPath(points)} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
                 {/* Una línea de largo cero con remate redondo dibuja un punto que no se deforma al escalar. */}
                 {points.map(([x, y]) => (
                   <line key={x} x1={x} x2={x} y1={y} y2={y} strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
@@ -75,7 +75,7 @@ export function IncomeExpenseChart({ serie }) {
           })}
         </svg>
       </div>
-      <ul aria-hidden="true" className="mt-4 ml-10 flex justify-between text-xs text-line">
+      <ul aria-hidden="true" className="mt-[27px] -mr-[5.7px] ml-[26.5px] flex justify-between text-[10px] leading-none whitespace-nowrap text-muted">
         {serie.map((week) => (
           <li key={week.desde}>{formatDayRange(week)}</li>
         ))}

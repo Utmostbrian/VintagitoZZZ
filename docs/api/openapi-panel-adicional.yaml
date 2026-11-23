@@ -119,86 +119,10 @@ paths:
           content: { application/json: { schema: { type: object, properties: { public_id: { type: string, example: products/3f2a9c1e-...} } } } }
         '413': { description: Supera UPLOAD_MAX_MB }
         '415': { description: Tipo no admitido }
-  /api/admin/pedidos:
-    get:
-      summary: Bandeja de pedidos con filtros (RF-18), ampliada para Finanzas
-      description: Solo admin. Agrega al TRD el nombre del cliente, los estados a los que puede pasar cada pedido y si admite extender la reserva, para que el panel no repita la máquina de estados.
-      security: [{ bearer: [] }]
-      parameters:
-        - { name: estado, in: query, schema: { type: string, enum: [pendiente, confirmado, pagado, entregado, cancelado] } }
-        - { name: desde, in: query, schema: { type: string, format: date } }
-        - { name: hasta, in: query, schema: { type: string, format: date } }
-      responses:
-        '200':
-          description: Pedidos del más nuevo al más viejo
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  total: { type: integer }
-                  items:
-                    type: array
-                    items:
-                      type: object
-                      properties:
-                        codigo_orden: { type: string }
-                        cliente: { type: object, properties: { _id: { type: string }, nombre: { type: string } } }
-                        siguientes_estados: { type: array, items: { type: string } }
-                        reserva_extensible: { type: boolean, description: true mientras el pedido está pendiente o confirmado }
-  /api/admin/pedidos/{codigo}:
-    patch:
-      summary: Cambia el estado del pedido o extiende su reserva
-      description: Envía estado_flujo o extender_reserva, no ambos. Cada cambio queda en historial_estados con fecha y autor. Pagado vende las prendas; cancelado las libera. Extender suma RESERVATION_MINUTES desde ahora.
-      security: [{ bearer: [] }]
-      parameters: [{ name: codigo, in: path, required: true, schema: { type: string } }]
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                estado_flujo: { type: string, enum: [confirmado, pagado, entregado, cancelado] }
-                extender_reserva: { type: boolean, const: true }
-      responses:
-        '200': { description: Pedido actualizado; al extender incluye reserva_expira }
-        '404': { description: El pedido no existe }
-        '409': { description: Transición no permitida o reserva no extensible, con mensaje «El pedido no puede pasar de X a Y» }
-  /api/admin/clientes/{id}:
-    get:
-      summary: Ficha del cliente (RF-19) sin teléfono
-      security: [{ bearer: [] }]
-      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
-      responses:
-        '200':
-          description: Pedidos, origen UTM y segmento RFM calculado al pedir la ficha
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  nombre: { type: string }
-                  segmento: { type: string, enum: [nuevo, recurrente, en_riesgo, inactivo] }
-                  compras: { type: integer }
-                  total_comprado: { type: number }
-                  origen_utm: { type: object, properties: { source: { type: string }, medium: { type: string }, campaign: { type: string } } }
-                  pedidos: { type: array, items: { type: object, properties: { codigo_orden: { type: string }, estado_flujo: { type: string }, total: { type: number }, createdAt: { type: string, format: date-time }, origen: { type: string } } } }
-        '404': { description: El cliente no existe }
   /api/admin/documentos:
-    get:
-      summary: Biblioteca de documentos (RF-20) filtrable por tipo, pedido y fecha
-      security: [{ bearer: [] }]
-      parameters:
-        - { name: tipo, in: query, schema: { type: string, enum: [comprobante_pago, recibo_compra, factura, otro] } }
-        - { name: pedido, in: query, schema: { type: string, description: codigo_orden } }
-        - { name: desde, in: query, schema: { type: string, format: date } }
-        - { name: hasta, in: query, schema: { type: string, format: date } }
-      responses:
-        '200': { description: 'items con codigo_orden y sku resueltos; sin cloudinary_public_id' }
     post:
-      summary: Sube un comprobante, recibo o factura
-      description: PDF, JPEG o PNG hasta DOCS_MAX_MB. Agrega monto y categoria al modelo documents del TRD para que los gastos del reporte de finanzas salgan de los documentos.
+      summary: Sube un comprobante, recibo o factura (RF-20) con monto y categoría
+      description: Agrega monto y categoria al modelo documents del TRD para que los gastos del reporte de finanzas salgan de los documentos. El resto del endpoint sigue igual que en el TRD.
       security: [{ bearer: [] }]
       requestBody:
         required: true
@@ -210,49 +134,25 @@ paths:
               properties:
                 archivo: { type: string, format: binary }
                 tipo: { type: string, enum: [comprobante_pago, recibo_compra, factura, otro] }
-                codigo_orden: { type: string }
-                sku: { type: string }
                 monto: { type: number, exclusiveMinimum: 0 }
                 categoria: { type: string, description: Solo se guarda si hay monto }
-                fecha_documento: { type: string, format: date }
-                notas: { type: string }
       responses:
         '201': { description: Documento creado }
-        '413': { description: Supera DOCS_MAX_MB }
-        '415': { description: Tipo no admitido }
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/reportes/{tipo}:
     get:
-      summary: Reportes de RF-21, incluido el de finanzas de P-11
+      summary: Reporte de finanzas de P-11 (RF-21)
       description: 'Respuesta { titulo, columnas[{clave, etiqueta, formato}], filas, resumen[{clave, etiqueta, valor, formato}] }. finanzas agrega kpis {ingresos, gastos, ganancia_neta, pedidos} con valor y anterior (período previo de igual largo), serie semanal {desde, hasta, ingresos, gastos} y gastos_por_categoria. Con formato=csv devuelve text/csv UTF-8 con BOM, separador «;» (Excel en español) y nombre <tipo>-<desde>_<hasta>.csv; las celdas que empiezan con = + - @ se prefijan con comilla simple.'
       security: [{ bearer: [] }]
       parameters:
-        - { name: tipo, in: path, required: true, schema: { type: string, enum: [finanzas, ventas, ganancia, inventario, sell_through, dias_hasta_venta, antiguedad, segmentos] } }
-        - { name: desde, in: query, schema: { type: string, format: date } }
-        - { name: hasta, in: query, schema: { type: string, format: date } }
-        - { name: estilo, in: query, schema: { type: string } }
-        - { name: coleccion, in: query, schema: { type: string } }
-        - { name: tipo, in: query, schema: { type: string, description: slug del tipo de prenda } }
-        - { name: agrupar, in: query, schema: { type: string, enum: [dia, semana, mes], default: semana, description: Solo ventas } }
+        - { name: tipo, in: path, required: true, schema: { type: string, enum: [finanzas] } }
+        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
         - { name: formato, in: query, schema: { type: string, enum: [csv] } }
       responses:
         '200': { description: Reporte en JSON o CSV }
         '404': { description: Tipo de reporte desconocido }
-  /api/admin/importar/ventas:
-    post:
-      summary: Importa ventas históricas desde CSV (RF-22)
-      description: 'Columnas obligatorias fecha (AAAA-MM-DD o DD/MM/AAAA, no futura), titulo, estilo, tipo, precio (> 0); costo opcional. Acepta «,» o «;». Cada fila válida crea un pedido entregado con origen importado; las inválidas se informan sin cortar la importación.'
-      security: [{ bearer: [] }]
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema: { type: object, required: [archivo], properties: { archivo: { type: string, format: binary } } }
-      responses:
-        '200':
-          description: Resultado por fila
-          content: { application/json: { schema: { type: object, properties: { importadas: { type: integer }, fallidas: { type: array, items: { type: object, properties: { fila: { type: integer }, error: { type: string } } } } } } } }
-        '422': { description: 'Archivo que no es CSV, sin filas, o columnas faltantes en detalles.faltan' }
+        '422': { description: Falta desde o hasta }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer }

@@ -9,7 +9,7 @@ import documentsSeed from '@seed/documents.dev.json';
  * seeds versionados para que el frontend funcione sin el Core API. Se reinicia al recargar.
  */
 export const SOLD_STATES = new Set(['pagado', 'entregado']);
-export const RESERVED_STATES = new Set(['pendiente', 'confirmado']);
+const RESERVED_STATES = new Set(['pendiente', 'confirmado']);
 
 const toId = (prefix, value) => `${prefix}-${value}`;
 

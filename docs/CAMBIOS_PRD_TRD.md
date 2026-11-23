@@ -147,25 +147,20 @@ El paso de datos del pedido (nombre, teléfono y aviso de privacidad) y la confi
 WhatsApp no están dibujados, pero sin ellos no hay pedido (RF-09). Se conservan dentro de la
 tarjeta «Producto» y del ticket del wireframe CARRITO, con sus medidas, hasta que el equipo UI los dibuje.
 
-## 8. Contratos de Finanzas (P-11 y RF-18 a RF-22)
+## 8. Contrato del reporte de Finanzas (P-11, RF-20 y RF-21)
 
-**Hoy:** el TRD lista los endpoints de pedidos, clientes, documentos, reportes e importación, pero
-no define de dónde salen los gastos, qué devuelve el reporte que alimenta los KPIs y el gráfico del
-wireframe, ni cómo sabe el panel qué transiciones de un pedido son válidas.
+**Hoy:** el TRD no define de dónde salen los gastos ni qué devuelve el reporte que alimenta los
+KPIs, el gráfico, la dona y la tabla de reportes del wireframe SUPER_ADMIN 05.
 
 **Propuesta** (contrato en [`docs/api/openapi-panel-adicional.yaml`](api/openapi-panel-adicional.yaml)):
 
 - `documents` suma `monto` y `categoria`: los gastos del reporte son los documentos con monto.
 - Nuevo reporte `finanzas` con KPIs y su período anterior, serie semanal y gastos por categoría.
-- `GET /api/admin/pedidos` devuelve `siguientes_estados` y `reserva_extensible`; el servidor sigue
-  siendo quien valida (409 ante una transición inválida).
-- `PATCH /api/admin/pedidos/:codigo` acepta `{ extender_reserva: true }`.
-- Ventas agrupables por día, semana o mes (`agrupar`).
 - CSV con BOM UTF-8 y separador «;», que Excel en español abre sin pasos extra.
-- Importación con columnas `fecha, titulo, estilo, tipo, precio, costo` y resultado por fila.
 
-**Por qué:** sin estos campos el wireframe de Finanzas no se puede llenar con datos del servidor, y
-el panel tendría que copiar reglas de negocio (máquina de estados, cálculo de gastos).
+**Por qué:** sin estos campos el wireframe de Finanzas no se puede llenar con datos del servidor.
+La bandeja de pedidos, la ficha de cliente, la biblioteca de documentos y la importación de ventas
+no están dibujadas en el wireframe, así que el panel no las construye (ver cambio 7).
 
 ## Fuentes consultadas (22/11/2026)
 
