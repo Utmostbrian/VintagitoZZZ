@@ -52,9 +52,6 @@ import_mascot() {
         -draw "color 0,0 floodfill" -draw "color %[fx:w-1],0 floodfill" \
         -draw "color 0,%[fx:h-1] floodfill" -draw "color %[fx:w-1],%[fx:h-1] floodfill" \
         -resize 800x800 -quality 90 "$MASCOT_OUT/$name.webp"
-    elif [[ "$name" == "pata" ]]; then
-      # Recortada al dibujo para que el área táctil del botón de cerrar sea la pata.
-      magick "$image" -trim +repage -resize 400x400 -quality 90 "$MASCOT_OUT/$name.webp"
     else
       magick "$image" -resize 800x800 -quality 90 "$MASCOT_OUT/$name.webp"
     fi

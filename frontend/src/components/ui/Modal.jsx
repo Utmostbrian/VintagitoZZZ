@@ -1,34 +1,40 @@
 import { useEffect, useId, useRef } from 'react';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
-const WIDTHS = { sm: 'max-w-lg', md: 'max-w-3xl', lg: 'max-w-5xl' };
+const WIDTHS = { sm: 'max-w-lg', md: 'max-w-3xl', lg: 'max-w-[1079px]' };
 const PLACEMENTS = {
   center: {
-    backdrop: 'sm:items-center sm:p-6',
+    backdrop: 'sm:items-center sm:px-6 sm:pt-[104px] sm:pb-6',
     frame: '',
-    dialog: 'sm:rounded-(--radius-modal)',
-    close: 'top-2 right-2 w-16 sm:-top-[56px] sm:-right-[38px] sm:w-[120px]',
+    dialog: 'sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)',
+    close: 'top-1 right-1 w-[84px] sm:-top-[80.05px] sm:-right-[60.22px] sm:w-[168.14px]',
   },
   side: {
     backdrop: 'lg:items-stretch lg:justify-start',
     frame: 'lg:flex lg:flex-col',
     dialog: 'lg:max-h-none lg:flex-1 lg:rounded-none lg:border-y-0 lg:border-l-0',
-    close: 'top-2 right-2 w-16',
+    close: 'top-1 right-1 w-[84px]',
   },
 };
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
 
 function PawCloseButton({ onClose, className }) {
+  const clipId = useId();
   return (
-    <button
-      type="button"
-      onClick={onClose}
-      aria-label="Cerrar"
-      className={`absolute z-10 aspect-[120/114] transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95 ${className}`}
-    >
-      <img src={CLOSE_PAW_SRC} alt="" width={400} height={352} className="absolute top-1/2 left-1/2 w-[104%] -translate-1/2 rotate-[35deg]" />
-      <svg viewBox="0 0 48 48" aria-hidden="true" className="absolute top-[66%] left-[41%] w-[39%] -translate-1/2 rotate-[15deg] text-paper">
-        <path d="M24 6v36M6 24h36" stroke="currentColor" strokeWidth="8" strokeLinecap="round" fill="none" />
+    <button type="button" onClick={onClose} aria-label="Cerrar" className={`absolute z-10 transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95 ${className}`}>
+      <svg viewBox="1155.08 835 168.14 161.41" aria-hidden="true" className="block w-full">
+        <defs>
+          <clipPath id={clipId}>
+            <rect x="1204.55" y="835" width="130.934" height="117.051" />
+          </clipPath>
+        </defs>
+        <g transform="rotate(24.9954 1204.55 835)">
+          <image href={CLOSE_PAW_SRC} x="1161.392" y="782.357" width="219.34" height="219.34" clipPath={`url(#${clipId})`} />
+        </g>
+        <g fill="none" stroke="white" strokeWidth="9" strokeLinecap="round">
+          <path d="M1231.5 918.051C1231.5 918.051 1228.26 924.784 1234 938.552C1239.74 952.32 1244 952.052 1244 952.052" />
+          <path d="M1250.5 926.551C1250.5 926.551 1249.53 932.675 1235 936.051C1220.47 939.428 1211.5 934.551 1211.5 934.551" />
+        </g>
       </svg>
     </button>
   );
@@ -84,7 +90,7 @@ export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', pl
       >
         <PawCloseButton onClose={onClose} className={PLACEMENTS[placement].close} />
         <div
-          className={`max-h-[92dvh] overflow-y-auto rounded-t-(--radius-card) border-2 border-ink bg-paper ${PLACEMENTS[placement].dialog} ${className}`}
+          className={`max-h-[92dvh] overflow-y-auto rounded-t-(--radius-card) border-3 border-ink bg-paper ${PLACEMENTS[placement].dialog} ${className}`}
         >
           <h2 id={titleId} className={hideTitle ? 'sr-only' : 'px-6 pt-6 font-heading text-2xl sm:px-10'}>
             {title}

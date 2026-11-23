@@ -17,7 +17,7 @@ describe('Modal', () => {
   it('cierra con la huella de la esquina, que lleva la pata del equipo UI (wireframe Ventana emergente)', async () => {
     const { onClose, dialog } = renderModal();
     const close = within(dialog).getByRole('button', { name: 'Cerrar' });
-    expect(close.querySelector('img')).toHaveAttribute('src', '/assets/mascot/pata.webp');
+    expect(close.querySelector('image')).toHaveAttribute('href', '/assets/mascot/pata.webp');
     await userEvent.click(close);
     expect(onClose).toHaveBeenCalledOnce();
   });

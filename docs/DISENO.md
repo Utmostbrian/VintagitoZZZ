@@ -48,7 +48,7 @@ desplazamiento horizontal desde 360 px (RNF-03).
 | Inicio de sesión del panel | `/assets/mascot/logoprincipal.webp` en círculo blanco |
 | Chat IA | `/assets/mascot/logo-logosinfondo.webp` como avatar de «VINTAGITO IA» |
 | Error 404 | `/assets/mascot/error.webp` |
-| Botón de cerrar de los modales | `/assets/mascot/pata.webp` girada 35° con una cruz blanca sobre la almohadilla; en la ficha, botón de 120 × 114 px que sobresale 56 px arriba y 38 px a la derecha de la tarjeta (64 px dentro de la esquina en móvil) |
+| Botón de cerrar de los modales | `/assets/mascot/pata.webp` con la geometría del SVG «Ventana emergente»: recorte de 130,934 × 117,051 girado 24,9954° y la cruz de dos trazos blancos de 9 px; sobresale 80,05 px arriba y 60,22 px a la derecha de la tarjeta (en móvil, a mitad de tamaño dentro de la esquina) |
 | Favicon | `/favicon.ico` (16, 32 y 48 px), `/favicon.png` (512 px) y `/apple-touch-icon.png` (180 px, fondo blanco): la cara del gato recortada sin margen |
 | Íconos | `<Icon name="…">` con los SVG de `/assets/icons/` (ver `NOTICE.md`) |
 
