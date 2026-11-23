@@ -1,13 +1,11 @@
 import { env } from '@/lib/env';
-import { formatPrice } from '@/lib/money';
 import { ADMIN_SECTIONS } from '../shell/sections';
+
+// Saludo fijo del wireframe P-12; abre todo hilo y no se guarda en el historial.
+export const GREETING = { id: 'saludo', autor: 'asistente', texto: '¡Hola! Puedo ayudarte con productos, ventas y contenido.\n¿Qué necesitas revisar hoy?' };
 
 const timeFormatter = new Intl.DateTimeFormat(env.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const dayFormatter = new Intl.DateTimeFormat(env.locale, { day: 'numeric', month: 'short' });
-// Las fechas del periodo llegan como AAAA-MM-DD (sin hora): se muestran en UTC para no correr el día.
-const periodFormatter = new Intl.DateTimeFormat(env.locale, { dateStyle: 'medium', timeZone: 'UTC' });
-const numberFormatter = new Intl.NumberFormat(env.locale);
-const percentFormatter = new Intl.NumberFormat(env.locale, { style: 'percent', maximumFractionDigits: 1 });
 
 const sameDay = (a, b) => a.toDateString() === b.toDateString();
 
@@ -25,21 +23,15 @@ export function formatDay(isoDate) {
   return dayFormatter.format(date);
 }
 
-export function formatPeriod({ desde, hasta }) {
-  const until = periodFormatter.format(new Date(hasta));
-  return desde ? `${periodFormatter.format(new Date(desde))} al ${until}` : `al ${until}`;
+/**
+ * Texto de la burbuja del asistente. Las consultas que sugiere ante una pregunta fuera del catálogo
+ * (RF-24) van como líneas del mismo texto: el wireframe P-12 no dibuja una lista aparte (cambio 7).
+ */
+export function answerText({ texto, consultas_disponibles: suggestions }) {
+  return [texto, ...(suggestions ?? []).map((query) => query.descripcion)].join('\n');
 }
 
-const VALUE_FORMATTERS = {
-  moneda: formatPrice,
-  porcentaje: (value) => percentFormatter.format(value / 100),
-  numero: (value) => numberFormatter.format(value),
-  texto: (value) => value,
-};
-
-export const formatCell = (value, formato) => (VALUE_FORMATTERS[formato] ?? VALUE_FORMATTERS.texto)(value);
-
-/** Sección del panel cuyo reporte respalda cada consulta del catálogo cerrado (RF-24: «enlace al reporte»). */
+/** Sección del panel cuyo reporte respalda cada consulta del catálogo cerrado (se nombra en la lista de conversaciones). */
 const QUERY_SECTION_PATHS = {
   ventas_periodo: 'finanzas',
   ganancia_periodo: 'finanzas',
@@ -56,11 +48,7 @@ const QUERY_SECTION_PATHS = {
 
 const sectionByPath = (path) => ADMIN_SECTIONS.find((section) => section.path === path);
 
-export const REPORTS_SECTION = sectionByPath('finanzas');
-
 export function sectionForQuery(consulta) {
   const path = QUERY_SECTION_PATHS[consulta];
   return path === undefined ? null : sectionByPath(path);
 }
-
-export const sectionHref = (section) => `/admin/${section.path}`.replace(/\/$/, '');

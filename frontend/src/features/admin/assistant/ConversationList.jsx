@@ -7,8 +7,8 @@ const matches = (conversation, query) =>
   [conversation.titulo, ...conversation.mensajes.map((message) => message.texto ?? '')].some((text) => normalizeText(text).includes(query));
 
 function lastSectionLabel(conversation) {
-  const answered = conversation.mensajes.findLast((message) => message.respuesta?.consulta);
-  return answered ? sectionForQuery(answered.respuesta.consulta)?.label : null;
+  const answered = conversation.mensajes.findLast((message) => message.consulta);
+  return answered ? sectionForQuery(answered.consulta)?.label : null;
 }
 
 function subtitle(conversation) {
@@ -85,8 +85,6 @@ export function ConversationList({ conversations, activeId, onSelect, onNew }) {
       >
         + Nueva conversación
       </button>
-      {!conversations.length && <p className="mt-6 text-sm text-strong">Todavía no tienes conversaciones.</p>}
-      {conversations.length > 0 && !visible.length && <p className="mt-6 text-sm text-strong">Ninguna conversación coincide con «{search.trim()}».</p>}
       <div className="mt-[25px] space-y-11">
         {GROUPS.map((group) => (
           <ConversationGroup

@@ -37,6 +37,9 @@ async function ask(question) {
 }
 
 const thread = () => screen.getByRole('log', { name: 'Mensajes de la conversación' });
+// La respuesta del mock empieza con la descripción de la consulta del catálogo que eligió.
+const answer = (description) => within(thread()).findByText(new RegExp(`^${description}\\.`));
+const SALES_ANSWER = 'Monto y cantidad de prendas vendidas';
 const conversations = () => screen.getByRole('navigation', { name: 'Conversaciones' });
 
 afterEach(() => logout());
@@ -47,23 +50,25 @@ describe('Chat IA (P-12, RF-24)', () => {
     expect(within(thread()).getByText(/Puedo ayudarte con productos, ventas y contenido/)).toBeInTheDocument();
     expect(screen.getByText('La IA puede cometer errores. Revisa la información importante.')).toBeInTheDocument();
     expect(screen.getByText('El historial se guarda automáticamente.')).toBeInTheDocument();
-    expect(within(conversations()).getByText('Todavía no tienes conversaciones.')).toBeInTheDocument();
+    expect(within(conversations()).queryAllByRole('listitem')).toHaveLength(0);
+    // Cambio 7: sin conversaciones la columna queda como la dibuja el wireframe, sin texto de estado vacío.
+    expect(within(conversations()).queryByText(/conversaciones\./)).not.toBeInTheDocument();
   });
 
-  it('responde con la cifra, el periodo, la tabla y el enlace al reporte', async () => {
+  it('responde con la cifra dentro de la burbuja, sin tabla, periodo ni enlace que el wireframe no dibuja', async () => {
     await renderChat();
     await ask('¿Cómo está el stock de la tienda?');
     expect(within(thread()).getByText('¿Cómo está el stock de la tienda?')).toBeInTheDocument();
-    const table = await within(thread()).findByRole('table');
-    expect(within(table).getByRole('row', { name: /Disponibles/ })).toBeInTheDocument();
-    expect(within(thread()).getByText(/^Periodo:/)).toBeInTheDocument();
-    expect(within(thread()).getByRole('link', { name: 'Ver reporte en Inventario' })).toHaveAttribute('href', '/admin/inventario');
+    expect(await answer('Prendas disponibles, reservadas y vendidas')).toHaveTextContent(/Disponibles, Prendas: \d+/);
+    expect(within(thread()).queryByRole('table')).not.toBeInTheDocument();
+    expect(within(thread()).queryByText(/^Periodo:/)).not.toBeInTheDocument();
+    expect(within(thread()).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it('anuncia el hilo como una lista de mensajes dentro de la región que se actualiza', async () => {
     await renderChat();
     await ask('¿Cuánto vendí?');
-    await within(thread()).findByRole('table');
+    await answer(SALES_ANSWER);
     const messages = within(thread()).getByRole('list');
     expect(within(messages).getByText('¿Cuánto vendí?')).toBeInTheDocument();
   });
@@ -80,20 +85,20 @@ describe('Chat IA (P-12, RF-24)', () => {
     for (const child of within(thread()).getByRole('list').children) expect(child).toHaveRole('listitem');
 
     reply.resolve();
-    await within(thread()).findByRole('table');
+    await answer(SALES_ANSWER);
   });
 
   it('guarda la conversación en el historial del navegador y la recupera al volver', async () => {
     const view = await renderChat();
     await ask('¿Cuánto vendí?');
-    await within(thread()).findByRole('table');
+    await answer(SALES_ANSWER);
     const today = within(conversations()).getByRole('list', { name: 'Hoy' });
     expect(within(today).getByRole('button', { name: /¿Cuánto vendí\?.*Finanzas/ })).toHaveAttribute('aria-current', 'true');
     view.unmount();
 
     await renderChat();
     await userEvent.setup().click(within(conversations()).getByRole('button', { name: /¿Cuánto vendí\?/ }));
-    expect(within(thread()).getByRole('table')).toBeInTheDocument();
+    expect(await answer(SALES_ANSWER)).toBeInTheDocument();
   });
 
   it('separa las conversaciones de hoy y las anteriores y las filtra con el buscador', async () => {
@@ -102,7 +107,7 @@ describe('Chat IA (P-12, RF-24)', () => {
     localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(stored));
     await renderChat();
     await ask('¿Cuántos pedidos están pendientes?');
-    await within(thread()).findByRole('table');
+    await answer('Pedidos por estado y reservas activas');
 
     const previous = within(conversations()).getByRole('list', { name: 'Anteriores' });
     expect(within(previous).getByRole('button', { name: /Guía de tallas/ })).toBeInTheDocument();
@@ -115,26 +120,28 @@ describe('Chat IA (P-12, RF-24)', () => {
   it('«Nueva conversación» deja el hilo vacío y conserva el historial', async () => {
     await renderChat();
     const user = await ask('¿Cuál fue mi ganancia?');
-    await within(thread()).findByRole('table');
+    await answer('Ganancia y prendas sin costo cargado');
     await user.click(screen.getByRole('button', { name: '+ Nueva conversación' }));
     expect(within(thread()).queryByText('¿Cuál fue mi ganancia?')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Escribe tu mensaje' })).toHaveFocus();
     expect(within(conversations()).getByRole('button', { name: /¿Cuál fue mi ganancia\?/ })).toBeInTheDocument();
   });
 
-  it('ante una pregunta fuera del catálogo muestra las consultas disponibles', async () => {
+  it('ante una pregunta fuera del catálogo sugiere las consultas disponibles como texto de la burbuja', async () => {
     await renderChat();
     await ask('¿Qué clima hará mañana?');
-    const suggestions = await within(thread()).findByRole('list', { name: 'Consultas disponibles' });
-    expect(within(suggestions).getAllByRole('listitem')).toHaveLength(11);
+    const reply = await within(thread()).findByText(/^Esa pregunta está fuera de lo que puedo consultar/);
+    expect(reply).toHaveTextContent('Ganancia y prendas sin costo cargado');
+    expect(reply).toHaveTextContent('Indicadores del dashboard');
+    expect(within(thread()).queryByRole('list', { name: 'Consultas disponibles' })).not.toBeInTheDocument();
   });
 
-  it('si el asistente no responde avisa y enlaza al reporte, sin bloquear el panel (RNF-09)', async () => {
+  it('si el asistente no responde lo avisa con una línea de texto, sin bloquear el panel (RNF-09)', async () => {
     server.use(http.post(apiPath('/api/admin/asistente'), () => errorResponse(503, 'IA_NO_DISPONIBLE', 'Servicio no disponible')));
     await renderChat();
     await ask('¿Cuánto vendí?');
     expect(await within(thread()).findByText(/El asistente no está disponible en este momento/)).toBeInTheDocument();
-    expect(within(thread()).getByRole('link', { name: 'Ver reportes en Finanzas' })).toHaveAttribute('href', '/admin/finanzas');
+    expect(within(thread()).queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Escribe tu mensaje' })).toBeEnabled();
   });
 

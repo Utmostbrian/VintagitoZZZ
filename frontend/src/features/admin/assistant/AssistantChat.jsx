@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { askAssistant } from '@/services/adminService';
-import { ChatMessage, GREETING, UNAVAILABLE_NOTICE } from './ChatMessage';
+import { ChatMessage } from './ChatMessage';
 import { ConversationList } from './ConversationList';
-import { formatDay, formatTime } from './chatFormat';
+import { GREETING, answerText, formatDay, formatTime } from './chatFormat';
 import { useConversations } from './useConversations';
 
-// RNF-09: si el servicio de IA o el LLM no responde, se avisa y se ofrece el reporte en vez de un error genérico.
+// RNF-09: si el servicio de IA o el LLM no responde, se avisa y se remite a los reportes en vez de un error genérico.
 const isUnavailable = (error) => error.status === 503 || error.name === 'TimeoutError';
+const UNAVAILABLE_TEXT = 'El asistente no está disponible en este momento. El resto del panel sigue funcionando y las cifras están en los reportes.';
 
 function Composer({ inputRef, disabled, onSend }) {
   const [draft, setDraft] = useState('');
@@ -71,9 +72,9 @@ export default function AssistantChat() {
     setWaiting(true);
     try {
       const respuesta = await askAssistant(text);
-      addMessage(conversationId, { autor: 'asistente', texto: respuesta.texto, respuesta });
+      addMessage(conversationId, { autor: 'asistente', texto: answerText(respuesta), consulta: respuesta.consulta });
     } catch (error) {
-      addMessage(conversationId, isUnavailable(error) ? { autor: 'asistente', aviso: UNAVAILABLE_NOTICE } : { autor: 'asistente', texto: error.message });
+      addMessage(conversationId, { autor: 'asistente', texto: isUnavailable(error) ? UNAVAILABLE_TEXT : error.message });
     } finally {
       setWaiting(false);
     }
