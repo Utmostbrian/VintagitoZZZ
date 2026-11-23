@@ -13,6 +13,15 @@ const renderModal = (props = {}) => {
   return { onClose, dialog: screen.getByRole('dialog', { name: 'Ficha' }) };
 };
 
+function NestedModals({ innerOpen }) {
+  return (
+    <>
+      <Modal open onClose={vi.fn()} title="Prenda" />
+      <Modal open={innerOpen} onClose={vi.fn()} title="Colección" />
+    </>
+  );
+}
+
 describe('Modal', () => {
   it('cierra con la huella de la esquina, que lleva la pata del equipo UI (wireframe Ventana emergente)', async () => {
     const { onClose, dialog } = renderModal();
@@ -36,5 +45,13 @@ describe('Modal', () => {
     const { onClose } = renderModal();
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('cerrar un modal encima de otro mantiene bloqueado el scroll de la página', () => {
+    const { rerender, unmount } = render(<NestedModals innerOpen />);
+    rerender(<NestedModals innerOpen={false} />);
+    expect(document.body.style.overflow).toBe('hidden');
+    unmount();
+    expect(document.body.style.overflow).toBe('');
   });
 });

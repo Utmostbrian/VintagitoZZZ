@@ -69,10 +69,12 @@ export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', pl
       }
     };
     document.addEventListener('keydown', handleKey);
+    // Un modal abierto encima de otro debe devolver el bloqueo del de abajo, no liberarlo.
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
       opener?.focus?.();
     };
   }, [open, onClose]);
