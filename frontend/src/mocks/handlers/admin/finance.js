@@ -46,12 +46,8 @@ function weeklySeries({ from, to }) {
       from: new Date(from.getTime() + index * WEEK_DAYS * DAY_MS),
       to: index === weekCount - 1 ? to : new Date(from.getTime() + (index + 1) * WEEK_DAYS * DAY_MS - 1),
     };
-    return {
-      desde: toDay(week.from),
-      hasta: toDay(week.to),
-      ingresos: sum(soldOrders(week).map((order) => order.total)),
-      gastos: sum(expenses(week).map((document) => document.monto)),
-    };
+    const { ingresos, gastos } = totals(week);
+    return { desde: toDay(week.from), hasta: toDay(week.to), ingresos, gastos };
   });
 }
 

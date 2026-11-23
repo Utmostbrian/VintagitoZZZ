@@ -19,4 +19,3 @@ export function formatCell(value, format) {
 }
 
 export const formatNumber = FORMATTERS.numero;
-export const formatDate = FORMATTERS.fecha;

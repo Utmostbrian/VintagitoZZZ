@@ -4,7 +4,7 @@ const pad = (value) => String(value).padStart(2, '0');
 const THIRD_ENDS = [10, 20];
 
 /** Fecha local AAAA-MM-DD: el período lo elige la persona en su zona horaria. */
-export const toIsoDay = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const toIsoDay = (date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 const monthKey = (date) => toIsoDay(date).slice(0, 7);
 const fromIsoDay = (isoDay) => new Date(`${isoDay}T12:00:00Z`);
 

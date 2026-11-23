@@ -1,7 +1,7 @@
 import { exportReportCsv } from '@/services/adminService';
 
 /** Descarga un Blob con el nombre indicado sin abrir otra pestaña. */
-export function downloadBlob(blob, filename) {
+function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;

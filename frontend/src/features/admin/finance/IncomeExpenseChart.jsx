@@ -64,7 +64,7 @@ export function IncomeExpenseChart({ serie }) {
           {SERIES.map((series) => {
             const points = pointsByKey[series.key];
             return (
-              <g key={series.key} className={series.stroke} fill="none" vectorEffect="non-scaling-stroke">
+              <g key={series.key} className={series.stroke} fill="none">
                 <polyline points={toPath(points)} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
                 {/* Una línea de largo cero con remate redondo dibuja un punto que no se deforma al escalar. */}
                 {points.map(([x, y]) => (
