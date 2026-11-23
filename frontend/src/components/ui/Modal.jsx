@@ -4,16 +4,16 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), selec
 const WIDTHS = { sm: 'max-w-lg', md: 'max-w-3xl', lg: 'max-w-[1079px]' };
 const PLACEMENTS = {
   center: {
-    backdrop: 'sm:items-center sm:px-6 sm:pt-[104px] sm:pb-6',
+    backdrop: 'sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6',
     frame: '',
     dialog: 'sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)',
-    close: 'top-1 right-1 w-[84px] sm:-top-[80.05px] sm:-right-[60.22px] sm:w-[168.14px]',
+    close: 'sm:absolute sm:-top-[80.05px] sm:-right-[60.22px] sm:m-0 sm:w-[168.14px]',
   },
   side: {
     backdrop: 'lg:items-stretch lg:justify-start',
     frame: 'lg:flex lg:flex-col',
     dialog: 'lg:max-h-none lg:flex-1 lg:rounded-none lg:border-y-0 lg:border-l-0',
-    close: 'top-1 right-1 w-[84px]',
+    close: '',
   },
 };
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
@@ -21,7 +21,7 @@ const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
 function PawCloseButton({ onClose, className }) {
   const clipId = useId();
   return (
-    <button type="button" onClick={onClose} aria-label="Cerrar" className={`absolute z-10 transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95 ${className}`}>
+    <button type="button" onClick={onClose} aria-label="Cerrar" className={`z-10 m-1 w-[84px] shrink-0 self-end transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95 ${className}`}>
       <svg viewBox="1155.08 835 168.14 161.41" aria-hidden="true" className="block w-full">
         <defs>
           <clipPath id={clipId}>
@@ -88,14 +88,16 @@ export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', pl
         aria-labelledby={titleId}
         className={`relative w-full ${PLACEMENTS[placement].frame} ${WIDTHS[size]}`}
       >
-        <PawCloseButton onClose={onClose} className={PLACEMENTS[placement].close} />
         <div
-          className={`max-h-[92dvh] overflow-y-auto rounded-t-(--radius-card) border-3 border-ink bg-paper ${PLACEMENTS[placement].dialog} ${className}`}
+          className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${PLACEMENTS[placement].dialog}`}
         >
-          <h2 id={titleId} className={hideTitle ? 'sr-only' : 'px-6 pt-6 font-heading text-2xl sm:px-10'}>
-            {title}
-          </h2>
-          {children}
+          <PawCloseButton onClose={onClose} className={PLACEMENTS[placement].close} />
+          <div className={`min-h-0 flex-1 overflow-y-auto ${className}`}>
+            <h2 id={titleId} className={hideTitle ? 'sr-only' : 'px-6 pt-6 font-heading text-2xl sm:px-10'}>
+              {title}
+            </h2>
+            {children}
+          </div>
         </div>
       </div>
     </div>
