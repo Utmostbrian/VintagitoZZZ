@@ -1,9 +1,11 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
+import { imageUrl } from '@/utils/cloudinary';
+import { BrandStrip } from './BrandStrip';
 import { FEATURED_AUTOPLAY_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
 import { renderCatalogRoute } from '@/features/catalog/testing';
@@ -47,6 +49,13 @@ describe('LandingPage (P-01)', () => {
     // Con src el navegador lo tomaría como candidato 1x y dibujaría el logo al doble.
     expect(images.map((image) => image.getAttribute('src'))).toEqual(images.map(() => null));
     expect(images.map((image) => image.getAttribute('srcset'))).toEqual(db.site.marcas.map((brand) => `${brand.imagen} 2x`));
+  });
+
+  it('resuelve en Cloudinary el logo que Mi página guarda como public_id', () => {
+    render(<BrandStrip brands={[{ nombre: 'Levis', imagen: 'site/marca-levis' }]} />);
+    const logo = within(screen.getByRole('list', { name: 'Marcas' })).getByRole('img', { name: 'Levis' });
+    expect(logo).toHaveAttribute('srcset', `${imageUrl('site/marca-levis')} 2x`);
+    expect(logo.getAttribute('srcset')).toMatch(/^https:\/\/res\.cloudinary\.com\//);
   });
 
   it('pausa y reanuda la franja de marcas con un botón (WCAG 2.2.2)', async () => {

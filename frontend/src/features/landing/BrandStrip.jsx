@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { imageUrl } from '@/utils/cloudinary';
 import { PlaybackToggle } from './PlaybackToggle';
 
 function BrandList({ brands, paused, hidden = false }) {
@@ -12,7 +13,7 @@ function BrandList({ brands, paused, hidden = false }) {
       {brands.map((brand) => (
         <li key={brand.nombre} className="flex shrink-0 pr-[29px]">
           <img
-            srcSet={`${brand.imagen} 2x`}
+            srcSet={`${imageUrl(brand.imagen)} 2x`}
             alt={hidden ? '' : brand.nombre}
             className="max-h-[65px] max-w-[122px] object-contain"
             loading="lazy"
