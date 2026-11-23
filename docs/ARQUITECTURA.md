@@ -69,7 +69,10 @@ contratos propuestos; el equipo de backend debe validarlos antes de implementarl
 | Pruebas (staging) | Vercel, rama `develop` (vistas previas) | Render Free | Atlas M0 `vintagitozzz_staging` + Cloudinary `vintagitozzz/staging` |
 | Producción | Vercel, rama `main` | Render Free | Atlas M0 `vintagitozzz_prod` + Cloudinary `vintagitozzz/prod` |
 
-Este repositorio solo trabaja en desarrollo y staging. Producción queda fuera de su alcance.
+El repositorio cubre los tres entornos, pero el trabajo diario se hace en desarrollo y staging:
+`develop` alimenta staging y es la rama donde entran los pull requests. Producción (`main` y el
+despliegue de producción en Vercel y Render) se toca **solo con permiso explícito del responsable
+del proyecto** para cada publicación; ningún cambio llega a `main` sin esa autorización.
 
 ## Seguridad en el frontend (TRD §5)
 

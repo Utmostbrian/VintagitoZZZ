@@ -5,6 +5,12 @@ WhatsApp y panel administrativo. Este repositorio implementa el **frontend** del
 
 > README en construcción: la versión completa se publica al cerrar el frontend.
 
+## Entornos
+
+El trabajo diario ocurre en **desarrollo** (local) y **staging** (rama `develop`, desplegada en
+Vercel). **Producción** (rama `main`) forma parte del repositorio, pero solo se publica con permiso
+explícito del responsable del proyecto para cada despliegue.
+
 ## Inicio rápido
 
 ```bash
