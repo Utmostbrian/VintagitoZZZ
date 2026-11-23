@@ -22,6 +22,23 @@ desplazamiento horizontal desde 360 px (RNF-03).
   recurso parecido.
 - Lo que el PRD o el TRD piden y los wireframes no dibujan queda fuera y se anota como desvío en
   `docs/CAMBIOS_PRD_TRD.md`.
+- Solo se usan las ventanas emergentes entregadas en los wireframes:
+
+  | Ventana | Wireframe |
+  |---|---|
+  | Ficha de la prenda | Alta Fidelidad / Ventana emergente |
+  | Menú del perfil | 01 · Inicio _ soyadmin |
+  | Añadir producto desde el inicio | 01 · Inicio _ Añadir producto |
+  | Elegir colección de portada | 02 · Mi página _ Elegir colección |
+  | Confirmar guardado | 02 · Mi página _ Ventana guardar |
+  | Añadir o editar producto | 04 · Inventario_ Añadir_editar_producto |
+  | Elegir colección de la prenda | 04 · Inventario _ Elegir colección de la prenda |
+  | Añadir colección | 04 · Inventario _ Añadir colección |
+  | Eliminar producto | 04 · Inventario _ Eliminar producto |
+
+- Adaptación universal: a 1440 px cada pantalla es idéntica a su wireframe; en cualquier otro ancho,
+  del celular de 360 px a monitores grandes, se reacomodan las mismas piezas con los mismos colores,
+  tipografías, bordes, radios y recursos, sin agregar piezas ni cambiar el estilo.
 
 ## Tokens (`frontend/src/styles/theme.css`)
 
