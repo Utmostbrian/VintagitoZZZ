@@ -1,21 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
-const WIDTHS = { sm: 'max-w-lg', md: 'max-w-3xl', lg: 'max-w-[1079px]' };
-const PLACEMENTS = {
-  center: {
-    backdrop: 'sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6',
-    frame: '',
-    dialog: 'sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)',
-    close: 'sm:absolute sm:-top-[80.05px] sm:-right-[60.22px] sm:m-0 sm:w-[168.14px]',
-  },
-  side: {
-    backdrop: 'lg:items-stretch lg:justify-start',
-    frame: 'lg:flex lg:flex-col',
-    dialog: 'lg:max-h-none lg:flex-1 lg:rounded-none lg:border-y-0 lg:border-l-0',
-    close: '',
-  },
-};
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
 
 function PawCloseButton({ onClose, className }) {
@@ -41,11 +26,15 @@ function PawCloseButton({ onClose, className }) {
 }
 
 /**
- * Diálogo accesible: atrapa el foco, cierra con Escape o la huella de la esquina y
- * devuelve el foco al control que lo abrió (RNF-04). `size` sigue los tamaños de los wireframes.
- * `placement="side"` lo convierte en panel lateral desde lg (filtros del catálogo, RNF-03).
+ * Ventana emergente del wireframe (tarjeta de 1076 px con la huella en la esquina): atrapa el foco,
+ * cierra con Escape o la huella y devuelve el foco al control que la abrió (RNF-04). El wireframe no
+ * tiene título visible, así que `title` solo nombra el diálogo para lectores de pantalla. En el
+ * wireframe la tarjeta queda 3,5 px a la derecha del centro (x = 184 en 1440 px).
+ * Las ventanas del panel que no dibujan la huella usan `hideClose` y traen sus medidas en `classNames`:
+ * `frame` y `box` reemplazan el ancho y el marco de la tarjeta, `title` muestra el título con su estilo
+ * y `backdrop` se suma al fondo.
  */
-export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', placement = 'center', children, className = '' }) {
+export function Modal({ open, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -79,21 +68,23 @@ export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', pl
 
   if (!open) return null;
   return (
-    <div className={`fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 ${PLACEMENTS[placement].backdrop}`}>
+    <div className={`fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 ${classNames.backdrop ?? ''}`}>
       <button type="button" aria-label="Cerrar" tabIndex={-1} className="absolute inset-0 cursor-default" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative w-full ${PLACEMENTS[placement].frame} ${WIDTHS[size]}`}
+        className={`relative w-full ${classNames.frame ?? 'max-w-[1079px] lg:translate-x-[3.5px]'}`}
       >
         <div
-          className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${PLACEMENTS[placement].dialog}`}
+          className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? 'sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)'}`}
         >
-          <PawCloseButton onClose={onClose} className={PLACEMENTS[placement].close} />
+          {!hideClose && (
+            <PawCloseButton onClose={onClose} className="sm:absolute sm:-top-[80.05px] sm:-right-[60.22px] sm:m-0 sm:w-[168.14px]" />
+          )}
           <div className={`min-h-0 flex-1 overflow-y-auto ${className}`}>
-            <h2 id={titleId} className={hideTitle ? 'sr-only' : 'px-6 pt-6 font-heading text-2xl sm:px-10'}>
+            <h2 id={titleId} className={classNames.title ?? 'sr-only'}>
               {title}
             </h2>
             {children}

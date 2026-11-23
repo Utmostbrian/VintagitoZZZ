@@ -1,12 +1,15 @@
-/** Píldora seleccionable de los wireframes (estilos del catálogo): negra cuando está activa. */
+/**
+ * Píldora seleccionable de los estilos del catálogo: negra cuando está activa. Mide 165×40 como en
+ * el wireframe; el pseudo-elemento lleva el área táctil a 44 px sin cambiar el dibujo.
+ */
 export function Chip({ selected, onClick, children }) {
   return (
     <button
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-11 min-w-[8rem] rounded-full border-2 border-ink px-5 text-lg leading-none lg:min-w-[165px] lg:text-2xl ${
-        selected ? 'bg-ink font-semibold text-paper' : 'bg-paper hover:bg-canvas'
+      className={`relative h-10 min-w-[8rem] rounded-full border-2 border-ink px-5 font-sans text-lg leading-none before:absolute before:inset-x-0 before:-inset-y-[4px] before:content-[''] lg:w-[165px] lg:pb-[2px] lg:text-2xl ${
+        selected ? 'bg-ink font-bold text-paper' : 'bg-paper hover:bg-canvas'
       }`}
     >
       {children}

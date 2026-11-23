@@ -5,7 +5,7 @@ import { listProducts } from '@/services/productService';
 
 /**
  * Listado paginado por cursor de GET /api/productos (TRD §4). La primera página se recarga
- * cuando cambian los filtros; «Ver más» agrega la siguiente sin perder las anteriores.
+ * cuando cambian los filtros; `loadMore` (al llegar al final de la grilla) agrega la siguiente sin perder las anteriores.
  * Cada página mostrada registra view_item_list (RF-25).
  */
 export function useProductPages(query, listName) {
@@ -27,7 +27,7 @@ export function useProductPages(query, listName) {
 
   const loadMore = useCallback(async () => {
     // `more` guarda una sola carga: la respuesta tardía de una consulta anterior no debe pisarla,
-    // o reactivaría «Ver más» con la carga vigente en vuelo y un segundo clic duplicaría la página.
+    // o reactivaría la carga con la vigente en vuelo y una segunda llamada duplicaría la página.
     const request = ++latestRequest.current;
     const isLatest = () => request === latestRequest.current;
     setMore({ key: queryKey, status: 'loading' });
@@ -49,6 +49,5 @@ export function useProductPages(query, listName) {
     hasMore: Boolean(nextCursor),
     moreStatus,
     loadMore,
-    reload: firstPage.reload,
   };
 }

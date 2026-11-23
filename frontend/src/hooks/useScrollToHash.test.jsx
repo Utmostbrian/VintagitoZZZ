@@ -1,0 +1,68 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useEffect, useState } from 'react';
+import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useScrollToHash } from './useScrollToHash';
+
+function Layout() {
+  useScrollToHash();
+  return (
+    <>
+      <Link to="/#colecciones">Colecciones</Link>
+      <Outlet />
+    </>
+  );
+}
+
+// Como la portada real: se descarga aparte y la sección aparece después de la navegación.
+function LateSection() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setReady(true), 20);
+    return () => clearTimeout(timer);
+  }, []);
+  return ready ? <section id="colecciones">Nuestras Colecciones</section> : <p>Cargando…</p>;
+}
+
+const renderAt = (url) =>
+  render(
+    <RouterProvider
+      router={createMemoryRouter(
+        [{ element: <Layout />, children: [{ index: true, element: <LateSection /> }, { path: 'catalogo', element: <p>Catálogo</p> }] }],
+        { initialEntries: [url] },
+      )}
+    />,
+  );
+
+describe('useScrollToHash', () => {
+  let scrolledTo;
+  beforeEach(() => {
+    scrolledTo = [];
+    Element.prototype.scrollIntoView = vi.fn(function scrollIntoView() {
+      scrolledTo.push(this.id);
+    });
+  });
+  afterEach(() => {
+    delete Element.prototype.scrollIntoView;
+  });
+
+  it('desde otra página, «Colecciones» baja a la sección aunque aparezca después (cambio 7)', async () => {
+    renderAt('/catalogo');
+    await userEvent.click(screen.getByRole('link', { name: 'Colecciones' }));
+    await screen.findByText('Nuestras Colecciones');
+    await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
+  });
+
+  it('en la portada, volver a pulsar «Colecciones» vuelve a bajar a la sección', async () => {
+    renderAt('/#colecciones');
+    await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
+    await userEvent.click(screen.getByRole('link', { name: 'Colecciones' }));
+    await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones', 'colecciones']));
+  });
+
+  it('un fragmento mal codificado no rompe la página', () => {
+    renderAt('/catalogo#%E0');
+    expect(screen.getByText('Catálogo')).toBeInTheDocument();
+  });
+});

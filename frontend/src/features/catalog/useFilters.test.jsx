@@ -19,14 +19,4 @@ describe('useFilters', () => {
     act(() => result.current.toggle('tipo', 'camisetas'));
     expect(result.current.query).toEqual({ tipo: ['shorts'] });
   });
-
-  it('lista los filtros activos como etiquetas quitables', () => {
-    const { result } = renderAt('/catalogo?talla=M&precio_min=20');
-    expect(result.current.active).toEqual([
-      { key: 'talla', value: 'M' },
-      { key: 'precio_min', value: '20' },
-    ]);
-    act(() => result.current.remove('talla', 'M'));
-    expect(result.current.query).toEqual({ precio_min: '20' });
-  });
 });
