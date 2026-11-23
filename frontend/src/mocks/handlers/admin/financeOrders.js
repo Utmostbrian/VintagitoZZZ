@@ -21,6 +21,7 @@ const withCustomer = (order) => ({
   ...order,
   cliente: { _id: order.cliente_id, nombre: customerName(order.cliente_id) },
   siguientes_estados: ORDER_TRANSITIONS[order.estado_flujo] ?? [],
+  reserva_extensible: RESERVED_STATES.has(order.estado_flujo),
 });
 const reservedProducts = (order) =>
   order.items.map((item) => findProduct(item.product_id)).filter((product) => product?.reservado_orden === order._id);

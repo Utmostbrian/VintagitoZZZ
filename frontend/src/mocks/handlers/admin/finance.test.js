@@ -82,6 +82,12 @@ describe('GET/PATCH /api/admin/pedidos (RF-18)', () => {
     expect(productBySku('VTZ-0013').reservado_hasta).toBe(expected);
   });
 
+  it('indica qué pedidos admiten extender la reserva', async () => {
+    const { items } = await (await get('/api/admin/pedidos')).json();
+    const extensible = (code) => items.find((order) => order.codigo_orden === code).reserva_extensible;
+    expect([extensible('ORD-2026-813'), extensible('ORD-2026-807')]).toEqual([true, false]);
+  });
+
   it('no extiende la reserva de un pedido pagado (409)', async () => {
     expect((await patchOrder('ORD-2026-807', { extender_reserva: true })).status).toBe(409);
   });
