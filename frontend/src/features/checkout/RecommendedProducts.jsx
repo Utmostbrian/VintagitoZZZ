@@ -27,7 +27,8 @@ export function RecommendedProducts({ excludedIds, onFocusLost, announce }) {
       <h2 id={headingId} className="font-heading text-[1.75rem] leading-none lg:text-[2rem]">
         Prendas que te pueden interesar
       </h2>
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:mt-[37.74px] lg:grid-cols-[repeat(4,259px)] lg:gap-x-[79px]">
+      {/* A 1440 px quedan las pistas de 259 px y los huecos de 79 px del wireframe; más angosto se reducen en la misma proporción. */}
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:mt-[37.74px] lg:max-w-[calc(4*259px+3*79px)] lg:grid-cols-4 lg:gap-x-[calc(79/1273*100%)]">
         {products.map((product, index) => (
           <ProductCard
             key={product._id}
