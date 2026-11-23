@@ -8,12 +8,12 @@ import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useSite } from '@/context/SiteContext';
 import { useAsync } from '@/hooks/useAsync';
-import { useCart } from '@/hooks/useCart';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { formatPrice } from '@/lib/money';
 import { getProduct } from '@/services/productService';
 import { ConditionMeter } from './ConditionMeter';
 import { PRODUCT_QUERY_PARAM, productShareUrl } from './productLink';
+import { useAddToCart } from './useAddToCart';
 
 const GALLERY_SIZES = '(min-width: 768px) 496px, 100vw';
 const THUMBNAIL_SIZES = '144px';
@@ -53,15 +53,10 @@ function Gallery({ title, images }) {
 }
 
 function CartAction({ product }) {
-  const { add, has } = useCart();
+  const { inCart, addToCart } = useAddToCart(product);
   if (product.estado_stock !== 'disponible') {
     return <StockBadge status={product.estado_stock} className="self-start px-4 py-2 text-2xl" />;
   }
-  const inCart = has(product._id);
-  const addToCart = () => {
-    add(product._id);
-    track(EVENT_NAMES.addToCart, { product_id: product._id, precio: product.precio });
-  };
   return (
     <button
       type="button"
