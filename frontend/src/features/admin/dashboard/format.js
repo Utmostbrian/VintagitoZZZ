@@ -21,7 +21,8 @@ const NO_BASELINE = 'Sin datos del periodo anterior';
 export function describeChange({ valor, anterior }, { inPoints = false } = {}) {
   if (inPoints) return `${signedPointsFormatter.format(valor - anterior)} pts frente al periodo anterior`;
   if (!anterior) return NO_BASELINE;
-  return `${signedPercentFormatter.format((valor - anterior) / anterior)} frente al periodo anterior`;
+  // Base en valor absoluto: con un anterior negativo (venta bajo costo) el signo sigue la dirección del cambio.
+  return `${signedPercentFormatter.format((valor - anterior) / Math.abs(anterior))} frente al periodo anterior`;
 }
 
 const dayFormatter = new Intl.DateTimeFormat(env.locale, { day: '2-digit' });
