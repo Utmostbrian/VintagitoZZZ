@@ -137,9 +137,14 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 | Menú desplegable móvil del sitio y del panel | RNF-03 | Los mismos elementos del wireframe se reacomodan en el ancho del celular, sin piezas nuevas. |
 | Avisos flotantes (toasts) | Sin requisito | La confirmación es la que dibuja el wireframe (por ejemplo «Ventana guardar» en Mi página o el contador del carrito). |
 | Esqueletos de carga y bloques de error con ilustración | TRD §7 (arranque en frío) | Una línea de texto con la tipografía del wireframe mientras carga o si falla. |
+| Aviso visible de prenda que dejó de estar disponible y de prenda agregada desde «Prendas que te pueden interesar» | PRD RF-08 y RF-11 («la pantalla nombra la prenda perdida»), RNF-04 | La prenda sale de la lista y el contador cambia; el texto del aviso se anuncia al lector de pantalla (`role="status"`). |
 
 **Propuesta:** el PRD retira esos requisitos de la interfaz o el equipo UI los dibuja; si se dibujan,
 se construyen tal cual.
+
+El paso de datos del pedido (nombre, teléfono y aviso de privacidad) y la confirmación con el enlace de
+WhatsApp no están dibujados, pero sin ellos no hay pedido (RF-09). Se conservan dentro de la
+tarjeta «Producto» y del ticket del wireframe CARRITO, con sus medidas, hasta que el equipo UI los dibuje.
 
 ## Fuentes consultadas (22/11/2026)
 

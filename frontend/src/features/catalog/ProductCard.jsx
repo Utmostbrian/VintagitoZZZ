@@ -10,7 +10,7 @@ import { useAddToCart } from './useAddToCart';
 const CARD_IMAGE_SIZES = '(min-width: 1024px) 261px, (min-width: 640px) 33vw, 50vw';
 
 /** Tarjeta de prenda del catálogo (wireframe CATÁLOGO: foto 261×285, estado, título, precio y carrito). */
-export function ProductCard({ product, listName, position }) {
+export function ProductCard({ product, listName, position, onAdd }) {
   const location = useLocation();
   const { inCart, addToCart } = useAddToCart(product);
   const available = product.estado_stock === 'disponible';
@@ -40,7 +40,10 @@ export function ProductCard({ product, listName, position }) {
           <p className="font-heading text-[1.8rem] leading-none">{formatPrice(product.precio)}</p>
           <button
             type="button"
-            onClick={addToCart}
+            onClick={(event) => {
+              onAdd?.(event.currentTarget);
+              addToCart();
+            }}
             disabled={!available || inCart}
             aria-label={inCart ? `${product.titulo} ya está en el carrito` : `Agregar ${product.titulo} al carrito`}
             className="flex size-11 items-center justify-center disabled:opacity-40"

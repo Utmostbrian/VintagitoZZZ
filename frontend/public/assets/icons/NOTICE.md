@@ -8,4 +8,6 @@
   vienen en la carpeta: search, shopping-cart, x, send, chevron-down, chevron-left,
   chevron-right, arrow-left, arrow-up-right, heart, message-circle, play, pencil,
   log-out, upload, check.
+- Copiados como trazo del wireframe que los dibuja: arrow-back («Seguir comprando» del
+  wireframe CARRITO).
 - Marcas de redes de [Simple Icons](https://simpleicons.org) (CC0): instagram, tiktok.

@@ -1,0 +1,551 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { delay, http, HttpResponse } from 'msw';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CartProvider } from '@/context/CartContext';
+import { formatPrice } from '@/lib/money';
+import { db } from '@/mocks/db';
+import { orderHandlers } from '@/mocks/handlers/orders';
+import { server } from '@/mocks/server';
+import CartPage from './CartPage';
+
+const availableProducts = () => db.products.filter((product) => product.estado_stock === 'disponible' && product.estado_publicacion === 'publicada');
+
+function renderCart(productIds) {
+  localStorage.setItem('vtz-carrito', JSON.stringify(productIds.map((id) => ({ id, addedAt: '2026-11-20T12:00:00.000Z' }))));
+  const router = createMemoryRouter(
+    [
+      { path: '/carrito', element: <CartPage /> },
+      { path: '/catalogo', element: <p>Catálogo</p> },
+    ],
+    { initialEntries: ['/carrito'] },
+  );
+  return render(
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>,
+  );
+}
+
+// Testing Library colapsa el espacio duro que pone Intl.NumberFormat; el esperado se normaliza igual.
+const price = (amount) => formatPrice(amount).replace(/\s/g, ' ');
+
+const storedCartIds = () => JSON.parse(localStorage.getItem('vtz-carrito')).map((entry) => entry.id);
+
+function recordOrderRequests() {
+  const requests = [];
+  server.events.on('request:start', ({ request }) => {
+    if (request.method === 'POST' && new URL(request.url).pathname === '/api/pedidos') requests.push(request.headers.get('Idempotency-Key'));
+  });
+  return requests;
+}
+
+async function goToOrderForm(user) {
+  await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+  await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
+  await user.type(screen.getByLabelText(/teléfono/i), '+591 700-00009');
+  await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
+}
+
+const notFeaturedProducts = () => availableProducts().filter((product) => !product.destacado);
+const recommendedAddButtons = () => screen.findAllByRole('button', { name: /^Agregar .* al carrito$/ });
+const productAddedBy = (addButton) => db.products.find((product) => addButton.getAttribute('aria-label') === `Agregar ${product.titulo} al carrito`);
+const pageTitle = () => screen.getByRole('heading', { level: 1, name: 'Mi carrito' });
+const announcement = () => screen.getByRole('status');
+
+const cartList = () => screen.getByRole('region', { name: 'Producto' });
+const summarySubtotal = () => within(screen.getByRole('region', { name: 'Resumen del pedido' })).getByText('Subtotal').nextElementSibling;
+const sendOrderButton = () => screen.getByRole('button', { name: 'Enviar pedido por WhatsApp' });
+
+let openSpy;
+beforeEach(() => {
+  openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+});
+afterEach(() => {
+  server.events.removeAllListeners();
+  vi.restoreAllMocks();
+});
+
+describe('CartPage (P-04 a P-06)', () => {
+  it('vacío muestra la tarjeta «Producto» con una línea de texto y «Seguir comprando», sin resumen', async () => {
+    renderCart([]);
+    expect(await within(await screen.findByRole('region', { name: 'Producto' })).findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(within(cartList()).getByRole('link', { name: 'Seguir comprando' })).toHaveAttribute('href', '/catalogo');
+    expect(screen.queryByRole('region', { name: 'Resumen del pedido' })).not.toBeInTheDocument();
+  });
+
+  it('mientras carga muestra una línea de texto y no bloques de esqueleto', async () => {
+    const [product] = availableProducts();
+    server.use(
+      http.get('*/api/productos/:id', async () => {
+        await delay(200);
+      }),
+    );
+    const { container } = renderCart([product._id]);
+
+    expect(screen.getByText('Cargando tu carrito…')).toBeInTheDocument();
+    expect(container.querySelector('.animate-pulse')).toBeNull();
+    expect(await within(await screen.findByRole('region', { name: 'Producto' })).findByText(product.titulo)).toBeInTheDocument();
+  });
+
+  it('el botón para quitar muestra el ícono de basura del wireframe', async () => {
+    const [product] = availableProducts();
+    renderCart([product._id]);
+
+    const removeButton = await screen.findByRole('button', { name: `Quitar ${product.titulo} del carrito` });
+    expect(removeButton.querySelector('img')).toHaveAttribute('src', '/assets/icons/basura.webp');
+  });
+
+  it('al abrir retira las prendas no disponibles, las nombra y recalcula el total (RF-08)', async () => {
+    const [available] = availableProducts();
+    const sold = db.products.find((product) => product.estado_stock === 'vendida');
+    renderCart([available._id, sold._id]);
+
+    await waitFor(() => expect(announcement()).toHaveTextContent(new RegExp(`Ya no está disponible.*${sold.titulo}`)));
+    expect(within(cartList()).getByText(available.titulo)).toBeInTheDocument();
+    expect(within(cartList()).queryByText(sold.titulo)).not.toBeInTheDocument();
+    expect(summarySubtotal()).toHaveTextContent(price(available.precio));
+    await waitFor(() => expect(storedCartIds()).toEqual([available._id]));
+  });
+
+  it('quita una prenda con su botón y recalcula el subtotal (RF-07)', async () => {
+    const user = userEvent.setup();
+    const [first, second] = availableProducts();
+    renderCart([first._id, second._id]);
+
+    await user.click(await screen.findByRole('button', { name: `Quitar ${first.titulo} del carrito` }));
+    expect(within(cartList()).queryByText(first.titulo)).not.toBeInTheDocument();
+    expect(summarySubtotal()).toHaveTextContent(price(second.precio));
+  });
+
+  it('no envía el pedido sin aceptar el aviso de privacidad (RNF-07)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    renderCart([product._id]);
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
+    await user.type(screen.getByLabelText(/teléfono/i), '59170000009');
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByText('Acepta el aviso de privacidad para enviar tu pedido.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/acepto el aviso de privacidad/i)).toHaveFocus();
+    expect(requests).toHaveLength(0);
+  });
+
+  it('no envía el pedido sin nombre: muestra el error y lleva el foco al campo (RF-09)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    renderCart([product._id]);
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.type(screen.getByLabelText(/nombre/i), '   ');
+    await user.type(screen.getByLabelText(/teléfono/i), '59170000009');
+    await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByText('Escribe tu nombre.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/nombre/i)).toHaveFocus();
+    expect(requests).toHaveLength(0);
+  });
+
+  it.each(['abc', '7000000', '5917000000912345'])('no envía el pedido con el teléfono «%s»: muestra el error y lleva el foco al campo (RF-09, TRD 4.1)', async (phone) => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    renderCart([product._id]);
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
+    await user.type(screen.getByLabelText(/teléfono/i), phone);
+    await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByText('Escribe tu teléfono con código de país, por ejemplo 591 70000000.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/teléfono/i)).toHaveFocus();
+    expect(requests).toHaveLength(0);
+  });
+
+  it('con 422 muestra el mensaje que devuelve el servidor y no el genérico de conexión (TRD 4)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const serverMessage = 'El teléfono no tiene WhatsApp activo';
+    server.use(http.post('*/api/pedidos', () => HttpResponse.json({ error: { codigo: 'DATOS_INVALIDOS', mensaje: serverMessage } }, { status: 422 }), { once: true }));
+    renderCart([product._id]);
+    await goToOrderForm(user);
+
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(serverMessage);
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/revisa tu conexión/i);
+  });
+
+  it('mientras se envía el pedido el botón dice «Enviando…» y queda marcado como ocupado (RNF-04)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    // Responde con fallo de red para que un envío aún pendiente no cree un pedido en el test siguiente.
+    server.use(
+      http.post('*/api/pedidos', async () => {
+        await delay(200);
+        return HttpResponse.error();
+      }),
+    );
+    renderCart([product._id]);
+    await goToOrderForm(user);
+    const sendButton = sendOrderButton();
+
+    await user.click(sendButton);
+
+    expect(sendButton).toHaveTextContent('Enviando…');
+    expect(sendButton).toHaveAttribute('aria-busy', 'true');
+    expect(sendButton).toHaveAttribute('aria-disabled', 'true');
+    expect(sendButton).toHaveFocus();
+    await screen.findByRole('alert');
+    expect(sendButton).toHaveTextContent('Enviar pedido por WhatsApp');
+    expect(sendButton).toHaveAttribute('aria-busy', 'false');
+  });
+
+  it('CP-01: crea el pedido, muestra código, total y plazo, abre el enlace de la API y vacía el carrito', async () => {
+    const user = userEvent.setup();
+    const [first, second] = availableProducts();
+    renderCart([first._id, second._id]);
+
+    await goToOrderForm(user);
+    await user.click(sendOrderButton());
+
+    const order = await waitFor(() => {
+      expect(db.orders.at(-1).items).toHaveLength(2);
+      return db.orders.at(-1);
+    });
+    const confirmation = await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(within(confirmation).getByText(order.codigo_orden)).toBeInTheDocument();
+    expect(within(confirmation).getByText(price(first.precio + second.precio))).toBeInTheDocument();
+    expect(within(confirmation).getByText(/reservadas hasta las/i)).toBeInTheDocument();
+    expect(openSpy).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/wa\.me\/\d+\?text=/), '_blank', 'noopener');
+    expect(within(confirmation).getByRole('link', { name: /abrir whatsapp/i })).toHaveAttribute('href', openSpy.mock.calls[0][0]);
+    expect(db.customers.find((customer) => customer._id === order.cliente_id).telefono).toBe('59170000009');
+    expect(db.products.find((product) => product._id === first._id).estado_stock).toBe('reservada');
+    expect(storedCartIds()).toEqual([]);
+  });
+
+  it('una prenda agregada desde las recomendadas entra a la lista, al subtotal y al pedido (RF-07)', async () => {
+    const user = userEvent.setup();
+    const [inCart] = notFeaturedProducts();
+    renderCart([inCart._id]);
+
+    const [addButton] = await recommendedAddButtons();
+    const added = productAddedBy(addButton);
+    await user.click(addButton);
+
+    expect(await within(cartList()).findByText(added.titulo)).toBeInTheDocument();
+    expect(summarySubtotal()).toHaveTextContent(price(inCart.precio + added.precio));
+    await goToOrderForm(user);
+    await user.click(sendOrderButton());
+    await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(db.orders.at(-1).items.map((item) => item.product_id)).toEqual([inCart._id, added._id]);
+  });
+
+  it('dos recomendadas agregadas mientras la ficha de la primera aún carga entran ambas a la lista y al pedido (RF-07)', async () => {
+    const user = userEvent.setup();
+    const [inCart] = notFeaturedProducts();
+    renderCart([inCart._id]);
+    const [firstButton] = await recommendedAddButtons();
+    const first = productAddedBy(firstButton);
+    // Sin respuesta propia, la petición sigue al handler real tras la espera: simula el arranque en frío de la API.
+    server.use(
+      http.get('*/api/productos/:id', async () => {
+        await delay(300);
+      }),
+    );
+
+    await user.click(firstButton);
+    const [secondButton] = await recommendedAddButtons();
+    const second = productAddedBy(secondButton);
+    await user.click(secondButton);
+
+    expect(await within(await screen.findByRole('region', { name: 'Producto' }, { timeout: 3000 })).findByText(second.titulo)).toBeInTheDocument();
+    expect(within(cartList()).getByText(first.titulo)).toBeInTheDocument();
+    expect(summarySubtotal()).toHaveTextContent(price(inCart.precio + first.precio + second.precio));
+    await goToOrderForm(user);
+    await user.click(sendOrderButton());
+    await screen.findByRole('region', { name: 'Pedido registrado' }, { timeout: 3000 });
+    expect(db.orders.at(-1).items.map((item) => item.product_id)).toEqual([inCart._id, first._id, second._id]);
+  });
+
+  it('al quitar una prenda con el teclado el foco pasa al botón de la prenda vecina (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [first, second] = availableProducts();
+    renderCart([first._id, second._id]);
+
+    (await screen.findByRole('button', { name: `Quitar ${first.titulo} del carrito` })).focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: `Quitar ${second.titulo} del carrito` })).toHaveFocus();
+  });
+
+  it('al quitar la última prenda con el teclado el foco pasa al título de la página (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [only] = availableProducts();
+    renderCart([only._id]);
+
+    (await screen.findByRole('button', { name: `Quitar ${only.titulo} del carrito` })).focus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(pageTitle()).toHaveFocus();
+  });
+
+  it('al agregar una recomendada con el teclado el foco pasa a la recomendada vecina y se anuncia lo agregado (WCAG 2.4.3, RNF-04)', async () => {
+    const user = userEvent.setup();
+    const [inCart] = notFeaturedProducts();
+    renderCart([inCart._id]);
+    const [addButton, neighbourButton] = await recommendedAddButtons();
+    const added = productAddedBy(addButton);
+
+    addButton.focus();
+    await user.keyboard('{Enter}');
+
+    expect(addButton).not.toBeInTheDocument();
+    expect(neighbourButton).toHaveFocus();
+    expect(announcement()).toHaveTextContent(`Agregaste ${added.titulo} al carrito.`);
+  });
+
+  it('al agregar la única recomendada con el teclado el foco pasa al título de la página (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [inCart] = notFeaturedProducts();
+    const [onlyFeatured, ...otherFeatured] = availableProducts().filter((product) => product.destacado);
+    otherFeatured.forEach((product) => {
+      db.products.find((stored) => stored._id === product._id).destacado = null;
+    });
+    renderCart([inCart._id]);
+
+    const [addButton] = await recommendedAddButtons();
+    expect(addButton).toHaveAccessibleName(`Agregar ${onlyFeatured.titulo} al carrito`);
+    addButton.focus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Prendas que te pueden interesar' })).not.toBeInTheDocument());
+    expect(pageTitle()).toHaveFocus();
+  });
+
+  it('si la verificación de stock al enviar vacía el carrito, el foco pasa al título de la página (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [lost] = notFeaturedProducts();
+    renderCart([lost._id]);
+    await goToOrderForm(user);
+    server.use(
+      http.post(
+        '*/api/productos/disponibilidad',
+        async ({ request }) => {
+          const { ids } = await request.json();
+          return HttpResponse.json(ids.map((id) => ({ id, estado_stock: 'vendida' })));
+        },
+        { once: true },
+      ),
+    );
+
+    sendOrderButton().focus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(pageTitle()).toHaveFocus();
+  });
+
+  it('«Volver al carrito» lleva el foco al título de la página (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    renderCart([product._id]);
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+
+    screen.getByRole('button', { name: 'Volver al carrito' }).focus();
+    await user.keyboard('{Enter}');
+
+    expect(screen.getByRole('button', { name: 'Confirmar Compra' })).toBeInTheDocument();
+    expect(pageTitle()).toHaveFocus();
+  });
+
+  it('si la verificación de stock vacía el carrito en el paso de datos, agregar una recomendada vuelve a la revisión del carrito (RF-08)', async () => {
+    const user = userEvent.setup();
+    const [lost] = notFeaturedProducts();
+    renderCart([lost._id]);
+    await goToOrderForm(user);
+    server.use(
+      http.post(
+        '*/api/productos/disponibilidad',
+        async ({ request }) => {
+          const { ids } = await request.json();
+          return HttpResponse.json(ids.map((id) => ({ id, estado_stock: 'vendida' })));
+        },
+        { once: true },
+      ),
+    );
+    await user.click(sendOrderButton());
+    await screen.findByText('Tu carrito está vacío');
+
+    const [addButton] = await recommendedAddButtons();
+    const added = productAddedBy(addButton);
+    await user.click(addButton);
+
+    expect(await screen.findByText(added.titulo)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar Compra' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Tus datos' })).not.toBeInTheDocument();
+  });
+
+  it('si una ficha falla con 5xx muestra el error y conserva el carrito, sin dejar pedir lo demás (RNF-04)', async () => {
+    const [kept, failing] = availableProducts();
+    server.use(
+      http.get('*/api/productos/:id', ({ params }) => {
+        if (params.id === failing._id) return HttpResponse.json({ error: { codigo: 'NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 });
+      }),
+    );
+    renderCart([kept._id, failing._id]);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar tu carrito. Recarga la página para intentarlo de nuevo.');
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirmar Compra' })).not.toBeInTheDocument();
+    expect(storedCartIds()).toEqual([kept._id, failing._id]);
+  });
+
+  it('si todas las fichas dan 404 retira las prendas y muestra el carrito vacío (RF-08)', async () => {
+    const [unpublished] = availableProducts();
+    db.products.find((product) => product._id === unpublished._id).estado_publicacion = 'borrador';
+    renderCart([unpublished._id]);
+
+    expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await waitFor(() => expect(storedCartIds()).toEqual([]));
+  });
+
+  it('CP-03: con 409 retira la prenda perdida, la nombra, recalcula el total y no abre WhatsApp', async () => {
+    const user = userEvent.setup();
+    const [lost, kept] = availableProducts();
+    // La consulta de disponibilidad llega antes de que el comprador 2 reserve la prenda.
+    server.use(
+      http.post('*/api/productos/disponibilidad', async ({ request }) => {
+        const { ids } = await request.json();
+        return HttpResponse.json(ids.map((id) => ({ id, estado_stock: 'disponible' })));
+      }),
+    );
+    renderCart([lost._id, kept._id]);
+    await goToOrderForm(user);
+    Object.assign(db.products.find((product) => product._id === lost._id), {
+      estado_stock: 'reservada',
+      reservado_hasta: new Date(Date.now() + 30 * 60_000).toISOString(),
+    });
+    const ordersBefore = db.orders.length;
+
+    await user.click(sendOrderButton());
+
+    await waitFor(() => expect(announcement()).toHaveTextContent(new RegExp(`Ya no está disponible.*${lost.titulo}`)));
+    const summary = screen.getByRole('region', { name: 'Resumen del pedido' });
+    expect(summarySubtotal()).toHaveTextContent(price(kept.precio));
+    expect(within(summary).getByText(kept.titulo)).toBeInTheDocument();
+    expect(within(summary).queryByText(lost.titulo)).not.toBeInTheDocument();
+    expect(sendOrderButton()).toBeEnabled();
+    expect(openSpy).not.toHaveBeenCalled();
+    expect(db.orders).toHaveLength(ordersBefore);
+    expect(db.products.find((product) => product._id === kept._id).estado_stock).toBe('disponible');
+    expect(storedCartIds()).toEqual([kept._id]);
+  });
+
+  it('CP-05: dos toques seguidos crean un solo pedido y un solo begin_checkout', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('vtz-cookies-aceptadas', 'true');
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    renderCart([product._id]);
+    await goToOrderForm(user);
+    const ordersBefore = db.orders.length;
+
+    await user.dblClick(sendOrderButton());
+
+    await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(db.orders).toHaveLength(ordersBefore + 1);
+    expect(new Set(requests).size).toBe(1);
+    await waitFor(() => expect(db.events.filter((event) => event.tipo === 'begin_checkout')).toHaveLength(1));
+    expect(openSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('CP-05: el reintento manual tras un fallo de red reutiliza la Idempotency-Key y no repite begin_checkout', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('vtz-cookies-aceptadas', 'true');
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    server.use(http.post('*/api/pedidos', () => HttpResponse.error(), { once: true }));
+    renderCart([product._id]);
+    await goToOrderForm(user);
+
+    await user.click(sendOrderButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no pudimos enviar tu pedido/i);
+    expect(requests).toHaveLength(1);
+
+    await user.click(sendOrderButton());
+    await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(requests).toHaveLength(2);
+    expect(requests[1]).toBe(requests[0]);
+    await waitFor(() => expect(db.events.filter((event) => event.tipo === 'begin_checkout')).toHaveLength(1));
+  });
+
+  it('CP-05: si el servidor creó el pedido pero la respuesta se perdió, el reintento recupera ese pedido y no vacía el carrito', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    const [createOrderHandler] = orderHandlers;
+    server.use(
+      http.post(
+        '*/api/pedidos',
+        async ({ request }) => {
+          await createOrderHandler.resolver({ request, params: {}, cookies: {} });
+          return HttpResponse.error();
+        },
+        { once: true },
+      ),
+    );
+    renderCart([product._id]);
+    await goToOrderForm(user);
+    const ordersBefore = db.orders.length;
+
+    await user.click(sendOrderButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no pudimos enviar tu pedido/i);
+    expect(db.orders).toHaveLength(ordersBefore + 1);
+
+    await user.click(sendOrderButton());
+    await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(requests).toHaveLength(2);
+    expect(requests[1]).toBe(requests[0]);
+    expect(db.orders).toHaveLength(ordersBefore + 1);
+    expect(openSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('el error de un envío anterior no reaparece al volver a abrir el formulario', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    server.use(http.post('*/api/pedidos', () => HttpResponse.error(), { once: true }));
+    renderCart([product._id]);
+    await goToOrderForm(user);
+    await user.click(sendOrderButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no pudimos enviar tu pedido/i);
+
+    await user.click(screen.getByRole('button', { name: 'Volver al carrito' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+
+    expect(screen.getByLabelText(/nombre/i)).toHaveValue('');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('RF-08: cuenta cada prenda retirada aunque no tenga ficha', async () => {
+    renderCart(['prenda-inexistente-1', 'prenda-inexistente-2']);
+
+    await waitFor(() => expect(announcement()).toHaveTextContent('2 prendas de tu carrito ya no están disponibles y las retiramos.'));
+  });
+
+  it('RF-08: nombra las prendas retiradas con ficha y suma las que no la tienen', async () => {
+    const sold = db.products.find((product) => product.estado_stock === 'vendida');
+    renderCart([sold._id, 'prenda-inexistente-1']);
+
+    await waitFor(() => expect(announcement()).toHaveTextContent(`Ya no está disponible y la retiramos de tu carrito: ${sold.titulo}, otra prenda.`));
+  });
+});

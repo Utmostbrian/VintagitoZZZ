@@ -61,11 +61,12 @@
   --radius-badge: 4px;
   --radius-panel: 8px;
   --radius-card: 16px;
-  --radius-cart: 32px;
+  --radius-cart: 45px;
   --radius-modal: 54px;
 
   --shadow-float: 0 12px 24px rgb(0 0 0 / 0.18);
-  --shadow-receipt: 8px 10px 16px rgb(0 0 0 / 0.18);
+  /* feDropShadow del ticket del carrito: desplazamiento 10 y 4, desviación 8, negro al 25 %. */
+  --shadow-receipt: 10px 4px 8px rgb(0 0 0 / 0.25);
 
   /* Ancho útil del contenido público: 87 px a 1363 px en el lienzo de 1440 px. */
   --container-page: 1276px;
