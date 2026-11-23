@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router';
 import { useToast } from '@/components/ui/Toast';
 import { changePassword } from '@/services/authService';
 import { AuthLayout, FormAlert, RecoveryButton } from './AuthLayout';
-import { isStrongPassword } from './passwordPolicy';
+import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from './passwordPolicy';
 import { FormError, useFormSubmit } from './useFormSubmit';
 
 function PasswordInput({ label, value, onChange }) {
@@ -36,7 +36,7 @@ export default function ChangePasswordPage() {
   const [confirmation, setConfirmation] = useState('');
   const { pending, error, submit } = useFormSubmit(async () => {
     if (!isStrongPassword(password)) {
-      throw new FormError('La contraseña debe tener al menos 8 caracteres, con mayúsculas y minúsculas.');
+      throw new FormError(WEAK_PASSWORD_MESSAGE);
     }
     if (password !== confirmation) throw new FormError('Las contraseñas no coinciden.');
     await changePassword({ reset_token: resetToken, password });

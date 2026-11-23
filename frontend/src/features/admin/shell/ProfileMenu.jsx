@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { ROLES, useAuth } from '@/context/AuthContext';
 import { updateProfile } from '@/services/authService';
-import { isStrongPassword } from '../auth/passwordPolicy';
+import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from '../auth/passwordPolicy';
 import { FormError, useFormSubmit } from '../auth/useFormSubmit';
 
 const initialsOf = (name) =>
@@ -34,7 +34,7 @@ function ProfileForm({ user, onSaved }) {
   const { pending, error, submit } = useFormSubmit(async () => {
     const { nombre, email, password, currentPassword } = form;
     if (password && !isStrongPassword(password)) {
-      throw new FormError('La contraseña debe tener al menos 8 caracteres, con mayúsculas y minúsculas.');
+      throw new FormError(WEAK_PASSWORD_MESSAGE);
     }
     if (changesCredentials && !currentPassword) {
       throw new FormError('Ingresa tu contraseña actual para cambiar el correo o la contraseña.');

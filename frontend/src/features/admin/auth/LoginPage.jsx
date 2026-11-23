@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router';
 import { useAuth } from '@/context/AuthContext';
 import { homePathForRole } from '../shell/sections';
-import { AuthLayout } from './AuthLayout';
+import { AuthLayout, FormAlert } from './AuthLayout';
 import { IconField } from './IconField';
 import { useFormSubmit } from './useFormSubmit';
 
@@ -78,9 +78,7 @@ export default function LoginPage() {
           />
           Recuérdame
         </label>
-        <p role="alert" className="min-h-6 text-center text-sm text-paper">
-          {error}
-        </p>
+        <FormAlert message={error} className="text-center text-paper" />
         <button
           type="submit"
           disabled={pending}

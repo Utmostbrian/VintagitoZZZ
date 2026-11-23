@@ -6,6 +6,7 @@ import { AuthLayout, FormAlert, RecoveryButton } from './AuthLayout';
 import { FormError, useFormSubmit } from './useFormSubmit';
 
 const CODE_LENGTH = 6;
+const emptyCode = () => Array(CODE_LENGTH).fill('');
 
 function CodeBoxes({ digits, onChange }) {
   const boxes = useRef([]);
@@ -54,7 +55,7 @@ export default function VerifyCodePage() {
   const navigate = useNavigate();
   const { notify } = useToast();
   const email = useLocation().state?.email;
-  const [digits, setDigits] = useState(() => Array(CODE_LENGTH).fill(''));
+  const [digits, setDigits] = useState(emptyCode);
   const verify = useFormSubmit(async () => {
     const codigo = digits.join('');
     if (codigo.length < CODE_LENGTH) throw new FormError('Ingresa los 6 dígitos del código.');
@@ -63,7 +64,7 @@ export default function VerifyCodePage() {
   });
   const resend = useFormSubmit(async () => {
     await requestPasswordReset(email);
-    setDigits(Array(CODE_LENGTH).fill(''));
+    setDigits(emptyCode());
     notify('Te enviamos un código nuevo.');
   });
 
