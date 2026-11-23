@@ -346,6 +346,14 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     }
   });
 
+  it('el buscador del selector muestra foco con el mismo contorno que los demás buscadores del panel', async () => {
+    const { user } = renderEditor();
+    const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    await user.click(within(featured).getAllByRole('button', { name: 'Editar' })[0]);
+    const search = within(screen.getByRole('dialog')).getByRole('searchbox', { name: 'Buscar por nombre o SKU' });
+    expect(search.closest('label')).toHaveClass('focus-within:outline-3', 'focus-within:outline-ink');
+  });
+
   it('Guardar cambios se dibuja activo aunque no haya cambios, como en el wireframe', async () => {
     renderEditor();
     await screen.findByRole('list', { name: 'Colecciones de portada' });
