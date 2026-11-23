@@ -6,8 +6,15 @@ import { useSite } from '@/context/SiteContext';
 
 const COLLAGE_IMAGE_SIZES = '(min-width: 1024px) 375px, 38vw';
 
-/** Tres fotos superpuestas (wireframe Acerca de Nosotros): la central encima; en secciones pares, más alta. */
-function Collage({ images, raised }) {
+// Cajas del SVG Acerca de Nosotros por sección: separación con el texto anterior, cuánto sube la foto central
+// sobre las laterales y distancia de las fotos al título, distintas en cada sección del wireframe.
+const SECTION_LAYOUTS = [
+  { section: 'lg:mt-[196px]', raise: 'md:-translate-y-[37px]', title: 'lg:mt-[59px]' },
+  { section: 'lg:mt-[255px]', raise: '-translate-y-8 md:-translate-y-16', title: 'lg:mt-[50px]' },
+];
+
+/** Tres fotos superpuestas (wireframe Acerca de Nosotros): la central encima y más arriba que las laterales. */
+function Collage({ images, raise }) {
   return (
     <div className="mx-auto flex max-w-[979px] items-start justify-center">
       {images.map((image, index) => {
@@ -18,13 +25,9 @@ function Collage({ images, raised }) {
             source={image.cloudinary_public_id}
             alt={image.texto_alternativo}
             width={375}
-            height={isCenter ? 466 : 502}
+            height={502}
             sizes={COLLAGE_IMAGE_SIZES}
-            className={`w-[38.3%] object-cover ${
-              isCenter
-                ? `relative z-10 -mx-[7.5%] aspect-[375/466] ${raised ? '-translate-y-8 md:-translate-y-16' : ''}`
-                : 'aspect-[374/502]'
-            }`}
+            className={`aspect-374/502 w-[38.3%] object-cover ${isCenter ? `relative z-10 -mx-[7.5%] ${raise}` : ''}`}
           />
         );
       })}
@@ -34,20 +37,26 @@ function Collage({ images, raised }) {
 
 function CallToCatalog({ title, text }) {
   return (
-    <div className="relative mx-auto mt-52 max-w-[905px] md:mt-[350px]">
+    <div className="relative mx-auto mt-52 max-w-[905px] md:mt-[350px] lg:mt-[347px] lg:ml-0 lg:max-w-none lg:wf-ml-262 lg:wf-w-905">
       {/* Va antes que la tarjeta para quedar detrás: la tarjeta le tapa las patas, como en el wireframe. */}
       <img
         src="/assets/mascot/gato-asomandose.webp"
         alt=""
-        width="288"
-        height="288"
+        width="287"
+        height="287"
         loading="lazy"
-        className="absolute bottom-full left-1/2 h-auto w-48 -translate-x-[52%] translate-y-[18%] md:w-72"
+        className="absolute bottom-full left-1/2 h-auto w-48 -translate-x-[52%] translate-y-[18%] md:w-[287px]"
       />
-      <div className="relative rounded-(--radius-panel) bg-ink px-6 py-12 text-paper md:px-14 md:py-16">
-        <h2 className="font-display text-3xl md:text-[2.5rem]">{title}</h2>
-        <p className="mt-4 max-w-2xl font-heading text-lg md:text-[1.4rem]">{text}</p>
-        <Button as={Link} to="/catalogo" variant="inverse" className="mt-8 md:min-h-[58px] md:min-w-[277px] md:text-2xl">
+      <div className="relative rounded-[6.34px] bg-ink px-6 py-12 text-paper md:px-14 md:py-16 lg:pt-[62.5px] lg:pb-[52px] lg:pl-[54px]">
+        <h2 className="font-display text-3xl md:text-[40.5px]">{title}</h2>
+        <p className="mt-4 max-w-2xl font-heading text-lg md:text-[25.4px] lg:mt-[23px] lg:leading-[31px]">{text}</p>
+        <Button
+          as={Link}
+          to="/catalogo"
+          variant="inverse"
+          size="lg"
+          className="mt-8 md:min-h-[58px] md:min-w-[277px] md:rounded-[25.35px] lg:mt-[62px]"
+        >
           Ver Catálogo
         </Button>
       </div>
@@ -58,29 +67,35 @@ function CallToCatalog({ title, text }) {
 function AboutContent({ about }) {
   return (
     <>
-      <header className="flex flex-col items-center gap-8 md:flex-row md:items-center md:justify-between">
-        <div className="max-w-[745px]">
+      <header className="flex flex-col items-center gap-8 md:flex-row md:items-center md:justify-between lg:items-start lg:justify-start lg:gap-0">
+        <div className="max-w-[745px] lg:w-[745px] lg:shrink-0 lg:wf-ml-147">
           {/* Sangría francesa: la segunda línea del título entra a la derecha como en el wireframe. */}
-          <h1 className="max-w-[9ch] font-display text-5xl leading-none md:box-content md:max-w-[6.5em] md:indent-[-2.5em] md:pl-[2.5em] md:text-[5.6rem]">
+          <h1 className="max-w-[9ch] font-display text-5xl leading-none md:box-content md:max-w-[6.5em] md:indent-[-2.5em] md:pl-[2.5em] md:text-[90px] lg:leading-[115px]">
             {about.titulo}
           </h1>
-          <p className="mt-6 text-lg md:text-2xl">{about.texto}</p>
+          <p className="mt-6 text-lg md:text-2xl lg:mt-[17.5px] lg:text-[25.2px] lg:leading-[33px]">{about.texto}</p>
         </div>
         <img
           src="/assets/mascot/logo-logosinfondo.webp"
           alt=""
           width="491"
           height="491"
-          className="h-auto w-48 md:w-[491px]"
+          className="h-auto w-48 md:w-[491px] lg:mt-[7.5px] lg:-ml-[62px] lg:aspect-489/298 lg:w-[489px] lg:min-w-0 lg:object-cover lg:object-[50%_41%]"
         />
       </header>
-      {about.secciones.map((section, index) => (
-        <section key={section.titulo} className="mt-24 text-center md:mt-32">
-          <Collage images={section.imagenes} raised={index % 2 === 1} />
-          <h2 className="mt-12 font-heading text-3xl md:text-5xl">{section.titulo}</h2>
-          <p className="mx-auto mt-4 max-w-[1050px] text-lg md:text-2xl">{section.texto}</p>
-        </section>
-      ))}
+      {about.secciones.map((section, index) => {
+        const layout = SECTION_LAYOUTS[index % SECTION_LAYOUTS.length];
+        return (
+          <section key={section.titulo} className={`mt-24 text-center md:mt-32 lg:px-4 ${layout.section}`}>
+            <Collage images={section.imagenes} raise={layout.raise} />
+            {/* El SVG centra títulos y textos 6 px a la izquierda del eje de las fotos. */}
+            <h2 className={`mt-12 font-heading text-3xl md:text-[50px] lg:pr-3 ${layout.title}`}>{section.titulo}</h2>
+            <p className="mx-auto mt-4 max-w-[1100px] text-lg md:text-2xl lg:mt-[24px] lg:pr-3 lg:text-[25.2px] lg:leading-[33px]">
+              {section.texto}
+            </p>
+          </section>
+        );
+      })}
       <CallToCatalog title={about.llamado.titulo} text={about.llamado.texto} />
     </>
   );
@@ -90,7 +105,7 @@ function AboutContent({ about }) {
 export default function AboutPage() {
   const { status, data } = useSite();
   return (
-    <div className="mx-auto max-w-page overflow-x-clip px-4 pt-12 pb-24 md:pt-20">
+    <div className="mx-auto max-w-page overflow-x-clip px-4 pt-12 pb-24 md:pt-20 lg:max-w-none lg:px-0 lg:pt-[100.5px] lg:pb-[161px]">
       <AsyncStatus status={status} errorText="No pudimos cargar esta página." />
       {status === 'success' && <AboutContent about={data.site.bloques.nosotros} />}
     </div>

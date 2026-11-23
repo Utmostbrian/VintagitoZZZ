@@ -14,31 +14,34 @@ const FEATURED_LIST = 'destacados';
 /** Tiempo que cada favorito queda al centro antes de que el carrusel avance solo. */
 export const FEATURED_AUTOPLAY_MS = 4000;
 
-// Medidas del wireframe Home: tarjeta de 265 px, vecinas a 312 px del centro y extremas a 600 px, giradas.
-// Las extremas recién asoman desde 897 px de ancho; se ocultan bajo lg para que el teclado no enfoque nada fuera de la pantalla (WCAG 2.4.11).
+// Bajo lg: tarjeta central con una vecina asomando a cada lado. Desde lg: las cinco cajas, recortes, sombras y
+// desenfoques del SVG Home (tarjeta central de 266×342 en x=593); las extremas se ocultan bajo lg para que el
+// teclado no enfoque nada fuera de la pantalla (WCAG 2.4.11).
 const SLOT_CLASSES = {
-  [-2]: 'z-8 -translate-x-[226%] rotate-y-35 blur-[2px] max-lg:hidden',
-  [-1]: 'z-9 -translate-x-[118%]',
-  0: 'z-10 shadow-float',
-  1: 'z-9 translate-x-[118%]',
-  2: 'z-8 translate-x-[226%] -rotate-y-35 blur-[2px] max-lg:hidden',
+  [-2]: 'z-8 max-lg:hidden lg:-left-[calc(123/1440*100%)] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-far-left)]',
+  [-1]: 'z-9 -translate-x-[118%] lg:wf-x-282 lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-near-left)]',
+  0: 'z-10 lg:wf-x-593 lg:top-0 lg:w-[266px] lg:h-[342px] lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] *:lg:[clip-path:var(--clip-favorite-center)]',
+  1: 'z-9 translate-x-[118%] lg:wf-x-896 lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-near-right)]',
+  2: 'z-8 max-lg:hidden lg:wf-x-1207 lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-far-right)]',
 };
 
 const SLOT_BASE_CLASS =
-  'absolute inset-0 overflow-hidden rounded-(--radius-card) transition-[translate,transform,filter,box-shadow] duration-500 motion-reduce:transition-none';
+  'absolute inset-0 transition-[translate,left,top,width,height,filter] duration-500 motion-reduce:transition-none lg:inset-auto lg:translate-x-0 *:block *:size-full *:overflow-hidden *:rounded-(--radius-card) *:transition-[clip-path] *:duration-500 *:lg:rounded-none';
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 function FeaturedImage({ product }) {
   return (
-    <ResponsiveImage
-      source={product.imagenes[0]}
-      alt={product.titulo}
-      width={265}
-      height={342}
-      sizes="265px"
-      className="size-full object-cover"
-    />
+    <span>
+      <ResponsiveImage
+        source={product.imagenes[0]}
+        alt={product.titulo}
+        width={360}
+        height={548}
+        sizes="(min-width: 1024px) 360px, 266px"
+        className="size-full object-cover"
+      />
+    </span>
   );
 }
 
@@ -88,8 +91,8 @@ function FeaturedCarousel({ products }) {
   };
 
   return (
-    <div {...interruptionHandlers}>
-      <div className="relative mx-auto mt-10 h-[262px] w-[200px] perspective-[800px] md:h-[342px] md:w-[265px]">
+    <div {...interruptionHandlers} className="relative w-full">
+      <div className="relative mx-auto mt-10 h-[262px] w-[200px] md:h-[342px] md:w-[266px] lg:mt-[28px] lg:h-[342px] lg:w-full">
         {carouselSlots(products.length, active).map(({ index, offset }) => {
           const product = products[index];
           const slotClass = `${SLOT_BASE_CLASS} ${SLOT_CLASSES[offset]}`;
@@ -118,7 +121,12 @@ function FeaturedCarousel({ products }) {
         })}
       </div>
       {products.length > 1 && (
-        <PlaybackToggle playing={playing} onToggle={toggle} target="carrusel" className="mx-auto mt-8" />
+        <PlaybackToggle
+          playing={playing}
+          onToggle={toggle}
+          target="carrusel"
+          className="mx-auto mt-8 lg:absolute lg:top-[397px] lg:mt-0 lg:wf-x-704"
+        />
       )}
     </div>
   );
@@ -134,10 +142,10 @@ export function FeaturedGrid() {
   }, [featured.status]);
 
   return (
-    <section aria-labelledby={titleId} className="overflow-x-clip py-16 text-center">
-      <h2 id={titleId} className="flex flex-col font-display leading-none">
-        <span className="text-2xl md:text-[2.75rem]">Algunos de Nuestros</span>
-        <span className="text-4xl md:text-[4rem]">Favoritos</span>
+    <section aria-labelledby={titleId} className="flex flex-col items-center py-16 text-center lg:pt-[57px] lg:pb-0">
+      <h2 id={titleId} className="flex flex-col items-center font-heading leading-none lg:self-start lg:wf-ml-522">
+        <span className="text-2xl md:text-[50px]">Algunos de Nuestros</span>
+        <span className="text-4xl md:text-[70px] lg:mt-[8px]">Favoritos</span>
       </h2>
       <AsyncStatus status={featured.status} errorText="No pudimos cargar los favoritos." />
       {featured.status === 'success' &&

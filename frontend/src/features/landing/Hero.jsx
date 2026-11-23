@@ -1,29 +1,32 @@
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { BrandStrip } from './BrandStrip';
 
-/** Portada del wireframe Home: foto de bloques.portada difuminada, gato, logotipo y franja de marcas. */
+/**
+ * Portada del wireframe Home: foto de bloques.portada difuminada y teñida, logotipo, nombre y franja de marcas.
+ * Desde lg cada pieza va en su caja del SVG (lienzo de 1440 px); en pantallas chicas se apilan al centro.
+ */
 export function Hero({ cover, brands }) {
   return (
-    <section aria-label="Portada">
-      <div className="relative isolate flex h-[420px] items-center justify-center overflow-hidden md:h-[592px]">
+    <section aria-label="Portada" className="relative">
+      <div className="relative isolate flex h-[420px] items-center justify-center overflow-hidden md:h-[594px]">
         <ResponsiveImage
           source={cover.cloudinary_public_id}
           alt={cover.texto_alternativo}
-          width={1200}
-          height={592}
+          width={1526}
+          height={595}
           priority
-          className="absolute inset-0 -z-10 size-full scale-110 object-cover blur-[3px] grayscale-[35%]"
+          className="absolute inset-0 -z-10 size-full scale-x-[1.06] object-cover blur-[3.5px]"
         />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink/25" />
-        <div className="flex flex-col items-center">
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-hero-tint mix-blend-multiply" />
+        <div className="flex flex-col items-center lg:contents">
           <img
             src="/assets/mascot/logo-logosinfondo.webp"
             alt=""
-            width="575"
-            height="575"
-            className="h-auto w-52 md:-mt-24 md:w-[575px]"
+            width="576"
+            height="472"
+            className="aspect-576/472 w-52 object-cover object-bottom md:w-[576px] lg:absolute lg:top-[22px] lg:wf-x-416 lg:wf-w-576"
           />
-          <h1 className="-mt-4 font-display text-[min(2.6rem,9.5vw)] leading-none text-paper [text-shadow:0_4px_10px_rgb(0_0_0/0.55)] sm:text-6xl md:-mt-28 md:text-[4.4rem]">
+          <h1 className="-mt-2 font-display text-[min(2.6rem,9.5vw)] leading-none text-paper [text-shadow:0_4px_4px_rgb(0_0_0/0.3)] sm:text-6xl md:-mt-6 md:text-[70px] lg:absolute lg:top-[391px] lg:mt-0 lg:wf-x-388">
             VINTAGITOZZZ
           </h1>
         </div>

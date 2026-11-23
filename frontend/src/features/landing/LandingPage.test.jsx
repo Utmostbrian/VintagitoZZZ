@@ -167,6 +167,17 @@ describe('LandingPage (P-01)', () => {
     expect(screen.queryByRole('button', { name: 'Reintentar' })).toBeNull();
   });
 
+  it('pone los gatos del wireframe Home: acostado sobre «Nuestras Colecciones», pose5 en Instagram y pose13 en TikTok', async () => {
+    const { container } = renderPublicPage(<LandingPage />);
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const social = screen.getByRole('region', { name: /Nuestras Redes/ });
+    const mascotSources = (region) => [...region.querySelectorAll('img[src^="/assets/mascot/"]')].map((image) => image.getAttribute('src'));
+
+    expect(mascotSources(collections)).toEqual(['/assets/mascot/gato-acostado.webp']);
+    expect(mascotSources(social)).toEqual(['/assets/mascot/pose5.webp', '/assets/mascot/pose13.webp']);
+    expect(container.querySelector('img[src="/assets/mascot/pose4.webp"], img[src="/assets/mascot/pose14.webp"]')).toBeNull();
+  });
+
   it('lleva el id colecciones en «Nuestras Colecciones», destino del menú (cambio 7)', async () => {
     renderPublicPage(<LandingPage />);
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
