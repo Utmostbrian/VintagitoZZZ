@@ -1,0 +1,38 @@
+{
+  "name": "@vintagitozzz/database",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Capa de datos de VintagitoZZZ sobre MongoDB Atlas: modelos Mongoose, migraciones, datos semilla y respaldos (TRD v1.4 §3 y §8).",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "test": "vitest run",
+    "migrate": "migrate-mongo up",
+    "migrate:status": "migrate-mongo status",
+    "migrate:down": "migrate-mongo down",
+    "migrate:create": "migrate-mongo create",
+    "seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js",
+    "indexes:check": "node --env-file-if-exists=.env scripts/check-indexes.js"
+  },
+  "dependencies": {
+    "argon2": "0.45.2",
+    "migrate-mongo": "14.0.7",
+    "mongodb": "7.8.0",
+    "mongoose": "9.12.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "eslint": "9.39.5",
+    "globals": "17.14.0",
+    "mongodb-memory-server": "11.3.0",
+    "vitest": "5.1.1"
+  }
+}
