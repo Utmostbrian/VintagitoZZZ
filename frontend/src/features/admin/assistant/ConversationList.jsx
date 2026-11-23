@@ -42,12 +42,12 @@ function ConversationGroup({ group, items, activeId, onSelect }) {
                 type="button"
                 aria-current={active ? 'true' : undefined}
                 onClick={() => onSelect(conversation.id)}
-                className={`flex h-[76px] w-full items-start gap-[13px] rounded-[7px] px-[13px] pt-[17px] text-left ${active ? 'bg-ink text-paper' : 'hover:bg-canvas'}`}
+                className={`group flex h-[76px] w-full items-start gap-[13px] rounded-[7px] px-[13px] pt-[17px] text-left ${active ? 'bg-ink text-paper' : 'hover:bg-canvas'}`}
               >
                 <Icon name="message" className={`size-4 shrink-0 ${active ? '' : 'text-muted'}`} />
                 <span className="min-w-0">
                   <span className="block truncate text-xs leading-none font-semibold">{conversation.titulo}</span>
-                  <span className={`mt-2 block text-[10px] leading-none ${active ? 'text-paper' : 'text-muted'}`}>{subtitle(conversation)}</span>
+                  <span className={`mt-2 block text-[10px] leading-none ${active ? 'text-paper' : 'text-muted group-hover:text-strong'}`}>{subtitle(conversation)}</span>
                 </span>
               </button>
             </li>

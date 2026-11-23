@@ -225,6 +225,17 @@ describe('Chat IA (P-12, RF-24)', () => {
     expect(screen.getByRole('button', { name: '+ Nueva conversación' })).toHaveClass('h-11', 'lg:pointer-fine:h-10');
   });
 
+  it('al pasar el puntero por una conversación no activa, la hora sube a text-strong para cumplir AA sobre el fondo canvas', async () => {
+    const stored = [{ id: 'c-1', titulo: 'Guía de tallas', actualizada: new Date().toISOString(), mensajes: [] }];
+    localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(stored));
+    await renderChat();
+
+    const conversation = within(conversations()).getByRole('button', { name: /Guía de tallas/ });
+    expect(conversation).toHaveClass('group', 'hover:bg-canvas');
+    // text-muted (#777482) sobre canvas (#f7f7fa) da 4,26:1; text-strong (#292735) da 13,68:1.
+    expect(within(conversation).getByText(/\d{1,2}:\d{2}/)).toHaveClass('text-muted', 'group-hover:text-strong');
+  });
+
   it('muestra cada párrafo de la respuesta por separado', async () => {
     const stored = [
       {
