@@ -42,7 +42,7 @@ function ForecastBody({ forecast, taxonomies }) {
               <p className="text-2xl">
                 {Math.round(group.minimo)} a {Math.round(group.maximo)} prendas
               </p>
-              <p className="text-xs text-muted">
+              <p className="text-xs text-strong">
                 En las próximas {group.semanas} semanas; lo más probable, {Math.round(group.esperado)}.
               </p>
             </li>

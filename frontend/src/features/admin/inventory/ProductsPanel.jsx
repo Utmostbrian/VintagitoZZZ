@@ -168,7 +168,7 @@ export function ProductsPanel({ pages, taxonomies, onAdd, onEdit, onDelete }) {
 
       <div className="mt-4 overflow-x-auto">
         <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className="w-full min-w-[760px] text-left text-sm">
-          <thead className="bg-canvas text-xs text-muted uppercase">
+          <thead className="bg-canvas text-xs text-strong uppercase">
             <tr>
               <th scope="col" className="py-3 pl-12 font-medium">Producto</th>
               <th scope="col" className="font-medium">Categoría</th>

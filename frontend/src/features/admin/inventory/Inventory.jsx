@@ -46,7 +46,7 @@ export default function Inventory() {
     try {
       await adminProducts.remove(product._id);
       notify(`${product.titulo} eliminada.`);
-      pages.reload();
+      pages.reloadAfterDelete();
     } catch (error) {
       notify(error.message);
     }

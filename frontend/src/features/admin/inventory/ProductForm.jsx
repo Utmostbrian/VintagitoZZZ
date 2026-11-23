@@ -101,21 +101,30 @@ function Select({ label, value, onChange, placeholder, options }) {
   );
 }
 
-function Gallery({ images, title, onRemove }) {
+function RemovePhotoButton({ number, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Quitar foto ${number}`}
+      className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full bg-ink/80 text-paper"
+    >
+      <Icon name="x" className="size-4" />
+    </button>
+  );
+}
+
+/** Miniaturas de las fotos que siguen a la portada; tocar una la vuelve portada. */
+function Gallery({ images, onRemove, onMakeCover }) {
   if (images.length < 2) return null;
   return (
     <ul className="mt-6 grid grid-cols-3 gap-6">
       {images.slice(1).map((image, index) => (
         <li key={image} className="relative aspect-square bg-field">
-          <ResponsiveImage source={image} alt={`${title}, foto ${index + 2}`} width={110} height={110} sizes="110px" className="size-full object-cover" />
-          <button
-            type="button"
-            onClick={() => onRemove(image)}
-            aria-label={`Quitar foto ${index + 2}`}
-            className="absolute top-1 right-1 flex size-11 items-center justify-center rounded-full bg-ink/80 text-paper"
-          >
-            <Icon name="x" className="size-4" />
+          <button type="button" onClick={() => onMakeCover(image)} aria-label={`Usar foto ${index + 2} como portada`} className="size-full">
+            <ResponsiveImage source={image} alt="" width={110} height={110} sizes="110px" className="size-full object-cover" />
           </button>
+          <RemovePhotoButton number={index + 2} onClick={() => onRemove(image)} />
         </li>
       ))}
     </ul>
@@ -134,6 +143,9 @@ export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved,
   const title = product ? 'Editar prenda' : 'Añadir prenda';
 
   const update = (changes) => setDraft((current) => ({ ...current, ...changes }));
+  const withoutImage = (image) => draft.imagenes.filter((item) => item !== image);
+  const removeImage = (image) => update({ imagenes: withoutImage(image) });
+  const makeCover = (image) => update({ imagenes: [image, ...withoutImage(image)] });
   const bind = (field) => ({ value: draft[field], onChange: (event) => update({ [field]: event.target.value }) });
 
   // Escape llega también a este modal cuando la colección está abierta encima: solo cierra la de arriba.
@@ -180,7 +192,7 @@ export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved,
     <>
       <Modal open onClose={handleClose} title={title} hideTitle size="lg" className="sm:max-w-[846px]">
         <form onSubmit={handleSubmit} className="grid gap-8 px-6 pt-16 pb-10 sm:px-14 md:grid-cols-[minmax(0,378px)_1fr]">
-          <div>
+          <div className="relative">
             <ImageUploadField
               label="Subir imágenes"
               source={draft.imagenes[0]}
@@ -190,7 +202,8 @@ export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved,
               onFiles={handleImages}
               className="aspect-[378/492]"
             />
-            <Gallery images={draft.imagenes} title={draft.titulo} onRemove={(image) => update({ imagenes: draft.imagenes.filter((item) => item !== image) })} />
+            {draft.imagenes[0] && <RemovePhotoButton number={1} onClick={() => removeImage(draft.imagenes[0])} />}
+            <Gallery images={draft.imagenes} onRemove={removeImage} onMakeCover={makeCover} />
           </div>
 
           <div className="flex min-w-0 flex-col gap-5">
@@ -199,7 +212,7 @@ export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved,
               placeholder="Nombre de la prenda"
               rows={3}
               {...bind('titulo')}
-              className="resize-none bg-transparent font-display text-[2rem] leading-[1.35] uppercase placeholder:text-subtle"
+              className="resize-none bg-transparent font-display text-[2rem] leading-[1.35] uppercase placeholder:text-muted"
             />
             <div className="flex flex-wrap gap-4">
               <Select label="Categoría" placeholder="Categoría" value={draft.tipo_id} onChange={(tipo_id) => update({ tipo_id })} options={taxonomies.types} />

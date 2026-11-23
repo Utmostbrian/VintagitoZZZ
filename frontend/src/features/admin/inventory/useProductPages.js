@@ -36,6 +36,9 @@ export function useProductPages() {
 
   const goToPage = (index) => setPages({ filterKey, cursors: cursors.slice(0, index + 1) });
   const goToNextPage = () => setPages({ filterKey, cursors: [...cursors, result.data.siguiente_cursor] });
+  const pageIndex = cursors.length - 1;
+  // Si se borró la única prenda de una página que no es la primera, esa página deja de existir.
+  const reloadAfterDelete = () => (pageIndex > 0 && result.data?.items.length === 1 ? goToPage(pageIndex - 1) : result.reload());
 
-  return { ...result, query, search, typeSlugs, setTypeSlugs, pageIndex: cursors.length - 1, goToPage, goToNextPage };
+  return { ...result, query, search, typeSlugs, setTypeSlugs, pageIndex, goToPage, goToNextPage, reloadAfterDelete };
 }

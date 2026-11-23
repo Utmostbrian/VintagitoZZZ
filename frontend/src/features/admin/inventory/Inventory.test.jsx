@@ -11,8 +11,10 @@ import { db } from '@/mocks/db';
 import { effectiveStock } from '@/mocks/http';
 import { server } from '@/mocks/server';
 import { login, logout } from '@/services/authService';
+import { contrastRatio } from '@/test/contrast';
 import { RequireRole } from '../shell/RequireRole';
 import Inventory from './Inventory';
+import { PAGE_SIZE } from './useProductPages';
 
 const ADMIN_EMAIL = 'admin@vintagitozzz.test';
 const CURATOR_EMAIL = 'curador@vintagitozzz.test';
@@ -35,6 +37,8 @@ async function renderInventory({ email = ADMIN_EMAIL, path = '/admin/inventario'
 
 const productRows = (table) => table.getAllByRole('row').slice(1);
 const unsold = () => db.products.filter((product) => effectiveStock(product) !== 'vendida');
+const WCAG_AA_NORMAL = 4.5;
+const WCAG_AA_LARGE = 3;
 
 afterEach(() => logout());
 
@@ -80,6 +84,27 @@ describe('Inventario: tabla de productos', () => {
     expect(productRows(table).some((row) => firstPage.includes(row.textContent))).toBe(false);
     await user.click(screen.getByRole('button', { name: /Anterior/ }));
     await waitFor(() => expect(productRows(table)[0].textContent).toBe(firstPage[0]));
+  });
+
+  it('vuelve a la página anterior al borrar la única prenda de la última página', async () => {
+    const user = userEvent.setup();
+    const ordered = new Set(db.orders.flatMap((order) => order.items.map((item) => item.product_id)));
+    const deletable = db.products.filter((product) => !ordered.has(product._id)).slice(0, PAGE_SIZE + 1);
+    db.products.splice(0, db.products.length, ...deletable);
+    const table = await renderInventory();
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Eliminar ${deletable.at(-1).titulo}` }));
+    const dialog = within(screen.getByRole('dialog', { name: '¿Eliminar producto?' }));
+    await user.click(dialog.getByRole('button', { name: 'Eliminar' }));
+    expect(await screen.findByText(`Mostrando 1–${PAGE_SIZE} de ${PAGE_SIZE} productos`)).toBeInTheDocument();
+    expect(productRows(table)).toHaveLength(PAGE_SIZE);
+    expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('los encabezados de la tabla cumplen contraste AA sobre su fondo', async () => {
+    const table = await renderInventory();
+    table.getAllByRole('columnheader').forEach((header) => expect(contrastRatio(header)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL));
   });
 
   it('elimina una prenda tras confirmar y avisa si un pedido la usa', async () => {
@@ -135,6 +160,41 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await waitFor(() => expect(db.products[1].precio).toBe(999));
   });
 
+  it('quita la foto principal y elige otra foto como portada', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    target.imagenes = ['products/portada', 'products/segunda', 'products/tercera'];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.click(form.getByRole('button', { name: 'Usar foto 3 como portada' }));
+    await user.click(form.getByRole('button', { name: 'Quitar foto 2' }));
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(db.products[1].imagenes).toEqual(['products/tercera', 'products/segunda']));
+  });
+
+  it('quita la única foto de la prenda', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    target.imagenes = ['products/unica'];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.click(form.getByRole('button', { name: 'Quitar foto 1' }));
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(db.products[1].imagenes).toEqual([]));
+  });
+
+  it('el rótulo «Nombre de la prenda» se lee con contraste de texto grande', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    const name = within(screen.getByRole('dialog', { name: 'Añadir prenda' })).getByRole('textbox', { name: 'Nombre de la prenda' });
+    expect(contrastRatio(name, { textPrefix: 'placeholder:text' })).toBeGreaterThanOrEqual(WCAG_AA_LARGE);
+  });
+
   it('rechaza en el navegador fotos de otro tipo o sobre el tope', async () => {
     const user = userEvent.setup({ applyAccept: false });
     await renderInventory();
@@ -185,6 +245,7 @@ describe('Inventario: predicción de demanda (RF-23, RNF-09)', () => {
     expect(await forecast.findByText(/Promedio móvil/)).toBeInTheDocument();
     expect(forecast.getByText(/Último entrenamiento/)).toBeInTheDocument();
     expect(forecast.getAllByText(/\d+ a \d+ prendas/).length).toBeGreaterThan(0);
+    forecast.getAllByText(/En las próximas/).forEach((note) => expect(contrastRatio(note)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL));
   });
 
   it('avisa si el servicio de predicción no responde y el inventario sigue usable', async () => {
