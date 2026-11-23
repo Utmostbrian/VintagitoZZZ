@@ -65,7 +65,8 @@ async function syncCollection(collection, savedItems, draftItems) {
     const savedItem = savedItems.find((candidate) => candidate._id === item._id);
     try {
       if (!item._id) synced[index] = { ...item, ...body, _id: (await service.create(body))._id };
-      else if (!isUnchanged(savedItem, body)) {
+      // Un _id que la base no conoce se creó en un guardado cuya recarga falló: se reenvía entero, la actualización es idempotente.
+      else if (!savedItem || !isUnchanged(savedItem, body)) {
         await service.update(item._id, body);
         synced[index] = { ...item, ...body };
       }

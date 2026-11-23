@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http } from 'msw';
+import { http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ToastProvider } from '@/components/ui/Toast';
@@ -141,6 +141,32 @@ describe('Redes sociales (P-13, RF-28)', () => {
     expect(saveButton()).toBeDisabled();
     const { perfiles: after } = await getSiteContent();
     expect(after).toHaveLength(before.length + 1);
+  });
+
+  it('guarda al reintentar aunque antes hayan fallado una creación y la recarga', async () => {
+    const user = await renderEditor();
+    const { perfiles: before } = await getSiteContent();
+    const newUrls = ['https://www.tiktok.com/@vintagito.tienda', 'https://www.instagram.com/vintagito.outlet'];
+    for (const [offset, url] of newUrls.entries()) {
+      await user.click(screen.getByRole('button', { name: '+ Agregar red' }));
+      await user.type(within(profile(before.length + offset + 1)).getByRole('textbox', { name: 'URL' }), url);
+    }
+    const profilesPath = apiPath('/api/admin/redes/perfiles');
+    let creations = 0;
+    server.use(
+      // Sin respuesta, MSW deja pasar la primera creación al handler real; la segunda cae por red.
+      http.post(profilesPath, () => (++creations === 2 ? HttpResponse.error() : undefined)),
+      http.get(profilesPath, () => HttpResponse.error()),
+    );
+    await user.click(saveButton());
+    await screen.findByRole('alert');
+    server.resetHandlers();
+
+    await save(user);
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    const { perfiles: after } = await getSiteContent();
+    expect(after.map((socialProfile) => socialProfile.url)).toEqual([...before.map((socialProfile) => socialProfile.url), ...newUrls]);
   });
 
   it('muestra el error de la API y conserva el cambio cuando la URL no es de Instagram ni TikTok', async () => {
