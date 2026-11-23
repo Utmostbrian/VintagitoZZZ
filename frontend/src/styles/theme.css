@@ -83,12 +83,15 @@
 }
 
 @layer base {
+  /* --cookie-notice-space lo publica CookieNotice mientras está abierto: el foco y el final de la página no quedan bajo el aviso (WCAG 2.4.11). */
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-padding-bottom: var(--cookie-notice-space, 0px);
   }
 
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    padding-bottom: var(--cookie-notice-space, 0px);
   }
 
   a[href],
