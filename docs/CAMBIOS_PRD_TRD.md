@@ -119,6 +119,9 @@ ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el
 - **TRD §3:** los datos iniciales de `estilos` son estos cinco; `seed/catalog.json` ya los trae y
   `colecciones_portada` de `seed/site.json` lista las cuatro de la portada en el orden del wireframe
   (Streetwear, Deportivos, Vintage, Old Money).
+- **Panel (wireframe «Añadir colección»):** el diálogo solo pide imagen y nombre. Como cada
+  colección es su estilo, el `estilo_id` que exige el TRD §3 se toma del estilo con el mismo nombre
+  (sin distinguir mayúsculas ni tildes) o se crea uno con ese nombre.
 
 ## 7. Solo existe la interfaz de los wireframes
 

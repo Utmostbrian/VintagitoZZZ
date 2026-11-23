@@ -331,19 +331,37 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     expect(await form.findByRole('alert')).toHaveTextContent('JPEG, PNG o WebP');
   });
 
-  it('crea una colección desde «+ Añadir colección» y la deja elegida', async () => {
+  it('crea una colección desde «+ Añadir colección» con su estilo homónimo y la deja elegida', async () => {
     const user = userEvent.setup();
     await renderInventory();
     await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
     await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
     const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    expect(modal.queryByRole('combobox')).not.toBeInTheDocument();
     await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
-    await user.selectOptions(modal.getByRole('combobox', { name: 'Estilo' }), db.styles[0].nombre);
     await user.click(modal.getByRole('button', { name: 'Guardar' }));
     const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar presentación de la colección' })).not.toBeInTheDocument());
+    const createdStyle = db.styles.find((style) => style.nombre === 'Gorras');
+    expect(db.collections.at(-1)).toMatchObject({ nombre: 'Gorras', estilo_id: createdStyle._id });
     await user.click(form.getByRole('button', { name: 'Colección' }));
     expect(await form.findByRole('radio', { name: 'Gorras' })).toBeChecked();
+  });
+
+  it('una colección nueva reutiliza el estilo que ya tiene su nombre', async () => {
+    const user = userEvent.setup();
+    const existingStyle = { _id: 'sty-gorras', nombre: 'Gorras', slug: 'gorras', activo: true };
+    db.styles.push(existingStyle);
+    const styleCount = db.styles.length;
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), existingStyle.nombre.toUpperCase());
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar presentación de la colección' })).not.toBeInTheDocument());
+    expect(db.styles).toHaveLength(styleCount);
+    expect(db.collections.at(-1).estilo_id).toBe(existingStyle._id);
   });
 
   it('conserva el formulario abierto y su borrador si falla la recarga de categorías', async () => {
@@ -355,7 +373,6 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
     const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
     await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
-    await user.selectOptions(modal.getByRole('combobox', { name: 'Estilo' }), db.styles[0].nombre);
     server.use(
       http.get('*/api/admin/tipos', () =>
         HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 }),

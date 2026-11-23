@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { adminCollections } from '@/services/adminService';
+import { adminCollections, adminStyles } from '@/services/adminService';
 import { ImageUploadField } from './ImageUploadField';
 import { uploadImages } from './uploadImages';
 
@@ -10,12 +10,17 @@ const COLLECTION_FRAME = 'sm:max-w-[923px] xl:translate-x-[99.5px] xl:-translate
 const FIELD_CLASS = 'min-h-11 w-full rounded-[9.5px] border border-line bg-receipt px-4 text-base lg:min-h-[39px]';
 const ACTION_CLASS = 'w-[138px] lg:h-[42px] lg:min-h-0 rounded-[12px]! px-0 font-sans! text-2xl font-semibold';
 
-/**
- * «Editar presentación de la colección» del wireframe P-10: portada de la tarjeta de la página
- * principal y nombre visible. El estilo es obligatorio en el TRD §3, por eso se elige aquí.
- */
+const isSameName = (left, right) => left.localeCompare(right, 'es', { sensitivity: 'base' }) === 0;
+
+/** El TRD §3 exige estilo y el cambio 6 hace de cada colección su estilo: se reutiliza el homónimo o se crea. */
+async function styleIdFor(name, styles) {
+  const existing = styles.find((style) => isSameName(style.nombre, name.trim()));
+  return existing ? existing._id : (await adminStyles.create({ nombre: name.trim() }))._id;
+}
+
+/** «Editar presentación de la colección» del wireframe P-10: portada de la tarjeta de la página principal y nombre visible. */
 export function CollectionModal({ styles, onClose, onSaved }) {
-  const [draft, setDraft] = useState({ nombre: '', estilo_id: '', portada: null });
+  const [draft, setDraft] = useState({ nombre: '', portada: null });
   const [status, setStatus] = useState({ busy: false, error: null });
 
   const update = (changes) => setDraft((current) => ({ ...current, ...changes }));
@@ -35,7 +40,7 @@ export function CollectionModal({ styles, onClose, onSaved }) {
     event.preventDefault();
     setStatus({ busy: true, error: null });
     try {
-      onSaved(await adminCollections.create(draft));
+      onSaved(await adminCollections.create({ ...draft, estilo_id: await styleIdFor(draft.nombre, styles) }));
     } catch (error) {
       setStatus({ busy: false, error: error.message });
     }
@@ -63,17 +68,6 @@ export function CollectionModal({ styles, onClose, onSaved }) {
               Nombre de visualización
               <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-[9px] ${FIELD_CLASS}`} />
             </label>
-            {/* Fuera del wireframe: el TRD §3 exige estilo; ocupa el hueco libre sobre los botones. */}
-            <select aria-label="Estilo" value={draft.estilo_id} onChange={(event) => update({ estilo_id: event.target.value })} className={FIELD_CLASS}>
-              <option value="" disabled>
-                Elige un estilo
-              </option>
-              {styles.map((style) => (
-                <option key={style._id} value={style._id}>
-                  {style.nombre}
-                </option>
-              ))}
-            </select>
             {status.error && (
               <p role="alert" className="font-semibold">
                 {status.error}
