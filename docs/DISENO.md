@@ -10,6 +10,19 @@ Los wireframes están en el lienzo de **1440 px** (solo versión escritorio). La
 construye con el mismo componente y los puntos de quiebre de Tailwind (`sm`, `md`, `lg`), sin
 desplazamiento horizontal desde 360 px (RNF-03).
 
+## Regla obligatoria (decisión del responsable, 23/11/2026)
+
+- Solo existen las pantallas, ventanas emergentes y desplegables que están en los wireframes. No se
+  agregan pantallas, avisos, paneles, menús ni estados visuales que no estén dibujados.
+- No queda código, ruta, componente ni recurso que la interfaz no use.
+- Medidas, posición, rotación, recorte y tamaño de cada elemento y de cada recurso son los del SVG
+  del wireframe, sin redondear ni estimar sobre el PNG.
+- Lo que no viene suelto en `Assets/` se toma de lo que trae incrustado el propio wireframe
+  (`scripts/assets/extract-wireframe-images.py`) o del archivo de Figma; no se reemplaza por un
+  recurso parecido.
+- Lo que el PRD o el TRD piden y los wireframes no dibujan queda fuera y se anota como desvío en
+  `docs/CAMBIOS_PRD_TRD.md`.
+
 ## Tokens (`frontend/src/styles/theme.css`)
 
 | Token | Valor | Uso en los wireframes |
@@ -35,47 +48,50 @@ desplazamiento horizontal desde 360 px (RNF-03).
 
 ## Recursos por pantalla
 
-| Lugar | Recurso |
+[`docs/wireframes/imagenes-por-pantalla.md`](wireframes/imagenes-por-pantalla.md) lista cada imagen de
+cada wireframe con su origen (archivo de `Assets/` o imagen extraída del wireframe), tamaño original,
+caja, rotación y recorte. Se regenera con:
+
+```sh
+python3 scripts/wireframes/strip-svg.py "$ASSETS_DIR" <salida>
+python3 scripts/wireframes/image-placements.py <salida> docs/wireframes/imagenes-por-pantalla.md
+```
+
+Imágenes que solo venían incrustadas en los wireframes y se importan con
+`scripts/assets/import-ui-assets.sh`:
+
+| Recurso | Dónde aparece |
 |---|---|
-| Portada: gato sobre la foto | `/assets/mascot/logo-logosinfondo.webp` + logotipo en `font-display` |
-| Franja de marcas inclinada | `site.marcas` (logos en `/assets/brands/`) |
-| «Nuestras Colecciones» | `/assets/mascot/pose4.webp` (gato acostado) |
-| Tarjeta Instagram / TikTok | `/assets/mascot/pose5.webp` / `/assets/mascot/pose14.webp` |
-| Banner del catálogo (y fondo de la ficha) | foto `bloques.catalogo` + `/assets/mascot/gato-asomandose.webp` apoyado en el borde inferior del banner |
-| Banner de colección | portada del estilo + `/assets/mascot/pose6.webp` (brazos arriba) |
-| ¿Quiénes Somos? | `/assets/mascot/logo-logosinfondo.webp`; llamado final «Encuentra tu próximo favorito» con `/assets/mascot/gato-asomandose.webp` apoyado en el borde superior de la tarjeta |
-| Pie | `/assets/mascot/logo2.webp` (cara blanca) |
-| Inicio de sesión del panel | `/assets/mascot/logoprincipal.webp` en círculo blanco |
-| Chat IA | `/assets/mascot/logo-logosinfondo.webp` como avatar de «VINTAGITO IA» |
-| Error 404 | `/assets/mascot/error.webp` |
-| Botón de cerrar de los modales | `/assets/mascot/pata.webp` con la geometría del SVG «Ventana emergente»: recorte de 130,934 × 117,051 girado 24,9954° y la cruz de dos trazos blancos de 9 px; sobresale 80,05 px arriba y 60,22 px a la derecha de la tarjeta (en móvil, a mitad de tamaño dentro de la esquina) |
-| Favicon | `/favicon.ico` (16, 32 y 48 px), `/favicon.png` (512 px) y `/apple-touch-icon.png` (180 px, fondo blanco): la cara del gato recortada sin margen |
-| Íconos | `<Icon name="…">` con los SVG de `/assets/icons/` (ver `NOTICE.md`) |
+| `/assets/mascot/huellas.webp` | Fila de huellas de las cuatro pantallas de inicio de sesión |
+| `/assets/mascot/gato-acostado.webp` | «Nuestras Colecciones» de la portada |
+| `/assets/mascot/gato-brazos-arriba.webp` | Banner de cada colección |
+| `/assets/social/instagram.webp`, `/assets/social/tiktok.webp` | Pie de todas las pantallas públicas |
+| `/assets/icons/basura.webp` | Quitar prenda en el carrito |
+| `/assets/brands/dickies.webp` | Franja de marcas de la portada (versión del wireframe) |
 
-El gato asomado con las patas (`Assets/MASCOTA/gato_asomandose.png`) y la huella
-(`Assets/MASCOTA/PATA.png`) los entregó el equipo UI el 23/11/2026; se importan con transparencia y la
-huella se recorta al dibujo. Lo que todavía no viene en `Assets/` se toma del archivo de Figma de los
-wireframes; si tampoco está ahí, se usa el recurso más cercano de la tabla y queda anotado como
-pendiente para el equipo UI.
+Además:
 
-## Medidas clave (lienzo de 1440 px)
+- `/assets/mascot/pata.webp` es el botón de cerrar de las ventanas emergentes y aparece en seis
+  pantallas del panel.
+- El favicon es la cara del gato recortada sin margen: `/favicon.ico` (16, 32 y 48 px),
+  `/favicon.png` (512 px) y `/apple-touch-icon.png` (180 px, fondo blanco).
+- Los íconos de interfaz que no están en `Assets/ICONOS` (buscador, carrito, flechas) se copian
+  como trazo desde el SVG del wireframe.
 
-- **Barra superior**: negra, 118 px de alto; logotipo a 48 px del borde; buscador en píldora de 698×42 px
-  centrado; carrito de 56 px a la derecha.
-- **Menú**: blanco, 107 px de alto, borde inferior negro de 4 px, cuatro enlaces en `font-heading` de 35 px;
-  el activo va subrayado de 3 px.
-- **Tarjeta de prenda**: foto 261×285 con borde negro de 2 px; etiqueta negra de 119×27 sobre la foto,
-  abajo a la izquierda; bloque inferior de 111 px con título (DM Sans 15 px), precio (`font-heading` 29 px)
-  e ícono de carrito. Cuatro columnas en `x = 87, 424, 763, 1102`, filas cada 473 px.
-- **Banner de catálogo**: foto a todo el ancho de 441 px de alto con borde de 4 px, título en `font-display`
-  de 120 px y subtítulo en `font-heading`.
-- **Ficha (modal)**: tarjeta blanca con borde de 2 px y radio de 48 px; foto 380×420 con tres miniaturas
-  debajo; a la derecha nombre en `font-display` mayúsculas, talla, estado, largo, ancho, «Precio: Bs 230» y
-  botón negro «Llevar al Carrito».
-- **Carrito**: tarjeta de productos con radio de 32 px y separadores `line`; ticket gris `receipt` con
-  bordes dentados arriba y abajo, sombra y botón «Confirmar Compra».
-- **Panel**: barra superior negra de 88 px; menú lateral negro de 224 px con la opción activa en blanco;
-  lienzo `canvas`; tarjetas blancas con radio de 8 px; tablas con cabecera `canvas` en mayúsculas de 11 px.
+## Medidas
+
+Cada pantalla se mide en su propio SVG; no se suponen medidas comunes entre pantallas. Ejemplo: la
+tarjeta de prenda mide 261 × 111 px de bloque inferior en `x = 87, 424, 763` en «CATÁLOGO» y 257 × 111 px
+en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verificados:
+
+| Elemento | Wireframe | Valor del SVG |
+|---|---|---|
+| Barra superior | todas las públicas | `rect` negro de 1440 × 114 |
+| Buscador | todas las públicas | 699 × 42 en `x = 483, y = 40`, radio 21 |
+| Tarjeta de la ficha | Ventana emergente | 1076 × 989 en `x = 185,5, y = 916,551`, radio 52,5, borde 3 |
+| Chips de colección | Ventana emergente | 163 × 38, radio 19, borde 2, separados 193 px |
+| Botón «Llevar al Carrito» | Ventana emergente | 336 × 77, radio 12, negro |
+| Fondo de la ventana emergente | Ventana emergente | negro al 25 % sobre toda la página |
 
 Los PNG renderizados de cada wireframe están en
 `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/wireframes/` (fuera del repo, por su peso).
@@ -84,11 +100,13 @@ Los PNG renderizados de cada wireframe están en
 
 Cada pantalla se compara contra su PNG a 1440 px antes de abrir o actualizar su PR:
 
-1. Captura de página completa con Playwright (navegador Brave en modo headless) a 1440 px de ancho,
+1. Las medidas, posiciones, rotaciones y recortes se leen del SVG de la pantalla (copia sin imágenes
+   con `scripts/wireframes/strip-svg.py`), no se estiman sobre el PNG.
+2. Captura de página completa con Playwright (navegador Brave en modo headless) a 1440 px de ancho,
    con el mock y las fotos de `vintagitozzz/dev`.
-2. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
+3. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
    posición, tamaño y alineación. Las fotos y los textos de negocio pueden cambiar; la estructura no.
-3. Tabla de medidas en el PR: para cada bloque (barra, menú, banner, títulos, tarjetas, botones,
-   mascota) la caja del wireframe frente a `getBoundingClientRect()` de la pantalla construida. La
-   tolerancia es de ±4 px en posición y tamaño; lo que la supere se corrige o se explica.
-4. Captura a 360 px para comprobar que la versión móvil no tenga desplazamiento horizontal (RNF-03).
+4. Tabla de medidas en el PR: para cada bloque (barra, menú, banner, títulos, tarjetas, botones,
+   mascota) la caja del SVG frente a `getBoundingClientRect()` de la pantalla construida. Solo se
+   admite el redondeo a píxel del navegador (±1 px); cualquier otra diferencia se corrige.
+5. Captura a 360 px para comprobar que la versión móvil no tenga desplazamiento horizontal (RNF-03).

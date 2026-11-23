@@ -13,6 +13,7 @@ está escrito aquí.
 | 4 | TRD §8 (control de versiones) | Rama de integración `dev` en lugar de `develop` | Aplicado en el repositorio |
 | 5 | PRD (inventario) y TRD (modelo `products`) | Datos que no venían en el inventario del cliente | Pendiente del cliente |
 | 6 | PRD (pendiente «Nombres de estilos, colecciones y tipos de prenda») y TRD §3 (`estilos`) | Las colecciones son las de los wireframes | Decidido el 23/11/2026 |
+| 7 | PRD y TRD en lo que los wireframes no dibujan | Solo existe la interfaz de los wireframes | Decidido el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -118,6 +119,27 @@ ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el
 - **TRD §3:** los datos iniciales de `estilos` son estos cinco; `seed/catalog.json` ya los trae y
   `colecciones_portada` de `seed/site.json` lista las cuatro de la portada en el orden del wireframe
   (Streetwear, Deportivos, Vintage, Old Money).
+
+## 7. Solo existe la interfaz de los wireframes
+
+**Decisión del responsable (23/11/2026, regla obligatoria):** no se crean pantallas, ventanas
+emergentes, desplegables ni estados visuales que no estén en los wireframes, no queda nada sin uso,
+y medidas, posiciones, rotaciones y recortes son los del SVG de cada wireframe. Lo que el PRD o el
+TRD piden y los wireframes no dibujan sale de la interfaz:
+
+| Pieza que se quita | Lo pedía | Qué queda |
+|---|---|---|
+| Aviso de cookies | TRD §5 (analítica tras consentimiento) | Sin GA4. Los eventos propios (`POST /api/eventos`) se envían sin cookies ni identificadores del dispositivo, así que no necesitan aviso. |
+| Panel lateral «Filtros» (talla, precio y otros) | PRD RF-05 | Los filtros del wireframe Catálogo: desplegable «Categorías» (tipo de prenda) y chips de colección. |
+| Página índice `/colecciones` | Navegación por estilo (PRD) | El enlace «Colecciones» del menú lleva a «Nuestras Colecciones» de la portada; cada colección conserva su página. |
+| Página 404 | Sin requisito | Una ruta desconocida redirige a la portada. |
+| `/dev/ui-kit` | Herramienta interna | Se borra. |
+| Menú desplegable móvil del sitio y del panel | RNF-03 | Los mismos elementos del wireframe se reacomodan en el ancho del celular, sin piezas nuevas. |
+| Avisos flotantes (toasts) | Sin requisito | La confirmación es la que dibuja el wireframe (por ejemplo «Ventana guardar» en Mi página o el contador del carrito). |
+| Esqueletos de carga y bloques de error con ilustración | TRD §7 (arranque en frío) | Una línea de texto con la tipografía del wireframe mientras carga o si falla. |
+
+**Propuesta:** el PRD retira esos requisitos de la interfaz o el equipo UI los dibuja; si se dibujan,
+se construyen tal cual.
 
 ## Fuentes consultadas (22/11/2026)
 
