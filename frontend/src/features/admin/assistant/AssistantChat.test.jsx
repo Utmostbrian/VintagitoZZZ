@@ -132,6 +132,11 @@ describe('Chat IA (P-12, RF-24)', () => {
     await waitFor(() => expect(storedTitles()).toEqual(['como esta mi inventario', 'cuanto vendi']));
   });
 
+  it('sin conversaciones no deja ninguna clave del chat en el navegador', async () => {
+    await renderChat();
+    expect(localStorage.getItem(CONVERSATIONS_STORAGE_KEY)).toBeNull();
+  });
+
   it('al cerrar sesión borra del navegador el historial con las cifras del administrador', async () => {
     await renderChat();
     const user = await ask('¿Cuál fue mi ganancia?');

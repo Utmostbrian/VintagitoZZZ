@@ -17,7 +17,8 @@ export function readChatHistory(userId) {
 
 export function writeChatHistory(userId, conversations) {
   try {
-    localStorage.setItem(chatHistoryKey(userId), JSON.stringify(conversations));
+    if (conversations.length) localStorage.setItem(chatHistoryKey(userId), JSON.stringify(conversations));
+    else localStorage.removeItem(chatHistoryKey(userId));
   } catch {
     // Almacenamiento bloqueado (modo privado): el historial dura lo que la pestaña.
   }
