@@ -2,12 +2,12 @@ import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { db } from '@/mocks/db';
 import AboutPage from './AboutPage';
-import { renderPublicPage } from './testUtils';
+import { renderCatalogRoute } from '@/features/catalog/testing';
 
 describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
   it('muestra los textos de bloques.nosotros y el llamado al catálogo', async () => {
     const { nosotros } = db.site.bloques;
-    renderPublicPage(<AboutPage />, '/nosotros');
+    renderCatalogRoute({ path: '*', element: <AboutPage />, url: '/nosotros' });
 
     expect(await screen.findByRole('heading', { level: 1, name: nosotros.titulo })).toBeInTheDocument();
     expect(screen.getByText(nosotros.texto)).toBeInTheDocument();
@@ -21,7 +21,7 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
 
   it('asoma el gato detrás de la tarjeta del llamado, como en el wireframe', async () => {
     const { nosotros } = db.site.bloques;
-    const { container } = renderPublicPage(<AboutPage />, '/nosotros');
+    const { container } = renderCatalogRoute({ path: '*', element: <AboutPage />, url: '/nosotros' });
 
     const card = (await screen.findByRole('heading', { level: 2, name: nosotros.llamado.titulo })).parentElement;
     const peekingCat = container.querySelector('img[src="/assets/mascot/gato-asomandose.webp"]');
