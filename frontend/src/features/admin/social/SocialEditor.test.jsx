@@ -99,6 +99,26 @@ describe('Redes sociales (P-13, RF-28)', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
+  it('guarda al reintentar aunque antes hayan fallado una actualización y la recarga después de un borrado', async () => {
+    const user = await renderEditor();
+    const newUrl = 'https://www.tiktok.com/@vintagito.tienda';
+    await editUrl(user, 2, newUrl);
+    await user.click(within(profile(1)).getByRole('button', { name: 'Quitar' }));
+    server.use(
+      http.patch(`${profilesPath}/:id`, () => HttpResponse.error()),
+      http.get(profilesPath, () => HttpResponse.error()),
+    );
+    await user.click(saveButton());
+    await screen.findByRole('alert');
+    server.resetHandlers();
+
+    await save(user);
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    const { perfiles } = await getSiteContent();
+    expect(perfiles.map((socialProfile) => socialProfile.url)).toEqual([newUrl]);
+  });
+
   it('muestra el error de la API y conserva el cambio cuando la URL no es de Instagram ni TikTok', async () => {
     const user = await renderEditor();
     const { perfiles: before } = await getSiteContent();

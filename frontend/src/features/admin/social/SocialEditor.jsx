@@ -19,6 +19,7 @@ function SocialForm({ initial }) {
       setDraft(confirmed);
     } catch (error) {
       setErrorMessage(error.message);
+      if (error.saved) setSaved(error.saved);
     } finally {
       setSaving(false);
     }
