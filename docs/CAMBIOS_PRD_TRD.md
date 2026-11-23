@@ -12,6 +12,7 @@ está escrito aquí.
 | 3 | PRD P-01 (portada) | «Algunos de Nuestros Favoritos» y la franja de marcas como carruseles en loop | Implementado |
 | 4 | TRD §8 (control de versiones) | Rama de integración `dev` en lugar de `develop` | Aplicado en el repositorio |
 | 5 | PRD (inventario) y TRD (modelo `products`) | Datos que no venían en el inventario del cliente | Pendiente del cliente |
+| 6 | PRD (pendiente «Nombres de estilos, colecciones y tipos de prenda») y TRD §3 (`estilos`) | Las colecciones son las de los wireframes | Decidido el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -90,6 +91,33 @@ los trae.
 **Propuesta:** el modelo `products` los acepta vacíos (`null`) hasta que el cliente los cargue desde
 el panel, y la ficha pública no muestra los que falten. Las henley y los shorts cargo no estaban en
 ninguna carpeta de colección: el equipo les asignó estilo y el cliente debe validarlo.
+
+## 6. Colecciones definidas por los wireframes
+
+**Hoy:** el PRD v1.4 deja los nombres de estilos y colecciones al cliente, usa streetwear y old money
+como ejemplos y pide la primera lista antes del 23 de noviembre.
+
+**Decisión del responsable (23/11/2026):** las colecciones son las que muestran los wireframes del
+equipo UI/UX.
+
+| Colección | Dónde aparece en los wireframes |
+|---|---|
+| Deportivos | Página «Colección Deportivos», tarjeta en «Nuestras Colecciones» de la portada y filtro del catálogo |
+| Old Money | Página «Colección Old Money», tarjeta en la portada y filtro del catálogo |
+| Streetwear | Página «Colección Streetwear», tarjeta en la portada y filtro del catálogo |
+| Vintage | Página «Colección Vintage», tarjeta en la portada y filtro del catálogo |
+| Y2K | Solo como filtro del catálogo (wireframe Catálogo); no tiene página ni tarjeta en la portada |
+
+El chip «Henley» del wireframe Ventana emergente no es una colección: en el wireframe del catálogo
+ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el cambio 5).
+
+**Propuesta:**
+
+- **PRD:** reemplazar el pendiente «Nombres de estilos, colecciones y tipos de prenda» por esta
+  lista. El panel sigue permitiendo crear y renombrar estilos y colecciones (RF-16).
+- **TRD §3:** los datos iniciales de `estilos` son estos cinco; `seed/catalog.json` ya los trae y
+  `colecciones_portada` de `seed/site.json` lista las cuatro de la portada en el orden del wireframe
+  (Streetwear, Deportivos, Vintage, Old Money).
 
 ## Fuentes consultadas (22/11/2026)
 
