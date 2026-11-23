@@ -2,11 +2,11 @@ import { useId } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { SectionError } from '@/components/ui/SectionError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { listSocialPosts } from '@/services/siteService';
-import { SectionError } from './SectionError';
 
 // Presentación de cada red en el wireframe Home: nombre visible, gato que se asoma, fotos y colores de la tarjeta.
 const PLATFORM_CARDS = {

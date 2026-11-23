@@ -2,10 +2,10 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { SectionError } from '@/components/ui/SectionError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
-import { SectionError } from './SectionError';
 
 const CARD_IMAGE_SIZES = '(min-width: 1024px) 267px, 50vw';
 

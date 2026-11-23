@@ -2,13 +2,13 @@ import { useEffect, useId, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { SectionError } from '@/components/ui/SectionError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { listFeaturedProducts } from '@/services/productService';
 import { carouselSlots } from './carouselSlots';
-import { SectionError } from './SectionError';
 
 const FEATURED_LIST = 'destacados';
 

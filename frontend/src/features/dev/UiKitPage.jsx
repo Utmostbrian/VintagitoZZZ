@@ -4,10 +4,10 @@ import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { SectionError } from '@/components/ui/SectionError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { ProductCard } from '@/features/catalog/ProductCard';
-import { SectionError } from '@/features/landing/SectionError';
 import { useAsync } from '@/hooks/useAsync';
 import { listFeaturedProducts } from '@/services/productService';
 

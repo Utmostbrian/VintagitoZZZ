@@ -1,9 +1,9 @@
+import { SectionError } from '@/components/ui/SectionError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useSite } from '@/context/SiteContext';
 import { CategoryGrid } from './CategoryGrid';
 import { FeaturedGrid } from './FeaturedGrid';
 import { Hero } from './Hero';
-import { SectionError } from './SectionError';
 import { SocialSection } from './SocialSection';
 import { StyleGrid } from './StyleGrid';
 

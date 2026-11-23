@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { SectionError } from '@/components/ui/SectionError';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useSite } from '@/context/SiteContext';
-import { SectionError } from './SectionError';
 
 const COLLAGE_IMAGE_SIZES = '(min-width: 1024px) 375px, 38vw';
 
