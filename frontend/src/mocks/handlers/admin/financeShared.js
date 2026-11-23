@@ -11,6 +11,8 @@ const INACTIVE_DAYS = AT_RISK_DAYS * 2;
 /** Finanzas es solo para el administrador (TRD §4, «Endpoints del panel»). */
 export const requireAdmin = () => requireRole([ROLES.admin]);
 
+export const sum = (values) => values.reduce((total, value) => total + value, 0);
+
 export const toDay = (date) => new Date(date).toISOString().slice(0, 10);
 
 const parseDay = (value, endOfDay) => (value ? new Date(`${value}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}Z`) : null);

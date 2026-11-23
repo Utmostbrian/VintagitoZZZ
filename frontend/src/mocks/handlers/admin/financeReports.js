@@ -12,6 +12,7 @@ import {
   readRange,
   requireAdmin,
   soldOrders,
+  sum,
   toDay,
 } from './financeShared';
 
@@ -27,7 +28,6 @@ const REVIEW_AGE_DAYS = 60;
 
 const column = (clave, etiqueta, formato = 'texto') => ({ clave, etiqueta, formato });
 const summary = (clave, etiqueta, valor, formato = 'numero') => ({ clave, etiqueta, valor, formato });
-const sum = (values) => values.reduce((total, value) => total + value, 0);
 const daysBetween = (start, end) => Math.floor((new Date(end) - new Date(start)) / DAY_MS);
 const styleName = (slug) => db.styles.find((style) => style.slug === slug)?.nombre ?? slug;
 
@@ -51,8 +51,7 @@ const soldItems = ({ range, filters }) =>
     order.items.filter((item) => matchesFilters(itemTaxonomy(item), filters)).map((item) => ({ order, item })),
   );
 
-const filteredProducts = (filters) =>
-  db.products.filter((product) => matchesFilters({ estilo: product.estilo, coleccion: product.coleccion, tipo: product.tipo }, filters));
+const filteredProducts = (filters) => db.products.filter((product) => matchesFilters(product, filters));
 
 function expenses(range) {
   return db.documents.filter((document) => document.monto > 0 && isWithin(document.fecha_documento, range));

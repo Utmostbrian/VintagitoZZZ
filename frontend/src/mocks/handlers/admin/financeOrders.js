@@ -3,7 +3,7 @@ import { env } from '@/lib/env';
 import { RESERVED_STATES, db } from '../../db';
 import { apiPath, errorResponse } from '../../http';
 import { currentUser } from '../auth';
-import { customerPurchases, customerSegment, findOrder, findProduct, isWithin, readRange, requireAdmin } from './financeShared';
+import { customerPurchases, customerSegment, findOrder, findProduct, isWithin, readRange, requireAdmin, sum } from './financeShared';
 
 /** Máquina de estados del pedido (RF-18). Cualquier otro salto responde 409. */
 const ORDER_TRANSITIONS = Object.freeze({
@@ -70,7 +70,7 @@ function customerSummary(customer) {
     ...visible,
     segmento: customerSegment(purchases),
     compras: purchases.length,
-    total_comprado: purchases.reduce((sum, order) => sum + order.total, 0),
+    total_comprado: sum(purchases.map((order) => order.total)),
   };
 }
 

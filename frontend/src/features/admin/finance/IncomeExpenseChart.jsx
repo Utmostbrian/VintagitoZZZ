@@ -30,7 +30,7 @@ export function IncomeExpenseChart({ serie }) {
   const step = niceStep(Math.max(...serie.flatMap((week) => [week.ingresos, week.gastos]), 0) / TICK_COUNT);
   const top = step * TICK_COUNT;
   const ticks = Array.from({ length: TICK_COUNT + 1 }, (_, index) => index * step);
-  const expensePoints = toPoints(serie, 'gastos', top);
+  const pointsByKey = Object.fromEntries(SERIES.map((series) => [series.key, toPoints(serie, series.key, top)]));
   const legend = (
     <ul className="flex gap-6 text-xs text-line">
       {SERIES.map((series) => (
@@ -60,9 +60,9 @@ export function IncomeExpenseChart({ serie }) {
           {ticks.map((tick) => (
             <line key={tick} x1="0" x2="100" y1={100 - (tick / top) * 100} y2={100 - (tick / top) * 100} className="stroke-receipt" vectorEffect="non-scaling-stroke" />
           ))}
-          <polygon points={`0,100 ${toPath(expensePoints)} 100,100`} fill="url(#finance-expense-fill)" />
+          <polygon points={`0,100 ${toPath(pointsByKey.gastos)} 100,100`} fill="url(#finance-expense-fill)" />
           {SERIES.map((series) => {
-            const points = toPoints(serie, series.key, top);
+            const points = pointsByKey[series.key];
             return (
               <g key={series.key} className={series.stroke} fill="none" vectorEffect="non-scaling-stroke">
                 <polyline points={toPath(points)} strokeWidth="2" vectorEffect="non-scaling-stroke" />

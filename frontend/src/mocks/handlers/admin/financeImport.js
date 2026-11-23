@@ -14,6 +14,9 @@ const isCsvFile = (file) => Boolean(file) && typeof file !== 'string' && (file.t
 const findBySlugOrName = (items, value) =>
   items.find((item) => item.slug === value.toLowerCase() || item.nombre.toLowerCase() === value.toLowerCase());
 
+const toDayMatches = (date, year, month, day) =>
+  !Number.isNaN(date.getTime()) && date.toISOString().startsWith(`${year}-${month}-${day}`);
+
 /** Acepta AAAA-MM-DD o DD/MM/AAAA (formato de Excel en es-BO). */
 function parseSaleDate(value) {
   const iso = value.match(ISO_DATE);
@@ -22,9 +25,6 @@ function parseSaleDate(value) {
   const date = new Date(`${year}-${month}-${day}T12:00:00Z`);
   return year && toDayMatches(date, year, month, day) && date <= new Date() ? date : null;
 }
-
-const toDayMatches = (date, year, month, day) =>
-  !Number.isNaN(date.getTime()) && date.toISOString().startsWith(`${year}-${month}-${day}`);
 
 const parseAmount = (value) => (value === '' ? null : Number(value.replace(',', '.')));
 
