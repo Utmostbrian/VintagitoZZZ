@@ -49,4 +49,27 @@ describe('Modal', () => {
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it('sin huella cuando el wireframe no la dibuja: el foco va al primer control (Ventana guardar)', async () => {
+    const { onClose, dialog } = renderModal({ hideClose: true });
+    expect(within(dialog).queryByRole('button', { name: 'Cerrar' })).toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Llevar al Carrito' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('las medidas de cada ventana reemplazan las de la tarjeta de 1076 px y el título se ve con su estilo', () => {
+    const { dialog } = renderModal({
+      classNames: { frame: 'max-w-[923px]', box: 'sm:rounded-[28.5px]', title: 'text-lg', backdrop: 'lg:pl-72' },
+    });
+    expect(dialog).toHaveClass('max-w-[923px]');
+    expect(dialog).not.toHaveClass('max-w-[1079px]');
+    const box = dialog.firstElementChild;
+    expect(box).toHaveClass('sm:rounded-[28.5px]');
+    expect(box).not.toHaveClass('sm:rounded-(--radius-modal)');
+    const heading = within(dialog).getByRole('heading', { name: 'Ficha' });
+    expect(heading).toHaveClass('text-lg');
+    expect(heading).not.toHaveClass('sr-only');
+    expect(dialog.parentElement).toHaveClass('lg:pl-72', 'sm:items-center');
+  });
 });
