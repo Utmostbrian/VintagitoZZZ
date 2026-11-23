@@ -1,10 +1,10 @@
 import { IconButton, RowControls } from './RowControls';
 import { ProductPicker } from './ProductPicker';
 
-const FIELD = 'min-h-11 w-full rounded-panel border border-subtle bg-paper px-4 text-sm';
+const FIELD = 'min-h-11 w-full rounded-panel border border-line bg-paper px-4 text-sm';
 
 function LinkedProducts({ ids, titles, onUnlink }) {
-  if (!ids.length) return <p className="text-sm text-muted">Sin prendas vinculadas.</p>;
+  if (!ids.length) return <p className="text-sm text-strong">Sin prendas vinculadas.</p>;
   return (
     <ul aria-label="Prendas vinculadas" className="flex flex-wrap gap-2">
       {ids.map((id) => {
@@ -33,7 +33,7 @@ function PostRow({ post, index, total, titles, onChange, onMove, onRemove, onPro
       <legend className="px-1 font-heading text-base">Publicación {index + 1}</legend>
       <div className="grid gap-3 md:grid-cols-2">
         <div>
-          <label htmlFor={`${prefix}-url`} className="text-xs font-semibold text-muted uppercase">
+          <label htmlFor={`${prefix}-url`} className="text-xs font-semibold text-strong uppercase">
             URL
           </label>
           <input
@@ -47,7 +47,7 @@ function PostRow({ post, index, total, titles, onChange, onMove, onRemove, onPro
           />
         </div>
         <div>
-          <label htmlFor={`${prefix}-texto`} className="text-xs font-semibold text-muted uppercase">
+          <label htmlFor={`${prefix}-texto`} className="text-xs font-semibold text-strong uppercase">
             Texto
           </label>
           <input
@@ -76,8 +76,8 @@ export function PostList({ posts, titles, onChange, onMove, onRemove, onAdd, onP
       <h2 id="publicaciones-redes" className="font-heading text-lg">
         Publicaciones
       </h2>
-      <p className="mt-1 text-sm text-muted">Elige qué publicaciones se ven en tu página, en qué orden y con qué prendas.</p>
-      {!posts.length && <p className="mt-6 text-sm text-muted">Todavía no hay publicaciones. Agrega la primera.</p>}
+      <p className="mt-1 text-sm text-strong">Elige qué publicaciones se ven en tu página, en qué orden y con qué prendas.</p>
+      {!posts.length && <p className="mt-6 text-sm text-strong">Todavía no hay publicaciones. Agrega la primera.</p>}
       <div className="mt-6 space-y-5">
         {posts.map((post, index) => (
           <PostRow

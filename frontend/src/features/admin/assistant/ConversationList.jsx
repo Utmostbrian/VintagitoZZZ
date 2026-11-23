@@ -63,7 +63,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNew }) {
   return (
     <nav aria-label="Conversaciones" className="border-b border-field p-5 md:border-r md:border-b-0">
       <h2 className="font-heading text-lg">Conversaciones</h2>
-      <label className="mt-4 flex min-h-11 items-center gap-3 rounded-panel bg-canvas px-3">
+      <label className="mt-4 flex min-h-11 items-center gap-3 rounded-panel border border-line bg-paper px-3 focus-within:border-ink">
         <Icon name="search" className="size-5 text-muted" />
         <span className="sr-only">Buscar conversación</span>
         <input

@@ -83,7 +83,7 @@ export default function SocialEditor() {
   return (
     <div>
       <h1 className="font-heading text-[2.1rem] leading-tight">Redes sociales</h1>
-      <p className="mt-1 text-sm text-muted">Administra los enlaces que verán tus clientes en la tienda.</p>
+      <p className="mt-1 text-sm text-strong">Administra los enlaces que verán tus clientes en la tienda.</p>
 
       <div className="mt-6 md:pl-6">
         {status === 'loading' && (

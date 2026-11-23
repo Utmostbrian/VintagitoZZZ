@@ -88,7 +88,7 @@ export default function AssistantChat() {
   return (
     <div>
       <h1 className="font-heading text-[2.1rem] leading-tight">Chat IA</h1>
-      <p className="mt-1 text-sm text-muted">Un asistente para gestionar mejor tu tienda.</p>
+      <p className="mt-1 text-sm text-strong">Un asistente para gestionar mejor tu tienda.</p>
 
       <div className="mt-8 grid overflow-hidden rounded-panel bg-paper md:grid-cols-[minmax(240px,320px)_1fr]">
         <ConversationList conversations={conversations} activeId={activeId} onSelect={setActiveId} onNew={startNew} />
@@ -122,7 +122,7 @@ export default function AssistantChat() {
           <Composer inputRef={inputRef} disabled={waiting} onSend={send} />
         </section>
       </div>
-      <p className="mt-6 text-xs text-muted">El historial se guarda automáticamente.</p>
+      <p className="mt-6 text-xs text-strong">El historial se guarda automáticamente.</p>
     </div>
   );
 }

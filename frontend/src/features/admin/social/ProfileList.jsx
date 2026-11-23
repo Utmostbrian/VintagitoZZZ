@@ -26,7 +26,7 @@ function ProfileRow({ profile, index, total, onChange, onMove, onRemove }) {
         readOnly={!editing}
         onChange={(event) => onChange({ url: event.target.value })}
         placeholder="https://www.instagram.com/tu-cuenta"
-        className={`min-h-11 w-full min-w-0 rounded-panel border border-subtle px-4 text-sm md:flex-1 ${editing ? 'bg-paper' : 'bg-field underline'}`}
+        className={`min-h-11 w-full min-w-0 rounded-panel border border-line px-4 text-sm md:flex-1 ${editing ? 'bg-paper' : 'bg-field underline'}`}
       />
       <RowControls index={index} total={total} hidden={!profile.visible} onChange={onChange} onMove={onMove} onRemove={onRemove}>
         <IconButton icon="pencil" label="Editar" disabled={editing} onClick={startEditing} />
@@ -42,8 +42,8 @@ export function ProfileList({ profiles, onChange, onMove, onRemove, onAdd }) {
       <h2 id="redes-actuales" className="font-heading text-lg">
         Tus redes actuales
       </h2>
-      <p className="mt-1 text-sm text-muted">Agrega o edita los enlaces de Instagram y TikTok que se mostrarán en tu página.</p>
-      {!profiles.length && <p className="mt-6 text-sm text-muted">Todavía no tienes redes. Agrega tu primer enlace.</p>}
+      <p className="mt-1 text-sm text-strong">Agrega o edita los enlaces de Instagram y TikTok que se mostrarán en tu página.</p>
+      {!profiles.length && <p className="mt-6 text-sm text-strong">Todavía no tienes redes. Agrega tu primer enlace.</p>}
       <div className="mt-6 space-y-5">
         {profiles.map((profile, index) => (
           <ProfileRow

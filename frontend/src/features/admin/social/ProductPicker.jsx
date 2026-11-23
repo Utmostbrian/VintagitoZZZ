@@ -29,7 +29,7 @@ export function ProductPicker({ linkedIds, onPick }) {
       <label htmlFor={inputId} className="sr-only">
         Buscar prenda para vincular
       </label>
-      <div className="flex items-center gap-2 rounded-panel border border-subtle bg-paper p-0.5 pl-3 focus-within:border-ink">
+      <div className="flex items-center gap-2 rounded-panel border border-line bg-paper p-0.5 pl-3 focus-within:border-ink">
         <Icon name="search" className="size-5 text-muted" />
         <input
           id={inputId}
@@ -48,13 +48,13 @@ export function ProductPicker({ linkedIds, onPick }) {
           Buscar
         </button>
       </div>
-      {search.status === 'loading' && <p className="mt-2 text-sm text-muted">Buscando prendas…</p>}
+      {search.status === 'loading' && <p className="mt-2 text-sm text-strong">Buscando prendas…</p>}
       {search.status === 'error' && (
         <p role="alert" className="mt-2 text-sm">
           No se pudo buscar: {search.message}
         </p>
       )}
-      {search.status === 'success' && !results.length && <p className="mt-2 text-sm text-muted">Ninguna prenda coincide con «{query.trim()}».</p>}
+      {search.status === 'success' && !results.length && <p className="mt-2 text-sm text-strong">Ninguna prenda coincide con «{query.trim()}».</p>}
       {results.length > 0 && (
         <ul aria-label="Prendas encontradas" className="mt-2 flex flex-wrap gap-2">
           {results.map((product) => (
