@@ -22,7 +22,7 @@
   font-display: swap;
 }
 
-/* Sin licencia de webfont todavía: si el archivo no está, cae a la fuente de respaldo. */
+/* Coolvetica y Moon Get: uso autorizado para este proyecto universitario (no comercial). */
 @font-face {
   font-family: 'Coolvetica';
   src: url('/fonts/licensed/coolvetica-regular.woff2') format('woff2');

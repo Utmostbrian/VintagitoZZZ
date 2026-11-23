@@ -7,6 +7,4 @@ coverage/
 .DS_Store
 .vercel/
 .qa-tmp/
-# Fuentes sin licencia de webfont (Coolvetica, Moon Get): se generan con scripts/assets/import-ui-assets.sh
-frontend/public/fonts/licensed/
 !frontend/.env.test

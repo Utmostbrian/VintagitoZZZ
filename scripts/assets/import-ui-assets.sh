@@ -21,7 +21,7 @@ ICONS_OUT="$PUBLIC_DIR/assets/icons"
 MASCOT_OUT="$PUBLIC_DIR/assets/mascot"
 BRANDS_OUT="$PUBLIC_DIR/assets/brands"
 FONTS_OUT="$PUBLIC_DIR/fonts"
-# Coolvetica y Moon Get no tienen licencia de webfont: quedan fuera de git (ver README).
+# Coolvetica y Moon Get: fuentes de display del diseño, uso autorizado solo para este proyecto universitario.
 LICENSED_FONTS_OUT="$PUBLIC_DIR/fonts/licensed"
 
 # Los logos de marca vienen numerados por mesa de trabajo; este es su orden en el archivo .af.

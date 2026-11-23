@@ -30,7 +30,8 @@ desplazamiento horizontal desde 360 px (RNF-03).
 | Coolvetica | `font-heading` | Menú, títulos de sección, botones, precios, etiqueta «Disponible», títulos del panel |
 | DM Sans | `font-sans` | Texto corrido, títulos de prenda en tarjetas, formularios, tablas |
 
-> Coolvetica y Moon Get no tienen licencia de webfont: sus archivos no se versionan (ver README).
+> Coolvetica y Moon Get se usan con autorización para este proyecto universitario (no comercial).
+> Un uso comercial exigiría la licencia de webfont de Typodermic para Coolvetica.
 
 ## Recursos por pantalla
 
