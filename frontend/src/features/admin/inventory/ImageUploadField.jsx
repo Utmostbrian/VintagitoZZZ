@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
-import { ACCEPTED_TYPES } from './uploadImages';
+import { ACCEPTED_IMAGE_TYPES } from '@/lib/imageUpload';
 
 /**
  * Recuadro de foto con la franja «Subir imágenes» de los wireframes. Todo el recuadro es la
@@ -14,7 +14,7 @@ export function ImageUploadField({ label, source, alt, multiple = false, busy, o
       <input
         id={inputId}
         type="file"
-        accept={ACCEPTED_TYPES.join(',')}
+        accept={ACCEPTED_IMAGE_TYPES.join(',')}
         multiple={multiple}
         disabled={busy}
         className="peer sr-only"

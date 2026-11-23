@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { env } from '@/lib/env';
+import { ACCEPTED_IMAGE_TYPES, maxImageBytes } from '@/lib/imageUpload';
 import { db } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { currentUser, requireRole } from '../auth';
@@ -12,8 +13,6 @@ const EDITORS = ['admin', 'curador'];
 const DEFAULT_PAGE_SIZE = 24;
 const MAX_PAGE_SIZE = 60;
 const PUBLICATION_STATES = ['borrador', 'programada', 'publicada'];
-const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
-const BYTES_PER_MB = 1024 * 1024;
 const EDITABLE_FIELDS = [
   'titulo', 'descripcion', 'tipo_id', 'coleccion_id', 'talla_etiqueta', 'medidas_cm', 'condicion',
   'detalles_uso', 'precio', 'costo', 'estado_publicacion', 'publicar_en', 'destacado', 'imagenes',
@@ -123,8 +122,8 @@ const productHandlers = [
     const denied = requireRole(EDITORS);
     if (denied) return denied;
     const file = (await request.formData()).get('archivo');
-    if (!IMAGE_TYPES.includes(file?.type)) return errorResponse(415, 'TIPO_NO_ADMITIDO', 'Solo se admiten fotos JPEG, PNG o WebP');
-    if (file.size > env.uploadMaxMb * BYTES_PER_MB) {
+    if (!ACCEPTED_IMAGE_TYPES.includes(file?.type)) return errorResponse(415, 'TIPO_NO_ADMITIDO', 'Solo se admiten fotos JPEG, PNG o WebP');
+    if (file.size > maxImageBytes) {
       return errorResponse(413, 'ARCHIVO_GRANDE', `La foto supera ${env.uploadMaxMb} MB`);
     }
     // shortcut: el mock no sube a Cloudinary, así que la foto nueva no se ve en dev; con el Core API sí.
