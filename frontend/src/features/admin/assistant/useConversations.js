@@ -1,41 +1,24 @@
 import { useCallback, useEffect, useState } from 'react';
-
-export const CONVERSATIONS_STORAGE_KEY = 'vintagitozzz:chat-ia';
-
-function readStored() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(CONVERSATIONS_STORAGE_KEY));
-    return Array.isArray(stored) ? stored : [];
-  } catch {
-    return [];
-  }
-}
+import { useAuth } from '@/context/AuthContext';
+import { chatHistoryKey, readChatHistory, writeChatHistory } from '@/lib/chatHistory';
 
 const byRecent = (a, b) => b.actualizada.localeCompare(a.actualizada);
 
-/**
- * Historial del chat en el navegador del administrador: el endpoint del asistente es síncrono y
- * no guarda conversaciones (TRD v1.4 4.4). Solo contiene cifras agregadas, nunca datos de clientes.
- */
+/** Conversaciones del Chat IA de quien inició sesión, guardadas en su navegador (lib/chatHistory). */
 export function useConversations() {
-  const [conversations, setConversations] = useState(readStored);
+  const userId = useAuth().user.id;
+  const [conversations, setConversations] = useState(() => readChatHistory(userId));
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(conversations));
-    } catch {
-      // Almacenamiento bloqueado (modo privado): el historial dura lo que la pestaña.
-    }
-  }, [conversations]);
+  useEffect(() => writeChatHistory(userId, conversations), [userId, conversations]);
 
   // Cada pestaña reescribe la lista completa: sin releer lo que guardó otra, la pisaría.
   useEffect(() => {
     const syncFromOtherTab = (event) => {
-      if (event.key === CONVERSATIONS_STORAGE_KEY) setConversations(readStored());
+      if (event.key === chatHistoryKey(userId)) setConversations(readChatHistory(userId));
     };
     window.addEventListener('storage', syncFromOtherTab);
     return () => window.removeEventListener('storage', syncFromOtherTab);
-  }, []);
+  }, [userId]);
 
   const startConversation = useCallback((titulo) => {
     const id = crypto.randomUUID();

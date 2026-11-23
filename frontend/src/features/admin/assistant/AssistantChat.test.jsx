@@ -2,23 +2,37 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http } from 'msw';
 import { MemoryRouter } from 'react-router';
+import usersSeed from '@seed/users.dev.json';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AuthProvider } from '@/context/AuthContext';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
+import { chatHistoryKey } from '@/lib/chatHistory';
 import { env } from '@/lib/env';
 import { apiPath, errorResponse } from '@/mocks/http';
 import { server } from '@/mocks/server';
 import { login, logout } from '@/services/authService';
 import { RequireRole } from '../shell/RequireRole';
 import AssistantChat from './AssistantChat';
-import { CONVERSATIONS_STORAGE_KEY } from './useConversations';
 
 const DAY_MS = 86_400_000;
+const ADMIN = usersSeed.usuarios.find((user) => user.rol === 'admin');
+const CURATOR = usersSeed.usuarios.find((user) => user.rol === 'curador');
+const CONVERSATIONS_STORAGE_KEY = chatHistoryKey(ADMIN.id);
+
+function SignOutButton() {
+  const { signOut } = useAuth();
+  return (
+    <button type="button" onClick={signOut}>
+      Cerrar sesión
+    </button>
+  );
+}
 
 async function renderChat() {
-  await login({ email: 'admin@vintagitozzz.test', password: env.mockAdminPassword });
+  await login({ email: ADMIN.email, password: env.mockAdminPassword });
   const view = render(
     <AuthProvider>
       <MemoryRouter>
+        <SignOutButton />
         <RequireRole>
           <AssistantChat />
         </RequireRole>
@@ -41,6 +55,8 @@ const thread = () => screen.getByRole('log', { name: 'Mensajes de la conversaci�
 const answer = (description) => within(thread()).findByText(new RegExp(`^${description}\\.`));
 const SALES_ANSWER = 'Monto y cantidad de prendas vendidas';
 const conversations = () => screen.getByRole('navigation', { name: 'Conversaciones' });
+const PROFIT_ANSWER = 'Ganancia y prendas sin costo cargado';
+const browserStorageText = () => Object.keys(localStorage).map((key) => localStorage.getItem(key)).join('\n');
 const storedTitles = () => JSON.parse(localStorage.getItem(CONVERSATIONS_STORAGE_KEY)).map((conversation) => conversation.titulo);
 
 afterEach(() => logout());
@@ -116,6 +132,35 @@ describe('Chat IA (P-12, RF-24)', () => {
     await waitFor(() => expect(storedTitles()).toEqual(['como esta mi inventario', 'cuanto vendi']));
   });
 
+  it('al cerrar sesión borra del navegador el historial con las cifras del administrador', async () => {
+    await renderChat();
+    const user = await ask('¿Cuál fue mi ganancia?');
+    await answer(PROFIT_ANSWER);
+    expect(browserStorageText()).toContain(PROFIT_ANSWER);
+
+    await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+
+    await waitFor(() => expect(screen.queryByRole('heading', { level: 1, name: 'Chat IA' })).not.toBeInTheDocument());
+    expect(browserStorageText()).not.toContain(PROFIT_ANSWER);
+  });
+
+  it('si la sesión terminó sin cerrarla, el historial se borra cuando entra otro usuario', async () => {
+    const view = await renderChat();
+    await ask('¿Cuál fue mi ganancia?');
+    await answer(PROFIT_ANSWER);
+    view.unmount();
+    await logout();
+
+    await login({ email: CURATOR.email, password: env.mockAdminPassword });
+    render(
+      <AuthProvider>
+        <SignOutButton />
+      </AuthProvider>,
+    );
+
+    await waitFor(() => expect(browserStorageText()).not.toContain(PROFIT_ANSWER));
+  });
+
   it('separa las conversaciones de hoy y las anteriores y las filtra con el buscador', async () => {
     const yesterday = new Date(Date.now() - DAY_MS).toISOString();
     const stored = [{ id: 'c-1', titulo: 'Guía de tallas', actualizada: yesterday, mensajes: [] }];
@@ -135,7 +180,7 @@ describe('Chat IA (P-12, RF-24)', () => {
   it('«Nueva conversación» deja el hilo vacío y conserva el historial', async () => {
     await renderChat();
     const user = await ask('¿Cuál fue mi ganancia?');
-    await answer('Ganancia y prendas sin costo cargado');
+    await answer(PROFIT_ANSWER);
     await user.click(screen.getByRole('button', { name: '+ Nueva conversación' }));
     expect(within(thread()).queryByText('¿Cuál fue mi ganancia?')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Escribe tu mensaje' })).toHaveFocus();
