@@ -9,16 +9,15 @@ los contratos de API viven en el TRD; este documento explica cómo se reflejan e
 components/ui/        Button, Badge, Modal, Skeleton, Icon, ResponsiveImage
 components/layout/    Navbar, Footer, PublicLayout, NotFound
 features/landing/     LandingPage (Hero, StyleGrid, FeaturedGrid, SocialSection), AboutPage
-features/catalog/     CatalogPage, CollectionsPage, CollectionPage, ProductCard, ProductModal,
-                      FilterPanel, ActiveFilterChips, ConditionMeter
+features/catalog/     CatalogPage, CollectionPage, PageBanner, Chip, ProductBrowser, ProductGrid,
+                      ProductCard, ProductModal, ConditionMeter
 features/checkout/    CartPage (CartSummary, CheckoutForm, WhatsAppOrderButton)
 features/admin/       AdminRoutes, shell/ (AdminLayout, sections, RequireRole, ProfileMenu),
                       auth/, dashboard/, inventory/ (ProductForm, ForecastView),
                       finance/ (OrdersInbox, ReportsView, DocumentsLibrary),
                       assistant/ (AssistantChat), social/ (SocialEditor), site-editor/ (SiteEditor)
-features/dev/         UiKitPage (/dev/ui-kit: estados visuales antes de armar vistas)
 services/             apiClient, productService, orderService, siteService, authService, adminService
-hooks/  context/      useCart, useAsync, CartContext, SiteContext, AuthContext
+hooks/  context/      useCart, useAsync, useScrollToHash, CartContext, SiteContext, AuthContext
 lib/                  env, money, analytics
 utils/cloudinary.js   URLs de transformación f_auto,q_auto,w_<ancho> desde el public_id (TRD v1.4 §2)
 mocks/                MSW: db.js sobre seed/, handlers por dominio

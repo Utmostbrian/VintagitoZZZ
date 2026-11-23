@@ -33,8 +33,8 @@ con los datos semilla, los scripts de medios y el contrato de los endpoints que 
 | Ruta | Pantalla |
 |---|---|
 | `/` | Portada: foto principal, franja de marcas, categorías, colecciones, destacados y redes |
-| `/catalogo` | Catálogo con filtros por estilo, tipo y precio; ficha de la prenda en modal (`?prenda=<slug>`) |
-| `/colecciones`, `/colecciones/:slug` | Colecciones por estilo (streetwear, deportivos, vintage, old money, y2k) |
+| `/catalogo` | Catálogo con categorías y estilos; ficha de la prenda en ventana emergente (`?prenda=<slug>`) |
+| `/colecciones/:slug` | Colección de un estilo; se abre desde «Nuestras Colecciones» de la portada (deportivos, old money, streetwear, vintage) |
 | `/carrito` | Carrito, datos de contacto y confirmación del pedido por WhatsApp |
 | `/nosotros` | ¿Quiénes Somos? |
 
