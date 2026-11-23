@@ -55,7 +55,8 @@ describe('LandingPage (P-01)', () => {
   });
 
   describe('carrusel de favoritos en loop', () => {
-    beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
+    // Solo el intervalo del carrusel es falso: React, MSW y waitFor siguen con el reloj real y los efectos se aplican antes de avanzar.
+    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
     afterEach(() => vi.useRealTimers());
 
     it('avanza solo y vuelve a la primera prenda después de la última', async () => {
@@ -72,7 +73,7 @@ describe('LandingPage (P-01)', () => {
     });
 
     it('se detiene con el botón de pausa y sigue al reanudar (WCAG 2.2.2)', async () => {
-      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      const user = userEvent.setup();
       const featured = featuredProducts();
       renderPublicPage(<LandingPage />);
       const carousel = await screen.findByRole('region', { name: /Favoritos/ });
