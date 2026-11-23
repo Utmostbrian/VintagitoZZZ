@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import catalog from '../../../seed/catalog.json' with { type: 'json' };
 import { migrations, startMemoryDb } from './memoryDb';
 import { INDEXES } from '../../migrations/20261123120000-crear-colecciones-e-indices';
+import { EXPENSES_INDEX } from '../../migrations/20261123190000-indice-gastos-de-documentos';
 
 let memory;
 beforeAll(async () => {
@@ -15,7 +16,8 @@ describe('migraciones (TRD v1.4 §8)', () => {
   it('crea todas las colecciones con sus índices', async () => {
     const collections = (await memory.db.listCollections().toArray()).map(({ name }) => name);
     expect(collections).toEqual(expect.arrayContaining(Object.keys(INDEXES)));
-    for (const [name, indexes] of Object.entries(INDEXES)) {
+    const expected = { ...INDEXES, documents: [...INDEXES.documents, EXPENSES_INDEX] };
+    for (const [name, indexes] of Object.entries(expected)) {
       expect(await indexNames(name)).toEqual(['_id_', ...indexes.map((index) => index.name)].sort());
     }
   });

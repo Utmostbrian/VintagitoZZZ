@@ -36,6 +36,14 @@ beforeAll(async () => {
       };
     }),
   );
+  // Mitad gastos con monto y mitad documentos sin monto, como el seed de Finanzas.
+  await memory.db.collection('documents').insertMany(
+    Array.from({ length: 200 }, (_, index) => ({
+      tipo: index % 2 ? 'recibo_compra' : 'comprobante_pago',
+      fecha_documento: new Date(now - index * 86_400_000),
+      monto: index % 2 ? 10 + index : null,
+    })),
+  );
   ids = { styleId: styles[0]._id, collectionId: collections[0]._id, typeId: types[0]._id };
 });
 afterAll(() => memory.stop());

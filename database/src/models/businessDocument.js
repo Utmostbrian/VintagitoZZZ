@@ -14,6 +14,9 @@ const businessDocumentSchema = new Schema(
     pedido_id: nullable(ObjectId, { ref: 'Order' }),
     product_id: nullable(ObjectId, { ref: 'Product' }),
     notas: nullable(String),
+    // Gasto del negocio para el reporte de Finanzas (CAMBIOS_PRD_TRD, cambio 14). Sin monto no hay categoría.
+    monto: nullable(Number, { validate: { validator: (value) => value === null || value > 0, message: 'monto debe ser mayor que 0' } }),
+    categoria: nullable(String, { trim: true }),
     subido_por: { type: ObjectId, ref: 'User', required: true },
   },
   schemaOptions('documents'),

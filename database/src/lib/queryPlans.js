@@ -41,6 +41,12 @@ export const queryPlans = ({ styleId, collectionId, typeId, now = new Date() }) 
     filter: { fecha_pago: { $gte: new Date(now.getTime() - 30 * 86_400_000), $lt: now } },
   },
   { name: 'idempotencia', collection: 'orders', filter: { idempotency_key: 'clave-de-prueba' } },
+  {
+    name: 'gastos por periodo',
+    collection: 'documents',
+    filter: { monto: { $gt: 0 }, fecha_documento: { $gte: new Date(now.getTime() - 30 * 86_400_000), $lt: now } },
+    sort: { fecha_documento: 1 },
+  },
 ];
 
 const BLOCKING_STAGES = new Set(['COLLSCAN', 'SORT']);

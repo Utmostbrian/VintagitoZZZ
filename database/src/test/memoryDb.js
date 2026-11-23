@@ -2,9 +2,10 @@ import { MongoMemoryReplSet } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 import * as createCollections from '../../migrations/20261123120000-crear-colecciones-e-indices.js';
 import * as loadTaxonomies from '../../migrations/20261123120100-cargar-estilos-colecciones-y-tipos.js';
+import * as expensesIndex from '../../migrations/20261123190000-indice-gastos-de-documentos.js';
 import { connect, disconnect } from '../lib/connection.js';
 
-export const migrations = [createCollections, loadTaxonomies];
+export const migrations = [createCollections, loadTaxonomies, expensesIndex];
 
 /** Replica set en memoria como Atlas M0, para probar transacciones. `migrate` aplica las migraciones. */
 export async function startMemoryDb({ migrate = true } = {}) {

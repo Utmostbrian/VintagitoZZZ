@@ -1,5 +1,6 @@
 import { Types } from 'mongoose';
 import { describe, expect, it } from 'vitest';
+import { BusinessDocument } from './businessDocument';
 import { Order } from './order';
 import { Product } from './product';
 import { SiteContent } from './siteContent';
@@ -29,6 +30,21 @@ describe('Order', () => {
   it('rechaza un estado de pedido fuera del flujo del PRD', async () => {
     const order = new Order({ codigo_orden: 'ORD-2026-1', total: 0, estado_flujo: 'enviado' });
     await expect(order.validate()).rejects.toThrow(/estado_flujo/);
+  });
+});
+
+describe('BusinessDocument', () => {
+  const document = (fields = {}) =>
+    new BusinessDocument({ tipo: 'recibo_compra', cloudinary_public_id: 'docs/recibo-1', nombre_original: 'recibo.pdf', tamano: 1000, fecha_documento: new Date(), subido_por: id(), ...fields });
+
+  it('guarda monto y categoría de un gasto y los deja en null en los demás documentos (cambio 14)', async () => {
+    await expect(document({ monto: 180, categoria: 'Inventario' }).validate()).resolves.toBeUndefined();
+    expect(document()).toMatchObject({ monto: null, categoria: null });
+  });
+
+  it('rechaza un monto de cero o negativo', async () => {
+    await expect(document({ monto: 0 }).validate()).rejects.toThrow(/monto/);
+    await expect(document({ monto: -5 }).validate()).rejects.toThrow(/monto/);
   });
 });
 
