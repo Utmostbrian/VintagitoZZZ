@@ -8,6 +8,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
 
 const CARD_IMAGE_SIZES = '(min-width: 1024px) 267px, 50vw';
+const GRID_CLASS = 'mt-10 grid grid-cols-2 gap-4 md:gap-14 lg:grid-cols-4';
 
 function CategoryCard({ card, type }) {
   return (
@@ -46,7 +47,7 @@ export function CategoryGrid({ cards }) {
         Nuestras Categorías
       </h2>
       {types.status === 'loading' && (
-        <div className="mt-10 grid grid-cols-2 gap-4 md:gap-14 lg:grid-cols-4">
+        <div className={GRID_CLASS}>
           {cards.map((card) => (
             <Skeleton key={card.tipo} className="aspect-[267/342] rounded-(--radius-card)" />
           ))}
@@ -54,7 +55,7 @@ export function CategoryGrid({ cards }) {
       )}
       {types.status === 'error' && <SectionError message="No pudimos cargar las categorías." onRetry={types.reload} />}
       {types.status === 'success' && (
-        <ul className="mt-10 grid grid-cols-2 gap-4 md:gap-14 lg:grid-cols-4">
+        <ul className={GRID_CLASS}>
           {shownCards.map((card) => (
             <CategoryCard key={card.tipo} card={card} type={typeBySlug.get(card.tipo)} />
           ))}
