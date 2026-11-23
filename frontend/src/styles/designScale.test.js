@@ -6,6 +6,8 @@ const stylesDir = import.meta.dirname;
 const srcDir = path.resolve(stylesDir, '..');
 const themeCss = readFileSync(path.join(stylesDir, 'theme.css'), 'utf8');
 const compact = (css) => css.replace(/\s+/g, ' ');
+const DESIGN_SCALE = Number(compact(themeCss).match(/@variant lg \{ --design-scale: ([\d.]+); \}/)?.[1]);
+const breakpointRem = (name) => Number(themeCss.match(new RegExp(`--breakpoint-${name}: ([\\d.]+)rem;`))?.[1]);
 
 const sourceFiles = readdirSync(srcDir, { recursive: true })
   .filter((file) => /\.(jsx?|css)$/.test(file) && !/\.test\.jsx?$/.test(file) && !file.endsWith('theme.css'))
@@ -26,6 +28,19 @@ describe('escala de diseño 0,85 desde lg', () => {
 
   it('ningún componente usa unidades de la ventana sin pasar por --viewport-height', () => {
     const offenders = sourceFiles.filter(({ source }) => /[\d-][dsl]?vh\b|[hw]-screen\b/.test(source));
+    expect(offenders.map(({ file }) => file)).toEqual([]);
+  });
+
+  // Las media queries leen el ancho real y el lienzo mide el ancho real / 0,85: los cortes sobre lg se escalan.
+  it.each([
+    ['xl', 1280],
+    ['wireframe', 1440],
+  ])('el corte %s se activa cuando el lienzo escalado llega a %i px', (name, canvasWidth) => {
+    expect(breakpointRem(name) * 16).toBeCloseTo(canvasWidth * DESIGN_SCALE, 5);
+  });
+
+  it('ningún componente usa cortes arbitrarios ni 2xl, que no compensan la escala', () => {
+    const offenders = sourceFiles.filter(({ source }) => /\b(min|max)-\[[\d.]+(rem|px)\]:|\b2xl:/.test(source));
     expect(offenders.map(({ file }) => file)).toEqual([]);
   });
 });

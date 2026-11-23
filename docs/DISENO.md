@@ -21,6 +21,14 @@ se escala para no achicar los objetivos táctiles de 44 px.
   directos: `100dvh` también queda al 85 % y `--viewport-height` lo compensa.
 - Con la escala, el ancho de diseño de 1440 px corresponde a una ventana de 1224 px (1440 × 0,85).
   Las medidas se comparan en esa ventana contra el SVG × 0,85.
+- Las media queries leen el ancho real de la ventana y el lienzo mide el ancho real / 0,85. Los
+  cortes por encima de lg se declaran en `theme.css` ya multiplicados por la escala: `xl` (lienzo de
+  1280 px) y `wireframe` (lienzo de 1440 px, ventana de 1224 px). No se usan cortes arbitrarios
+  (`min-[…]:`) ni `2xl`, porque no compensan la escala.
+- Límite conocido: el navegador redondea el grosor de los bordes a píxeles enteros del lienzo escalado
+  (4 px → 3, 3 px → 2, 2 px → 1, con cualquier densidad de pantalla). Cada borde que se apila en vertical
+  corre lo que sigue entre 0,5 y 0,8 px de diseño hacia arriba, y en las secciones bajas de la página
+  la diferencia acumulada llega a unos 1,5 px de diseño (1,3 px reales).
 
 ## Regla obligatoria (decisión del responsable, 23/11/2026)
 

@@ -318,6 +318,10 @@ demasiado zoom; tiene que verse un poco más alejada.
 - `100dvh` se achica junto con la página, así que el alto de la ventana se toma de
   `--viewport-height` (`100dvh` dividido por la escala). Ningún componente usa `dvh` ni `vh` directo.
 - La tolerancia de las medidas pasa a ser ±1 px contra el SVG × 0,85 ([`DISENO.md`](DISENO.md)).
+- Los cortes `xl` y `wireframe` se declaran multiplicados por la escala, porque las media queries leen
+  el ancho real de la ventana y no el del lienzo.
+- El navegador redondea los bordes escalados a píxeles enteros (4 px → 3, 2 px → 1). Por eso lo que
+  queda bajo varios bordes se corre hasta 1,5 px de diseño; el detalle está en `DISENO.md`.
 
 ## 19. Desplegable de «Colecciones»
 

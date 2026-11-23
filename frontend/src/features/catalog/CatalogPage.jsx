@@ -25,7 +25,7 @@ export default function CatalogPage() {
         <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:ml-[3px] lg:text-[50.5px]">
           Todo
         </h2>
-        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:mt-[21px] lg:ml-px lg:gap-x-[55px] min-[90rem]:-mr-[17px]">
+        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:mt-[21px] lg:ml-px lg:gap-x-[55px] wireframe:-mr-[17px]">
           {/* La caja dibuja los 300×40 del wireframe; el select la desborda 4 px arriba y abajo para dar 48 px de área táctil. */}
           <div className="relative h-11 w-full shrink-0 border-2 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_top_11.25px] bg-no-repeat has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink sm:w-[300px] lg:h-10">
             <select
