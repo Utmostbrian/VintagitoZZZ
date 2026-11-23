@@ -4,8 +4,8 @@ import { db } from '@/mocks/db';
 import CollectionPage from './CollectionPage';
 import { renderCatalogRoute } from './testing';
 
-const renderCollection = (slug) =>
-  renderCatalogRoute({ path: 'colecciones/:slug', element: <CollectionPage />, url: `/colecciones/${slug}` });
+const renderCollection = (slug, search = '') =>
+  renderCatalogRoute({ path: 'colecciones/:slug', element: <CollectionPage />, url: `/colecciones/${slug}${search}` });
 
 describe('CollectionPage (P-02 por estilo)', () => {
   it('muestra el banner «Colección <Estilo>» y solo prendas de ese estilo (RF-01)', async () => {
@@ -21,6 +21,12 @@ describe('CollectionPage (P-02 por estilo)', () => {
     await waitFor(() => expect(screen.getAllByRole('article').length).toBeGreaterThan(0));
     expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /filtros/i })).not.toBeInTheDocument();
+  });
+
+  it('los filtros escritos en la URL no recortan la colección: la pantalla no tiene con qué mostrarlos ni quitarlos', async () => {
+    renderCollection('vintage', '?q=zzzz&tipo=camisetas');
+    const expected = db.products.filter((product) => product.estilo === 'vintage' && product.estado_stock !== 'vendida').length;
+    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(expected));
   });
 
   it('un estilo que no existe muestra la 404 (excepción del cambio 7)', async () => {

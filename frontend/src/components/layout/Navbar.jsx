@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useMatch, useNavigate } from 'react-router';
+import { Link, useMatch, useNavigate, useSearchParams } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { useCart } from '@/hooks/useCart';
 
@@ -22,9 +22,17 @@ const menuLinkClass = (item, active) => {
   return `${itemClass} ${position} ${active ? `${underlineClass} ${underline}` : ''} inline-flex min-h-11 items-center lg:absolute lg:top-[35px] lg:block lg:min-h-0`;
 };
 
+/** Buscador de la barra: en el catálogo muestra la búsqueda de la URL, que es la que filtra las prendas (RF-03). */
 function SearchForm() {
   const navigate = useNavigate();
-  const [query, setQuery] = useState('');
+  const [params] = useSearchParams();
+  const activeSearch = (useMatch('/catalogo') && params.get('q')) || '';
+  const [query, setQuery] = useState(activeSearch);
+  const [shownSearch, setShownSearch] = useState(activeSearch);
+  if (shownSearch !== activeSearch) {
+    setShownSearch(activeSearch);
+    setQuery(activeSearch);
+  }
   const submit = (event) => {
     event.preventDefault();
     navigate(`/catalogo${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`);

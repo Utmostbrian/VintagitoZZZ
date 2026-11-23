@@ -1,9 +1,10 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 
-/** Filtros de GET /api/productos (TRD §4) que admiten varias opciones a la vez (RF-02). */
-const LIST_KEYS = ['estilo', 'coleccion', 'tipo', 'talla', 'estado'];
-const VALUE_KEYS = ['precio_min', 'precio_max', 'q'];
+// Solo los filtros con control en el wireframe CATÁLOGO: chips de estilo, «Categorías» y el buscador
+// de la barra. Uno sin control filtraría sin que el comprador pudiera verlo ni quitarlo (cambio 7).
+const LIST_KEYS = ['estilo', 'tipo'];
+const VALUE_KEYS = ['q'];
 
 const splitList = (value) => (value ? value.split(',').filter(Boolean) : []);
 

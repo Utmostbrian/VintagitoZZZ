@@ -32,7 +32,7 @@ export default function CollectionPage() {
         title="Colección"
         titleDetail={style.nombre}
       />
-      <ProductBrowser fixedFilters={{ estilo: [slug] }} listName={`coleccion_${slug}`} variant="collection" />
+      <ProductBrowser filters={{ estilo: [slug] }} listName={`coleccion_${slug}`} variant="collection" />
     </div>
   );
 }
