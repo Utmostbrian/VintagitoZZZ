@@ -20,7 +20,7 @@ function ProfileField({ label, ...inputProps }) {
       <label htmlFor={id} className="mb-1 block text-[0.65rem] font-semibold">
         {label}
       </label>
-      <input id={id} className="h-11 w-full rounded-sm bg-paper px-1 text-xs text-ink lg:h-[18px] lg:text-[0.6rem]" {...inputProps} />
+      <input id={id} className="h-11 w-full rounded-sm bg-paper px-1 text-xs text-ink lg:pointer-fine:h-[18px] lg:pointer-fine:text-[0.6rem]" {...inputProps} />
     </div>
   );
 }
@@ -69,7 +69,7 @@ function ProfileForm({ user, onSaved }) {
       <button
         type="submit"
         disabled={pending}
-        className="min-h-11 w-full rounded-sm border border-paper text-xs font-semibold hover:bg-strong disabled:opacity-60 lg:min-h-7"
+        className="min-h-11 w-full rounded-sm border border-paper text-xs font-semibold hover:bg-strong disabled:opacity-60 lg:pointer-fine:min-h-7"
       >
         {pending ? 'Guardando…' : 'Guardar'}
       </button>

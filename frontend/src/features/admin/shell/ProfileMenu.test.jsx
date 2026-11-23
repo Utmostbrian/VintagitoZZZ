@@ -63,6 +63,16 @@ describe('Barra superior del panel', () => {
     expect(await screen.findByText('Perfil actualizado.')).toBeInTheDocument();
   }, 20_000);
 
+  it('la medida compacta del wireframe aplica solo con puntero fino: en táctil los campos y Guardar conservan 44 px', async () => {
+    await openProfile(userEvent.setup());
+    for (const label of ['Nombre', 'Cambiar Correo', 'Cambiar Contraseña']) {
+      expect(screen.getByLabelText(label)).toHaveClass('h-11', 'lg:pointer-fine:h-[18px]');
+      expect(screen.getByLabelText(label)).not.toHaveClass('lg:h-[18px]');
+    }
+    expect(screen.getByRole('button', { name: 'Guardar' })).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-7');
+    expect(screen.getByRole('button', { name: 'Guardar' })).not.toHaveClass('lg:min-h-7');
+  });
+
   it('se cierra con Escape y devuelve el foco al botón del perfil', async () => {
     const user = userEvent.setup();
     await openProfile(user);
