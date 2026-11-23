@@ -41,18 +41,19 @@ desplazamiento horizontal desde 360 px (RNF-03).
 | Franja de marcas inclinada | `site.marcas` (logos en `/assets/brands/`) |
 | «Nuestras Colecciones» | `/assets/mascot/pose4.webp` (gato acostado) |
 | Tarjeta Instagram / TikTok | `/assets/mascot/pose5.webp` / `/assets/mascot/pose14.webp` |
-| Banner del catálogo | foto `bloques.catalogo` + `/assets/mascot/logo-logosinfondo.webp` |
+| Banner del catálogo (y fondo de la ficha) | foto `bloques.catalogo` + `/assets/mascot/gato-asomandose.webp` apoyado en el borde inferior del banner |
 | Banner de colección | portada del estilo + `/assets/mascot/pose6.webp` (brazos arriba) |
-| ¿Quiénes Somos? | `/assets/mascot/logo-logosinfondo.webp`; llamado final con `/assets/mascot/pose13.webp` |
+| ¿Quiénes Somos? | `/assets/mascot/logo-logosinfondo.webp`; llamado final «Encuentra tu próximo favorito» con `/assets/mascot/gato-asomandose.webp` apoyado en el borde superior de la tarjeta |
 | Pie | `/assets/mascot/logo2.webp` (cara blanca) |
 | Inicio de sesión del panel | `/assets/mascot/logoprincipal.webp` en círculo blanco |
 | Chat IA | `/assets/mascot/logo-logosinfondo.webp` como avatar de «VINTAGITO IA» |
 | Error 404 | `/assets/mascot/error.webp` |
 | Íconos | `<Icon name="…">` con los SVG de `/assets/icons/` (ver `NOTICE.md`) |
 
-Recursos de los wireframes que **no** vienen en `Assets/` (huellas de pata, gato asomado con patas,
-botón de cerrar con huella): se usa el recurso más cercano de la tabla o un ícono del set, y queda
-anotado como pendiente para el equipo UI.
+El gato asomado con las patas (`Assets/MASCOTA/gato_asomandose.png`, entregado por el equipo UI el
+23/11/2026) se importa como `gato-asomandose.webp` con transparencia. Recursos de los wireframes que
+**todavía no** vienen en `Assets/` (huellas de pata, botón de cerrar con huella): se usa el recurso
+más cercano de la tabla o un ícono del set, y queda anotado como pendiente para el equipo UI.
 
 ## Medidas clave (lienzo de 1440 px)
 
@@ -75,3 +76,16 @@ anotado como pendiente para el equipo UI.
 
 Los PNG renderizados de cada wireframe están en
 `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/wireframes/` (fuera del repo, por su peso).
+
+## Cómo se verifica la fidelidad con el wireframe
+
+Cada pantalla se compara contra su PNG a 1440 px antes de abrir o actualizar su PR:
+
+1. Captura de página completa con Playwright (navegador Brave en modo headless) a 1440 px de ancho,
+   con el mock y las fotos de `vintagitozzz/dev`.
+2. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
+   posición, tamaño y alineación. Las fotos y los textos de negocio pueden cambiar; la estructura no.
+3. Tabla de medidas en el PR: para cada bloque (barra, menú, banner, títulos, tarjetas, botones,
+   mascota) la caja del wireframe frente a `getBoundingClientRect()` de la pantalla construida. La
+   tolerancia es de ±4 px en posición y tamaño; lo que la supere se corrige o se explica.
+4. Captura a 360 px para comprobar que la versión móvil no tenga desplazamiento horizontal (RNF-03).
