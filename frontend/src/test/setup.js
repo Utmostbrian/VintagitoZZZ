@@ -6,9 +6,17 @@ import { resetDatabase } from '@/mocks/db';
 import { server } from '@/mocks/server';
 
 // El parser multipart de undici (request.formData() en los handlers del mock) crea los archivos con
-// el File global y solo acepta el de Node; jsdom lo reemplaza. FormData va con él para que coincidan.
+// el File global y solo acepta el de Node; jsdom lo reemplaza. FormData va con él para que coincidan,
+// pero el de Node no lee un <form>: sus campos se copian con el FormData de jsdom.
 const NodeFormData = (await new Response(new URLSearchParams()).formData()).constructor;
-Object.assign(globalThis, { File: NodeFile, FormData: NodeFormData });
+const JsdomFormData = globalThis.FormData;
+class FormDataWithFormSupport extends NodeFormData {
+  constructor(form) {
+    super();
+    if (form) for (const [name, value] of new JsdomFormData(form)) this.append(name, value);
+  }
+}
+Object.assign(globalThis, { File: NodeFile, FormData: FormDataWithFormSupport });
 
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
