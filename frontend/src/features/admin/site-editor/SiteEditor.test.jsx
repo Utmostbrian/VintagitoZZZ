@@ -120,6 +120,18 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     });
   });
 
+  it('no acepta una marca nueva con el nombre de otra, sin importar mayúsculas ni espacios', async () => {
+    const { user } = renderEditor();
+    await screen.findByRole('img', { name: 'Carhartt' });
+    const brandCount = (await publicSite()).marcas.length;
+    await user.upload(within(brandsList()).getByLabelText('Subir imagen'), imageFile(10, 'tnf.webp'));
+    await user.type(within(brandsList()).getByLabelText('Nombre de la marca'), '  the   north FACE ');
+    await user.click(saveButton());
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Ya hay una marca con ese nombre.');
+    expect((await publicSite()).marcas).toHaveLength(brandCount);
+  });
+
   it('+ Añadir marca abre el mismo selector de imagen que el recuadro Subir imagen', async () => {
     renderEditor();
     await screen.findByRole('img', { name: 'Carhartt' });
