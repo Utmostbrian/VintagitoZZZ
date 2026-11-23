@@ -54,11 +54,13 @@ const QUERY_SECTION_PATHS = {
   kpi_resumen: '',
 };
 
-export const REPORTS_SECTION = ADMIN_SECTIONS.find((section) => section.path === 'finanzas');
+const sectionByPath = (path) => ADMIN_SECTIONS.find((section) => section.path === path);
+
+export const REPORTS_SECTION = sectionByPath('finanzas');
 
 export function sectionForQuery(consulta) {
   const path = QUERY_SECTION_PATHS[consulta];
-  return path === undefined ? null : ADMIN_SECTIONS.find((section) => section.path === path);
+  return path === undefined ? null : sectionByPath(path);
 }
 
 export const sectionHref = (section) => `/admin/${section.path}`.replace(/\/$/, '');

@@ -40,6 +40,7 @@ const soldOrders = () => db.orders.filter((order) => SOLD_STATES.has(order.estad
 const soldItems = () => soldOrders().flatMap((order) => order.items);
 const soldProducts = () => publishedProducts().filter((product) => effectiveStock(product) === 'vendida');
 const availableProducts = () => publishedProducts().filter((product) => effectiveStock(product) === 'disponible');
+const reservedProducts = () => publishedProducts().filter((product) => effectiveStock(product) === 'reservada');
 const salesAmount = () => soldItems().reduce((sum, item) => sum + item.precio_unitario, 0);
 const overallSellThrough = () => percent(soldProducts().length, publishedProducts().length);
 
@@ -145,7 +146,7 @@ const QUERY_CATALOG = [
     columnas: [column('Estado'), column('Pedidos', 'numero')],
     rows: () => [
       ...countBy(db.orders, (order) => order.estado_flujo),
-      ['reservas activas', publishedProducts().filter((product) => effectiveStock(product) === 'reservada').length],
+      ['reservas activas', reservedProducts().length],
     ],
   },
   {
@@ -184,7 +185,7 @@ const QUERY_CATALOG = [
     columnas: [column('Estado'), column('Prendas', 'numero')],
     rows: () => [
       ['Disponibles', availableProducts().length],
-      ['Reservadas', publishedProducts().filter((product) => effectiveStock(product) === 'reservada').length],
+      ['Reservadas', reservedProducts().length],
       ['Vendidas', soldProducts().length],
     ],
   },

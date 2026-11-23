@@ -60,6 +60,7 @@ export default function AssistantChat() {
   const endRef = useRef(null);
   const active = conversations.find((conversation) => conversation.id === activeId);
   const messages = active?.mensajes ?? [];
+  const startedAt = messages[0]?.fecha ?? active?.actualizada;
 
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
@@ -104,10 +105,10 @@ export default function AssistantChat() {
           <ol aria-label="Mensajes de la conversación" role="log" className="flex flex-1 flex-col gap-6 overflow-y-auto px-4 py-6 md:px-6">
             {active && (
               <li className="text-center text-xs text-muted uppercase">
-                {formatDay(active.mensajes[0]?.fecha ?? active.actualizada)} · {formatTime(active.mensajes[0]?.fecha ?? active.actualizada)}
+                {formatDay(startedAt)} · {formatTime(startedAt)}
               </li>
             )}
-            <ChatMessage message={{ ...GREETING, fecha: active?.mensajes[0]?.fecha }} />
+            <ChatMessage message={{ ...GREETING, fecha: messages[0]?.fecha }} />
             {messages.map((message) => (
               <ChatMessage key={message.id} message={message} />
             ))}
