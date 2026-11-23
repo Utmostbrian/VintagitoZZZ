@@ -1,7 +1,5 @@
 import { adminSocialProfiles } from '@/services/adminService';
 
-export const loadProfiles = () => adminSocialProfiles.list();
-
 export const hasChanges = (saved, draft) =>
   saved.length !== draft.length || draft.some((profile, index) => profile._id !== saved[index]._id || profile.url !== saved[index].url);
 

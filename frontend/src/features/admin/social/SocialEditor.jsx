@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useAsync } from '@/hooks/useAsync';
+import { adminSocialProfiles } from '@/services/adminService';
 import { ProfileList } from './ProfileList';
 import { SocialPreview } from './SocialPreview';
-import { hasChanges, loadProfiles, saveProfiles } from './socialDraft';
+import { hasChanges, saveProfiles } from './socialDraft';
 
 function SocialForm({ initial }) {
   const [saved, setSaved] = useState(initial);
@@ -61,7 +62,7 @@ function SocialForm({ initial }) {
 
 /** P-13 Redes sociales (RF-28): enlaces de los perfiles y vista en vivo de la sección de redes de la tienda. */
 export default function SocialEditor() {
-  const { status, data, error } = useAsync(loadProfiles, []);
+  const { status, data, error } = useAsync(adminSocialProfiles.list, []);
   return (
     <div className="text-ink lg:-mx-6">
       <h1 className="pt-2 font-heading text-4xl leading-none">Redes sociales</h1>
