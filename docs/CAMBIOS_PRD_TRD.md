@@ -14,6 +14,7 @@ está escrito aquí.
 | 5 | PRD (inventario) y TRD (modelo `products`) | Datos que no venían en el inventario del cliente | Pendiente del cliente |
 | 6 | PRD (pendiente «Nombres de estilos, colecciones y tipos de prenda») y TRD §3 (`estilos`) | Las colecciones son las de los wireframes | Decidido el 23/11/2026 |
 | 7 | PRD y TRD en lo que los wireframes no dibujan | Solo existe la interfaz de los wireframes | Decidido el 23/11/2026 |
+| 8 | TRD §3 (`documents`, `orders`) y §4 (pedidos, clientes, reportes, importación) | Contratos que necesita P-11 Finanzas | Implementado en el mock |
 
 ## 1. Endpoints adicionales del panel
 
@@ -145,6 +146,26 @@ se construyen tal cual.
 El paso de datos del pedido (nombre, teléfono y aviso de privacidad) y la confirmación con el enlace de
 WhatsApp no están dibujados, pero sin ellos no hay pedido (RF-09). Se conservan dentro de la
 tarjeta «Producto» y del ticket del wireframe CARRITO, con sus medidas, hasta que el equipo UI los dibuje.
+
+## 8. Contratos de Finanzas (P-11 y RF-18 a RF-22)
+
+**Hoy:** el TRD lista los endpoints de pedidos, clientes, documentos, reportes e importación, pero
+no define de dónde salen los gastos, qué devuelve el reporte que alimenta los KPIs y el gráfico del
+wireframe, ni cómo sabe el panel qué transiciones de un pedido son válidas.
+
+**Propuesta** (contrato en [`docs/api/openapi-panel-adicional.yaml`](api/openapi-panel-adicional.yaml)):
+
+- `documents` suma `monto` y `categoria`: los gastos del reporte son los documentos con monto.
+- Nuevo reporte `finanzas` con KPIs y su período anterior, serie semanal y gastos por categoría.
+- `GET /api/admin/pedidos` devuelve `siguientes_estados` y `reserva_extensible`; el servidor sigue
+  siendo quien valida (409 ante una transición inválida).
+- `PATCH /api/admin/pedidos/:codigo` acepta `{ extender_reserva: true }`.
+- Ventas agrupables por día, semana o mes (`agrupar`).
+- CSV con BOM UTF-8 y separador «;», que Excel en español abre sin pasos extra.
+- Importación con columnas `fecha, titulo, estilo, tipo, precio, costo` y resultado por fila.
+
+**Por qué:** sin estos campos el wireframe de Finanzas no se puede llenar con datos del servidor, y
+el panel tendría que copiar reglas de negocio (máquina de estados, cálculo de gastos).
 
 ## Fuentes consultadas (22/11/2026)
 
