@@ -20,7 +20,7 @@ está escrito aquí.
 | 11 | TRD §3 (`site_content`, `social_links`, `social_posts`) | Campos que trae `seed/site.json` y el TRD no lista | Implementado en `database/` |
 | 12 | TRD §3 (índices de `products`) | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado en `database/` |
 | 13 | TRD §8 (entornos) y PRD §6 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
-| 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 | Reporte implementado en el mock; `monto` y `categoria` solo en el seed |
+| 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 Reporte implementado en el mock; `monto`, `categoria` e índice de gastos en `database/` |
 
 ## 1. Endpoints adicionales del panel
 
@@ -252,6 +252,11 @@ KPIs, el gráfico, la dona y la tabla de reportes del wireframe SUPER_ADMIN 05.
 **Por qué:** sin estos campos el wireframe de Finanzas no se puede llenar con datos del servidor.
 La bandeja de pedidos, la ficha de cliente, la biblioteca de documentos y la importación de ventas
 no están dibujadas en el wireframe, así que el panel no las construye (ver cambio 7).
+
+**En la base de datos:** `BusinessDocument` acepta `monto` (mayor que 0, `null` si el documento no es
+un gasto) y `categoria`, y la migración `20261123190000-indice-gastos-de-documentos` crea el índice
+parcial `expenses_by_date` (`{ fecha_documento: 1 }` con `monto > 0`) para sumar los gastos de un
+período sin recorrer la colección ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
 
 ## Fuentes consultadas (22/11/2026)
 

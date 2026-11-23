@@ -117,6 +117,11 @@ $env:DB_ENV_FILE='.env.staging'; npm run db:migrate  # PowerShell
 |---|---|
 | `20261123120000-crear-colecciones-e-indices` | Las 16 colecciones y sus índices |
 | `20261123120100-cargar-estilos-colecciones-y-tipos` | Estilos, colecciones y tipos de `seed/catalog.json` (cambio 6) |
+| `20261123190000-indice-gastos-de-documentos` | Índice `expenses_by_date` para los gastos del reporte de Finanzas (cambio 14) |
+
+**Estado en Atlas (23/11/2026, 15:00):** las tres migraciones están aplicadas en `vintagitozzz_dev` y
+`vintagitozzz_staging` (`npm run db:migrate:status`), y `npm run db:indexes:check` pasa las 13
+consultas de referencia en las dos bases.
 
 ## Colecciones
 
@@ -131,7 +136,7 @@ Nombres en inglés y campos en español (TRD §3). Todas llevan `createdAt` y `u
 | `products` | `Product` | `slug` propio (cambio 9); `costo` con `select: false` |
 | `customers` | `Customer` | Solo nombre, teléfono y consentimiento (RNF-07) |
 | `orders` | `Order` | `idempotency_key` ausente en ventas importadas (cambio 10) |
-| `documents` | `BusinessDocument` | public_id de Cloudinary `authenticated` |
+| `documents` | `BusinessDocument` | public_id de Cloudinary `authenticated`; `monto` (> 0) y `categoria` en los gastos (cambio 14) |
 | `events` | `Event` | TTL de 400 días sobre `createdAt` |
 | `social_posts`, `social_links` | `SocialPost`, `SocialLink` | `social_links` suma `usuario` y `lema` del wireframe |
 | `site_content` | `SiteContent` | Un documento por bloque; listas en `items` (cambio 11) |
@@ -143,7 +148,8 @@ ninguna consulta salvo que el servicio los pida con `select('+costo')` o `select
 
 ## Índices
 
-Los define [`migrations/20261123120000-crear-colecciones-e-indices.js`](../database/migrations/20261123120000-crear-colecciones-e-indices.js).
+Los define [`migrations/20261123120000-crear-colecciones-e-indices.js`](../database/migrations/20261123120000-crear-colecciones-e-indices.js);
+`expenses_by_date` llega con [`20261123190000-indice-gastos-de-documentos.js`](../database/migrations/20261123190000-indice-gastos-de-documentos.js).
 Siguen la regla ESR (igualdad, orden, rango) y el orden del catálogo que usa el frontend: `novedad`
 es `{ fecha_publicacion: -1, sku: 1 }` y `precio` es `{ precio: ±1, sku: ±1 }`, con el SKU como desempate.
 
@@ -159,6 +165,7 @@ es `{ fecha_publicacion: -1, sku: 1 }` y `precio` es `{ precio: ±1, sku: ±1 }`
 | `products` | `featured` (parcial) | Destacados en su orden manual |
 | `orders` | `inbox`, `customer`, `paid_at` | Bandeja, ficha del cliente y reportes por periodo |
 | `orders` | `idempotency_unique` (único parcial) | Idempotency-Key solo en pedidos web |
+| `documents` | `expenses_by_date` (parcial, `monto > 0`) | Gastos por período del reporte de Finanzas |
 | `password_resets`, `refresh_tokens`, `events` | TTL | Borrado automático de lo vencido |
 
 Para que la consulta use el índice, el servicio debe ordenar exactamente como dice la tabla: por
@@ -179,6 +186,8 @@ porque un índice de texto no sirve para ordenar.
 - Las prendas publicadas del seed llevan `fecha_publicacion` fija (1 de octubre de 2026) para que días
   hasta la venta y antigüedad den lo mismo en cada carga.
 - El contador `orden-2026` continúa después del último código cargado.
+- `seed/documents.dev.json` (gastos sintéticos de Finanzas) solo alimenta el mock del frontend: sus
+  documentos no traen `cloudinary_public_id`, que el modelo exige, así que `db:seed` no los carga.
 
 ## Contraseñas
 
