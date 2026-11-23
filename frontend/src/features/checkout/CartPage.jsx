@@ -75,6 +75,11 @@ export default function CartPage() {
     setStep('cart');
     focusTitle();
   };
+  const submitOrder = async (customer) => {
+    const lostIds = await order.submit(customer);
+    // La verificación al enviar puede vaciar el carrito y desmontar el formulario con el foco dentro.
+    if (lostIds.length && ids.every((id) => lostIds.includes(id))) backToCart();
+  };
 
   const renderContent = () => {
     if (status === 'loading') return <CartLayout main={<Skeleton className="h-96 rounded-cart" />} summary={<Skeleton className="h-96" />} />;
@@ -87,7 +92,7 @@ export default function CartPage() {
             <CheckoutForm
               sending={order.status === 'sending'}
               submitError={order.error}
-              onSubmit={order.submit}
+              onSubmit={submitOrder}
               onBack={backToCart}
             />
           }
@@ -116,7 +121,7 @@ export default function CartPage() {
         <p className="mt-2 text-lg sm:text-[1.4rem]">{STEP_SUBTITLES[step]}</p>
       </header>
       {renderContent()}
-      {step === 'cart' && status !== 'error' && <RecommendedProducts excludedIds={ids} />}
+      {step === 'cart' && status !== 'error' && <RecommendedProducts excludedIds={ids} onFocusLost={focusTitle} />}
     </div>
   );
 }

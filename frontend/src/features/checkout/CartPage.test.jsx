@@ -203,6 +203,62 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(pageTitle()).toHaveFocus();
   });
 
+  it('al agregar una recomendada con el teclado el foco pasa a la recomendada vecina y se anuncia lo agregado (WCAG 2.4.3, RNF-04)', async () => {
+    const user = userEvent.setup();
+    const [inCart] = notFeaturedProducts();
+    renderCart([inCart._id]);
+    const [addButton, neighbourButton] = await recommendedAddButtons();
+    const added = productAddedBy(addButton);
+
+    addButton.focus();
+    await user.keyboard('{Enter}');
+
+    expect(addButton).not.toBeInTheDocument();
+    expect(neighbourButton).toHaveFocus();
+    expect(await screen.findByText(`Agregaste ${added.titulo} al carrito.`)).toBeInTheDocument();
+  });
+
+  it('al agregar la única recomendada con el teclado el foco pasa al título de la página (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [inCart] = notFeaturedProducts();
+    const [onlyFeatured, ...otherFeatured] = availableProducts().filter((product) => product.destacado);
+    otherFeatured.forEach((product) => {
+      db.products.find((stored) => stored._id === product._id).destacado = null;
+    });
+    renderCart([inCart._id]);
+
+    const [addButton] = await recommendedAddButtons();
+    expect(addButton).toHaveAccessibleName(`Agregar ${onlyFeatured.titulo} al carrito`);
+    addButton.focus();
+    await user.keyboard('{Enter}');
+
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'Prendas que te pueden interesar' })).not.toBeInTheDocument());
+    expect(pageTitle()).toHaveFocus();
+  });
+
+  it('si la verificación de stock al enviar vacía el carrito, el foco pasa al título de la página (WCAG 2.4.3)', async () => {
+    const user = userEvent.setup();
+    const [lost] = notFeaturedProducts();
+    renderCart([lost._id]);
+    await goToOrderForm(user);
+    server.use(
+      http.post(
+        '*/api/productos/disponibilidad',
+        async ({ request }) => {
+          const { ids } = await request.json();
+          return HttpResponse.json(ids.map((id) => ({ id, estado_stock: 'vendida' })));
+        },
+        { once: true },
+      ),
+    );
+
+    sendOrderButton().focus();
+    await user.keyboard('{Enter}');
+
+    expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(pageTitle()).toHaveFocus();
+  });
+
   it('«Volver al carrito» lleva el foco al título de la página (WCAG 2.4.3)', async () => {
     const user = userEvent.setup();
     const [product] = availableProducts();

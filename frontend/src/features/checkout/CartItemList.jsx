@@ -3,15 +3,9 @@ import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { formatPrice } from '@/lib/money';
 import { ContinueShoppingLink } from './ContinueShoppingLink';
+import { focusNeighbourButton } from './focusNeighbourButton';
 
 const ITEM_IMAGE_SIZES = '(min-width: 1024px) 195px, 96px';
-
-// El botón pulsado se desmonta con su prenda: sin esto el foco cae a <body> (WCAG 2.4.3).
-function focusNeighbourRemoveButton(removeButton) {
-  const item = removeButton.closest('li');
-  const neighbour = item.nextElementSibling ?? item.previousElementSibling;
-  neighbour?.querySelector('button')?.focus();
-}
 
 /** Tarjeta «Producto» del wireframe CARRITO: foto, título, precio y botón para quitar (RF-07). */
 export function CartItemList({ items, onRemove }) {
@@ -40,7 +34,7 @@ export function CartItemList({ items, onRemove }) {
             <button
               type="button"
               onClick={(event) => {
-                focusNeighbourRemoveButton(event.currentTarget);
+                focusNeighbourButton(event.currentTarget, 'li');
                 onRemove(item._id);
               }}
               aria-label={`Quitar ${item.titulo} del carrito`}
