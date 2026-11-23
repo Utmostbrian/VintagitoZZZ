@@ -21,17 +21,17 @@ const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
 function PawCloseButton({ onClose, className }) {
   const clipId = useId();
   return (
-    <button type="button" onClick={onClose} aria-label="Cerrar" className={`z-10 m-1 w-[84px] shrink-0 self-end transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95 ${className}`}>
+    <button type="button" onClick={onClose} aria-label="Cerrar" className={`pointer-events-none z-10 m-1 w-[84px] shrink-0 self-end transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95 ${className}`}>
       <svg viewBox="1155.08 835 168.14 161.41" aria-hidden="true" className="block w-full">
         <defs>
           <clipPath id={clipId}>
             <rect x="1204.55" y="835" width="130.934" height="117.051" />
           </clipPath>
         </defs>
-        <g transform="rotate(24.9954 1204.55 835)">
+        <g className="pointer-events-auto" transform="rotate(24.9954 1204.55 835)">
           <image href={CLOSE_PAW_SRC} x="1161.392" y="782.357" width="219.34" height="219.34" clipPath={`url(#${clipId})`} />
         </g>
-        <g fill="none" stroke="white" strokeWidth="9" strokeLinecap="round">
+        <g className="pointer-events-auto" fill="none" stroke="white" strokeWidth="9" strokeLinecap="round">
           <path d="M1231.5 918.051C1231.5 918.051 1228.26 924.784 1234 938.552C1239.74 952.32 1244 952.052 1244 952.052" />
           <path d="M1250.5 926.551C1250.5 926.551 1249.53 932.675 1235 936.051C1220.47 939.428 1211.5 934.551 1211.5 934.551" />
         </g>
