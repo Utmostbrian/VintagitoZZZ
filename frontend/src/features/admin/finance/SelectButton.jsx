@@ -15,7 +15,7 @@ export function SelectButton({ label, value, options, onChange, withChevron = fa
       </label>
       <span
         aria-hidden="true"
-        className="flex h-10 items-center gap-2 rounded-[6px] border border-field bg-paper px-[13px] text-xs font-medium text-ink"
+        className="flex h-10 items-center gap-1.5 rounded-[6px] border border-field bg-paper px-[13px] text-xs font-medium text-ink"
       >
         {selected?.label}
         {withChevron && <Icon name="chevron-down" className="size-2" />}

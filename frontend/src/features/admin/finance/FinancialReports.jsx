@@ -12,15 +12,15 @@ import { SelectButton } from './SelectButton';
 const MONTHS_SHOWN = 12;
 
 /**
- * Columnas de la tabla del wireframe (1104 px de ancho útil). Los anchos y la sangría lateral
- * centran cada texto en la misma x que el dibujo, que no reparte las columnas de forma pareja.
+ * Columnas de la tabla del wireframe. Las cabeceras y los valores arrancan en la x del dibujo, que los
+ * alinea a la izquierda y no reparte las columnas de forma pareja; la última se queda con el resto.
  */
 const COLUMNS = [
-  { label: 'Fecha', width: 'w-[19.44%]', inset: 'pr-[5.11%]' },
-  { label: 'Ingresos', width: 'w-[18.43%]', inset: 'pl-[7.12%]' },
-  { label: 'Gastos', width: 'w-[12.17%]', inset: '' },
-  { label: 'Ganancias', width: 'w-[12.42%]', inset: '' },
-  { label: 'Pedidos', width: 'w-[12.52%]', inset: '' },
+  { label: 'Fecha', width: 'w-[300px]', headInset: 'pl-[63px]', cellInset: 'pl-[36px]' },
+  { label: 'Ingresos', width: 'w-[140px]', headInset: 'pl-[31px]', cellInset: 'pl-[35px]' },
+  { label: 'Gastos', width: 'w-[140px]', headInset: 'pl-[27px]', cellInset: 'pl-[26px]' },
+  { label: 'Ganancias', width: 'w-[140px]', headInset: 'pl-[13px]', cellInset: 'pl-[22px]' },
+  { label: 'Pedidos', width: 'w-[109px]', headInset: 'pl-[17px]', cellInset: 'pl-[34px]' },
 ];
 
 const loadThirds = (month) =>
@@ -36,7 +36,7 @@ function ExportButton({ children, label, onClick }) {
       type="button"
       onClick={onClick}
       aria-label={label}
-      className="relative inline-flex h-10 w-[120px] items-center justify-between rounded-[6px] border border-field bg-paper px-[15px] text-xs font-medium text-ink transition-colors before:absolute before:inset-x-0 before:-inset-y-0.5 hover:bg-canvas"
+      className="relative inline-flex h-10 w-[121px] items-center justify-between rounded-[6px] border border-field bg-paper pr-[13px] pl-4 text-xs font-medium text-ink transition-colors before:absolute before:inset-x-0 before:-inset-y-0.5 hover:bg-canvas"
     >
       {children}
       <Icon name="arrow-left" className="size-3 -rotate-90" />
@@ -47,12 +47,12 @@ function ExportButton({ children, label, onClick }) {
 function ThirdsTable({ month, thirds, onExportCsv, onExportPdf }) {
   return (
     <div className="relative mt-[18px] overflow-x-auto">
-      <table className="w-full min-w-[1024px] table-fixed border-separate border-spacing-0 text-xs">
+      <table className="w-full min-w-[1104px] table-fixed border-separate border-spacing-0 text-xs">
         <caption className="sr-only">Reportes de {formatMonth(month)}</caption>
         <thead className="text-[10px] leading-none font-semibold uppercase text-strong">
           <tr>
             {COLUMNS.map((column) => (
-              <th key={column.label} scope="col" className={`bg-canvas pt-[11px] pb-[9px] text-center font-semibold first:rounded-l-[4px] ${column.width} ${column.inset}`}>
+              <th key={column.label} scope="col" className={`bg-canvas pt-[11px] pb-[9px] text-left font-semibold first:rounded-l-[4px] ${column.width} ${column.headInset}`}>
                 {column.label}
               </th>
             ))}
@@ -68,12 +68,12 @@ function ThirdsTable({ month, thirds, onExportCsv, onExportPdf }) {
             return (
               <tr key={third.range.desde} className="group">
                 {values.map((value, index) => (
-                  <td key={COLUMNS[index].label} className={`border-b border-field pt-1.5 pb-[9px] text-center group-first:pt-2.5 group-last:border-0 group-last:pt-[7px] ${COLUMNS[index].inset}`}>
+                  <td key={COLUMNS[index].label} className={`border-b border-field pt-1.5 pb-[9px] group-first:pt-2.5 group-last:border-0 group-last:pt-[9px] ${COLUMNS[index].cellInset}`}>
                     {value}
                   </td>
                 ))}
-                <td className="border-b border-field pt-1.5 pr-[1.68%] pb-[9px] group-first:pt-2.5 group-last:border-0 group-last:pt-[7px]">
-                  <div className="flex justify-end gap-4">
+                <td className="border-b border-field pt-1.5 pr-[18px] pb-[9px] group-first:pt-2.5 group-last:border-0 group-last:pt-1.5 group-last:pb-2.5">
+                  <div className="flex justify-end gap-[15px]">
                     <ExportButton label={`Exportar CSV del ${third.label}`} onClick={() => onExportCsv(third)}>
                       Exportar CSV
                     </ExportButton>
