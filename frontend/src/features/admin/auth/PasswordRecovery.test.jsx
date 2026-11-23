@@ -1,11 +1,16 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http } from 'msw';
 import { describe, expect, it } from 'vitest';
 import { db } from '@/mocks/db';
+import { errorResponse } from '@/mocks/http';
+import { server } from '@/mocks/server';
 import { renderAdmin } from '@/test/renderAdmin';
 
 const ADMIN_EMAIL = db.users.find((user) => user.rol === 'admin').email;
 const location = () => screen.getByTestId('location');
+const codeBox = (position) => screen.getByLabelText(`Dígito ${position} de 6`);
+const typedCode = () => [1, 2, 3, 4, 5, 6].map((position) => codeBox(position).value).join('');
 
 async function requestCode(user) {
   renderAdmin('/admin/recuperar');
@@ -49,6 +54,25 @@ describe('Recuperación de contraseña (P-08)', () => {
     await user.click(screen.getByRole('button', { name: 'Reenviar' }));
     expect(await screen.findByText('Te enviamos un código nuevo.')).toBeInTheDocument();
     expect(db.passwordResets.get(ADMIN_EMAIL).code).toMatch(/^\d{6}$/);
+  });
+
+  it('corregir una casilla con el cursor detrás del dígito lo reemplaza sin tocar la siguiente', async () => {
+    const user = userEvent.setup();
+    renderAdmin('/admin/recuperar/codigo', { state: { email: ADMIN_EMAIL } });
+    await user.type(await screen.findByLabelText('Dígito 1 de 6'), '123456');
+    await user.type(codeBox(3), '9', { initialSelectionStart: 1, initialSelectionEnd: 1 });
+    expect(typedCode()).toBe('129456');
+  });
+
+  it('«Reenviar» reemplaza el error anterior de verificación con su propio resultado', async () => {
+    const user = userEvent.setup();
+    await requestCode(user);
+    const wrongCode = db.passwordResets.get(ADMIN_EMAIL).code === '000000' ? '111111' : '000000';
+    await typeCode(user, wrongCode);
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('El código no es válido o ya venció'));
+    server.use(http.post('*/api/auth/recuperar', () => errorResponse(429, 'DEMASIADAS', 'Espera un minuto antes de pedir otro código')));
+    await user.click(screen.getByRole('button', { name: 'Reenviar' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/^Espera un minuto antes de pedir otro código$/));
   });
 
   it('valida en el navegador la regla de la clave y que ambas coincidan', async () => {

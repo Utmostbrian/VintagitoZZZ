@@ -12,9 +12,12 @@ function CodeBoxes({ digits, onChange }) {
   const boxes = useRef([]);
   const focusBox = (index) => boxes.current[Math.min(index, CODE_LENGTH - 1)]?.focus();
 
-  // Un valor de varios dígitos solo llega al pegar: cada casilla selecciona su contenido al enfocarse.
+  // Escribir en una casilla llena con el cursor junto a su dígito deja dos dígitos: el nuevo reemplaza al viejo.
+  // Más de dos solo llegan al pegar y se reparten entre las casillas siguientes.
   const handleInput = (index, value) => {
-    const typed = value.replace(/\D/g, '').slice(0, CODE_LENGTH - index).split('');
+    const numeric = value.replace(/\D/g, '');
+    const entered = digits[index] && numeric.length === 2 ? numeric.replace(digits[index], '') : numeric;
+    const typed = entered.slice(0, CODE_LENGTH - index).split('');
     const next = [...digits];
     if (typed.length === 0) next[index] = '';
     typed.forEach((digit, offset) => {
@@ -68,13 +71,21 @@ export default function VerifyCodePage() {
     notify('Te enviamos un código nuevo.');
   });
 
+  // El aviso muestra el resultado de la última acción, no un error viejo de la otra.
+  const [lastAction, setLastAction] = useState('verify');
+  const alertMessage = lastAction === 'verify' ? verify.error : resend.error;
+  const runAction = (name, action) => (event) => {
+    setLastAction(name);
+    action.submit(event);
+  };
+
   if (!email) return <Navigate to="/admin/recuperar" replace />;
 
   return (
     <AuthLayout title="Código de Verificación">
-      <form onSubmit={verify.submit} className="flex flex-col items-center">
+      <form onSubmit={runAction('verify', verify)} className="flex flex-col items-center">
         <CodeBoxes digits={digits} onChange={setDigits} />
-        <FormAlert message={verify.error || resend.error} className="mt-2" />
+        <FormAlert message={alertMessage} className="mt-2" />
         <RecoveryButton pending={verify.pending} pendingLabel="Verificando…">
           Verificar
         </RecoveryButton>
@@ -83,7 +94,7 @@ export default function VerifyCodePage() {
         ¿No te llegó el código?{' '}
         <button
           type="button"
-          onClick={resend.submit}
+          onClick={runAction('resend', resend)}
           disabled={resend.pending}
           className="min-h-11 font-semibold underline disabled:opacity-60"
         >
