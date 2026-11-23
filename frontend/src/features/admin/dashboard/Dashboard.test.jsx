@@ -1,0 +1,94 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http } from 'msw';
+import { MemoryRouter } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AuthProvider } from '@/context/AuthContext';
+import { env } from '@/lib/env';
+import { apiPath, errorResponse } from '@/mocks/http';
+import { server } from '@/mocks/server';
+import { RequireRole } from '../shell/RequireRole';
+import Dashboard from './Dashboard';
+
+const API = 'http://localhost';
+
+async function renderDashboard() {
+  await fetch(`${API}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'admin@vintagitozzz.test', password: env.mockAdminPassword }),
+  });
+  render(
+    <AuthProvider>
+      <MemoryRouter>
+        <RequireRole>
+          <Dashboard />
+        </RequireRole>
+      </MemoryRouter>
+    </AuthProvider>,
+  );
+  await screen.findByRole('heading', { level: 1, name: '¡Hola, Administrador!' });
+}
+
+const kpi = (label) => screen.getByRole('group', { name: label });
+
+beforeEach(() => {
+  // Solo se fija la fecha: el periodo «Últimos 30 días» cae en 2026-10-23 a 2026-11-22.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-11-22T00:00:00.000Z'));
+});
+
+afterEach(async () => {
+  vi.useRealTimers();
+  await fetch(`${API}/api/auth/logout`, { method: 'POST' });
+});
+
+describe('Dashboard (P-09, RF-27)', () => {
+  it('muestra los KPI del API con su variación frente al periodo anterior', async () => {
+    await renderDashboard();
+    const sales = await screen.findByRole('group', { name: 'Ventas totales' });
+    expect(within(sales).getByText('Bs 280')).toBeInTheDocument();
+    expect(within(sales).getByText(/-37,1\s?% frente al periodo anterior/)).toBeInTheDocument();
+    expect(within(kpi('Pedidos pendientes')).getByText('2')).toBeInTheDocument();
+    expect(within(kpi('Pedidos pendientes')).getByText('Sin datos del periodo anterior')).toBeInTheDocument();
+    expect(within(kpi('Sell-through')).getByText(/18,5\s?%/)).toBeInTheDocument();
+    expect(within(kpi('Prendas con más de 60 días')).getByText('0')).toBeInTheDocument();
+    expect(within(kpi('Ganancia')).getByText(/5 prendas sin costo quedaron fuera/)).toBeInTheDocument();
+  });
+
+  it('vuelve a pedir los KPI al cambiar el periodo', async () => {
+    await renderDashboard();
+    await screen.findByRole('group', { name: 'Ventas totales' });
+    await userEvent.selectOptions(screen.getByLabelText('Periodo del resumen'), 'Últimos 7 días');
+    const sales = await screen.findByRole('group', { name: 'Ventas totales' });
+    expect(await within(sales).findByText('Bs 0')).toBeInTheDocument();
+  });
+
+  it('presenta las ventas semanales y el inventario como texto accesible', async () => {
+    await renderDashboard();
+    const table = await screen.findByRole('table', { name: /Ventas por semana/ });
+    expect(within(table).getAllByRole('row')).toHaveLength(6);
+    expect(within(table).getByText('Bs 180')).toBeInTheDocument();
+    const inventory = screen.getByRole('list', { name: 'Distribución del inventario' });
+    expect(within(inventory).getByText(/^17 · 49\s?%$/)).toBeInTheDocument();
+    expect(screen.getByText('35 productos en total')).toBeInTheDocument();
+  });
+
+  it('avisa del error y permite reintentar', async () => {
+    server.use(http.get(apiPath('/api/admin/dashboard'), () => errorResponse(503, 'NO_DISPONIBLE', 'Servicio no disponible'), { once: true }));
+    await renderDashboard();
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar el resumen');
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    expect(await screen.findByRole('group', { name: 'Ventas totales' })).toBeInTheDocument();
+  });
+
+  it('ofrece la vista en vivo de la tienda y los accesos rápidos del panel', async () => {
+    await renderDashboard();
+    expect(screen.getByTitle('Vista en vivo de la tienda')).toHaveAttribute('src', '/');
+    expect(screen.getByRole('link', { name: /Abrir/ })).toHaveAttribute('target', '_blank');
+    expect(screen.getByRole('link', { name: 'Editar mi página' })).toHaveAttribute('href', '/admin/mi-pagina');
+    expect(screen.getByRole('link', { name: 'Añadir producto' })).toHaveAttribute('href', '/admin/inventario');
+    expect(screen.getByRole('link', { name: 'Consultar finanzas' })).toHaveAttribute('href', '/admin/finanzas');
+    expect(screen.getByRole('link', { name: 'Gestionar redes' })).toHaveAttribute('href', '/admin/redes-sociales');
+  });
+});

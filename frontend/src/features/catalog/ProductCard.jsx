@@ -2,24 +2,18 @@ import { Link, useLocation } from 'react-router';
 import { StockBadge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
-import { useCart } from '@/hooks/useCart';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { formatPrice } from '@/lib/money';
 import { productHref } from './productLink';
+import { useAddToCart } from './useAddToCart';
 
 const CARD_IMAGE_SIZES = '(min-width: 1024px) 261px, (min-width: 640px) 33vw, 50vw';
 
 /** Tarjeta de prenda del catálogo (wireframe CATÁLOGO: foto 261×285, estado, título, precio y carrito). */
 export function ProductCard({ product, listName, position }) {
   const location = useLocation();
-  const { add, has } = useCart();
+  const { inCart, addToCart } = useAddToCart(product);
   const available = product.estado_stock === 'disponible';
-  const inCart = has(product._id);
-
-  const addToCart = () => {
-    add(product._id);
-    track(EVENT_NAMES.addToCart, { product_id: product._id, precio: product.precio });
-  };
 
   return (
     <article className="flex flex-col">
