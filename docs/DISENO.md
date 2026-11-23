@@ -1,0 +1,76 @@
+# Guía de diseño para construir pantallas
+
+La interfaz sigue **al pie de la letra** los wireframes de alta fidelidad del equipo UI/UX
+(Eleanor Saucedo, Laura Flores, Bruno Pedraza, Marifer Carballo). Los wireframes definen la
+jerarquía, la composición, las medidas y los textos de interfaz; los recursos gráficos salen de la
+carpeta `Assets/` del equipo, ya importados en `frontend/public/assets/` con
+`scripts/assets/import-ui-assets.sh`. No se inventan estilos, colores ni ilustraciones nuevas.
+
+Los wireframes están en el lienzo de **1440 px** (solo versión escritorio). La versión móvil se
+construye con el mismo componente y los puntos de quiebre de Tailwind (`sm`, `md`, `lg`), sin
+desplazamiento horizontal desde 360 px (RNF-03).
+
+## Tokens (`frontend/src/styles/theme.css`)
+
+| Token | Valor | Uso en los wireframes |
+|---|---|---|
+| `ink` | `#000000` | Barra superior, pie, botones, bordes, etiqueta «Disponible» |
+| `paper` | `#ffffff` | Fondo público, menú, tarjetas |
+| `canvas` | `#f7f7fa` | Fondo del panel y cabeceras de tabla |
+| `receipt` | `#e4e4e4` | Ticket «Resumen del pedido» del carrito |
+| `field` | `#e5e3eb` | Campos deshabilitados, bordes suaves del panel |
+| `line` | `#737373` | Separadores del carrito |
+| `muted` | `#777482` | Textos secundarios del panel |
+| `strong` | `#292735` | Texto principal del panel |
+| `overlay` | negro al 25 % | Fondo detrás de los modales |
+
+| Fuente | Clase | Dónde |
+|---|---|---|
+| Moon Get Heavy | `font-display` | Logotipo VINTAGITOZZZ, «Catálogo», «Colección …», «MI CARRITO», «¿Quiénes Somos?», nombre de la prenda en la ficha |
+| Coolvetica | `font-heading` | Menú, títulos de sección, botones, precios, etiqueta «Disponible», títulos del panel |
+| DM Sans | `font-sans` | Texto corrido, títulos de prenda en tarjetas, formularios, tablas |
+
+> Coolvetica y Moon Get no tienen licencia de webfont: sus archivos no se versionan (ver README).
+
+## Recursos por pantalla
+
+| Lugar | Recurso |
+|---|---|
+| Portada: gato sobre la foto | `/assets/mascot/logo-logosinfondo.webp` + logotipo en `font-display` |
+| Franja de marcas inclinada | `site.marcas` (logos en `/assets/brands/`) |
+| «Nuestras Colecciones» | `/assets/mascot/pose4.webp` (gato acostado) |
+| Tarjeta Instagram / TikTok | `/assets/mascot/pose5.webp` / `/assets/mascot/pose14.webp` |
+| Banner del catálogo | foto `bloques.catalogo` + `/assets/mascot/logo-logosinfondo.webp` |
+| Banner de colección | portada del estilo + `/assets/mascot/pose6.webp` (brazos arriba) |
+| ¿Quiénes Somos? | `/assets/mascot/logo-logosinfondo.webp`; llamado final con `/assets/mascot/pose13.webp` |
+| Pie | `/assets/mascot/logo2.webp` (cara blanca) |
+| Inicio de sesión del panel | `/assets/mascot/logoprincipal.webp` en círculo blanco |
+| Chat IA | `/assets/mascot/logo-logosinfondo.webp` como avatar de «VINTAGITO IA» |
+| Error 404 | `/assets/mascot/error.webp` |
+| Íconos | `<Icon name="…">` con los SVG de `/assets/icons/` (ver `NOTICE.md`) |
+
+Recursos de los wireframes que **no** vienen en `Assets/` (huellas de pata, gato asomado con patas,
+botón de cerrar con huella): se usa el recurso más cercano de la tabla o un ícono del set, y queda
+anotado como pendiente para el equipo UI.
+
+## Medidas clave (lienzo de 1440 px)
+
+- **Barra superior**: negra, 118 px de alto; logotipo a 48 px del borde; buscador en píldora de 698×42 px
+  centrado; carrito de 56 px a la derecha.
+- **Menú**: blanco, 107 px de alto, borde inferior negro de 4 px, cuatro enlaces en `font-heading` de 35 px;
+  el activo va subrayado de 3 px.
+- **Tarjeta de prenda**: foto 261×285 con borde negro de 2 px; etiqueta negra de 119×27 sobre la foto,
+  abajo a la izquierda; bloque inferior de 111 px con título (DM Sans 15 px), precio (`font-heading` 29 px)
+  e ícono de carrito. Cuatro columnas en `x = 87, 424, 763, 1102`, filas cada 473 px.
+- **Banner de catálogo**: foto a todo el ancho de 441 px de alto con borde de 4 px, título en `font-display`
+  de 120 px y subtítulo en `font-heading`.
+- **Ficha (modal)**: tarjeta blanca con borde de 2 px y radio de 48 px; foto 380×420 con tres miniaturas
+  debajo; a la derecha nombre en `font-display` mayúsculas, talla, estado, largo, ancho, «Precio: Bs 230» y
+  botón negro «Llevar al Carrito».
+- **Carrito**: tarjeta de productos con radio de 32 px y separadores `line`; ticket gris `receipt` con
+  bordes dentados arriba y abajo, sombra y botón «Confirmar Compra».
+- **Panel**: barra superior negra de 88 px; menú lateral negro de 224 px con la opción activa en blanco;
+  lienzo `canvas`; tarjetas blancas con radio de 8 px; tablas con cabecera `canvas` en mayúsculas de 11 px.
+
+Los PNG renderizados de cada wireframe están en
+`~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/wireframes/` (fuera del repo, por su peso).
