@@ -40,7 +40,7 @@ export default function CatalogPage() {
             ))}
           </select>
           {site.data && (
-            <div className="flex flex-wrap gap-3 lg:-mt-[2px] lg:flex-nowrap lg:gap-[28px] lg:self-start" aria-label="Estilos" role="group">
+            <div className="flex flex-wrap gap-3 lg:-mt-[2px] lg:gap-[28px] lg:self-start" aria-label="Estilos" role="group">
               {site.data.styles.map((style) => (
                 <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)}>
                   {style.nombre}

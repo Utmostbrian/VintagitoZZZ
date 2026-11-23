@@ -34,6 +34,14 @@ describe('CatalogPage (P-02)', () => {
     expect(screen.queryByText(/\d+ resultados?/)).not.toBeInTheDocument();
   });
 
+  // RF-16 permite crear estilos: desde el sexto, una fila sin salto desborda la página a 1024 px.
+  it('la fila de estilos pasa a otra línea en todos los anchos', async () => {
+    renderCatalog();
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    expect(styles).toHaveClass('flex-wrap');
+    expect(styles.className).not.toMatch(/nowrap/);
+  });
+
   it('filtra por estilo con los chips sin recargar (RF-01)', async () => {
     const user = userEvent.setup();
     renderCatalog();
