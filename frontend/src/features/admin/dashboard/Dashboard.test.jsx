@@ -95,7 +95,7 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(screen.getByTitle('Vista en vivo de la tienda')).toHaveAttribute('src', '/');
     expect(screen.getByRole('link', { name: /Abrir/ })).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'Editar mi página' })).toHaveAttribute('href', '/admin/mi-pagina');
-    expect(screen.getByRole('link', { name: 'Añadir producto' })).toHaveAttribute('href', '/admin/inventario');
+    expect(screen.getByRole('link', { name: 'Añadir producto' })).toHaveAttribute('href', '/admin/inventario?nuevo');
     expect(screen.getByRole('link', { name: 'Consultar finanzas' })).toHaveAttribute('href', '/admin/finanzas');
     expect(screen.getByRole('link', { name: 'Gestionar redes' })).toHaveAttribute('href', '/admin/redes-sociales');
   });

@@ -1,9 +1,10 @@
 import { Link } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
+import { ADD_PRODUCT_PARAM } from '../inventory/addProductParam';
 
 const QUICK_ACTIONS = [
   { label: 'Editar mi página', to: '/admin/mi-pagina', icon: 'layout' },
-  { label: 'Añadir producto', to: '/admin/inventario', icon: 'plus' },
+  { label: 'Añadir producto', to: `/admin/inventario?${ADD_PRODUCT_PARAM}`, icon: 'plus' },
   { label: 'Consultar finanzas', to: '/admin/finanzas', icon: 'bar-chart' },
   { label: 'Gestionar redes', to: '/admin/redes-sociales', icon: 'share' },
 ];

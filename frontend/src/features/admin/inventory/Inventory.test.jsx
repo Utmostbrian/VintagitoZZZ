@@ -15,6 +15,7 @@ import { contrastRatio } from '@/test/contrast';
 import AdminRoutes from '../AdminRoutes';
 import { RequireRole } from '../shell/RequireRole';
 import Inventory from './Inventory';
+import { ADD_PRODUCT_PARAM } from './addProductParam';
 import { PAGE_SIZE } from './useProductPages';
 
 const ADMIN_EMAIL = 'admin@vintagitozzz.test';
@@ -167,6 +168,14 @@ describe('Inventario: tabla de productos', () => {
 });
 
 describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
+  it('abre el alta de prenda al llegar desde «Añadir producto» de Inicio', async () => {
+    const user = userEvent.setup();
+    await renderInventory({ path: `/admin/inventario?${ADD_PRODUCT_PARAM}` });
+    const form = await screen.findByRole('dialog', { name: 'Añadir prenda' });
+    await user.click(within(form).getByRole('button', { name: 'Cerrar' }));
+    expect(screen.queryByRole('dialog', { name: 'Añadir prenda' })).not.toBeInTheDocument();
+  });
+
   it('crea una prenda programada con su fecha y la muestra en la tabla', async () => {
     const user = userEvent.setup();
     await renderInventory();

@@ -1,9 +1,11 @@
 import { useCallback, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { ROLES, useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import { adminCollections, adminGarmentTypes, adminProducts, adminStyles } from '@/services/adminService';
+import { ADD_PRODUCT_PARAM } from './addProductParam';
 import { DeleteProductDialog } from './DeleteProductDialog';
 import { ForecastView } from './ForecastView';
 import { InventorySummary } from './InventorySummary';
@@ -34,10 +36,17 @@ export default function Inventory() {
   // el formulario abierto y perder su borrador.
   const [loadedTaxonomies, setLoadedTaxonomies] = useState(null);
   if (taxonomies.data && taxonomies.data !== loadedTaxonomies) setLoadedTaxonomies(taxonomies.data);
-  const [form, setForm] = useState(null);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [form, setForm] = useState(() => (searchParams.has(ADD_PRODUCT_PARAM) ? { product: null } : null));
   const [toDelete, setToDelete] = useState(null);
 
-  const closeForm = useCallback(() => setForm(null), []);
+  const closeForm = useCallback(() => {
+    setForm(null);
+    setSearchParams((params) => {
+      params.delete(ADD_PRODUCT_PARAM);
+      return params;
+    }, { replace: true });
+  }, [setSearchParams]);
   const closeDelete = useCallback(() => setToDelete(null), []);
 
   function handleSaved(product) {
