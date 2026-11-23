@@ -27,14 +27,14 @@ export default function CatalogPage() {
       {site.status === 'loading' && (
         <Skeleton className="mt-10 h-[220px] sm:h-[320px] md:mt-[75px] lg:h-[441px]" />
       )}
-      <div className="page-container flex flex-col gap-8 py-12 lg:py-16">
-        <div className="flex flex-wrap items-center gap-4 lg:gap-8">
-          <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-5 font-heading text-3xl text-paper">Todo</h2>
+      <div className="page-container flex flex-col gap-6 py-12 lg:py-10">
+        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-5 font-heading text-3xl text-paper">Todo</h2>
+        <div className="flex flex-wrap items-center gap-4 lg:gap-6">
           <select
             aria-label="Categorías"
             value={selectedType}
             onChange={(event) => setValue('tipo', event.target.value)}
-            className="min-h-11 w-full max-w-[300px] border-2 border-ink bg-paper px-3 text-lg"
+            className="min-h-11 w-full border-2 border-ink bg-paper px-3 text-lg sm:w-[300px]"
           >
             <option value="">Categorías</option>
             {(types.data ?? []).map((type) => (
@@ -43,16 +43,16 @@ export default function CatalogPage() {
               </option>
             ))}
           </select>
+          {site.data && (
+            <div className="flex flex-wrap gap-3 lg:gap-6" aria-label="Estilos" role="group">
+              {site.data.styles.map((style) => (
+                <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)}>
+                  {style.nombre}
+                </Chip>
+              ))}
+            </div>
+          )}
         </div>
-        {site.data && (
-          <div className="flex flex-wrap gap-3 lg:gap-6" aria-label="Estilos" role="group">
-            {site.data.styles.map((style) => (
-              <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)}>
-                {style.nombre}
-              </Chip>
-            ))}
-          </div>
-        )}
         <ProductBrowser listName={LIST_NAME} types={types.data ?? []} />
       </div>
     </>

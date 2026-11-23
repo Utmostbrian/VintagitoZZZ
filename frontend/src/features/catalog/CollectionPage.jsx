@@ -41,7 +41,7 @@ export default function CollectionPage() {
         photo={cover && { cloudinary_public_id: cover.cloudinary_public_id, texto_alternativo: '' }}
         title={
           <>
-            Colección <span className="block font-heading text-4xl sm:text-6xl lg:ml-[42px] lg:text-[5rem]">{style.nombre}</span>
+            Colección <span className="block font-heading text-3xl sm:text-5xl sm:ml-16 lg:ml-[190px] lg:text-[4rem]">{style.nombre}</span>
           </>
         }
         mascot={COLLECTION_MASCOT}
