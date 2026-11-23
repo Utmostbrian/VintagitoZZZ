@@ -25,7 +25,8 @@ FONTS_OUT="$PUBLIC_DIR/fonts"
 LICENSED_FONTS_OUT="$PUBLIC_DIR/fonts/licensed"
 
 # Los logos de marca vienen numerados por mesa de trabajo; este es su orden en el archivo .af.
-BRAND_SLUGS=(carhartt nike polo-ralph-lauren adidas puma the-north-face zara marlboro tommy-hilfiger columbia nfl starter dickies)
+# Dickies sale del wireframe Home, que usa otra versión que la de Mesa de trabajo13.
+BRAND_SLUGS=(carhartt nike polo-ralph-lauren adidas puma the-north-face zara marlboro tommy-hilfiger columbia nfl starter)
 
 mkdir -p "$ICONS_OUT" "$MASCOT_OUT" "$BRANDS_OUT" "$FONTS_OUT" "$LICENSED_FONTS_OUT"
 
@@ -70,6 +71,23 @@ import_favicon() {
   rm -f "$square"
 }
 
+# Huellas, gatos, íconos sociales y el logo de Dickies solo vienen incrustados en los SVG de los wireframes.
+import_wireframe_images() {
+  local workdir
+  workdir="$(mktemp -d)"
+  trap 'rm -rf "$workdir"' RETURN
+  python3 "$REPO_ROOT/scripts/assets/extract-wireframe-images.py" "$ASSETS_DIR" "$workdir"
+  (cd "$workdir" && find assets -name '*.png') | while read -r image; do
+    local target="$PUBLIC_DIR/${image%.png}.webp"
+    mkdir -p "$(dirname "$target")"
+    if [[ "$image" == assets/brands/* ]]; then
+      magick "$workdir/$image" -trim +repage -resize 400x200 -quality 90 "$target"
+    else
+      magick "$workdir/$image" -resize '800x800>' -quality 90 "$target"
+    fi
+  done
+}
+
 import_brands() {
   for index in "${!BRAND_SLUGS[@]}"; do
     local source="$ASSETS_DIR/LOGOS MARCAS/Mesa de trabajo$((index + 1)).png"
@@ -98,5 +116,6 @@ import_icons
 import_mascot
 import_favicon
 import_brands
+import_wireframe_images
 import_fonts
 echo "Recursos importados en $PUBLIC_DIR"

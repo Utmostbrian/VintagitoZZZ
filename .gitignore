@@ -8,3 +8,4 @@ coverage/
 .vercel/
 .qa-tmp/
 !frontend/.env.test
+__pycache__/
