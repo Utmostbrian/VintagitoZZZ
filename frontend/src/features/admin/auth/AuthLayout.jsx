@@ -4,11 +4,11 @@ function Brand({ isPageHeading, subtitle }) {
   const Heading = isPageHeading ? 'h1' : 'p';
   return (
     <div className="flex flex-col items-center px-6 pt-[30px] text-paper">
-      <span className="flex size-[151px] items-center justify-center rounded-full bg-paper">
-        <img src="/assets/mascot/logoprincipal.webp" alt="" width="124" height="124" className="size-[124px]" />
+      <span className="flex size-[151px] items-center justify-center overflow-hidden rounded-full bg-paper">
+        <img src="/assets/mascot/logoprincipal.webp" alt="" width="196" height="196" className="size-[196px] max-w-none shrink-0" />
       </span>
-      <Heading className="mt-[22px] font-display text-[1.9rem] leading-none">VINTAGITOZZZ</Heading>
-      {subtitle && <p className="mt-[18px] font-heading text-sm uppercase">{subtitle}</p>}
+      <Heading className="mt-[26px] font-display text-[1.3rem] leading-none">VINTAGITOZZZ</Heading>
+      {subtitle && <p className="mt-[18px] font-heading text-base uppercase">{subtitle}</p>}
     </div>
   );
 }
@@ -20,7 +20,7 @@ function Brand({ isPageHeading, subtitle }) {
 export function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="flex min-h-dvh flex-col bg-paper text-ink">
-      <main className="flex flex-1 justify-center px-4 pt-6 md:pt-[70px]">
+      <main className="flex justify-center px-4 pt-6 md:pt-[70px]">
         <div className="flex w-full max-w-[502px] flex-col overflow-hidden rounded-[36px] bg-ink">
           <Brand isPageHeading={!title} subtitle={subtitle} />
           {title ? (
@@ -44,7 +44,7 @@ export function RecoveryButton({ pending, pendingLabel, children }) {
     <button
       type="submit"
       disabled={pending}
-      className="min-h-11 rounded-lg bg-ink px-[18px] text-base font-medium text-paper hover:bg-strong disabled:opacity-60"
+      className="min-h-11 min-w-[141px] rounded-lg bg-ink px-[18px] text-[1.05rem] font-semibold text-paper hover:bg-strong disabled:opacity-60"
     >
       {pending ? pendingLabel : children}
     </button>

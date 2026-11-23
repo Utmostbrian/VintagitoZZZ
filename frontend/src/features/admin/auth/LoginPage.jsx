@@ -46,7 +46,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout subtitle="Panel de administración">
-      <form onSubmit={submit} className="flex flex-col px-6 pt-[30px] pb-[38px] sm:px-[42px]">
+      <form onSubmit={submit} className="flex flex-col px-6 pt-[22px] pb-[38px] sm:px-[42px]">
         <IconField
           label="Correo electrónico"
           icon="mail"
@@ -62,7 +62,7 @@ export default function LoginPage() {
           type="password"
           autoComplete="current-password"
           required
-          className="mt-[37px]"
+          className="mt-[34px]"
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
