@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
@@ -10,18 +10,24 @@ function currentSectionLabel(pathname) {
   return ADMIN_SECTIONS.find((section) => section.path === segment)?.label ?? 'Inicio';
 }
 
-function Sidebar({ sections, onNavigate, onSignOut }) {
+/**
+ * Menú lateral del wireframe: columna negra de 224 px en escritorio. En anchos menores las mismas
+ * piezas se reordenan en una franja horizontal bajo la barra superior, sin menú desplegable.
+ */
+function Sidebar({ sections, onSignOut }) {
   return (
-    <nav aria-label="Panel" className="flex h-full flex-col justify-between bg-ink pt-12 pb-10 text-paper">
-      <ul className="space-y-2">
+    <nav
+      aria-label="Panel"
+      className="flex items-center overflow-x-auto bg-ink text-paper lg:sticky lg:top-[88px] lg:h-[calc(100dvh-88px)] lg:flex-col lg:items-stretch lg:justify-between lg:overflow-visible lg:pt-[63px] lg:pb-[37px]"
+    >
+      <ul className="flex lg:block lg:space-y-2.5">
         {sections.map((section) => (
           <li key={section.path}>
             <NavLink
-              to={`/admin/${section.path}`}
+              to={section.path ? `/admin/${section.path}` : '/admin'}
               end={section.path === ''}
-              onClick={onNavigate}
               className={({ isActive }) =>
-                `flex min-h-11 items-center gap-3 px-6 py-3 font-heading text-[0.95rem] ${isActive ? 'bg-paper text-ink' : 'hover:bg-strong'}`
+                `flex h-11 items-center gap-3 border-2 px-4 font-heading text-[0.95rem] whitespace-nowrap lg:-ml-0.5 lg:w-[231px] lg:pl-[26px] ${isActive ? 'border-paper bg-canvas text-ink' : 'border-transparent hover:bg-strong'}`
               }
             >
               <Icon name={section.icon} className="size-5" />
@@ -30,7 +36,7 @@ function Sidebar({ sections, onNavigate, onSignOut }) {
           </li>
         ))}
       </ul>
-      <button type="button" onClick={onSignOut} className="mx-auto min-h-11 font-heading text-sm uppercase hover:underline">
+      <button type="button" onClick={onSignOut} className="min-h-11 shrink-0 px-4 font-heading text-sm whitespace-nowrap uppercase hover:underline lg:mx-auto">
         Cerrar sesión
       </button>
     </nav>
@@ -49,8 +55,8 @@ function StoreSearch() {
   };
 
   return (
-    <form role="search" onSubmit={handleSubmit} className="hidden h-11 w-[340px] items-center gap-3 rounded-md bg-paper px-4 text-ink lg:flex">
-      <Icon name="search" className="size-5 text-muted" />
+    <form role="search" onSubmit={handleSubmit} className="order-last mb-3 ml-6 flex h-11 basis-full items-center gap-3 rounded-[7px] bg-paper pr-4 pl-3.5 text-ink lg:order-none lg:mb-0 lg:ml-auto lg:w-[340px] lg:basis-auto">
+      <Icon name="search" className="size-[18px] text-muted" />
       <label htmlFor={searchId} className="sr-only">
         Buscar en tu tienda
       </label>
@@ -63,37 +69,27 @@ function StoreSearch() {
 export function AdminLayout() {
   const { user, signOut } = useAuth();
   const { pathname } = useLocation();
-  const [menuOpen, setMenuOpen] = useState(false);
   const sections = sectionsForRole(user.rol);
 
   return (
     <div className="min-h-dvh bg-canvas text-strong">
-      <header className="sticky top-0 z-30 flex h-[88px] items-center gap-4 bg-ink px-4 text-paper md:px-6">
-        <button
-          type="button"
-          aria-label="Abrir menú"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((open) => !open)}
-          className="flex size-11 items-center justify-center lg:hidden"
-        >
-          <Icon name="layout" />
-        </button>
-        <div className="w-[190px] shrink-0">
-          <p className="font-display text-2xl leading-none">VINTAGITOZZZ</p>
-          <p className="mt-1 text-[0.6rem] font-semibold uppercase">Panel administrativo</p>
+      <header className="sticky top-0 z-30 flex flex-wrap items-center bg-ink pr-6 text-paper lg:h-[88px] lg:flex-nowrap lg:pr-[34px]">
+        <div className="w-[224px] shrink-0 self-start py-4 pl-6 lg:pt-[33px] lg:pb-0">
+          <p className="font-display text-[1.25rem] leading-none">VINTAGITOZZZ</p>
+          <p className="mt-[9px] text-[0.62rem] font-semibold uppercase">Panel administrativo</p>
         </div>
-        <p className="hidden text-sm md:block">
+        <p className="ml-8 hidden text-[0.95rem] md:block">
           Administración <span aria-hidden="true">/</span> {currentSectionLabel(pathname)}
         </p>
-        <div className="ml-auto flex items-center gap-5">
-          <StoreSearch />
-          <div className="hidden h-10 border-l border-paper/60 md:block" />
+        <StoreSearch />
+        <div className="ml-auto flex items-center gap-7 lg:ml-7">
+          <div className="hidden h-10 w-px bg-paper md:block" />
           <ProfileMenu />
         </div>
       </header>
-      <div className="flex">
-        <aside className={`${menuOpen ? 'fixed inset-y-[88px] left-0 z-30 w-64' : 'hidden'} lg:sticky lg:top-[88px] lg:block lg:h-[calc(100dvh-88px)] lg:w-[224px] lg:shrink-0`}>
-          <Sidebar sections={sections} onNavigate={() => setMenuOpen(false)} onSignOut={signOut} />
+      <div className="flex flex-col lg:flex-row">
+        <aside className="bg-ink lg:w-[224px] lg:shrink-0">
+          <Sidebar sections={sections} onSignOut={signOut} />
         </aside>
         <main id="contenido" className="min-w-0 flex-1 px-4 py-8 md:px-10 lg:px-14">
           <Outlet />
