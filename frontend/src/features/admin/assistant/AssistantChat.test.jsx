@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http } from 'msw';
+import { delay, http } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { AuthProvider } from '@/context/AuthContext';
@@ -143,6 +143,26 @@ describe('Chat IA (P-12, RF-24)', () => {
     expect(await within(thread()).findByText(/El asistente no está disponible en este momento/)).toBeInTheDocument();
     expect(within(thread()).queryByRole('link')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Escribe tu mensaje' })).toBeEnabled();
+  });
+
+  it('si el asistente supera el tiempo máximo (arranque en frío de Render) avisa lo mismo que con 503 (RNF-09)', async () => {
+    server.use(http.post(apiPath('/api/admin/asistente'), () => delay('infinite')));
+    await renderChat();
+    const configuredTimeout = env.apiTimeoutMs;
+    env.apiTimeoutMs = 20;
+    try {
+      await ask('¿Cuánto vendí?');
+      expect(await within(thread()).findByText(/El asistente no está disponible en este momento/)).toBeInTheDocument();
+    } finally {
+      env.apiTimeoutMs = configuredTimeout;
+    }
+  });
+
+  it('en pantallas táctiles anchas Enviar y Nueva conversación conservan 44 px; la medida del SVG solo aplica con puntero fino', async () => {
+    await renderChat();
+
+    expect(screen.getByRole('button', { name: 'Enviar mensaje' })).toHaveClass('size-11', 'lg:pointer-fine:size-10');
+    expect(screen.getByRole('button', { name: '+ Nueva conversación' })).toHaveClass('h-11', 'lg:pointer-fine:h-10');
   });
 
   it('muestra cada párrafo de la respuesta por separado', async () => {

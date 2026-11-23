@@ -10,6 +10,7 @@ import { byOrder } from '../site';
 // TRD 4.5: la tienda solo integra Instagram y TikTok.
 const SOCIAL_HOSTS = { instagram: 'instagram.com', tiktok: 'tiktok.com' };
 const INVALID_URL = 'Pega un enlace https de Instagram o TikTok';
+const OTHER_PLATFORM = 'Pega un enlace de la misma red que estás editando';
 
 function parseSocialUrl(value) {
   let url;
@@ -38,6 +39,8 @@ function profileFields(body, current) {
   if (body.url === undefined && current) return { fields };
   const parsed = parseSocialUrl(body.url);
   if (!parsed) return { error: INVALID_URL };
+  // Cada perfil es de una red: cambiarla duplicaría la tarjeta de la otra en la tienda.
+  if (current && parsed.plataforma !== current.plataforma) return { error: OTHER_PLATFORM };
   return { fields: { ...(current ? {} : { lema: '' }), ...fields, ...parsed } };
 }
 

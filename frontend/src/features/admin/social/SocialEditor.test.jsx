@@ -153,6 +153,27 @@ describe('Redes sociales (P-13, RF-28)', () => {
     expect(after[0].url).toBe(before[0].url);
   });
 
+  it('no deja que el enlace de la otra red cambie la plataforma del perfil', async () => {
+    const user = await renderEditor();
+    const { perfiles: before } = await getSiteContent();
+    const otherPlatform = before.find((socialProfile) => socialProfile.plataforma !== before[0].plataforma);
+
+    await editUrl(user, 1, otherPlatform.url.replace(otherPlatform.usuario, 'otra'));
+    await user.click(saveButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/No se guardó/);
+    const { perfiles: after } = await getSiteContent();
+    expect(after.map((socialProfile) => socialProfile.plataforma)).toEqual(before.map((socialProfile) => socialProfile.plataforma));
+  });
+
+  it('en pantallas táctiles anchas los botones conservan 44 px; la medida del SVG solo aplica con puntero fino', async () => {
+    await renderEditor();
+
+    expect(within(profile(1)).getByRole('button', { name: 'Editar' })).toHaveClass('size-11', 'lg:pointer-fine:w-7');
+    expect(within(profile(1)).getByRole('button', { name: 'Quitar' })).toHaveClass('size-11', 'lg:pointer-fine:w-7');
+    expect(saveButton()).toHaveClass('h-11', 'lg:pointer-fine:h-10');
+  });
+
   it('si no carga, lo dice en una línea de texto', async () => {
     server.use(http.get(profilesPath, () => errorResponse(500, 'ERROR_INTERNO', 'Fallo transitorio')));
     await renderPage();

@@ -81,7 +81,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNew }) {
       <button
         type="button"
         onClick={onNew}
-        className="mt-[18px] flex h-11 w-full items-center rounded-md border border-ink pl-[13px] text-left text-xs font-medium hover:bg-canvas lg:h-10"
+        className="mt-[18px] flex h-11 w-full items-center rounded-md border border-ink pl-[13px] text-left text-xs font-medium hover:bg-canvas lg:pointer-fine:h-10"
       >
         + Nueva conversación
       </button>

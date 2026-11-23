@@ -40,7 +40,7 @@ function Composer({ inputRef, disabled, onSend }) {
           type="submit"
           aria-label="Enviar mensaje"
           disabled={!message || disabled}
-          className="flex size-11 shrink-0 items-center justify-center rounded-md bg-ink text-paper hover:bg-strong disabled:cursor-not-allowed lg:size-10"
+          className="flex size-11 shrink-0 items-center justify-center rounded-md bg-ink text-paper hover:bg-strong disabled:cursor-not-allowed lg:pointer-fine:size-10"
         >
           <Icon name="send" className="size-5" />
         </button>

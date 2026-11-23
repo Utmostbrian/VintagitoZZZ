@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 
-const ICON_BUTTON = 'flex size-11 items-center justify-center text-muted hover:text-ink lg:w-7';
+const ICON_BUTTON = 'flex size-11 items-center justify-center text-muted hover:text-ink lg:pointer-fine:w-7';
 
 function ProfileRow({ profile, position, locked, onChange, onRemove }) {
   const [editing, setEditing] = useState(false);

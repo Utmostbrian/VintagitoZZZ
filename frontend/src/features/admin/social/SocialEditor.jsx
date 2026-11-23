@@ -42,7 +42,7 @@ function SocialForm({ initial }) {
             aria-busy={saving}
             disabled={saving || !hasChanges(saved, draft)}
             onClick={handleSave}
-            className="h-11 w-[118px] rounded-md bg-ink text-xs font-semibold text-paper lg:h-10"
+            className="h-11 w-[118px] rounded-md bg-ink text-xs font-semibold text-paper lg:pointer-fine:h-10"
           >
             Guardar cambios
           </button>
