@@ -3,6 +3,7 @@ import { formatDayRange } from './financePeriods';
 import { Panel } from './Panel';
 
 const TICK_COUNT = 3;
+const AXIS_LABEL_COUNT = 4;
 const SERIES = [
   { key: 'ingresos', label: 'Ingresos', stroke: 'stroke-muted', text: 'text-muted' },
   { key: 'gastos', label: 'Gastos', stroke: 'stroke-ink', text: 'text-ink' },
@@ -21,6 +22,15 @@ const tickLabel = (value) => (value >= 1000 ? `${value / 1000}k` : String(value)
 function toPoints(serie, key, top) {
   const lastIndex = Math.max(serie.length - 1, 1);
   return serie.map((week, index) => [serie.length === 1 ? 50 : (index / lastIndex) * 100, 100 - (week[key] / top) * 100]);
+}
+
+/** Semanas que llevan etiqueta: las cuatro del wireframe (30 días) caben a 360 px; con más se reparten entre la primera y la última. */
+function axisWeeks(serie) {
+  const lastIndex = serie.length - 1;
+  const indexes = serie.length <= AXIS_LABEL_COUNT
+    ? serie.map((_, index) => index)
+    : Array.from({ length: AXIS_LABEL_COUNT }, (_, slot) => Math.round((slot * lastIndex) / (AXIS_LABEL_COUNT - 1)));
+  return indexes.map((index) => ({ week: serie[index], x: lastIndex ? (index / lastIndex) * 100 : 50 }));
 }
 
 const toPath = (points) => points.map(([x, y]) => `${x},${y}`).join(' ');
@@ -75,9 +85,12 @@ export function IncomeExpenseChart({ serie }) {
           })}
         </svg>
       </div>
-      <ul aria-hidden="true" className="mt-[27px] -mr-[5.7px] ml-[26.5px] flex justify-between text-[10px] leading-none whitespace-nowrap text-muted">
-        {serie.map((week) => (
-          <li key={week.desde}>{formatDayRange(week)}</li>
+      <ul aria-hidden="true" className="relative mt-[27px] -mr-[5.7px] ml-[26.5px] h-[1em] text-[10px] leading-none whitespace-nowrap text-muted">
+        {axisWeeks(serie).map(({ week, x }) => (
+          // Desplazar la etiqueta el mismo x % de su ancho reproduce justify-between y la deja bajo su punto.
+          <li key={week.desde} className="absolute top-0" style={{ left: `${x}%`, transform: `translateX(-${x}%)` }}>
+            {formatDayRange(week)}
+          </li>
         ))}
       </ul>
       <table className="sr-only">
