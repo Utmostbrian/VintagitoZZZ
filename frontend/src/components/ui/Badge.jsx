@@ -1,8 +1,4 @@
-const STOCK_LABELS = {
-  disponible: 'Disponible',
-  reservada: 'Reservada',
-  vendida: 'Vendida',
-};
+import { STOCK_LABELS } from './stockLabels';
 
 /** Etiqueta negra de estado de la prenda (tarjeta del catálogo). */
 export function StockBadge({ status, className = '' }) {
