@@ -2,7 +2,7 @@ import { env } from '@/lib/env';
 import { formatPrice } from '@/lib/money';
 import { ADMIN_SECTIONS } from '../shell/sections';
 
-const timeFormatter = new Intl.DateTimeFormat(env.locale, { hour: '2-digit', minute: '2-digit' });
+const timeFormatter = new Intl.DateTimeFormat(env.locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
 const dayFormatter = new Intl.DateTimeFormat(env.locale, { day: 'numeric', month: 'short' });
 // Las fechas del periodo llegan como AAAA-MM-DD (sin hora): se muestran en UTC para no correr el día.
 const periodFormatter = new Intl.DateTimeFormat(env.locale, { dateStyle: 'medium', timeZone: 'UTC' });

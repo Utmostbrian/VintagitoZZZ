@@ -1,12 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { askAssistant } from '@/services/adminService';
-import { ChatMessage, UNAVAILABLE_NOTICE } from './ChatMessage';
+import { ChatMessage, GREETING, UNAVAILABLE_NOTICE } from './ChatMessage';
 import { ConversationList } from './ConversationList';
 import { formatDay, formatTime } from './chatFormat';
 import { useConversations } from './useConversations';
-
-const GREETING = { id: 'saludo', autor: 'asistente', texto: '¡Hola! Puedo ayudarte con productos, ventas y contenido.\n¿Qué necesitas revisar hoy?' };
 
 // RNF-09: si el servicio de IA o el LLM no responde, se avisa y se ofrece el reporte en vez de un error genérico.
 const isUnavailable = (error) => error.status === 503 || error.name === 'TimeoutError';
@@ -23,8 +21,8 @@ function Composer({ inputRef, disabled, onSend }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="border-t border-field px-4 pt-5 pb-3 md:px-6">
-      <div className="flex items-center gap-3 rounded-panel border border-field bg-paper py-2 pr-2 pl-4 focus-within:border-ink">
+    <form onSubmit={handleSubmit} className="border-t border-field px-4 pt-5 pb-4 lg:pr-[49px] lg:pl-6">
+      <div className="flex h-14 items-center rounded-[7px] border border-field bg-paper pr-[10px] pl-[19px] focus-within:border-ink">
         <label htmlFor="chat-ia-mensaje" className="sr-only">
           Escribe tu mensaje
         </label>
@@ -35,18 +33,18 @@ function Composer({ inputRef, disabled, onSend }) {
           onChange={(event) => setDraft(event.target.value)}
           placeholder="Escribe tu mensaje…"
           autoComplete="off"
-          className="min-h-11 min-w-0 flex-1 bg-transparent text-sm placeholder:text-muted focus:outline-none"
+          className="min-h-11 min-w-0 flex-1 bg-transparent text-xs placeholder:text-muted focus:outline-none"
         />
         <button
           type="submit"
           aria-label="Enviar mensaje"
           disabled={!message || disabled}
-          className="flex size-11 shrink-0 items-center justify-center rounded-panel bg-ink text-paper hover:bg-strong disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex size-11 shrink-0 items-center justify-center rounded-md bg-ink text-paper hover:bg-strong disabled:cursor-not-allowed lg:size-10"
         >
           <Icon name="send" className="size-5" />
         </button>
       </div>
-      <p className="mt-3 text-center text-xs text-muted">La IA puede cometer errores. Revisa la información importante.</p>
+      <p className="mt-[23px] text-center text-[10px] leading-none text-muted lg:pr-[5px]">La IA puede cometer errores. Revisa la información importante.</p>
     </form>
   );
 }
@@ -87,25 +85,27 @@ export default function AssistantChat() {
   }
 
   return (
-    <div>
-      <h1 className="font-heading text-[2.1rem] leading-tight">Chat IA</h1>
-      <p className="mt-1 text-sm text-strong">Un asistente para gestionar mejor tu tienda.</p>
+    <div className="text-ink lg:-mr-7 lg:-ml-5">
+      <h1 className="pt-2 font-heading text-4xl leading-none">Chat IA</h1>
+      <p className="mt-2 text-sm text-strong">Un asistente para gestionar mejor tu tienda.</p>
 
-      <div className="mt-8 grid overflow-hidden rounded-panel bg-paper md:grid-cols-[minmax(240px,320px)_1fr]">
+      <div className="mt-7 grid overflow-hidden rounded-panel bg-paper md:grid-cols-[minmax(240px,319px)_1fr] lg:h-[824px]">
         <ConversationList conversations={conversations} activeId={activeId} onSelect={setActiveId} onNew={startNew} />
 
-        <section aria-labelledby="chat-ia-titulo" className="flex min-h-[560px] min-w-0 flex-col md:min-h-[820px]">
-          <header className="flex items-center gap-3 border-b border-field px-4 py-5 md:px-6">
-            <img src="/assets/mascot/logo-logosinfondo.webp" alt="" width="48" height="48" className="size-12 object-contain" />
-            <h2 id="chat-ia-titulo" className="font-display text-2xl">
+        <section aria-labelledby="chat-ia-titulo" className="flex min-h-[560px] min-w-0 flex-col md:min-h-[820px] lg:min-h-0">
+          <header className="flex h-[85px] shrink-0 items-center gap-[11px] border-b border-field px-4 lg:pl-[18px]">
+            <span className="relative h-[51px] w-[52px] shrink-0 overflow-hidden rounded-full">
+              <img src="/assets/mascot/logoprincipal.webp" alt="" width="800" height="799" className="absolute -top-[9px] -left-[7px] h-[72px] w-[65.5px] max-w-none" />
+            </span>
+            <h2 id="chat-ia-titulo" className="relative top-px font-display text-base leading-none">
               VINTAGITO IA
             </h2>
           </header>
 
-          <div role="log" aria-label="Mensajes de la conversación" className="flex-1 overflow-y-auto px-4 py-6 md:px-6">
+          <div role="log" aria-label="Mensajes de la conversación" className="flex-1 overflow-y-auto px-4 pt-6 pb-6 lg:pr-[49px] lg:pl-6">
             <ol className="flex flex-col gap-6">
               {active && (
-                <li className="text-center text-xs text-muted uppercase">
+                <li className="mb-[5px] text-center text-[10px] leading-none tracking-[0.02em] text-muted uppercase lg:pr-[26px]">
                   {formatDay(startedAt)} · {formatTime(startedAt)}
                 </li>
               )}
@@ -125,7 +125,7 @@ export default function AssistantChat() {
           <Composer inputRef={inputRef} disabled={waiting} onSend={send} />
         </section>
       </div>
-      <p className="mt-6 text-xs text-strong">El historial se guarda automáticamente.</p>
+      <p className="mt-5 text-[10px] text-strong">El historial se guarda automáticamente.</p>
     </div>
   );
 }

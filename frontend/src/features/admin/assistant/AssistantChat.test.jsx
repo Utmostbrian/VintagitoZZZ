@@ -138,6 +138,22 @@ describe('Chat IA (P-12, RF-24)', () => {
     expect(screen.getByRole('textbox', { name: 'Escribe tu mensaje' })).toBeEnabled();
   });
 
+  it('muestra cada párrafo de la respuesta por separado', async () => {
+    const stored = [
+      {
+        id: 'c-1',
+        titulo: 'Reposición de stock',
+        actualizada: new Date().toISOString(),
+        mensajes: [{ id: 'm-1', autor: 'asistente', fecha: new Date().toISOString(), texto: 'Tienes 25 agotados.\n\n¿Quieres consultar el inventario?' }],
+      },
+    ];
+    localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(stored));
+    await renderChat();
+    await userEvent.setup().click(within(conversations()).getByRole('button', { name: /Reposición de stock/ }));
+    expect(within(thread()).getByText('Tienes 25 agotados.')).toBeInstanceOf(HTMLParagraphElement);
+    expect(within(thread()).getByText('¿Quieres consultar el inventario?')).toBeInstanceOf(HTMLParagraphElement);
+  });
+
   it('no envía un mensaje vacío', async () => {
     await renderChat();
     expect(screen.getByRole('button', { name: 'Enviar mensaje' })).toBeDisabled();
