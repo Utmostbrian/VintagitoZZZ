@@ -35,8 +35,9 @@ function SocialForm({ initial }) {
     setSaving(true);
     setErrorMessage('');
     try {
-      await saveSocial(saved, draft);
-      const fresh = await loadSocial();
+      const synced = await saveSocial(saved, draft);
+      // Lo guardado ya está en la API: si falla la recarga, el borrador sincronizado (con los _id nuevos) es la base.
+      const fresh = await loadSocial().catch(() => synced);
       setSaved(fresh);
       setDraft(fresh);
       notify('Cambios guardados.');

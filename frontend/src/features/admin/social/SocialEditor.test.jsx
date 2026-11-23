@@ -1,12 +1,16 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ToastProvider } from '@/components/ui/Toast';
 import { AuthProvider } from '@/context/AuthContext';
 import { env } from '@/lib/env';
+import { apiPath, errorResponse } from '@/mocks/http';
+import { server } from '@/mocks/server';
 import { adminSocialPosts } from '@/services/adminService';
 import { login, logout } from '@/services/authService';
+import { listProducts } from '@/services/productService';
 import { getSiteContent, listSocialPosts } from '@/services/siteService';
 import { RequireRole } from '../shell/RequireRole';
 import SocialEditor from './SocialEditor';
@@ -118,10 +122,25 @@ describe('Redes sociales (P-13, RF-28)', () => {
     expect(within(linked).getByText(title)).toBeInTheDocument();
     await save(user);
 
+    const { items } = await listProducts({ q: 'jean' });
+    const picked = items.find((product) => product.titulo === title);
     const posts = await adminSocialPosts.list();
-    expect(posts.find((socialPost) => socialPost._id === postId).product_ids).toHaveLength(
-      within(post(1)).getAllByRole('listitem').filter((item) => linked.contains(item)).length,
-    );
+    expect(posts.find((socialPost) => socialPost._id === postId).product_ids).toContain(picked._id);
+  });
+
+  it('da por guardado el cambio aunque falle la recarga y reintentar no duplica la red nueva', async () => {
+    const user = await renderEditor();
+    const { perfiles: before } = await getSiteContent();
+    await user.click(screen.getByRole('button', { name: '+ Agregar red' }));
+    await user.type(within(profile(before.length + 1)).getByRole('textbox', { name: 'URL' }), 'https://www.tiktok.com/@vintagito.tienda');
+    server.use(http.get(apiPath('/api/admin/redes/perfiles'), () => errorResponse(500, 'ERROR_INTERNO', 'Fallo transitorio')));
+
+    await save(user);
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(saveButton()).toBeDisabled();
+    const { perfiles: after } = await getSiteContent();
+    expect(after).toHaveLength(before.length + 1);
   });
 
   it('muestra el error de la API y conserva el cambio cuando la URL no es de Instagram ni TikTok', async () => {

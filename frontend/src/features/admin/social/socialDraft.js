@@ -64,8 +64,11 @@ async function syncCollection(collection, savedItems, draftItems) {
     const body = requestBody(collection, item, index);
     const savedItem = savedItems.find((candidate) => candidate._id === item._id);
     try {
-      if (!item._id) synced[index] = { ...item, _id: (await service.create(body))._id };
-      else if (!isUnchanged(savedItem, body)) await service.update(item._id, body);
+      if (!item._id) synced[index] = { ...item, ...body, _id: (await service.create(body))._id };
+      else if (!isUnchanged(savedItem, body)) {
+        await service.update(item._id, body);
+        synced[index] = { ...item, ...body };
+      }
     } catch (error) {
       error.synced = synced;
       throw error;
@@ -85,4 +88,5 @@ export async function saveSocial(saved, draft) {
       throw error;
     }
   }
+  return next;
 }
