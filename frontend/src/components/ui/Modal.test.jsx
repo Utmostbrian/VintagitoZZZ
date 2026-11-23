@@ -60,4 +60,12 @@ describe('Modal', () => {
     expect(dialog).toHaveClass('sm:max-w-[491px]');
     expect(dialog).not.toHaveClass('max-w-lg');
   });
+
+  it('sin huella cuando el wireframe del diálogo no la dibuja: sigue cerrando con Escape', async () => {
+    const { onClose, dialog } = renderModal({ showClose: false });
+    expect(within(dialog).queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Llevar al Carrito' })).toHaveFocus();
+    await userEvent.keyboard('{Escape}');
+    expect(onClose).toHaveBeenCalledOnce();
+  });
 });

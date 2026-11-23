@@ -204,6 +204,7 @@ describe('Inventario: tabla de productos', () => {
     await user.click(table.getByRole('button', { name: `Eliminar ${target.titulo}` }));
     const dialog = screen.getByRole('dialog', { name: '¿Eliminar producto?' });
     expect(within(dialog).queryByText(target.sku, { exact: false })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
   });
 });
 
@@ -338,6 +339,7 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
     const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
     expect(modal.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(modal.queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
     await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
     await user.click(modal.getByRole('button', { name: 'Guardar' }));
     const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));

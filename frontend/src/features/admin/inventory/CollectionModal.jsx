@@ -8,7 +8,7 @@ import { uploadImages } from './uploadImages';
 // Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
 const COLLECTION_FRAME = 'sm:max-w-[923px] xl:translate-x-[99.5px] xl:-translate-y-[40px] [--radius-modal:30px]';
 const FIELD_CLASS = 'min-h-11 w-full rounded-[9.5px] border border-line bg-receipt px-4 text-base lg:min-h-[39px]';
-const ACTION_CLASS = 'w-[138px] lg:h-[42px] lg:min-h-0 rounded-[12px]! px-0 font-sans! text-2xl font-semibold';
+const ACTION_CLASS = 'w-[138px] lg:h-[42px] lg:min-h-0 rounded-[12px]! px-0 font-sans! text-2xl! font-semibold';
 
 const isSameName = (left, right) => left.localeCompare(right, 'es', { sensitivity: 'base' }) === 0;
 
@@ -47,13 +47,13 @@ export function CollectionModal({ styles, onClose, onSaved }) {
   }
 
   return (
-    <Modal open onClose={onClose} title="Editar presentación de la colección" hideTitle frameClassName={COLLECTION_FRAME}>
-      <form onSubmit={handleSubmit} className="px-6 pt-16 pb-8 sm:px-[30px] sm:pt-[23.5px] sm:pb-[53px]">
+    <Modal open onClose={onClose} title="Editar presentación de la colección" hideTitle showClose={false} frameClassName={COLLECTION_FRAME}>
+      <form onSubmit={handleSubmit} className="px-6 pt-6 pb-8 sm:px-[30px] sm:pt-[23.5px] sm:pb-[53px]">
         <p aria-hidden="true" className="font-heading text-[1.875rem] leading-none">
           Editar presentación de la colección
         </p>
         <p className="mt-3 text-lg leading-none">Personaliza la imagen y el nombre de esta colección</p>
-        <p className="mt-[35px] text-[1.375rem] leading-none">Imagen de tarjeta (página principal)</p>
+        <p className="mt-[35px] text-[1.375rem] leading-none font-medium">Imagen de tarjeta (página principal)</p>
         <div className="mt-[28.5px] grid gap-8 md:grid-cols-[420px_minmax(0,401px)] md:gap-x-[29.5px]">
           <ImageUploadField
             label="Subir imagen"
@@ -64,7 +64,7 @@ export function CollectionModal({ styles, onClose, onSaved }) {
             className="aspect-[420/155] rounded-[15.37px]"
           />
           <div className="flex flex-col gap-2">
-            <label className="text-[1.375rem] leading-none">
+            <label className="text-[1.375rem] leading-none font-medium">
               Nombre de visualización
               <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-[9px] ${FIELD_CLASS}`} />
             </label>
@@ -73,7 +73,7 @@ export function CollectionModal({ styles, onClose, onSaved }) {
                 {status.error}
               </p>
             )}
-            <div className="mt-auto flex justify-end gap-[22px] pt-[11px]">
+            <div className="mt-auto flex justify-end gap-[22px] pt-3 md:pt-[58px]">
               <Button type="submit" disabled={status.busy} className={ACTION_CLASS}>
                 Guardar
               </Button>

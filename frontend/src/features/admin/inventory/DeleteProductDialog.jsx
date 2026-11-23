@@ -23,8 +23,8 @@ export function DeleteProductDialog({ product, onClose, onConfirm }) {
   }
 
   return (
-    <Modal open onClose={onClose} title="¿Eliminar producto?" hideTitle frameClassName={DELETE_FRAME}>
-      <div className="px-6 pt-16 pb-8 text-center sm:px-[41px] sm:pt-[18px] sm:pb-[27px]">
+    <Modal open onClose={onClose} title="¿Eliminar producto?" hideTitle showClose={false} frameClassName={DELETE_FRAME}>
+      <div className="px-6 pt-6 pb-8 text-center sm:px-[41px] sm:pt-[18px] sm:pb-[27px]">
         <p aria-hidden="true" className="font-heading text-4xl leading-none sm:text-[38px]">
           ¿Eliminar producto?
         </p>

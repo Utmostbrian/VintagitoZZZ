@@ -47,9 +47,10 @@ function PawCloseButton({ onClose, className }) {
  * devuelve el foco al control que lo abrió (RNF-04). `size` sigue los tamaños de los wireframes.
  * `placement="side"` lo convierte en panel lateral desde lg (filtros del catálogo, RNF-03).
  * `frameClassName` reemplaza el ancho de `size` cuando un wireframe fija la medida exacta del diálogo;
- * puede mover la huella de cierre con las variables `--paw-top` y `--paw-right`.
+ * puede mover la huella de cierre con las variables `--paw-top` y `--paw-right`. `showClose={false}` la quita
+ * cuando el wireframe no la dibuja; el diálogo sigue cerrando con Escape y con el fondo.
  */
-export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', placement = 'center', children, className = '', frameClassName }) {
+export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', placement = 'center', children, className = '', frameClassName, showClose = true }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -97,7 +98,7 @@ export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', pl
         <div
           className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${PLACEMENTS[placement].dialog}`}
         >
-          <PawCloseButton onClose={onClose} className={PLACEMENTS[placement].close} />
+          {showClose && <PawCloseButton onClose={onClose} className={PLACEMENTS[placement].close} />}
           <div className={`min-h-0 flex-1 overflow-y-auto ${className}`}>
             <h2 id={titleId} className={hideTitle ? 'sr-only' : 'px-6 pt-6 font-heading text-2xl sm:px-10'}>
               {title}
