@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef } from 'react';
-import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { env } from '@/lib/env';
 import { formatPrice } from '@/lib/money';
+import { ContinueShoppingLink } from './ContinueShoppingLink';
 import { ReceiptTicket } from './ReceiptTicket';
 
 const timeFormatter = new Intl.DateTimeFormat(env.locale, { timeStyle: 'short' });
@@ -16,7 +16,6 @@ export function OrderConfirmation({ order, whatsappUrl }) {
 
   return (
     <ReceiptTicket labelledBy={headingId} className="mx-auto max-w-[536px]">
-      <p className="text-center font-display text-3xl uppercase">Vintagitozzz</p>
       <h1 id={headingId} ref={headingRef} tabIndex={-1} className="mt-4 text-center font-heading text-[2.2rem] leading-tight">
         Pedido registrado
       </h1>
@@ -46,10 +45,7 @@ export function OrderConfirmation({ order, whatsappUrl }) {
           <Icon name="message-circle" className="size-6" />
           Abrir WhatsApp
         </Button>
-        <Link to="/catalogo" className="inline-flex min-h-11 items-center justify-center gap-2 font-heading text-lg">
-          <Icon name="arrow-left" className="size-6" />
-          Seguir comprando
-        </Link>
+        <ContinueShoppingLink className="justify-center" />
       </div>
     </ReceiptTicket>
   );

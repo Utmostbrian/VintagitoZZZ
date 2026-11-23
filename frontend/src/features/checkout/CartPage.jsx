@@ -16,13 +16,15 @@ const STEP_SUBTITLES = {
   form: 'Completa tus datos para enviar el pedido por WhatsApp',
 };
 
+const NOTICE_PANEL_CLASS = 'rounded-cart border-2 border-ink px-6 py-12 text-center';
+
 function CartLayout({ main, summary }) {
   return <div className="grid gap-10 lg:grid-cols-[minmax(0,725fr)_minmax(0,536fr)]">{main}{summary}</div>;
 }
 
 function EmptyCart() {
   return (
-    <div className="rounded-cart border-2 border-ink px-6 py-12 text-center">
+    <div className={NOTICE_PANEL_CLASS}>
       <p className="font-heading text-3xl">Tu carrito está vacío</p>
       <p className="mt-2">Agrega prendas desde el catálogo para armar tu pedido.</p>
       <Button as={Link} to="/catalogo" className="mt-6">
@@ -34,7 +36,7 @@ function EmptyCart() {
 
 function LoadError({ onRetry }) {
   return (
-    <div role="alert" className="rounded-cart border-2 border-ink px-6 py-12 text-center">
+    <div role="alert" className={NOTICE_PANEL_CLASS}>
       <p className="font-heading text-2xl">No pudimos cargar tu carrito.</p>
       <Button type="button" variant="outline" onClick={onRetry} className="mt-6">
         Reintentar

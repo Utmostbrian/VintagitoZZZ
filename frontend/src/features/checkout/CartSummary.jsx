@@ -7,7 +7,6 @@ export function CartSummary({ items, total, showItems = false, children }) {
   const headingId = useId();
   return (
     <ReceiptTicket labelledBy={headingId}>
-      <p className="text-center font-display text-3xl uppercase">Vintagitozzz</p>
       <h2 id={headingId} className="mt-8 font-heading text-[2.2rem] leading-tight">
         Resumen del pedido
       </h2>

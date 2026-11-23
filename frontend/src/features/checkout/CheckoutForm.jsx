@@ -61,9 +61,9 @@ export function CheckoutForm({ sending, submitError, onSubmit, onBack }) {
     onSubmit({ nombre: values.nombre.trim(), telefono: normalizePhone(values.telefono) });
   };
 
-  const errorProps = (field) => ({
+  const errorProps = (field, hintId) => ({
     'aria-invalid': Boolean(errors[field]),
-    'aria-describedby': errors[field] ? `${ids[field]}-error` : undefined,
+    'aria-describedby': [hintId, errors[field] && `${ids[field]}-error`].filter(Boolean).join(' ') || undefined,
   });
 
   return (
@@ -106,8 +106,7 @@ export function CheckoutForm({ sending, submitError, onSubmit, onBack }) {
             value={values.telefono}
             onChange={update('telefono')}
             className={INPUT_CLASS}
-            {...errorProps('telefono')}
-            aria-describedby={[`${ids.telefono}-hint`, errors.telefono && `${ids.telefono}-error`].filter(Boolean).join(' ')}
+            {...errorProps('telefono', `${ids.telefono}-hint`)}
           />
           <FieldError id={`${ids.telefono}-error`} message={errors.telefono} />
         </div>
@@ -121,8 +120,7 @@ export function CheckoutForm({ sending, submitError, onSubmit, onBack }) {
               checked={values.consentimiento}
               onChange={update('consentimiento')}
               className="mt-0.5 size-6 shrink-0 accent-ink"
-              {...errorProps('consentimiento')}
-              aria-describedby={[`${ids.consentimiento}-hint`, errors.consentimiento && `${ids.consentimiento}-error`].filter(Boolean).join(' ')}
+              {...errorProps('consentimiento', `${ids.consentimiento}-hint`)}
             />
             <div>
               <label htmlFor={ids.consentimiento} className="font-heading text-lg">

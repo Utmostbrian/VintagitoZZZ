@@ -14,11 +14,12 @@ function zigzagPolygon() {
 
 const ZIGZAG_CLIP_PATH = zigzagPolygon();
 
-/** Ticket gris dentado con sombra (wireframe CARRITO), compartido por el resumen y la confirmación. */
+/** Ticket gris dentado con sombra y la marca arriba (wireframe CARRITO), compartido por el resumen y la confirmación. */
 export function ReceiptTicket({ labelledBy, className = '', children }) {
   return (
     <section aria-labelledby={labelledBy} className={`drop-shadow-[var(--shadow-receipt)] ${className}`}>
       <div className="h-full bg-receipt px-6 py-20 sm:px-14" style={{ clipPath: ZIGZAG_CLIP_PATH }}>
+        <p className="text-center font-display text-3xl uppercase">Vintagitozzz</p>
         {children}
       </div>
     </section>

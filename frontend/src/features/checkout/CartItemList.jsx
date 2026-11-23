@@ -1,8 +1,8 @@
 import { useId } from 'react';
-import { Link } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { formatPrice } from '@/lib/money';
+import { ContinueShoppingLink } from './ContinueShoppingLink';
 
 const ITEM_IMAGE_SIZES = '(min-width: 1024px) 195px, 96px';
 
@@ -41,10 +41,7 @@ export function CartItemList({ items, onRemove }) {
           </li>
         ))}
       </ul>
-      <Link to="/catalogo" className="mt-2 inline-flex min-h-11 items-center gap-2 font-heading text-lg">
-        <Icon name="arrow-left" className="size-6" />
-        Seguir comprando
-      </Link>
+      <ContinueShoppingLink className="mt-2" />
     </section>
   );
 }
