@@ -87,7 +87,6 @@ function SpecField({ label, prefix, suffix, ...inputProps }) {
 function Select({ label, value, onChange, placeholder, options }) {
   return (
     <label className="flex flex-col">
-      <span className="sr-only">{label}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)} aria-label={label} className={`${BOX_CLASS} min-w-32`}>
         <option value="" disabled>
           {placeholder}
@@ -179,97 +178,97 @@ export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved,
 
   return (
     <>
-    <Modal open onClose={handleClose} title={title} hideTitle size="lg" className="sm:max-w-[846px]">
-      <form onSubmit={handleSubmit} className="grid gap-8 px-6 pt-16 pb-10 sm:px-14 md:grid-cols-[minmax(0,378px)_1fr]">
-        <div>
-          <ImageUploadField
-            label="Subir imágenes"
-            source={draft.imagenes[0]}
-            alt={draft.titulo || 'Foto principal de la prenda'}
-            multiple
-            busy={status.uploading}
-            onFiles={handleImages}
-            className="aspect-[378/492]"
-          />
-          <Gallery images={draft.imagenes} title={draft.titulo} onRemove={(image) => update({ imagenes: draft.imagenes.filter((item) => item !== image) })} />
-        </div>
-
-        <div className="flex min-w-0 flex-col gap-5">
-          <textarea
-            aria-label="Nombre de la prenda"
-            placeholder="Nombre de la prenda"
-            rows={3}
-            {...bind('titulo')}
-            className="resize-none bg-transparent font-display text-[2rem] leading-[1.35] uppercase placeholder:text-subtle"
-          />
-          <div className="flex flex-wrap gap-4">
-            <Select label="Categoría" placeholder="Categoría" value={draft.tipo_id} onChange={(tipo_id) => update({ tipo_id })} options={taxonomies.types} />
-            <Select label="Colección" placeholder="Colección" value={draft.coleccion_id} onChange={(coleccion_id) => update({ coleccion_id })} options={taxonomies.collections} />
-            <button type="button" onClick={() => toggleCollectionModal(true)} className={BOX_CLASS}>
-              + Añadir colección
-            </button>
+      <Modal open onClose={handleClose} title={title} hideTitle size="lg" className="sm:max-w-[846px]">
+        <form onSubmit={handleSubmit} className="grid gap-8 px-6 pt-16 pb-10 sm:px-14 md:grid-cols-[minmax(0,378px)_1fr]">
+          <div>
+            <ImageUploadField
+              label="Subir imágenes"
+              source={draft.imagenes[0]}
+              alt={draft.titulo || 'Foto principal de la prenda'}
+              multiple
+              busy={status.uploading}
+              onFiles={handleImages}
+              className="aspect-[378/492]"
+            />
+            <Gallery images={draft.imagenes} title={draft.titulo} onRemove={(image) => update({ imagenes: draft.imagenes.filter((item) => item !== image) })} />
           </div>
 
-          <div className="space-y-1">
-            <SpecField label="Talla" {...bind('talla_etiqueta')} />
-            <SpecField label="Estado" type="number" min="1" max={CONDITION_MAX} step="1" suffix={`/${CONDITION_MAX}`} {...bind('condicion')} />
-            <SpecField label="Largo" type="number" min="0" suffix="cm" {...bind('largo')} />
-            <SpecField label="Ancho" type="number" min="0" suffix="cm" {...bind('ancho')} />
-          </div>
+          <div className="flex min-w-0 flex-col gap-5">
+            <textarea
+              aria-label="Nombre de la prenda"
+              placeholder="Nombre de la prenda"
+              rows={3}
+              {...bind('titulo')}
+              className="resize-none bg-transparent font-display text-[2rem] leading-[1.35] uppercase placeholder:text-subtle"
+            />
+            <div className="flex flex-wrap gap-4">
+              <Select label="Categoría" placeholder="Categoría" value={draft.tipo_id} onChange={(tipo_id) => update({ tipo_id })} options={taxonomies.types} />
+              <Select label="Colección" placeholder="Colección" value={draft.coleccion_id} onChange={(coleccion_id) => update({ coleccion_id })} options={taxonomies.collections} />
+              <button type="button" onClick={() => toggleCollectionModal(true)} className={BOX_CLASS}>
+                + Añadir colección
+              </button>
+            </div>
 
-          <fieldset className="grid gap-3 text-sm sm:grid-cols-2">
-            <legend className="sr-only">Publicación</legend>
-            <label className="flex flex-col gap-1">
-              Publicación
-              <select {...bind('estado_publicacion')} className={BOX_CLASS}>
-                {PUBLICATION_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {draft.estado_publicacion === 'programada' && (
+            <div className="space-y-1">
+              <SpecField label="Talla" {...bind('talla_etiqueta')} />
+              <SpecField label="Estado" type="number" min="1" max={CONDITION_MAX} step="1" suffix={`/${CONDITION_MAX}`} {...bind('condicion')} />
+              <SpecField label="Largo" type="number" min="0" suffix="cm" {...bind('largo')} />
+              <SpecField label="Ancho" type="number" min="0" suffix="cm" {...bind('ancho')} />
+            </div>
+
+            <fieldset className="grid gap-3 text-sm sm:grid-cols-2">
+              <legend className="sr-only">Publicación</legend>
               <label className="flex flex-col gap-1">
-                Publicar el
-                <input type="datetime-local" required {...bind('publicar_en')} className={BOX_CLASS} />
+                Publicación
+                <select {...bind('estado_publicacion')} className={BOX_CLASS}>
+                  {PUBLICATION_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
               </label>
-            )}
-            <label className="flex min-h-11 items-center gap-2 sm:col-span-2">
-              <input type="checkbox" checked={draft.destacado} onChange={(event) => update({ destacado: event.target.checked })} className="size-5 accent-ink" />
-              Destacar en la página principal
-            </label>
-            {draft.destacado && (
-              <>
+              {draft.estado_publicacion === 'programada' && (
                 <label className="flex flex-col gap-1">
-                  Destacado desde
-                  <input type="datetime-local" required {...bind('destacado_desde')} className={BOX_CLASS} />
+                  Publicar el
+                  <input type="datetime-local" required {...bind('publicar_en')} className={BOX_CLASS} />
                 </label>
-                <label className="flex flex-col gap-1">
-                  Destacado hasta
-                  <input type="datetime-local" required {...bind('destacado_hasta')} className={BOX_CLASS} />
-                </label>
-              </>
-            )}
-          </fieldset>
+              )}
+              <label className="flex min-h-11 items-center gap-2 sm:col-span-2">
+                <input type="checkbox" checked={draft.destacado} onChange={(event) => update({ destacado: event.target.checked })} className="size-5 accent-ink" />
+                Destacar en la página principal
+              </label>
+              {draft.destacado && (
+                <>
+                  <label className="flex flex-col gap-1">
+                    Destacado desde
+                    <input type="datetime-local" required {...bind('destacado_desde')} className={BOX_CLASS} />
+                  </label>
+                  <label className="flex flex-col gap-1">
+                    Destacado hasta
+                    <input type="datetime-local" required {...bind('destacado_hasta')} className={BOX_CLASS} />
+                  </label>
+                </>
+              )}
+            </fieldset>
 
-          <div className="mt-auto space-y-2">
-            <SpecField label="Precio" type="number" min="0" step="any" prefix={currencySymbol} {...bind('precio')} />
-            {canSeeCost && <SpecField label="Costo" type="number" min="0" step="any" prefix={currencySymbol} {...bind('costo')} />}
+            <div className="mt-auto space-y-2">
+              <SpecField label="Precio" type="number" min="0" step="any" prefix={currencySymbol} {...bind('precio')} />
+              {canSeeCost && <SpecField label="Costo" type="number" min="0" step="any" prefix={currencySymbol} {...bind('costo')} />}
+            </div>
+            {status.error && (
+              <p role="alert" className="font-semibold">
+                {status.error}
+              </p>
+            )}
+            <Button type="submit" size="lg" disabled={status.busy || status.uploading} className="self-start rounded-(--radius-panel)!">
+              Guardar cambios
+            </Button>
           </div>
-          {status.error && (
-            <p role="alert" className="font-semibold">
-              {status.error}
-            </p>
-          )}
-          <Button type="submit" size="lg" disabled={status.busy || status.uploading} className="self-start rounded-(--radius-panel)!">
-            Guardar cambios
-          </Button>
-        </div>
-      </form>
-    </Modal>
-    {/* Fuera del diálogo de la prenda para que cada modal atrape el foco solo en lo suyo. */}
-    {collectionModalOpen && <CollectionModal styles={taxonomies.styles} onClose={closeCollectionModal} onSaved={handleCollectionSaved} />}
+        </form>
+      </Modal>
+      {/* Fuera del diálogo de la prenda para que cada modal atrape el foco solo en lo suyo. */}
+      {collectionModalOpen && <CollectionModal styles={taxonomies.styles} onClose={closeCollectionModal} onSaved={handleCollectionSaved} />}
     </>
   );
 }
