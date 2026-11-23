@@ -251,6 +251,21 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await waitFor(async () => expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).toContain('y2k'));
   });
 
+  it('Guardar cambios envía el orden de cada marca y de cada colección de portada, como exige el contrato del PATCH', async () => {
+    let body;
+    server.events.on('request:start', async ({ request }) => {
+      if (request.method === 'PATCH' && new URL(request.url).pathname === '/api/admin/sitio') body = await request.clone().json();
+    });
+    const { user } = renderEditor();
+    await screen.findByRole('img', { name: 'Carhartt' });
+    await user.click(saveButton());
+    await waitFor(() => expect(body).toBeDefined());
+    server.events.removeAllListeners();
+
+    expect(body.marcas.map((brand) => brand.orden)).toEqual(body.marcas.map((_, index) => index + 1));
+    expect(body.colecciones_portada.map((card) => card.orden)).toEqual(body.colecciones_portada.map((_, index) => index + 1));
+  });
+
   it('no ofrece añadir colecciones: la portada muestra las que ya tiene', async () => {
     renderEditor();
     await screen.findByRole('list', { name: 'Colecciones de portada' });

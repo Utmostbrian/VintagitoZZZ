@@ -65,10 +65,11 @@ export async function saveDraft(draft) {
     imageField: 'cloudinary_public_id',
   });
   await updateSiteContent({
-    marcas: brands.map(({ nombre, imagen }) => ({ nombre, imagen })),
-    colecciones_portada: covers.map(({ estilo, cloudinary_public_id, visible, texto_alternativo }) => ({
+    marcas: brands.map(({ nombre, imagen }, index) => ({ nombre, imagen, orden: index + 1 })),
+    colecciones_portada: covers.map(({ estilo, cloudinary_public_id, visible, texto_alternativo }, index) => ({
       estilo,
       cloudinary_public_id,
+      orden: index + 1,
       visible,
       texto_alternativo,
     })),
