@@ -14,7 +14,7 @@ está escrito aquí.
 | 5 | PRD (inventario) y TRD (modelo `products`) | Datos que no venían en el inventario del cliente | Pendiente del cliente |
 | 6 | PRD (pendiente «Nombres de estilos, colecciones y tipos de prenda») y TRD §3 (`estilos`) | Las colecciones son las de los wireframes | Decidido el 23/11/2026 |
 | 7 | PRD y TRD en lo que los wireframes no dibujan | Solo existe la interfaz de los wireframes | Decidido el 23/11/2026 |
-| 8 | TRD §3 (`documents`, `orders`) y §4 (pedidos, clientes, reportes, importación) | Contratos que necesita P-11 Finanzas | Implementado en el mock |
+| 8 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 | Reporte implementado en el mock; `monto` y `categoria` solo en el seed |
 
 ## 1. Endpoints adicionales del panel
 
