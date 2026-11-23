@@ -25,7 +25,7 @@ function ProfileRow({ profile, position, locked, onChange, onRemove }) {
         type="url"
         inputMode="url"
         value={profile.url}
-        readOnly={!editing}
+        readOnly={!editing || locked}
         onChange={(event) => onChange(event.target.value)}
         className={`h-11 min-w-0 flex-1 rounded-md border border-locked-border px-[21px] text-xs text-strong lg:h-10 ${editing ? 'bg-paper' : 'bg-locked-field hover:underline'}`}
       />

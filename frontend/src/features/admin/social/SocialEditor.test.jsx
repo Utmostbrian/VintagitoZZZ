@@ -119,6 +119,27 @@ describe('Redes sociales (P-13, RF-28)', () => {
     expect(perfiles.map((socialProfile) => socialProfile.url)).toEqual([newUrl]);
   });
 
+  it('no deja escribir mientras guarda, así nada de lo escrito se pierde al terminar', async () => {
+    const user = await renderEditor();
+    const editedUrl = 'https://www.instagram.com/vintagito.nuevo';
+    await editUrl(user, 1, editedUrl);
+    let releaseUpdate;
+    const updatePending = new Promise((resolve) => {
+      releaseUpdate = resolve;
+    });
+    // Sin respuesta, MSW pasa la actualización al handler real recién cuando el test la suelta.
+    server.use(http.patch(`${profilesPath}/:id`, () => updatePending));
+
+    await user.click(saveButton());
+    await user.type(urlField(1), '.extra');
+
+    expect(urlField(1)).toHaveAttribute('readonly');
+    expect(urlField(1)).toHaveValue(editedUrl);
+    releaseUpdate();
+    await waitFor(() => expect(saveButton()).not.toHaveAttribute('aria-busy', 'true'));
+    expect(urlField(1)).toHaveValue(editedUrl);
+  });
+
   it('muestra el error de la API y conserva el cambio cuando la URL no es de Instagram ni TikTok', async () => {
     const user = await renderEditor();
     const { perfiles: before } = await getSiteContent();
