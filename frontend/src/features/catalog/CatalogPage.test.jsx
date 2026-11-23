@@ -42,6 +42,14 @@ describe('CatalogPage (P-02)', () => {
     expect(styles.className).not.toMatch(/nowrap/);
   });
 
+  // jsdom no calcula cajas: la altura del área táctil se comprueba por su clase (mínimo de 44 px para toques).
+  it('el desplegable de categorías conserva un área táctil de 44 px o más en todos los anchos', async () => {
+    renderCatalog();
+    const select = await screen.findByRole('combobox', { name: 'Categorías' });
+    expect(select).toHaveClass('h-11', 'lg:h-12');
+    expect(select.className).not.toMatch(/(^|[\s:])h-10(\s|$)/);
+  });
+
   it('filtra por estilo con los chips sin recargar (RF-01)', async () => {
     const user = userEvent.setup();
     renderCatalog();

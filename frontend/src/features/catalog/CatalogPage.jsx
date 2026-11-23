@@ -26,19 +26,22 @@ export default function CatalogPage() {
           Todo
         </h2>
         <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:mt-[21px] lg:ml-px lg:gap-x-[55px] min-[90rem]:-mr-[17px]">
-          <select
-            aria-label="Categorías"
-            value={selectedType}
-            onChange={(event) => setValue('tipo', event.target.value)}
-            className="h-11 w-full shrink-0 appearance-none border-2 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_top_11.25px] bg-no-repeat pl-3 font-heading text-lg sm:w-[300px] lg:h-10 lg:pb-[3px] lg:pl-[7px] lg:text-[19.5px]"
-          >
-            <option value="">Categorías</option>
-            {(types.data ?? []).map((type) => (
-              <option key={type.slug} value={type.slug}>
-                {type.nombre}
-              </option>
-            ))}
-          </select>
+          {/* La caja dibuja los 300×40 del wireframe; el select la desborda 4 px arriba y abajo para dar 48 px de área táctil. */}
+          <div className="relative h-11 w-full shrink-0 border-2 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_top_11.25px] bg-no-repeat has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink sm:w-[300px] lg:h-10">
+            <select
+              aria-label="Categorías"
+              value={selectedType}
+              onChange={(event) => setValue('tipo', event.target.value)}
+              className="absolute -top-[2px] -left-[2px] h-11 w-[calc(100%+4px)] appearance-none bg-transparent pl-[14px] font-heading text-lg outline-none lg:-top-[6px] lg:h-12 lg:pb-[3px] lg:pl-[9px] lg:text-[19.5px]"
+            >
+              <option value="">Categorías</option>
+              {(types.data ?? []).map((type) => (
+                <option key={type.slug} value={type.slug}>
+                  {type.nombre}
+                </option>
+              ))}
+            </select>
+          </div>
           {site.data && (
             <div className="flex flex-wrap gap-3 lg:-mt-[2px] lg:gap-[28px] lg:self-start" aria-label="Estilos" role="group">
               {site.data.styles.map((style) => (
