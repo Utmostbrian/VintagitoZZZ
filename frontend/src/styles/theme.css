@@ -91,6 +91,11 @@
     outline-color: var(--color-paper);
   }
 
+  /* Una superficie clara dentro de una oscura (panel blanco de la tarjeta de acceso) vuelve al anillo de tinta. */
+  .bg-ink .bg-paper :focus-visible {
+    outline-color: var(--color-ink);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
