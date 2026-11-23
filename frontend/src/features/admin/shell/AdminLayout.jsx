@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router';
+import { useId, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
 import { ProfileMenu } from './ProfileMenu';
@@ -37,6 +37,28 @@ function Sidebar({ sections, onNavigate, onSignOut }) {
   );
 }
 
+/** Buscador de la barra superior: la búsqueda se resuelve en Inventario con ?q=. */
+function StoreSearch() {
+  const navigate = useNavigate();
+  const searchId = useId();
+
+  const handleSubmit = (event) => {
+    event.preventDefault();
+    const query = new FormData(event.currentTarget).get('q').trim();
+    navigate(`/admin/inventario${query ? `?${new URLSearchParams({ q: query })}` : ''}`);
+  };
+
+  return (
+    <form role="search" onSubmit={handleSubmit} className="hidden h-11 w-[340px] items-center gap-3 rounded-md bg-paper px-4 text-ink lg:flex">
+      <Icon name="search" className="size-5 text-muted" />
+      <label htmlFor={searchId} className="sr-only">
+        Buscar en tu tienda
+      </label>
+      <input id={searchId} name="q" type="search" placeholder="Buscar en tu tienda…" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
+    </form>
+  );
+}
+
 /** Estructura del panel de los wireframes SUPER ADMIN: barra superior negra, menú lateral y lienzo gris. */
 export function AdminLayout() {
   const { user, signOut } = useAuth();
@@ -64,6 +86,7 @@ export function AdminLayout() {
           Administración <span aria-hidden="true">/</span> {currentSectionLabel(pathname)}
         </p>
         <div className="ml-auto flex items-center gap-5">
+          <StoreSearch />
           <div className="hidden h-10 border-l border-paper/60 md:block" />
           <ProfileMenu />
         </div>
