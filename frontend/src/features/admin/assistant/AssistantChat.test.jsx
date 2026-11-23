@@ -68,6 +68,21 @@ describe('Chat IA (P-12, RF-24)', () => {
     expect(within(messages).getByText('¿Cuánto vendí?')).toBeInTheDocument();
   });
 
+  it('mientras espera la respuesta, el aviso de escritura va dentro de un ítem de la lista', async () => {
+    const reply = Promise.withResolvers();
+    // Sin respuesta propia, MSW deja pasar la petición al handler real cuando se libera.
+    server.use(http.post(apiPath('/api/admin/asistente'), () => reply.promise));
+    await renderChat();
+    await ask('¿Cuánto vendí?');
+
+    const status = await within(thread()).findByRole('status');
+    expect(status).toHaveTextContent('VINTAGITO IA está escribiendo…');
+    for (const child of within(thread()).getByRole('list').children) expect(child).toHaveRole('listitem');
+
+    reply.resolve();
+    await within(thread()).findByRole('table');
+  });
+
   it('guarda la conversación en el historial del navegador y la recupera al volver', async () => {
     const view = await renderChat();
     await ask('¿Cuánto vendí?');

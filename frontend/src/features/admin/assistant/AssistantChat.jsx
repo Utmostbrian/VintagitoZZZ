@@ -114,8 +114,8 @@ export default function AssistantChat() {
                 <ChatMessage key={message.id} message={message} />
               ))}
               {waiting && (
-                <li role="status" className="text-sm text-muted">
-                  VINTAGITO IA está escribiendo…
+                <li className="text-sm text-muted">
+                  <p role="status">VINTAGITO IA está escribiendo…</p>
                 </li>
               )}
               <li ref={endRef} aria-hidden="true" />
