@@ -195,7 +195,7 @@ export function FeaturedGrid() {
   }, [featured.status]);
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col items-center py-16 text-center lg:pt-[57px] lg:pb-0">
+    <section aria-labelledby={titleId} className="flex flex-col items-center py-16 text-center lg:mx-auto lg:max-w-canvas lg:pt-[57px] lg:pb-0">
       <h2 id={titleId} className="flex flex-col items-center font-heading leading-none lg:self-start lg:wf-ml-522">
         <span className="text-2xl md:text-[50px]">Algunos de Nuestros</span>
         <span className="text-4xl md:text-[70px] lg:mt-[8px]">Favoritos</span>

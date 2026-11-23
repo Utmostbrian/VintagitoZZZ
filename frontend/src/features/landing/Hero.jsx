@@ -3,7 +3,7 @@ import { BrandStrip } from './BrandStrip';
 
 /**
  * Portada del wireframe Home: foto de bloques.portada difuminada y teñida, logotipo, nombre y franja de marcas.
- * Desde lg cada pieza va en su caja del SVG (lienzo de 1440 px); en pantallas chicas se apilan al centro.
+ * Desde lg cada pieza va en su caja del SVG, sobre el lienzo de 1440 px centrado; en pantallas chicas se apilan al centro.
  */
 export function Hero({ cover, brands }) {
   return (
@@ -18,7 +18,7 @@ export function Hero({ cover, brands }) {
           className="absolute inset-0 -z-10 size-full scale-x-[1.06] object-cover blur-[3.5px]"
         />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-hero-tint mix-blend-multiply" />
-        <div className="flex flex-col items-center lg:contents">
+        <div className="flex flex-col items-center lg:absolute lg:inset-0 lg:mx-auto lg:block lg:max-w-canvas">
           <img
             src="/assets/mascot/logo-logosinfondo.webp"
             alt=""

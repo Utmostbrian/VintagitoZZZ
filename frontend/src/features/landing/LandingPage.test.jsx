@@ -35,6 +35,19 @@ describe('LandingPage (P-01)', () => {
     }
   });
 
+  // Desde lg el lienzo mide el ancho real / 0,67 (1528 px o más): las coordenadas del wireframe se toman sobre un
+  // lienzo de 1440 px centrado para que nada se estire; la foto y la franja de la portada siguen a todo el ancho.
+  it('dibuja cada bloque de la portada sobre el lienzo de 1440 px del wireframe, centrado', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const sections = await Promise.all(
+      ['Nuestras Categorías', /Favoritos/, 'Nuestras Colecciones', /Nuestras Redes/].map((name) => screen.findByRole('region', { name })),
+    );
+    const heroTitle = screen.getByRole('heading', { level: 1, name: 'VINTAGITOZZZ' });
+
+    for (const box of [...sections, heroTitle.parentElement]) expect(box).toHaveClass('lg:mx-auto', 'lg:max-w-canvas');
+    expect(screen.getByRole('region', { name: 'Portada' })).not.toHaveClass('lg:max-w-canvas');
+  });
+
   it('muestra las marcas del sitio en la franja de la portada', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const brands = await screen.findByRole('list', { name: 'Marcas' });

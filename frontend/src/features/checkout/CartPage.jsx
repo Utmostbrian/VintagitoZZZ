@@ -18,7 +18,7 @@ const STEP_SUBTITLES = {
 };
 
 // Lienzo de 1440 px del wireframe CARRITO: la tarjeta empieza en x = 64 y el ticket termina en x = 1369.
-const PAGE_CLASS = 'mx-auto max-w-[1440px] px-4 pb-16 sm:px-6 lg:pr-[71px] lg:pb-[127px] lg:pl-16';
+const PAGE_CLASS = 'mx-auto max-w-canvas px-4 pb-16 sm:px-6 lg:pr-[71px] lg:pb-[127px] lg:pl-16';
 const STATUS_LINE_CLASS = 'font-heading text-2xl leading-none';
 
 function CartLayout({ main, summary }) {

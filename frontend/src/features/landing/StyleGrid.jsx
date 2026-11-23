@@ -34,7 +34,7 @@ export function StyleGrid({ cards, styles }) {
   const shownCards = cards.filter((card) => styleBySlug.has(card.estilo));
 
   return (
-    <section id="colecciones" aria-labelledby={titleId} className="flex scroll-mt-24 flex-col items-center px-4 py-16 lg:px-0 lg:pt-0 lg:pb-0">
+    <section id="colecciones" aria-labelledby={titleId} className="flex scroll-mt-24 flex-col items-center px-4 py-16 lg:mx-auto lg:max-w-canvas lg:px-0 lg:pt-0 lg:pb-0">
       <SleepingCat />
       <h2 id={titleId} className="font-heading text-4xl leading-none md:text-[70px] lg:mt-[3px] lg:self-start lg:wf-ml-423">
         Nuestras Colecciones

@@ -14,7 +14,7 @@ export function Footer() {
   const profiles = data?.site.perfiles ?? [];
   return (
     <footer id="contacto" className="bg-ink text-paper">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 sm:grid-cols-2 lg:h-[365px] lg:grid-cols-[minmax(0,284px)_minmax(0,286.6px)_minmax(0,393.86px)_238px] lg:gap-0 lg:pt-[58px] lg:pr-0 lg:pb-0 lg:pl-[120.55px]">
+      <div className="mx-auto grid max-w-canvas gap-10 px-6 py-14 sm:grid-cols-2 lg:h-[365px] lg:grid-cols-[minmax(0,284px)_minmax(0,286.6px)_minmax(0,393.86px)_238px] lg:gap-0 lg:pt-[58px] lg:pr-0 lg:pb-0 lg:pl-[120.55px]">
         <nav aria-labelledby="footer-nav">
           <h2 id="footer-nav" className={headingClass}>
             Navegación

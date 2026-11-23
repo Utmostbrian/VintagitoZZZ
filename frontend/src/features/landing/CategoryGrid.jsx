@@ -45,7 +45,7 @@ export function CategoryGrid({ cards }) {
   const shownCards = cards.filter((card) => typeBySlug.has(card.tipo));
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col items-center px-4 pt-20 pb-16 md:pt-28 lg:px-0 lg:pt-[150px] lg:pb-0">
+    <section aria-labelledby={titleId} className="flex flex-col items-center px-4 pt-20 pb-16 md:pt-28 lg:mx-auto lg:max-w-canvas lg:px-0 lg:pt-[150px] lg:pb-0">
       <h2 id={titleId} className="font-heading text-4xl leading-none md:text-[70px]">
         Nuestras Categorías
       </h2>

@@ -167,7 +167,7 @@ export function Navbar() {
   return (
     <header>
       <div className="bg-ink text-paper">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 lg:h-[118px] lg:flex-nowrap lg:items-start lg:gap-0 lg:pt-0 lg:pr-[92.07px] lg:pb-0 lg:pl-[49px]">
+        <div className="mx-auto flex max-w-canvas flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 lg:h-[118px] lg:flex-nowrap lg:items-start lg:gap-0 lg:pt-0 lg:pr-[92.07px] lg:pb-0 lg:pl-[49px]">
           <Link to="/" className="shrink-0 lg:mt-[46px]">
             <img src={LOGO.src} alt="VINTAGITOZZZ" width={LOGO.width} height={LOGO.height} className="h-auto w-44 lg:w-[249.15px]" />
           </Link>
@@ -181,7 +181,7 @@ export function Navbar() {
         </div>
       </div>
       <nav aria-label="Principal" className="border-b-4 border-ink bg-paper">
-        <ul className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-5 px-4 py-2 lg:block lg:h-[106px] lg:p-0">
+        <ul className="relative mx-auto flex max-w-canvas flex-wrap items-center justify-center gap-x-5 px-4 py-2 lg:block lg:h-[106px] lg:p-0">
           <li>
             <Link to="/" className={menuLinkClass('home', false)}>
               Inicio

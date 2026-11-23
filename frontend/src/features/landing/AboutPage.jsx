@@ -112,7 +112,7 @@ function AboutContent({ about }) {
 export default function AboutPage() {
   const { status, data } = useSite();
   return (
-    <div className="mx-auto max-w-page overflow-x-clip px-4 pt-12 pb-24 md:pt-20 lg:max-w-none lg:px-0 lg:pt-[100.5px] lg:pb-[160px]">
+    <div className="mx-auto max-w-page overflow-x-clip px-4 pt-12 pb-24 md:pt-20 lg:max-w-canvas lg:px-0 lg:pt-[100.5px] lg:pb-[160px]">
       <AsyncStatus status={status} errorText="No pudimos cargar esta página." />
       {status === 'success' && <AboutContent about={data.site.bloques.nosotros} />}
     </div>

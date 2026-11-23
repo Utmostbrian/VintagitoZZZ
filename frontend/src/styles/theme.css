@@ -84,11 +84,14 @@
   /* feDropShadow del ticket del carrito: desplazamiento 10 y 4, desviación 8, negro al 25 %. */
   --shadow-receipt: 10px 4px 8px rgb(0 0 0 / 0.25);
 
-  /* Desde lg la página se dibuja al 85 % (--design-scale) y el lienzo mide el ancho real / 0,85, pero las media
-     queries leen el ancho real: los cortes sobre lg son el ancho del lienzo por 0,85. */
-  --breakpoint-xl: 68rem; /* lienzo de 1280 px */
-  --breakpoint-wireframe: 76.5rem; /* lienzo de 1440 px, el ancho de los wireframes */
+  /* Desde lg la página se dibuja al 67 % (--design-scale) y el lienzo mide el ancho real / 0,67, pero las media
+     queries leen el ancho real: un corte de lienzo es su ancho por 0,67. En lg el lienzo ya mide 1528 px, así que
+     los cortes de 1280 y 1440 px de lienzo coinciden con lg. */
+  --breakpoint-xl: 64rem;
+  --breakpoint-wireframe: 64rem;
 
+  /* Lienzo de los wireframes: desde lg las coordenadas del SVG se toman sobre esta caja centrada. */
+  --container-canvas: calc(var(--wireframe-width) * 1px);
   /* Ancho útil del contenido público: 87 px a 1363 px en el lienzo de 1440 px. */
   --container-page: 1276px;
   --container-admin: 880px;
@@ -104,15 +107,15 @@
 }
 
 @layer base {
-  /* Escala pedida por el responsable (23/11/2026): desde lg todo se dibuja al 85 % del wireframe. Bajo lg queda en 1
-     para no achicar los objetivos táctiles de 44 px. */
+  /* Escala pedida por el responsable (23/11/2026): desde lg todo se dibuja al 67 % del wireframe, lo mismo que el zoom
+     de 67 % del navegador. Bajo lg queda en 1 para no achicar los objetivos táctiles de 44 px. */
   :root {
     --design-scale: 1;
     /* 100dvh se escala junto con la página; dividirlo por la escala devuelve el alto real de la ventana. */
     --viewport-height: calc(100dvh / var(--design-scale));
 
     @variant lg {
-      --design-scale: 0.85;
+      --design-scale: 0.67;
     }
   }
 
