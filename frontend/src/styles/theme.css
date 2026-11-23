@@ -56,6 +56,14 @@
   --color-chart-secondary: #7d7d7d;
   --color-chart-tertiary: #d9d9d9;
   --color-overlay: rgb(0 0 0 / 0.25);
+  /* Tinte en multiplicar sobre la foto de portada y degradado bajo los rótulos de las tarjetas (wireframe Home). */
+  --color-hero-tint: #c3bfbf;
+  --color-scrim: #252424;
+  /* Tarjetas de redes del wireframe Home: título, textos secundarios y divisor. */
+  --color-social-ink: #111111;
+  --color-social-caption: #626262;
+  --color-social-caption-dark: #bbbbbb;
+  --color-social-divider: #dcdcdc;
 
   /* Radios: tarjetas de producto rectas; paneles y modales muy redondeados; botones en píldora. */
   --radius-badge: 4px;
@@ -71,6 +79,15 @@
   /* Ancho útil del contenido público: 87 px a 1363 px en el lienzo de 1440 px. */
   --container-page: 1276px;
   --container-admin: 880px;
+
+  /* Franja de marcas de la portada: desplazamiento continuo (se detiene con prefers-reduced-motion). */
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
 }
 
 @layer base {
@@ -127,4 +144,38 @@
   .page-container {
     @apply mx-auto w-full max-w-(--container-page) px-4 sm:px-6 lg:px-0;
   }
+}
+
+/*
+ * Coordenadas horizontales del lienzo de 1440 px de los wireframes como fracción del ancho del
+ * contenedor: a 1440 px caen en el píxel del SVG y en otros anchos de escritorio guardan la proporción.
+ * Uso: lg:wf-x-416 (left), lg:wf-w-576 (width), lg:wf-ml-569 (margin-left).
+ */
+:root {
+  --wireframe-width: 1440;
+}
+
+@utility wf-x-* {
+  left: calc(--value(number) / var(--wireframe-width) * 100%);
+}
+
+@utility wf-w-* {
+  width: calc(--value(number) / var(--wireframe-width) * 100%);
+}
+
+@utility wf-ml-* {
+  margin-left: calc(--value(number) / var(--wireframe-width) * 100%);
+}
+
+/*
+ * Recortes de las tarjetas del carrusel de favoritos, copiados de los trazos del SVG Home y llevados al
+ * origen de cada caja: la central es un rectángulo de radio 17 y las laterales trapecios en perspectiva.
+ * Los cinco trazos tienen los mismos comandos para que el cambio de posición se pueda animar.
+ */
+:root {
+  --clip-favorite-center: path('M0 17C0 7.61 7.61 0 17 0L249 0C258.39 0 266 7.61 266 17V325C266 334.39 258.39 342 249 342L17 342C7.61 342 0 334.39 0 325V17Z');
+  --clip-favorite-near-left: path('M0 17C0 6.87 8.81 -1.01 18.87 0.1L250.87 25.83C259.49 26.79 266 34.07 266 42.73V354.71C266 363.19 259.75 370.38 251.34 371.55L19.34 403.82C9.12 405.24 0 397.3 0 386.98V17Z');
+  --clip-favorite-near-right: path('M266 17C266 6.87 257.2 -1.01 247.13 0.1L15.13 25.83C6.51 26.79 0 34.07 0 42.73V354.71C0 363.19 6.25 370.38 14.66 371.55L246.66 403.82C256.88 405.24 266 397.3 266 386.98V17Z');
+  --clip-favorite-far-left: path('M0 17C0 6.87 8.8 -1.02 18.87 0.1L344.87 36.2C353.48 37.15 360 44.43 360 53.09V485.21C360 493.7 353.74 500.88 345.34 502.05L19.34 547.32C9.12 548.74 0 540.8 0 530.49V17Z');
+  --clip-favorite-far-right: path('M360 17C360 6.87 351.2 -1.02 341.13 0.1L15.13 36.2C6.52 37.15 0 44.43 0 53.09V485.21C0 493.7 6.26 500.88 14.66 502.05L340.66 547.32C350.88 548.74 360 540.8 360 530.49V17Z');
 }

@@ -16,7 +16,6 @@ WIREFRAME_IMAGES = {
     'f1fe53f01a67b4cb16f99a18135e1d6a': ('Home_VINTAGITOZZZ', 'assets/social/instagram.png'),
     '89f41063587201bf76e4def3e58cdd18': ('Home_VINTAGITOZZZ', 'assets/social/tiktok.png'),
     '725060f07fb176d067664034ca5b2c4d': ('carrito', 'assets/icons/basura.png'),
-    'aebe687ce806594f51103f044b4f25ea': ('Home_VINTAGITOZZZ', 'assets/brands/dickies.png'),
 }
 EMBEDDED_IMAGE = re.compile(r'xlink:href="data:image/\w+;base64,([^"]+)"')
 

@@ -4,8 +4,8 @@ Tienda en línea de prendas vintage de segunda mano. Cada prenda es única (una 
 visitante arma un carrito sin crear cuenta y confirma el pedido por WhatsApp; el equipo administra
 inventario, pedidos, finanzas, redes y la portada desde un panel con roles.
 
-Este repositorio contiene el **frontend** y la **capa de datos** (MongoDB Atlas) descritos en el TRD
-v1.4 y el PRD v1.4 del proyecto, junto con los datos semilla, los scripts de medios y el contrato de los endpoints que el panel necesita.
+Este repositorio contiene el **frontend** descrito en el TRD v1.4 y el PRD v1.4 del proyecto, junto
+con los datos semilla, los scripts de medios y el contrato de los endpoints que el panel necesita.
 
 [![CI](https://github.com/Utmostbrian/VintagitoZZZ/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Utmostbrian/VintagitoZZZ/actions/workflows/ci.yml)
 
@@ -33,8 +33,8 @@ v1.4 y el PRD v1.4 del proyecto, junto con los datos semilla, los scripts de med
 | Ruta | Pantalla |
 |---|---|
 | `/` | Portada: foto principal, franja de marcas, categorías, colecciones, destacados y redes |
-| `/catalogo` | Catálogo con categorías y estilos; ficha de la prenda en ventana emergente (`?prenda=<slug>`) |
-| `/colecciones/:slug` | Colección de un estilo; se abre desde «Nuestras Colecciones» de la portada (deportivos, old money, streetwear, vintage) |
+| `/catalogo` | Catálogo con filtros por estilo, tipo y precio; ficha de la prenda en modal (`?prenda=<slug>`) |
+| `/colecciones`, `/colecciones/:slug` | Colecciones por estilo (streetwear, deportivos, vintage, old money, y2k) |
 | `/carrito` | Carrito, datos de contacto y confirmación del pedido por WhatsApp |
 | `/nosotros` | ¿Quiénes Somos? |
 
@@ -58,7 +58,8 @@ Reglas de negocio que el frontend respeta y el mock reproduce:
 - El enlace `wa.me` no lleva datos personales del cliente.
 - El acceso al panel se bloquea 15 minutos tras 5 intentos fallidos.
 - El carrito guarda solo IDs y fechas en `localStorage`; el token de acceso vive en memoria.
-- La analítica es solo `POST /api/eventos`, sin cookies ni identificadores, así que no hay aviso de cookies.
+- Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
+  visitante, así que no hay aviso de cookies ni GA4 (`docs/CAMBIOS_PRD_TRD.md`, cambio 7).
 
 ## Stack
 
@@ -67,8 +68,7 @@ Reglas de negocio que el frontend respeta y el mock reproduce:
 | Interfaz | React 19.3, React Router 7, Tailwind CSS 4 (`@theme`) |
 | Build | Vite 8, monorepo con workspaces de npm |
 | Mock del API | MSW 2 sobre los datos de `seed/` |
-| Base de datos | MongoDB Atlas M0, Mongoose 9, migrate-mongo, argon2id |
-| Pruebas | Vitest 5, Testing Library, jsdom, mongodb-memory-server |
+| Pruebas | Vitest 5, Testing Library, jsdom |
 | Calidad | ESLint 9 con `jsx-a11y` y `react-hooks` |
 | Medios | Cloudinary (`f_auto,q_auto`, srcset de 400, 800 y 1200 px) |
 | Despliegue | Vercel (frontend); el Core API y el servicio de IA viven en Render, la base en MongoDB Atlas |
@@ -76,7 +76,6 @@ Reglas de negocio que el frontend respeta y el mock reproduce:
 ## Requisitos
 
 - Node.js 26 LTS (`.nvmrc`) y npm 11.
-- Para la base de datos: `mongosh` y MongoDB Database Tools; Atlas CLI para administrar el cluster.
 - Para subir medios: [CLI de Cloudinary](https://cloudinary.com/documentation/cloudinary_cli) (`cld`) y `jq`.
 - Para reimportar los recursos del equipo de diseño: ImageMagick 7, `unzip` y Python con `fonttools` y `brotli`.
 
@@ -118,12 +117,8 @@ Desde la raíz del repositorio:
 |---|---|
 | `npm run dev` | Servidor de desarrollo de Vite |
 | `npm run build` | Build de producción en `frontend/dist` |
-| `npm run lint` | ESLint sobre el frontend y la base de datos |
-| `npm test` | Pruebas con Vitest de ambos workspaces |
-| `npm run db:migrate` | Aplica las migraciones de MongoDB en la base de `database/.env` (solo dev y staging) |
-| `npm run db:seed` | Carga `seed/` en dev o staging |
-| `npm run db:admin:create` | Crea el primer administrador del panel |
-| `npm run db:indexes:check` | Verifica con `explain` que el catálogo usa índices |
+| `npm run lint` | ESLint sobre el frontend |
+| `npm test` | Pruebas con Vitest |
 | `npm run media:upload` | Sube las fotos de `seed/media-sources.json` a Cloudinary (`-- --dry-run` para revisar sin subir) |
 | `scripts/assets/import-ui-assets.sh` | Reimporta íconos, mascota, logos de marca y fuentes desde la carpeta `Assets/` del equipo de diseño |
 
@@ -142,10 +137,6 @@ Desde la raíz del repositorio:
 │       ├── lib/ utils/       Entorno, precios, analítica y URLs de Cloudinary
 │       ├── mocks/            Handlers de MSW por dominio
 │       └── styles/theme.css  Tokens de diseño (colores, fuentes, radios)
-├── database/                 Capa de datos en MongoDB Atlas (@vintagitozzz/database)
-│   ├── migrations/           Colecciones, índices y taxonomías iniciales (migrate-mongo)
-│   ├── scripts/              Seed, primer administrador y verificación de índices
-│   └── src/                  lib/ (conexión, entorno, contraseñas), models/, seed/, test/
 ├── seed/                     Catálogo, contenido del sitio, pedidos y usuarios de prueba
 ├── scripts/                  Importación de recursos y subida a Cloudinary
 ├── docs/                     Arquitectura, diseño, contribución y contrato OpenAPI
@@ -199,7 +190,7 @@ build y `npm audit --audit-level=high`. Un pull request entra solo con la integr
 |---|---|---|---|
 | Desarrollo | `dev` y local | Vite en `:5173` con mock o Core API local | Atlas `vintagitozzz_dev`, Cloudinary `vintagitozzz/dev` |
 | Staging | promoción desde `dev` | Vercel (vista previa) | Atlas `vintagitozzz_staging`, Cloudinary `vintagitozzz/staging` |
-| Producción | `main` | Vercel | Atlas `vintagitozzz_prod` (no creada, bloqueada en `database/`), Cloudinary `vintagitozzz/prod` |
+| Producción | `main` | Vercel | Atlas `vintagitozzz_prod`, Cloudinary `vintagitozzz/prod` |
 
 El trabajo diario ocurre en desarrollo y staging. Producción forma parte del repositorio, pero
 cada publicación en `main` y cada despliegue de producción requieren **permiso explícito del
@@ -216,7 +207,6 @@ Ramas `feat/<modulo>` desde `dev`, pull request hacia `dev` y commits en españo
 | Documento | Contenido |
 |---|---|
 | [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Capas, datos, configuración, mock, seguridad y despliegue |
-| [`docs/BASE_DE_DATOS.md`](docs/BASE_DE_DATOS.md) | Colecciones, índices, migraciones, entornos de Atlas y datos semilla |
 | [`docs/DISENO.md`](docs/DISENO.md) | Tokens, tipografías, recursos por pantalla y medidas de los wireframes |
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Ramas, commits y revisión |
 | [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml) | Endpoints del panel que no están en el TRD v1.4 |

@@ -10,8 +10,8 @@ export const EVENT_NAMES = Object.freeze({
 });
 
 /**
- * Registra un evento en el registro propio (TRD 4.5). Sin cookies ni identificadores del
- * dispositivo, por eso no necesita aviso (docs/CAMBIOS_PRD_TRD.md, cambio 7); nunca bloquea la interfaz.
+ * Registra un evento propio (TRD 4.5) sin cookies ni identificadores del visitante, por eso no
+ * necesita aviso de cookies (docs/CAMBIOS_PRD_TRD.md, cambio 7). Nunca bloquea la interfaz si falla.
  */
 export function track(name, params = {}) {
   trackEvent({ tipo: name, ...params }).catch(() => {});

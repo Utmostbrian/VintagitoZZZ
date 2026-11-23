@@ -1,31 +1,32 @@
-import { waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { db } from '@/mocks/db';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
 import { setAccessToken } from '@/services/apiClient';
+import { apiPath } from '@/mocks/http';
+import { server } from '@/mocks/server';
 import { EVENT_NAMES, track } from './analytics';
 
-describe('track', () => {
-  afterEach(() => {
-    setAccessToken(null);
-    vi.restoreAllMocks();
+function captureEventRequest() {
+  return new Promise((resolve) => {
+    server.use(
+      http.post(apiPath('/api/eventos'), async ({ request }) => {
+        resolve({ request, body: await request.json() });
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
   });
+}
 
-  it('registra el evento propio sin aviso de cookies previo', async () => {
+describe('track (RF-25, RNF-07)', () => {
+  it('envía el evento propio sin aviso de cookies previo, sin cookies y sin identificar al visitante', async () => {
+    setAccessToken('token-de-una-sesion-del-panel');
+    const captured = captureEventRequest();
+
     track(EVENT_NAMES.viewItem, { product_id: 'prd-1' });
 
-    await waitFor(() => expect(db.events).toHaveLength(1));
-    expect(db.events[0]).toMatchObject({ tipo: EVENT_NAMES.viewItem, product_id: 'prd-1' });
-  });
-
-  it('envía el evento sin cookies ni token aunque haya una sesión abierta', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch');
-    setAccessToken('token-de-prueba');
-
-    track(EVENT_NAMES.addToCart, { product_id: 'prd-2' });
-
-    await waitFor(() => expect(db.events).toHaveLength(1));
-    const [, init] = fetchSpy.mock.calls[0];
-    expect(init.credentials).toBe('omit');
-    expect(init.headers).not.toHaveProperty('Authorization');
+    const { request, body } = await captured;
+    setAccessToken(null);
+    expect(body).toEqual({ tipo: 'view_item', product_id: 'prd-1' });
+    expect(request.credentials).toBe('omit');
+    expect(request.headers.get('authorization')).toBeNull();
   });
 });

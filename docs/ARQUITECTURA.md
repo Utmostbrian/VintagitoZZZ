@@ -6,18 +6,19 @@ los contratos de API viven en el TRD; este documento explica cómo se reflejan e
 ## Estructura (`frontend/src/`)
 
 ```
-components/ui/        Button, Badge, Modal, Icon, ResponsiveImage
+components/ui/        Button, Badge, Modal, Skeleton, Icon, ResponsiveImage
 components/layout/    Navbar, Footer, PublicLayout, NotFound
 features/landing/     LandingPage (Hero, StyleGrid, FeaturedGrid, SocialSection), AboutPage
-features/catalog/     CatalogPage, CollectionPage, PageBanner, Chip, ProductBrowser, ProductGrid,
-                      ProductCard, ProductModal, ConditionMeter
+features/catalog/     CatalogPage, CollectionsPage, CollectionPage, ProductCard, ProductModal,
+                      FilterPanel, ActiveFilterChips, ConditionMeter
 features/checkout/    CartPage (CartSummary, CheckoutForm, WhatsAppOrderButton)
 features/admin/       AdminRoutes, shell/ (AdminLayout, sections, RequireRole, ProfileMenu),
                       auth/, dashboard/, inventory/ (ProductForm, ForecastView),
                       finance/ (OrdersInbox, ReportsView, DocumentsLibrary),
                       assistant/ (AssistantChat), social/ (SocialEditor), site-editor/ (SiteEditor)
+features/dev/         UiKitPage (/dev/ui-kit: estados visuales antes de armar vistas)
 services/             apiClient, productService, orderService, siteService, authService, adminService
-hooks/  context/      useCart, useAsync, useScrollToHash, CartContext, SiteContext, AuthContext
+hooks/  context/      useCart, useAsync, CartContext, SiteContext, AuthContext
 lib/                  env, money, analytics
 utils/cloudinary.js   URLs de transformación f_auto,q_auto,w_<ancho> desde el public_id (TRD v1.4 §2)
 mocks/                MSW: db.js sobre seed/, handlers por dominio
@@ -67,15 +68,12 @@ lo implementa igual:
 |---|---|---|---|
 | Desarrollo | Vite en :5173 (mock MSW o Core API local) | Express :4000, FastAPI :8000 | Atlas M0 `vintagitozzz_dev` + Cloudinary `vintagitozzz/dev` |
 | Pruebas (staging) | Vercel, promoción desde `dev` (vistas previas) | Render Free | Atlas M0 `vintagitozzz_staging` + Cloudinary `vintagitozzz/staging` |
-| Producción | Vercel, rama `main` | Render Free | Atlas M0 `vintagitozzz_prod` (no creada todavía) + Cloudinary `vintagitozzz/prod` |
+| Producción | Vercel, rama `main` | Render Free | Atlas M0 `vintagitozzz_prod` + Cloudinary `vintagitozzz/prod` |
 
 El repositorio cubre los tres entornos, pero el trabajo diario se hace en desarrollo y staging:
 `dev` (entorno `dev` de GitHub) es la rama de integración donde entran los pull requests;
 staging (entorno `Staging`) recibe lo que se promueve desde `dev`. Producción (`main` y el despliegue de producción en Vercel y Render) se toca **solo con permiso explícito del responsable
 del proyecto** para cada publicación; ningún cambio llega a `main` sin esa autorización.
-
-La capa de datos (`database/`: modelos, migraciones, índices y seed en Atlas) se describe en
-[`BASE_DE_DATOS.md`](BASE_DE_DATOS.md).
 
 ## Seguridad en el frontend (TRD §5)
 
@@ -83,5 +81,5 @@ La capa de datos (`database/`: modelos, migraciones, índices y seed en Atlas) s
 - El carrito guarda solo IDs y fechas en `localStorage`.
 - Los permisos por sección (`features/admin/shell/sections.js`) son solo de interfaz; el servidor
   los repite en cada ruta.
-- La analítica es solo `POST /api/eventos`, enviada sin cookies ni token (`anonymous` en `apiRequest`),
-  así que no hay aviso de cookies (cambio 7 de `docs/CAMBIOS_PRD_TRD.md`).
+- Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
+  visitante, así que no hay aviso de cookies ni GA4 (`docs/CAMBIOS_PRD_TRD.md`, cambio 7).
