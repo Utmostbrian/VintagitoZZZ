@@ -2,7 +2,7 @@ import { useId } from 'react';
 import { Icon } from '@/components/ui/Icon';
 
 const TONES = {
-  dark: { label: 'mb-2 block pl-[7px] text-sm text-paper', box: 'h-[47px] bg-paper focus-within:outline-paper' },
+  dark: { label: 'mb-1 block pl-[7px] text-sm text-paper', box: 'h-[47px] bg-paper focus-within:outline-paper' },
   light: { label: 'sr-only', box: 'h-[50px] border-2 border-ink bg-paper focus-within:outline-ink' },
 };
 

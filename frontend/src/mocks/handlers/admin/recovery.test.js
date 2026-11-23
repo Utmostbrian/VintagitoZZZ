@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { env } from '@/lib/env';
 import { db } from '../../db';
 
 const API = 'http://localhost';
@@ -58,6 +59,15 @@ describe('Recuperación de contraseña (mock, docs/api/openapi-panel-adicional.y
     expect(changed.status).toBe(204);
     const reused = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave1' });
     expect(reused.status).toBe(401);
+  });
+
+  it('la clave nueva queda guardada: el login la acepta y rechaza la anterior', async () => {
+    const resetToken = await verifiedToken();
+    await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave1' });
+    const withNew = await post('/api/auth/login', { email: ADMIN_EMAIL, password: 'NuevaClave1' });
+    const withOld = await post('/api/auth/login', { email: ADMIN_EMAIL, password: env.mockAdminPassword });
+    expect(withNew.status).toBe(200);
+    expect(withOld.status).toBe(401);
   });
 
   it('el reset_token vence a los 10 minutos de verificar el código', async () => {

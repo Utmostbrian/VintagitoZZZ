@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { http } from 'msw';
+import { delay, http } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '@/context/AuthContext';
@@ -74,11 +74,19 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(screen.getByText('35 productos en total')).toBeInTheDocument();
   });
 
-  it('avisa del error y permite reintentar', async () => {
+  it('mientras carga muestra una sola línea de texto, sin bloques de esqueleto', async () => {
+    server.use(http.get(apiPath('/api/admin/dashboard'), () => delay('infinite'), { once: true }));
+    await renderDashboard();
+    expect(screen.getByRole('status')).toHaveTextContent(/^Cargando el resumen…$/);
+    expect(screen.getByRole('status').children).toHaveLength(0);
+  });
+
+  it('avisa del error en una línea y permite reintentar', async () => {
     server.use(http.get(apiPath('/api/admin/dashboard'), () => errorResponse(503, 'NO_DISPONIBLE', 'Servicio no disponible'), { once: true }));
     await renderDashboard();
-    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar el resumen');
-    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('No se pudo cargar el resumen');
+    await userEvent.click(within(alert).getByRole('button', { name: 'Reintentar' }));
     expect(await screen.findByRole('group', { name: 'Ventas totales' })).toBeInTheDocument();
   });
 

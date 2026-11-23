@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { env } from '@/lib/env';
@@ -22,15 +22,15 @@ async function openProfile(user) {
 }
 
 describe('Barra superior del panel', () => {
-  it('edita el nombre desde el menú de perfil y lo muestra al guardar (PATCH /api/auth/perfil)', async () => {
+  it('edita el nombre desde el menú de perfil y lo muestra al guardar, sin aviso emergente (PATCH /api/auth/perfil)', async () => {
     const user = userEvent.setup();
     await openProfile(user);
     const name = screen.getByLabelText('Nombre');
     await user.clear(name);
     await user.type(name, 'Soy admin');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
-    expect(await screen.findByText('Perfil actualizado.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Soy admin/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(await screen.findByRole('button', { name: /Soy admin/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('Perfil actualizado.')).not.toBeInTheDocument();
   });
 
   it('no envía una contraseña nueva que no cumple la regla', async () => {
@@ -60,14 +60,15 @@ describe('Barra superior del panel', () => {
     await user.clear(screen.getByLabelText('Contraseña actual'));
     await user.type(screen.getByLabelText('Contraseña actual'), env.mockAdminPassword);
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
-    expect(await screen.findByText('Perfil actualizado.')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByLabelText('Contraseña actual')).not.toBeInTheDocument());
+    expect(screen.queryByText('Perfil actualizado.')).not.toBeInTheDocument();
   }, 20_000);
 
   it('la medida compacta del wireframe aplica solo con puntero fino: en táctil los campos y Guardar conservan 44 px', async () => {
     await openProfile(userEvent.setup());
     for (const label of ['Nombre', 'Cambiar Correo', 'Cambiar Contraseña']) {
-      expect(screen.getByLabelText(label)).toHaveClass('h-11', 'lg:pointer-fine:h-[18px]');
-      expect(screen.getByLabelText(label)).not.toHaveClass('lg:h-[18px]');
+      expect(screen.getByLabelText(label)).toHaveClass('h-11', 'lg:pointer-fine:h-5');
+      expect(screen.getByLabelText(label)).not.toHaveClass('lg:h-5');
     }
     expect(screen.getByRole('button', { name: 'Guardar' })).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-7');
     expect(screen.getByRole('button', { name: 'Guardar' })).not.toHaveClass('lg:min-h-7');
@@ -80,6 +81,30 @@ describe('Barra superior del panel', () => {
     await user.keyboard('{Escape}');
     expect(screen.queryByLabelText('Nombre')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Administrador/ })).toHaveFocus();
+  });
+
+  it('el menú lateral está siempre a la vista: no hay botón «Abrir menú» ni menú desplegable', async () => {
+    renderAdmin('/admin');
+    expect(await screen.findByRole('navigation', { name: 'Panel' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Abrir menú' })).not.toBeInTheDocument();
+  });
+
+  it('el avatar usa dos letras: las dos primeras de un nombre de una palabra o las iniciales de dos palabras', async () => {
+    const user = userEvent.setup();
+    await openProfile(user);
+    const trigger = screen.getByRole('button', { name: /Administrador/ });
+    expect(within(trigger).getByText('AD')).toBeInTheDocument();
+    const name = screen.getByLabelText('Nombre');
+    await user.clear(name);
+    await user.type(name, 'Soy admin');
+    await user.click(screen.getByRole('button', { name: 'Guardar' }));
+    expect(within(await screen.findByRole('button', { name: /Soy admin/ })).getByText('SA')).toBeInTheDocument();
+  });
+
+  it('en /admin el menú lateral marca «Inicio» como la sección actual', async () => {
+    renderAdmin('/admin');
+    const nav = await screen.findByRole('navigation', { name: 'Panel' });
+    expect(within(nav).getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
   });
 
   it('el buscador «Buscar en tu tienda…» lleva a Inventario con ?q=', async () => {

@@ -1,6 +1,5 @@
 import { render } from '@testing-library/react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
-import { ToastProvider } from '@/components/ui/Toast';
 import { CartProvider } from '@/context/CartContext';
 import { SiteProvider } from '@/context/SiteContext';
 import { ProductModal } from './ProductModal';
@@ -22,11 +21,9 @@ export function renderCatalogRoute({ path, element, url }) {
     { initialEntries: [url] },
   );
   const view = render(
-    <ToastProvider>
-      <CartProvider>
-        <RouterProvider router={router} />
-      </CartProvider>
-    </ToastProvider>,
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>,
   );
   return { ...view, router };
 }

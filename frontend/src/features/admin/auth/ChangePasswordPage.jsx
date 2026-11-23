@@ -1,6 +1,5 @@
 import { useId, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { useToast } from '@/components/ui/Toast';
 import { changePassword } from '@/services/authService';
 import { AuthLayout, FormAlert, RecoveryButton } from './AuthLayout';
 import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from './passwordPolicy';
@@ -30,7 +29,6 @@ function PasswordInput({ label, value, onChange }) {
 /** Último paso de la recuperación: fija la clave nueva con el token del código verificado. */
 export default function ChangePasswordPage() {
   const navigate = useNavigate();
-  const { notify } = useToast();
   const resetToken = useLocation().state?.resetToken;
   const [password, setPassword] = useState('');
   const [confirmation, setConfirmation] = useState('');
@@ -40,7 +38,6 @@ export default function ChangePasswordPage() {
     }
     if (password !== confirmation) throw new FormError('Las contraseñas no coinciden.');
     await changePassword({ reset_token: resetToken, password });
-    notify('Tu contraseña se actualizó. Ingresa con la nueva.');
     navigate('/admin/login', { replace: true });
   });
 

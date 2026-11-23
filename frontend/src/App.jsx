@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { NotFound } from '@/components/layout/NotFound';
 import { PublicLayout } from '@/components/layout/PublicLayout';
-import { ToastProvider } from '@/components/ui/Toast';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 
@@ -46,10 +45,8 @@ const router = createBrowserRouter([
 
 export function App() {
   return (
-    <ToastProvider>
-      <CartProvider>
-        <RouterProvider router={router} />
-      </CartProvider>
-    </ToastProvider>
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>
   );
 }

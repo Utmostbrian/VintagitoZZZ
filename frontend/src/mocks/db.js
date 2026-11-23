@@ -83,6 +83,7 @@ export function createDatabase() {
     idempotency: new Map(),
     loginAttempts: new Map(),
     passwordResets: new Map(),
+    passwords: new Map(),
     orderSequence: orders.length,
   };
 }
