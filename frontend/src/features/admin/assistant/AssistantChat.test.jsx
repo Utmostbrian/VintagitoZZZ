@@ -1,6 +1,6 @@
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { delay, http } from 'msw';
+import { delay, http, HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import usersSeed from '@seed/users.dev.json';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -116,6 +116,40 @@ describe('Chat IA (P-12, RF-24)', () => {
     await renderChat();
     await userEvent.setup().click(within(conversations()).getByRole('button', { name: /¿Cuánto vendí\?/ }));
     expect(await answer(SALES_ANSWER)).toBeInTheDocument();
+  });
+
+  it('guarda la respuesta que llega después de salir del Chat IA y la muestra al volver', async () => {
+    const reply = Promise.withResolvers();
+    server.use(http.post(apiPath('/api/admin/asistente'), () => reply.promise));
+    const view = await renderChat();
+    await ask('¿Cuánto vendí?');
+    await within(thread()).findByRole('status');
+    view.unmount();
+
+    reply.resolve();
+    await waitFor(() => expect(browserStorageText()).toContain(SALES_ANSWER));
+
+    await renderChat();
+    await userEvent.setup().click(within(conversations()).getByRole('button', { name: /¿Cuánto vendí\?/ }));
+    expect(await answer(SALES_ANSWER)).toBeInTheDocument();
+  });
+
+  it('la respuesta que llega después de cerrar sesión no vuelve a dejar cifras en el navegador', async () => {
+    const reply = Promise.withResolvers();
+    const lateAnswer = { texto: PROFIT_ANSWER, consulta: 'ganancia_periodo' };
+    // Respuesta fija: el mock real ya rechaza la sesión cerrada y la tardía no traería cifras.
+    server.use(http.post(apiPath('/api/admin/asistente'), () => reply.promise.then(() => HttpResponse.json(lateAnswer))));
+    await renderChat();
+    const user = await ask('¿Cuál fue mi ganancia?');
+    await within(thread()).findByRole('status');
+    await user.click(screen.getByRole('button', { name: 'Cerrar sesión' }));
+    await waitFor(() => expect(screen.queryByRole('heading', { level: 1, name: 'Chat IA' })).not.toBeInTheDocument());
+
+    reply.resolve();
+    // La respuesta tardía no deja señal visible: se le da tiempo de sobra antes de mirar el navegador.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(browserStorageText()).not.toContain('¿Cuál fue mi ganancia?');
+    expect(browserStorageText()).not.toContain(PROFIT_ANSWER);
   });
 
   it('conserva la conversación que guardó otra pestaña cuando esta pestaña escribe la suya', async () => {
