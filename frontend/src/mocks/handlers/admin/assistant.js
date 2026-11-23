@@ -36,8 +36,7 @@ function countBy(items, keyOf) {
 
 const styleName = (styleId) => db.styles.find((style) => style._id === styleId)?.nombre ?? styleId;
 const publishedProducts = () => db.products.filter((product) => product.estado_publicacion === 'publicada');
-const soldOrders = () => db.orders.filter((order) => SOLD_STATES.has(order.estado_flujo));
-const soldItems = () => soldOrders().flatMap((order) => order.items);
+const soldItems = () => db.orders.filter((order) => SOLD_STATES.has(order.estado_flujo)).flatMap((order) => order.items);
 const soldProducts = () => publishedProducts().filter((product) => effectiveStock(product) === 'vendida');
 const availableProducts = () => publishedProducts().filter((product) => effectiveStock(product) === 'disponible');
 const reservedProducts = () => publishedProducts().filter((product) => effectiveStock(product) === 'reservada');

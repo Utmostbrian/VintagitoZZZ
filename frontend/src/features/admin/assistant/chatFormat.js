@@ -46,9 +46,7 @@ const QUERY_SECTION_PATHS = {
   kpi_resumen: '',
 };
 
-const sectionByPath = (path) => ADMIN_SECTIONS.find((section) => section.path === path);
-
 export function sectionForQuery(consulta) {
   const path = QUERY_SECTION_PATHS[consulta];
-  return path === undefined ? null : sectionByPath(path);
+  return path === undefined ? null : ADMIN_SECTIONS.find((section) => section.path === path);
 }
