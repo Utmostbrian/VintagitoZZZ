@@ -1,0 +1,27 @@
+import { useState } from 'react';
+import { Icon } from '@/components/ui/Icon';
+
+const SOCIAL_SECTION = '/#redes';
+const ACTION = 'flex min-h-11 items-center gap-1 font-heading text-base hover:underline md:text-xl';
+
+/** «Vista en vivo» del wireframe P-13: la sección de redes de la landing; «Actualizar» vuelve a montar el iframe. */
+export function LivePreview() {
+  const [version, setVersion] = useState(0);
+  return (
+    <section aria-label="Vista en vivo" className="overflow-hidden rounded-card border-2 border-ink bg-paper">
+      <div className="flex min-h-[60px] flex-wrap items-center gap-x-4 border-b-2 border-ink px-4 md:gap-x-6 md:px-8">
+        <h2 className="mr-auto font-heading text-base md:text-xl">Vista en vivo</h2>
+        <button type="button" onClick={() => setVersion((value) => value + 1)} className={ACTION}>
+          <Icon name="refresh" className="size-5" />
+          Actualizar
+        </button>
+        <a href={SOCIAL_SECTION} target="_blank" rel="noopener noreferrer" className={`${ACTION} md:ml-24`}>
+          <Icon name="external-link" className="size-5" />
+          Abrir
+          <span className="sr-only">(se abre en otra pestaña)</span>
+        </a>
+      </div>
+      <iframe key={version} src={SOCIAL_SECTION} title="Vista en vivo de la sección de redes" className="block h-[420px] w-full lg:h-[556px]" />
+    </section>
+  );
+}
