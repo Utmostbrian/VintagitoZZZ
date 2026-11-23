@@ -18,4 +18,16 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     expect(screen.getByRole('heading', { level: 2, name: nosotros.llamado.titulo })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver Catálogo' })).toHaveAttribute('href', '/catalogo');
   });
+
+  it('asoma el gato detrás de la tarjeta del llamado, como en el wireframe', async () => {
+    const { nosotros } = db.site.bloques;
+    const { container } = renderPublicPage(<AboutPage />, '/nosotros');
+
+    const card = (await screen.findByRole('heading', { level: 2, name: nosotros.llamado.titulo })).parentElement;
+    const peekingCat = container.querySelector('img[src="/assets/mascot/gato-asomandose.webp"]');
+    expect(peekingCat).toHaveAttribute('alt', '');
+    expect(card.contains(peekingCat)).toBe(false);
+    expect(card.previousElementSibling).toBe(peekingCat);
+    expect(container.querySelector('img[src="/assets/mascot/pose13.webp"]')).toBeNull();
+  });
 });

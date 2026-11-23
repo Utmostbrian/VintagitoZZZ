@@ -35,20 +35,23 @@ function Collage({ images, raised }) {
 
 function CallToCatalog({ title, text }) {
   return (
-    <div className="relative mx-auto mt-52 max-w-[905px] rounded-(--radius-panel) bg-ink px-6 py-12 text-paper md:mt-[350px] md:px-14 md:py-16">
+    <div className="relative mx-auto mt-52 max-w-[905px] md:mt-[350px]">
+      {/* Va antes que la tarjeta para quedar detrás: la tarjeta le tapa las patas, como en el wireframe. */}
       <img
-        src="/assets/mascot/pose13.webp"
+        src="/assets/mascot/gato-asomandose.webp"
         alt=""
-        width="243"
-        height="243"
+        width="288"
+        height="288"
         loading="lazy"
-        className="absolute bottom-full left-1/2 h-auto w-40 -translate-x-1/2 translate-y-[8%] md:w-[243px]"
+        className="absolute bottom-full left-1/2 h-auto w-48 -translate-x-[52%] translate-y-[18%] md:w-72"
       />
-      <h2 className="font-display text-3xl md:text-[2.5rem]">{title}</h2>
-      <p className="mt-4 max-w-2xl font-heading text-lg md:text-[1.4rem]">{text}</p>
-      <Button as={Link} to="/catalogo" variant="inverse" className="mt-8 md:min-h-[58px] md:min-w-[277px] md:text-2xl">
-        Ver Catálogo
-      </Button>
+      <div className="relative rounded-(--radius-panel) bg-ink px-6 py-12 text-paper md:px-14 md:py-16">
+        <h2 className="font-display text-3xl md:text-[2.5rem]">{title}</h2>
+        <p className="mt-4 max-w-2xl font-heading text-lg md:text-[1.4rem]">{text}</p>
+        <Button as={Link} to="/catalogo" variant="inverse" className="mt-8 md:min-h-[58px] md:min-w-[277px] md:text-2xl">
+          Ver Catálogo
+        </Button>
+      </div>
     </div>
   );
 }
