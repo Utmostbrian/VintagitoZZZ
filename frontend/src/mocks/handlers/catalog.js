@@ -41,7 +41,7 @@ function matchesFilters(product, filters, ids) {
     (!filters.estado.length ? stock !== 'vendida' : filters.estado.includes(stock)) &&
     (filters.precio_min === null || product.precio >= filters.precio_min) &&
     (filters.precio_max === null || product.precio <= filters.precio_max) &&
-    (!filters.q || `${product.titulo} ${product.descripcion ?? ''}`.toLowerCase().includes(filters.q))
+    (!filters.q || `${product.sku} ${product.titulo} ${product.descripcion ?? ''}`.toLowerCase().includes(filters.q))
   );
 }
 

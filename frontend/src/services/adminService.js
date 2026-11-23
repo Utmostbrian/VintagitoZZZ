@@ -56,4 +56,7 @@ export const replaceSiteImage = (block, { file, altText }) => {
   return apiRequest(`/api/admin/sitio/imagenes/${encodeURIComponent(block)}`, { method: 'PUT', body: form });
 };
 
+/** Contenido editable de la portada, incluidas las colecciones ocultas y los límites (P-14). */
+export const getSiteAdmin = () => apiRequest('/api/admin/sitio');
+
 export const updateSiteContent = (content) => apiRequest('/api/admin/sitio', { method: 'PATCH', body: content });

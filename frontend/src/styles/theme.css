@@ -55,6 +55,7 @@
   --color-strong: #292735;
   --color-chart-secondary: #7d7d7d;
   --color-chart-tertiary: #d9d9d9;
+  --color-field-border: #999999;
   --color-overlay: rgb(0 0 0 / 0.25);
   /* Tinte en multiplicar sobre la foto de portada y degradado bajo los rótulos de las tarjetas (wireframe Home). */
   --color-hero-tint: #c3bfbf;
