@@ -128,6 +128,29 @@ El texto en DM Sans de los wireframes usa el tamaño óptico 14 (la fuente está
 variable lo ajusta solo al tamaño de letra y a 24 px queda 2,3 px más angosta, por eso el subtítulo del
 carrito fija `font-variation-settings: 'opsz' 14`.
 
+### Panel (SUPER ADMIN)
+
+Medidas del SVG a 1440 px, sin la escala 0,85 de la tienda pública. La pantalla construida queda dentro
+de ±1 px en cada caja salvo los desvíos anotados en el reporte de fidelidad del panel.
+
+| Elemento | Wireframe | Valor del SVG |
+|---|---|---|
+| Barra superior y menú lateral | todas las del panel | negro, barra de 1216 × 88 desde `x = 224`, menú de 224 px de ancho |
+| Ítem activo del menú | todas las del panel | 229 × 42 en `x = -1`, fondo `#f7f7fa`, borde blanco de 2; etiqueta en `x = 58` |
+| «Cerrar sesión» | todas las del panel | texto en `x = 58,6, y = 981,4` (Coolvetica, mayúsculas) |
+| Tarjeta de acceso | 0 · Inicio de sesión | 502 × 653 en `x = 471, y = 70`, radio 30; campos de 415 × 47 radio 10; botón 215 × 46 radio 9 con borde blanco de 2 |
+| Cabecera «Vista en vivo» | 01 · Inicio y 06 · Redes sociales | 1103 × 64 en `x = 283`, fondo `#f7f7fa`, borde negro de 2; íconos de 17,5 px en `#777482` |
+| Recuadro de la vista en vivo | 01 · Inicio | 1103 × 560 con borde de 2 y radio 16; la tienda ocupa el ancho interior |
+| Selector de período | 01 · Inicio | 115 × 39, radio 5,5, borde `#e5e3eb`, sin flecha |
+| Franja de indicadores | 01 · Inicio | tres columnas de 341, 352 y 335 px separadas por líneas negras de 1 px |
+| Gráfico de ventas | 01 · Inicio | 728 × 244; huella de 32 px girada 25° en cada semana |
+| Dona de inventario | 01 · Inicio | caja de 200 px, radio 76,5, trazo 24; porcentajes en píldoras de 47 × 24 en `(1296, 1199)` y `(1131, 1218)` |
+| Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512` |
+
+En 01 · Inicio, los accesos rápidos se separan 42, 42 y 39 px, el texto del indicador central está 9 px a
+la izquierda del centro de su columna y la leyenda de la dona tiene un paso de 27 px en los textos y de
+29 px en los cuadros. El panel usa separaciones iguales y textos centrados; la diferencia máxima es 2 px.
+
 Los PNG renderizados de cada wireframe están en
 `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/wireframes/` (fuera del repo, por su peso).
 
