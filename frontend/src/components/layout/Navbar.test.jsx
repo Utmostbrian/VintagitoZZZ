@@ -58,6 +58,15 @@ describe('Navbar', () => {
     expect(cart.firstElementChild).toHaveClass('h-[38px]', 'w-[41px]');
   });
 
+  it('el carrito no dibuja el número de prendas: el wireframe solo tiene el ícono', () => {
+    localStorage.setItem('vtz-carrito', JSON.stringify([{ id: 'prd-1', addedAt: new Date().toISOString() }]));
+    renderNavbar('/');
+    const cart = screen.getByRole('link', { name: 'Carrito, 1 prendas' });
+    expect(cart.textContent).toBe('');
+    expect(cart.children).toHaveLength(1);
+    localStorage.clear();
+  });
+
   it('busca prendas en el catálogo desde la barra superior (RF-03)', async () => {
     const user = userEvent.setup();
     const router = renderNavbar('/');

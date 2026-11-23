@@ -58,17 +58,14 @@ describe('LandingPage (P-01)', () => {
     expect(logo.getAttribute('srcset')).toMatch(/^https:\/\/res\.cloudinary\.com\//);
   });
 
-  it('pausa y reanuda la franja de marcas con un botón (WCAG 2.2.2)', async () => {
-    const user = userEvent.setup();
+  it('la franja de marcas no dibuja controles: se detiene bajo el puntero y queda quieta con movimiento reducido', async () => {
     const { container } = renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
-    await screen.findByRole('list', { name: 'Marcas' });
-    const brandLists = () => [...container.querySelectorAll('ul.animate-marquee')];
-
-    await user.click(screen.getByRole('button', { name: 'Pausar marcas' }));
-    for (const list of brandLists()) expect(list).toHaveStyle({ animationPlayState: 'paused' });
-
-    await user.click(screen.getByRole('button', { name: 'Reanudar marcas' }));
-    for (const list of brandLists()) expect(list).not.toHaveStyle({ animationPlayState: 'paused' });
+    const brands = await screen.findByRole('list', { name: 'Marcas' });
+    const strip = brands.parentElement;
+    expect(within(strip).queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Pausar|Reanudar/ })).not.toBeInTheDocument();
+    expect(strip).toHaveClass('hover:*:[animation-play-state:paused]');
+    for (const list of container.querySelectorAll('ul.animate-marquee')) expect(list).toHaveClass('motion-reduce:animate-none');
   });
 
   it('abre la prenda central en un toque y trae al centro la que se toca a un lado (RF-06, RF-12)', async () => {
@@ -128,20 +125,24 @@ describe('LandingPage (P-01)', () => {
       expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
     });
 
-    it('se detiene con el botón de pausa y sigue al reanudar (WCAG 2.2.2)', async () => {
+    it('no dibuja botón de pausa: se detiene con el puntero o el foco dentro y sigue al salir (WCAG 2.2.2)', async () => {
       const user = userEvent.setup();
       const featured = featuredProducts();
       renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
       const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      await within(carousel).findByRole('link', { name: featured[0].titulo });
+      const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
+      expect(within(carousel).queryByRole('button', { name: /Pausar|Reanudar/ })).not.toBeInTheDocument();
 
-      await user.click(within(carousel).getByRole('button', { name: 'Pausar carrusel' }));
-      await user.unhover(carousel);
+      await user.hover(centerLink);
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
       expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
 
-      await user.click(within(carousel).getByRole('button', { name: 'Reanudar carrusel' }));
-      await user.unhover(carousel);
+      await user.unhover(centerLink);
+      act(() => centerLink.focus());
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
+
+      act(() => centerLink.blur());
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
       expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
     });

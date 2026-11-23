@@ -7,7 +7,6 @@ import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { listFeaturedProducts } from '@/services/productService';
 import { carouselSlots } from './carouselSlots';
-import { PlaybackToggle } from './PlaybackToggle';
 
 const FEATURED_LIST = 'destacados';
 
@@ -46,14 +45,14 @@ function FeaturedImage({ product }) {
 }
 
 function useAutoplay(count, setActive) {
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
+  const [reducedMotion] = useState(prefersReducedMotion);
   const [interrupted, setInterrupted] = useState(false);
 
   useEffect(() => {
-    if (!playing || interrupted || count < 2) return undefined;
+    if (reducedMotion || interrupted || count < 2) return undefined;
     const timer = setInterval(() => setActive((current) => (current + 1) % count), FEATURED_AUTOPLAY_MS);
     return () => clearInterval(timer);
-  }, [playing, interrupted, count, setActive]);
+  }, [reducedMotion, interrupted, count, setActive]);
 
   // El patrón de carrusel de WAI-ARIA detiene la rotación mientras el puntero o el foco están dentro.
   const interruptionHandlers = {
@@ -64,17 +63,13 @@ function useAutoplay(count, setActive) {
       if (!event.currentTarget.contains(event.relatedTarget)) setInterrupted(false);
     },
   };
-  const toggle = () => {
-    setPlaying((current) => !current);
-    setInterrupted(false);
-  };
-  return { playing, toggle, interruptionHandlers };
+  return interruptionHandlers;
 }
 
 function FeaturedCarousel({ products }) {
   const location = useLocation();
   const [active, setActive] = useState(0);
-  const { playing, toggle, interruptionHandlers } = useAutoplay(products.length, setActive);
+  const interruptionHandlers = useAutoplay(products.length, setActive);
   const centerLinkRef = useRef(null);
   const focusCenterOnMove = useRef(false);
 
@@ -120,14 +115,6 @@ function FeaturedCarousel({ products }) {
           );
         })}
       </div>
-      {products.length > 1 && (
-        <PlaybackToggle
-          playing={playing}
-          onToggle={toggle}
-          target="carrusel"
-          className="mx-auto mt-8 lg:absolute lg:top-[397px] lg:mt-0 lg:wf-x-704"
-        />
-      )}
     </div>
   );
 }
