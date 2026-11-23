@@ -3,11 +3,11 @@ import { EditorSection, TextAction } from './EditorSection';
 import { PresentationCard } from './PresentationCard';
 import { ProductPickerModal } from './ProductPickerModal';
 
-/** Productos destacados de la portada (RF-06): hasta `limit` prendas en el orden elegido. */
+/** Productos destacados de la portada (RF-06): siempre `limit` espacios; uno libre se llena con «Editar». */
 export function FeaturedProductsSection({ products, limit, onChange }) {
-  // null: selector cerrado; un índice reemplaza esa tarjeta y products.length añade una nueva.
+  // null: selector cerrado; un índice reemplaza esa tarjeta y products.length llena el primer espacio libre.
   const [slot, setSlot] = useState(null);
-  const emptySlots = Math.max(limit - products.length, 0);
+  const freeSlots = Math.max(limit - products.length, 0);
 
   const select = (product) => {
     const next = [...products];
@@ -18,7 +18,7 @@ export function FeaturedProductsSection({ products, limit, onChange }) {
 
   return (
     <EditorSection title="Productos destacados" description={`Selecciona hasta ${limit} productos para la portada.`}>
-      <ul aria-label="Productos destacados" className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <ul aria-label="Productos destacados" className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:flex lg:gap-6.5">
         {products.map((product, index) => (
           <PresentationCard key={product._id} title={product.titulo} source={product.imagenes[0]} alt={product.titulo}>
             <TextAction onClick={() => setSlot(index)}>Editar</TextAction>
@@ -26,16 +26,12 @@ export function FeaturedProductsSection({ products, limit, onChange }) {
             <TextAction onClick={() => onChange(products.filter((item) => item._id !== product._id))}>Quitar</TextAction>
           </PresentationCard>
         ))}
-        {Array.from({ length: emptySlots }, (_, index) => (
-          <li key={`empty-${index}`} className="h-[104px]">
-            <button
-              type="button"
-              onClick={() => setSlot(products.length)}
-              className="size-full rounded-(--radius-panel) border border-dashed border-line bg-canvas text-sm font-semibold hover:bg-receipt"
-            >
-              Añadir producto
-            </button>
-          </li>
+        {Array.from({ length: freeSlots }, (_, index) => (
+          <PresentationCard key={`free-${index}`}>
+            <TextAction onClick={() => setSlot(products.length)} aria-label={`Editar espacio libre ${products.length + index + 1}`}>
+              Editar
+            </TextAction>
+          </PresentationCard>
         ))}
       </ul>
       {slot !== null && (

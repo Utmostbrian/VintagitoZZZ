@@ -2,14 +2,13 @@ import { useEffect, useState } from 'react';
 import { useBlocker } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
-import { Skeleton } from '@/components/ui/Skeleton';
-import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { getSiteAdmin } from '@/services/adminService';
 import { listFeaturedProducts, listStyles } from '@/services/productService';
 import { BrandCarouselSection } from './BrandCarouselSection';
 import { CoverCollectionsSection } from './CoverCollectionsSection';
-import { saveDraft, toDraft } from './editorState';
+import { EDITOR_BACKDROP, dialogBox } from './editorDialog';
+import { missingBrandName, saveDraft, toDraft } from './editorState';
 import { FeaturedProductsSection } from './FeaturedProductsSection';
 
 function useUnsavedChangesWarning(dirty) {
@@ -23,16 +22,32 @@ function useUnsavedChangesWarning(dirty) {
   return blocker;
 }
 
+const LEAVE_BUTTON_CLASS = 'min-h-12.25 w-40.25 rounded-xl! font-sans text-[1.6rem]! font-bold';
+
 function LeaveDialog({ blocker, onSave }) {
   const saveAndLeave = async () => {
     if (await onSave()) blocker.proceed();
   };
   return (
-    <Modal open onClose={blocker.reset} title="¿Estás seguro de salir?" size="sm" className="text-center">
-      <p className="px-6 pt-2 text-xl sm:px-10">Tienes modificaciones pendientes. Si sales ahora podrías perderlas.</p>
-      <div className="flex flex-wrap justify-center gap-4 px-6 pt-6 pb-8 sm:justify-between sm:px-10">
-        <Button onClick={saveAndLeave}>Guardar</Button>
-        <Button variant="outline" onClick={blocker.proceed}>
+    <Modal
+      open
+      onClose={blocker.reset}
+      title="¿Estás seguro de salir?"
+      hideClose
+      classNames={{
+        backdrop: EDITOR_BACKDROP,
+        frame: 'max-w-[491px] lg:-translate-x-[5.5px] lg:-translate-y-[43px]',
+        box: dialogBox('sm:rounded-[28.5px]'),
+        title: 'px-6 pt-5 text-4xl leading-none font-bold sm:px-10',
+      }}
+      className="text-center"
+    >
+      <p className="px-6 text-[1.4375rem] leading-8 sm:px-10">Tienes modificaciones pendientes. Si sales ahora podrías perderlas.</p>
+      <div className="flex flex-wrap justify-center gap-4 px-6 pt-11 pb-7 sm:justify-between sm:pr-8.5 sm:pl-10.25">
+        <Button onClick={saveAndLeave} className={LEAVE_BUTTON_CLASS}>
+          Guardar
+        </Button>
+        <Button variant="outline" onClick={blocker.proceed} className={LEAVE_BUTTON_CLASS}>
           Salir
         </Button>
       </div>
@@ -41,27 +56,33 @@ function LeaveDialog({ blocker, onSave }) {
 }
 
 function SiteEditorForm({ initial, styles }) {
-  const { notify } = useToast();
   const [draft, setDraft] = useState(() => toDraft(initial));
   const [dirty, setDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
   const blocker = useUnsavedChangesWarning(dirty);
   const limits = initial.site.limites_portada;
 
   const change = (field) => (value) => {
     setDraft((current) => ({ ...current, [field]: value }));
     setDirty(true);
+    setError('');
   };
 
   const save = async () => {
+    if (saving) return false;
+    if (missingBrandName(draft)) {
+      setError('Escribe el nombre de la marca nueva.');
+      return false;
+    }
     setSaving(true);
     try {
       setDraft(await saveDraft(draft));
       setDirty(false);
-      notify('Cambios guardados.');
+      setError('');
       return true;
-    } catch (error) {
-      notify(error.message);
+    } catch (saveError) {
+      setError(saveError.message);
       return false;
     } finally {
       setSaving(false);
@@ -69,24 +90,36 @@ function SiteEditorForm({ initial, styles }) {
   };
 
   return (
-    <>
+    // El wireframe deja 32 px entre el menú lateral y el contenido; el <main> compartido del panel deja 56.
+    <div className="lg:-mx-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
+        <div className="pt-1.5">
           <h1 className="font-heading text-4xl">Mi página</h1>
-          <p className="mt-2 text-strong">Edita y organiza tu contenido</p>
+          <p className="mt-2.75 text-sm text-muted">Edita y organiza tu contenido</p>
         </div>
-        <Button onClick={save} disabled={!dirty || saving} size="sm" className="rounded-(--radius-panel)! font-sans font-semibold">
-          {saving ? 'Guardando…' : 'Guardar cambios'}
-        </Button>
+        <div className="flex flex-col items-end gap-2">
+          <Button
+            onClick={save}
+            size="sm"
+            className="mt-1.5 rounded-(--radius-panel)! px-1! font-sans font-semibold lg:pointer-fine:min-h-9.5 lg:pointer-fine:w-33.75"
+          >
+            Guardar cambios
+          </Button>
+          {error && (
+            <p role="alert" className="max-w-xs text-right text-sm">
+              {error}
+            </p>
+          )}
+        </div>
       </header>
-      <div inert={saving} className="mt-10 space-y-6">
+      <div inert={saving} className="mt-10.25 space-y-6">
         <BrandCarouselSection brands={draft.brands} onChange={change('brands')} />
         <FeaturedProductsSection products={draft.featured} limit={limits.destacados} onChange={change('featured')} />
         <CoverCollectionsSection covers={draft.covers} styles={styles} limit={limits.colecciones} onChange={change('covers')} />
       </div>
-      <p className="mt-8 text-xs text-strong">Los cambios se aplicarán al guardar.</p>
+      <p className="mt-6.5 text-[0.625rem] text-muted">Los cambios se aplicarán al guardar.</p>
       {blocker.state === 'blocked' && <LeaveDialog blocker={blocker} onSave={save} />}
-    </>
+    </div>
   );
 }
 
@@ -94,26 +127,9 @@ const loadEditor = () => Promise.all([getSiteAdmin(), listFeaturedProducts(), li
 
 /** P-14 «Mi página» (RF-06, RF-26): marcas, destacados y colecciones de la portada. */
 export default function SiteEditor() {
-  const { status, data, reload } = useAsync(loadEditor, []);
+  const { status, data } = useAsync(loadEditor, []);
 
-  return (
-    <div>
-      {status === 'loading' && (
-        <div aria-busy="true" aria-label="Cargando Mi página" className="space-y-6">
-          <Skeleton className="h-12 w-56" />
-          <Skeleton className="h-44 w-full" />
-          <Skeleton className="h-44 w-full" />
-        </div>
-      )}
-      {status === 'error' && (
-        <p role="alert">
-          No pudimos cargar el contenido de la portada.{' '}
-          <button type="button" onClick={reload} className="min-h-11 underline">
-            Reintentar
-          </button>
-        </p>
-      )}
-      {status === 'success' && <SiteEditorForm initial={{ site: data[0], featured: data[1] }} styles={data[2]} />}
-    </div>
-  );
+  if (status === 'loading') return <p className="text-muted">Cargando Mi página…</p>;
+  if (status === 'error') return <p role="alert">No pudimos cargar el contenido de la portada.</p>;
+  return <SiteEditorForm initial={{ site: data[0], featured: data[1] }} styles={data[2]} />;
 }

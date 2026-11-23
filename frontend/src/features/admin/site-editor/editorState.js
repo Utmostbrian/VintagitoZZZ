@@ -26,8 +26,11 @@ export const toDraft = ({ site, featured }) => ({
   covers: site.colecciones_portada.map(({ orden: _order, ...card }) => withKey(card)),
 });
 
-export const newBrand = (brand) => withKey(brand);
-export const newCover = (card) => withKey({ visible: true, ...card });
+/** Marca añadida desde «Subir imagen»: el nombre se escribe después, antes de guardar. */
+export const newBrand = (file) => withKey({ nombre: '', imagen: null, upload: file });
+
+/** Una marca recién añadida aún sin nombre: el nombre es el texto alternativo de su logo (RNF-04). */
+export const missingBrandName = (draft) => draft.brands.some((brand) => !brand.nombre.trim());
 
 async function resolveUploads(items, { blockOf, altTextOf, imageField }) {
   const resolved = [];

@@ -2,8 +2,10 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ToastProvider } from '@/components/ui/Toast';
+import { delay, http } from 'msw';
 import { env } from '@/lib/env';
+import { errorResponse } from '@/mocks/http';
+import { server } from '@/mocks/server';
 import SiteEditor from './SiteEditor';
 
 const API = 'http://localhost';
@@ -44,11 +46,7 @@ function renderEditor() {
     ],
     { initialEntries: ['/admin/mi-pagina'] },
   );
-  render(
-    <ToastProvider>
-      <RouterProvider router={router} />
-    </ToastProvider>,
-  );
+  render(<RouterProvider router={router} />);
   return { user: userEvent.setup(), router };
 }
 
@@ -95,20 +93,40 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect(brandNames().slice(0, 3)).toEqual(['Starter', 'Dickies', 'Carhartt']);
   });
 
-  it('añade una marca con su imagen y la guarda', async () => {
+  it('añade una marca desde el recuadro Subir imagen, pide su nombre y la guarda', async () => {
     const { user } = renderEditor();
     await screen.findByRole('img', { name: 'Carhartt' });
-    await user.click(screen.getByRole('button', { name: '+ Añadir marca' }));
-    const dialog = screen.getByRole('dialog', { name: 'Añadir marca' });
-    await user.type(within(dialog).getByLabelText('Nombre de la marca'), 'Levis');
-    await user.upload(within(dialog).getByLabelText('Subir imagen'), imageFile(10, 'levis.webp'));
-    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    await user.upload(within(brandsList()).getByLabelText('Subir imagen'), imageFile(10, 'levis.webp'));
+    await user.click(saveButton());
+    expect(screen.getByRole('alert')).toHaveTextContent('Escribe el nombre de la marca nueva.');
 
+    await user.type(within(brandsList()).getByLabelText('Nombre de la marca'), 'Levis');
     await user.click(saveButton());
     await waitFor(async () => {
       const levis = (await publicSite()).marcas.at(-1);
       expect(levis).toEqual(expect.objectContaining({ nombre: 'Levis', imagen: expect.stringMatching(/^site\/marca-levis-/) }));
     });
+  });
+
+  it('+ Añadir marca abre el mismo selector de imagen que el recuadro Subir imagen', async () => {
+    renderEditor();
+    await screen.findByRole('img', { name: 'Carhartt' });
+    const input = within(brandsList()).getByLabelText('Subir imagen');
+    let opened = false;
+    input.addEventListener('click', (event) => {
+      opened = true;
+      event.preventDefault();
+    });
+    fireEvent.click(screen.getByRole('button', { name: '+ Añadir marca' }));
+    expect(opened).toBe(true);
+  });
+
+  it('cambia el logo de una marca existente y lo guarda', async () => {
+    const { user } = renderEditor();
+    await screen.findByRole('img', { name: 'Carhartt' });
+    await user.upload(screen.getByLabelText('Cambiar imagen de Carhartt'), imageFile(10, 'carhartt.webp'));
+    await user.click(saveButton());
+    await waitFor(async () => expect((await publicSite()).marcas[0].imagen).toMatch(/^site\/marca-carhartt-/));
   });
 
   it('reemplaza un destacado buscando por SKU en el selector', async () => {
@@ -129,17 +147,45 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await waitFor(async () => expect((await featuredIds())[0]).toBe('prd-vtz-0002'));
   });
 
-  it('el selector pagina con cursor y marca los productos ya destacados', async () => {
+  it('Quitar deja el espacio libre y su Editar abre el selector', async () => {
     const { user } = renderEditor();
     const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    const slots = within(featured).getAllByRole('listitem').length;
     await user.click(within(featured).getAllByRole('button', { name: 'Quitar' })[0]);
-    await user.click(within(featured).getByRole('button', { name: 'Añadir producto' }));
+    expect(within(featured).getAllByRole('listitem')).toHaveLength(slots);
+    await user.click(within(featured).getByRole('button', { name: /^Editar espacio libre/ }));
+    expect(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' })).toBeInTheDocument();
+  });
+
+  it('el selector pagina con números y marca los productos ya destacados', async () => {
+    const { user } = renderEditor();
+    const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    await user.click(within(featured).getAllByRole('button', { name: 'Editar' })[0]);
     const dialog = screen.getByRole('dialog', { name: 'Seleccionar producto destacado' });
     expect(await within(dialog).findByText(/^Mostrando 1–6 de \d+ productos$/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: 'Siguiente ›' }));
+    const pages = within(dialog).getByRole('navigation', { name: 'Páginas de productos' });
+    expect(within(pages).queryByRole('button', { name: /Siguiente/ })).not.toBeInTheDocument();
+    expect(within(pages).getByText('1')).toHaveAttribute('aria-current', 'page');
+
+    await user.click(within(pages).getByRole('button', { name: '3' }));
+    expect(await within(dialog).findByText(/^Mostrando 13–18 de \d+ productos$/)).toBeInTheDocument();
+    await user.click(within(pages).getByRole('button', { name: '‹ Anterior' }));
     expect(await within(dialog).findByText(/^Mostrando 7–12 de \d+ productos$/)).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('button', { name: '‹ Anterior' }));
+
+    await user.click(within(pages).getByRole('button', { name: '1' }));
     expect(await within(dialog).findByText(/^Mostrando 1–6 de \d+ productos$/)).toBeInTheDocument();
+    await user.type(within(dialog).getByRole('searchbox', { name: 'Buscar por nombre o SKU' }), 'vtz-0018');
+    const row = await within(dialog).findByRole('row', { name: /Sudadera Polo Ralph Lauren azul/ });
+    expect(within(row).getByRole('button', { name: 'Seleccionar' })).toBeDisabled();
+  });
+
+  it('el selector carga con una sola línea de texto', async () => {
+    const { user } = renderEditor();
+    const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    server.use(http.get(`${API}/api/productos`, () => delay('infinite')));
+    await user.click(within(featured).getAllByRole('button', { name: 'Editar' })[0]);
+    const dialog = screen.getByRole('dialog', { name: 'Seleccionar producto destacado' });
+    expect(within(dialog).getByText('Cargando productos…')).toBeInTheDocument();
   });
 
   it('pide texto alternativo al cambiar la imagen de una colección y luego la guarda', async () => {
@@ -163,6 +209,88 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     });
   });
 
+  it('elige la colección de una tarjeta en la lista desplegable y la guarda', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
+    await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
+    const options = within(dialog).getByRole('group', { name: 'Colecciones' });
+    expect(within(options).getByRole('button', { name: 'Vintage' })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(options).getByRole('button', { name: 'Streetwear' })).toBeDisabled();
+
+    await user.keyboard('{Escape}');
+    expect(within(dialog).queryByRole('group', { name: 'Colecciones' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Editar presentación de la colección' })).toBeInTheDocument();
+
+    await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Y2K' }));
+    expect(within(dialog).getByRole('button', { name: /Nombre de visualización/ })).toHaveTextContent('Y2K');
+    await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
+    await user.click(saveButton());
+    await waitFor(async () => expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).toContain('y2k'));
+  });
+
+  it('no ofrece añadir colecciones: la portada muestra las que ya tiene', async () => {
+    renderEditor();
+    await screen.findByRole('list', { name: 'Colecciones de portada' });
+    expect(screen.queryByRole('button', { name: /Añadir colección/ })).not.toBeInTheDocument();
+  });
+
+  it('el texto alternativo aparece recién al elegir una imagen nueva, como en el wireframe', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
+    expect(within(dialog).queryByLabelText('Texto alternativo')).not.toBeInTheDocument();
+    await user.upload(within(dialog).getByLabelText('Subir imagen'), imageFile());
+    expect(within(dialog).getByLabelText('Texto alternativo')).toBeInTheDocument();
+  });
+
+  it('los diálogos del editor no llevan el botón Cerrar de la esquina y cierran con Escape', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const collection = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
+    expect(within(collection).queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    const featured = screen.getByRole('list', { name: 'Productos destacados' });
+    await user.click(within(featured).getAllByRole('button', { name: 'Editar' })[0]);
+    const picker = screen.getByRole('dialog', { name: 'Seleccionar producto destacado' });
+    expect(within(picker).queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+
+  it('las acciones compactas del wireframe conservan 44 px en pantallas táctiles', async () => {
+    const { user } = renderEditor();
+    const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    const edit = within(featured).getAllByRole('button', { name: 'Editar' })[0];
+    expect(edit).toHaveClass('min-h-11', 'min-w-11', 'lg:pointer-fine:min-h-0', 'lg:pointer-fine:min-w-0');
+    expect(saveButton()).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-9.5');
+
+    await user.click(edit);
+    const picker = screen.getByRole('dialog', { name: 'Seleccionar producto destacado' });
+    const [select] = await within(picker).findAllByRole('button', { name: /^Selecciona/ });
+    expect(select).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-6.25');
+  });
+
+  it('Guardar cambios se dibuja activo aunque no haya cambios, como en el wireframe', async () => {
+    renderEditor();
+    await screen.findByRole('list', { name: 'Colecciones de portada' });
+    expect(saveButton()).toBeEnabled();
+  });
+
+  it('una colección oculta conserva el mismo aspecto de tarjeta del wireframe', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    const streetwear = within(covers).getByText('Streetwear').closest('li');
+    await user.click(within(streetwear).getByRole('button', { name: 'Quitar' }));
+    expect(streetwear.className).not.toMatch(/opacity/);
+  });
+
   it('oculta una colección de la portada con Quitar', async () => {
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
@@ -180,7 +308,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     const dialog = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
     await user.upload(within(dialog).getByLabelText('Subir imagen'), imageFile(env.uploadMaxMb * MEGABYTE + 1));
     expect(within(dialog).getByText(`La imagen supera ${env.uploadMaxMb} MB.`)).toBeInTheDocument();
-    expect(saveButton()).toBeDisabled();
+    expect(within(dialog).queryByLabelText('Texto alternativo')).not.toBeInTheDocument();
   });
 
   it('avisa antes de salir con cambios pendientes y Salir navega sin guardar', async () => {
@@ -204,5 +332,48 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await user.click(within(screen.getByRole('dialog', { name: '¿Estás seguro de salir?' })).getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/admin/inventario'));
     expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).not.toContain('streetwear');
+  });
+
+  it('el aviso de salida no lleva la huella de cerrar', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
+    await user.click(screen.getByRole('link', { name: 'Ir a inventario' }));
+    const dialog = screen.getByRole('dialog', { name: '¿Estás seguro de salir?' });
+    expect(within(dialog).queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+  });
+
+  it('mientras carga muestra una sola línea de texto', async () => {
+    renderEditor();
+    expect(screen.getByText('Cargando Mi página…')).toBeInTheDocument();
+    await screen.findByRole('heading', { level: 1, name: 'Mi página' });
+  });
+
+  it('si la carga falla lo dice en una línea, sin otros avisos', async () => {
+    server.use(http.get('*/api/admin/sitio', () => errorResponse(503, 'NO_DISPONIBLE', 'caído')));
+    renderEditor();
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar el contenido de la portada.');
+    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it('si Guardar cambios falla lo dice en una línea junto al botón y conserva el borrador', async () => {
+    server.use(http.patch('*/api/admin/sitio', () => errorResponse(422, 'DATOS_INVALIDOS', 'La portada admite como máximo 4 colecciones.')));
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
+    await user.click(saveButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent('La portada admite como máximo 4 colecciones.');
+    expect(saveButton()).toBeEnabled();
+  });
+
+  it('al guardar bien no muestra ningún aviso', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
+    await user.click(saveButton());
+    await waitFor(async () => expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).not.toContain('streetwear'));
+    expect(saveButton()).toHaveTextContent('Guardar cambios');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
   });
 });

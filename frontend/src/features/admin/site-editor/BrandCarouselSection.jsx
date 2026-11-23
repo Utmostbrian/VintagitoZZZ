@@ -1,25 +1,73 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
-import { BrandModal } from './BrandModal';
+import { ACCEPTED_IMAGE_TYPES } from '@/lib/imageUpload';
 import { DraftImage } from './DraftImage';
 import { EditorSection, TextAction } from './EditorSection';
 import { moveItem, newBrand } from './editorState';
+import { ImageProblem, ImageUploadField } from './ImageUploadField';
+import { useImagePicker } from './useImagePicker';
 
 const KEY_OFFSETS = { ArrowLeft: -1, ArrowRight: 1 };
+// Las flechas van centradas en el margen lateral de la sección, fuera de la fila de logos, como en el wireframe.
+const ARROW_CLASS = 'absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center lg:pointer-fine:size-5';
+const TILE_CLASS = 'relative h-17.5 w-41 shrink-0 snap-start';
 
-function BrandTile({ brand }) {
-  if (!brand.upload && !brand.imagen) {
-    return <span className="flex size-full items-end justify-center bg-linear-to-b from-paper to-ink pb-2 text-xs text-paper">Subir imagen</span>;
-  }
-  return <DraftImage file={brand.upload} source={brand.imagen} alt={brand.nombre} width={164} height={70} sizes="164px" className="size-full object-contain p-1" />;
+/** Logo del carrusel: el botón mueve la marca con ← → y al pulsarlo abre el selector para cambiar su imagen. */
+function BrandTile({ brand, position, total, buttonRef, onKeyDown, onImage, onRename }) {
+  const fileInput = useRef(null);
+  const { pick, message } = useImagePicker(onImage);
+  const label = brand.nombre || 'Marca nueva';
+  const nameId = useId();
+  // Una marca recién subida aún no tiene imagen guardada; su nombre es el texto alternativo del logo.
+  const needsName = !brand.imagen;
+
+  return (
+    <>
+      <button
+        type="button"
+        ref={buttonRef}
+        onClick={() => fileInput.current?.click()}
+        onKeyDown={onKeyDown}
+        aria-label={`${label}, posición ${position} de ${total}. Cambiar imagen; usa las flechas para moverla`}
+        className="size-full cursor-grab overflow-hidden rounded-(--radius-panel) border border-ink bg-paper"
+      >
+        <DraftImage file={brand.upload} source={brand.imagen} alt={brand.nombre} width={164} height={70} sizes="164px" className="size-full object-contain p-1" />
+      </button>
+      <input
+        ref={fileInput}
+        type="file"
+        tabIndex={-1}
+        accept={ACCEPTED_IMAGE_TYPES.join(',')}
+        aria-label={`Cambiar imagen de ${label}`}
+        onChange={pick}
+        className="sr-only"
+      />
+      {needsName && (
+        <>
+          <label htmlFor={nameId} className="sr-only">
+            Nombre de la marca
+          </label>
+          <input
+            id={nameId}
+            required
+            value={brand.nombre}
+            onChange={(event) => onRename(event.target.value)}
+            placeholder="Nombre de la marca"
+            className="mt-1 min-h-11 w-full rounded-(--radius-panel) bg-field px-2 text-xs lg:pointer-fine:min-h-8"
+          />
+        </>
+      )}
+      <ImageProblem message={message} />
+    </>
+  );
 }
 
-/** Carrusel de marcas (RF-26): reordenar arrastrando o con ← →, añadir y cambiar el logo. */
+/** Carrusel de marcas (RF-26): reordenar arrastrando o con ← →, añadir una marca y cambiar su logo. */
 export function BrandCarouselSection({ brands, onChange }) {
-  const [editing, setEditing] = useState(null);
   const [announcement, setAnnouncement] = useState('');
   const draggedIndex = useRef(null);
   const scroller = useRef(null);
+  const addInput = useRef(null);
   const tileButtons = useRef(new Map());
   const pendingFocus = useRef(null);
 
@@ -28,6 +76,8 @@ export function BrandCarouselSection({ brands, onChange }) {
     tileButtons.current.get(pendingFocus.current)?.focus();
     pendingFocus.current = null;
   }, [brands]);
+
+  const update = (key, changes) => onChange(brands.map((brand) => (brand.key === key ? { ...brand, ...changes } : brand)));
 
   const move = (from, to) => {
     const next = moveItem(brands, from, to);
@@ -44,32 +94,26 @@ export function BrandCarouselSection({ brands, onChange }) {
     move(index, index + offset);
   };
 
-  const apply = (brand) => {
-    const exists = brands.some((item) => item.key === brand.key);
-    onChange(exists ? brands.map((item) => (item.key === brand.key ? brand : item)) : [...brands, newBrand(brand)]);
-    setEditing(null);
-  };
-
-  const remove = () => {
-    onChange(brands.filter((item) => item.key !== editing.brand.key));
-    setEditing(null);
-  };
-
   const scrollBy = (direction) => scroller.current?.scrollBy({ left: direction * scroller.current.clientWidth, behavior: 'smooth' });
 
   return (
     <EditorSection
       title="Carrusel de marcas"
       description="Arrastra para cambiar el orden de las marcas."
-      action={<TextAction onClick={() => setEditing({ brand: null })}>+ Añadir marca</TextAction>}
+      action={
+        <TextAction onClick={() => addInput.current?.click()} className="text-xs font-medium lg:pointer-fine:mt-1.5 lg:pointer-fine:mr-0.5">
+          + Añadir marca
+        </TextAction>
+      }
     >
-      <div className="flex items-center gap-1">
-        <button type="button" aria-label="Ver marcas anteriores" onClick={() => scrollBy(-1)} className="flex size-11 shrink-0 items-center justify-center">
+      <div className="relative">
+        <button type="button" aria-label="Ver marcas anteriores" onClick={() => scrollBy(-1)} className={`${ARROW_CLASS} -left-2.5 -translate-x-1/2`}>
           <span className="flex size-4 items-center justify-center rounded-full bg-ink text-paper">
             <Icon name="chevron-left" className="size-3" />
           </span>
         </button>
-        <ul ref={scroller} aria-label="Marcas del carrusel" className="flex min-w-0 flex-1 snap-x gap-6 overflow-x-auto py-1">
+        {/* Seis logos de 164 px con 26 px entre sí ocupan 1114 px; el wireframe los dibuja en 1112, así que la fila asoma 2 px sobre el margen. */}
+        <ul ref={scroller} aria-label="Marcas del carrusel" className="flex lg:-mr-0.5 snap-x gap-6.5 overflow-x-auto py-1">
           {brands.map((brand, index) => (
             <li
               key={brand.key}
@@ -84,32 +128,38 @@ export function BrandCarouselSection({ brands, onChange }) {
                 if (draggedIndex.current !== null) move(draggedIndex.current, index);
                 draggedIndex.current = null;
               }}
-              className="h-[70px] w-[164px] shrink-0 snap-start"
+              className={TILE_CLASS}
             >
-              <button
-                type="button"
-                ref={(node) => (node ? tileButtons.current.set(brand.key, node) : tileButtons.current.delete(brand.key))}
-                onClick={() => setEditing({ brand })}
+              <BrandTile
+                brand={brand}
+                position={index + 1}
+                total={brands.length}
+                buttonRef={(node) => (node ? tileButtons.current.set(brand.key, node) : tileButtons.current.delete(brand.key))}
                 onKeyDown={(event) => handleKeyDown(event, index)}
-                aria-label={`${brand.nombre}, posición ${index + 1} de ${brands.length}. Editar; usa las flechas para moverla`}
-                className="size-full cursor-grab overflow-hidden rounded-(--radius-panel) border border-ink bg-paper"
-              >
-                <BrandTile brand={brand} />
-              </button>
+                onImage={(file) => update(brand.key, { upload: file })}
+                onRename={(nombre) => update(brand.key, { nombre })}
+              />
             </li>
           ))}
+          <li className={TILE_CLASS}>
+            <ImageUploadField
+              inputRef={addInput}
+              onSelect={(file) => onChange([...brands, newBrand(file)])}
+              className="h-17.5 rounded-(--radius-panel)"
+              captionClassName="px-2 pb-2 text-[0.625rem]"
+            />
+          </li>
         </ul>
-        <button type="button" aria-label="Ver marcas siguientes" onClick={() => scrollBy(1)} className="flex size-11 shrink-0 items-center justify-center">
+        <button type="button" aria-label="Ver marcas siguientes" onClick={() => scrollBy(1)} className={`${ARROW_CLASS} -right-2.5 translate-x-1/2`}>
           <span className="flex size-4 items-center justify-center rounded-full bg-ink text-paper">
             <Icon name="chevron-right" className="size-3" />
           </span>
         </button>
       </div>
-      <p className="mt-8 text-xs text-line">Rotación automática</p>
+      <p className="mt-9 text-[0.625rem] text-muted">Rotación automática</p>
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      {editing && <BrandModal brand={editing.brand} onApply={apply} onRemove={remove} onClose={() => setEditing(null)} />}
     </EditorSection>
   );
 }
