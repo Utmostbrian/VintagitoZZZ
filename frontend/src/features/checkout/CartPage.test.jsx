@@ -131,6 +131,48 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(storedCartIds()).toEqual([]);
   });
 
+  it('una prenda agregada desde las recomendadas entra a la lista, al subtotal y al pedido (RF-07)', async () => {
+    const user = userEvent.setup();
+    const featuredIds = new Set(db.products.filter((product) => product.destacado).map((product) => product._id));
+    const [inCart] = availableProducts().filter((product) => !featuredIds.has(product._id));
+    renderCart([inCart._id]);
+
+    const [addButton] = await screen.findAllByRole('button', { name: /^Agregar .* al carrito$/ });
+    const added = db.products.find((product) => addButton.getAttribute('aria-label') === `Agregar ${product.titulo} al carrito`);
+    await user.click(addButton);
+
+    expect(await within(cartList()).findByText(added.titulo)).toBeInTheDocument();
+    expect(summarySubtotal()).toHaveTextContent(price(inCart.precio + added.precio));
+    await goToOrderForm(user);
+    await user.click(sendOrderButton());
+    await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(db.orders.at(-1).items.map((item) => item.product_id)).toEqual([inCart._id, added._id]);
+  });
+
+  it('si una ficha falla con 5xx muestra el error y conserva el carrito, sin dejar pedir lo demás (RNF-04)', async () => {
+    const [kept, failing] = availableProducts();
+    server.use(
+      http.get('*/api/productos/:id', ({ params }) => {
+        if (params.id === failing._id) return HttpResponse.json({ error: { codigo: 'NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 });
+      }),
+    );
+    renderCart([kept._id, failing._id]);
+
+    expect(await screen.findByText('No pudimos cargar tu carrito.')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirmar Compra' })).not.toBeInTheDocument();
+    expect(storedCartIds()).toEqual([kept._id, failing._id]);
+  });
+
+  it('si todas las fichas dan 404 retira las prendas y muestra el carrito vacío (RF-08)', async () => {
+    const [unpublished] = availableProducts();
+    db.products.find((product) => product._id === unpublished._id).estado_publicacion = 'borrador';
+    renderCart([unpublished._id]);
+
+    expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(screen.queryByText('No pudimos cargar tu carrito.')).not.toBeInTheDocument();
+    await waitFor(() => expect(storedCartIds()).toEqual([]));
+  });
+
   it('CP-03: con 409 retira la prenda perdida, la nombra, recalcula el total y no abre WhatsApp', async () => {
     const user = userEvent.setup();
     const [lost, kept] = availableProducts();

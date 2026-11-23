@@ -1,17 +1,21 @@
-import { useCallback, useEffect, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { useCart } from '@/hooks/useCart';
 import { getProduct } from '@/services/productService';
 
+const NOT_FOUND_STATUS = 404;
+
 /**
- * Carga la ficha de cada prenda del carrito y verifica su stock al abrir (RF-08). Una ficha que
- * ya no existe (404) no tumba la pantalla: la verificación de stock la retira del carrito.
+ * Carga la ficha de cada prenda del carrito y verifica su stock (RF-08). Una ficha que ya no
+ * existe (404) no tumba la pantalla: la verificación de stock la retira del carrito. Cualquier
+ * otro fallo (5xx, timeout) sí la tumba, para no armar el pedido sin esa prenda.
  */
 async function loadCartProducts(ids, reconcile) {
   const results = await Promise.allSettled(ids.map(getProduct));
+  const failure = results.find((result) => result.status === 'rejected' && result.reason?.status !== NOT_FOUND_STATUS);
+  if (failure) throw failure.reason;
   const loaded = results.filter((result) => result.status === 'fulfilled').map((result) => result.value);
-  if (ids.length && !loaded.length) throw results[0].reason;
   const lostIds = await reconcile();
   return { productsById: new Map(loaded.map((product) => [product._id, product])), lostIds };
 }
@@ -25,8 +29,16 @@ function lostItemsMessage(titles) {
 export function useCartItems() {
   const { ids, reconcile } = useCart();
   const { notify } = useToast();
-  // Las fichas se piden una vez al abrir; después el carrito solo se achica, sin volver a pedirlas.
-  const { status, data, reload } = useAsync(() => loadCartProducts(ids, reconcile), []);
+  const idsRef = useRef(ids);
+  useEffect(() => {
+    idsRef.current = ids;
+  });
+  // Quitar prendas no vuelve a pedir las fichas; agregar una (desde las recomendadas) sí, porque falta la suya.
+  const { status, data, reload } = useAsync(() => loadCartProducts(idsRef.current, reconcile), []);
+  const hasUnloadedItem = Boolean(data) && ids.some((id) => !data.productsById.has(id));
+  useEffect(() => {
+    if (hasUnloadedItem) reload();
+  }, [hasUnloadedItem, reload]);
 
   const announceLost = useCallback(
     (lostIds) => {
