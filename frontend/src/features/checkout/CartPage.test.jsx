@@ -135,6 +135,79 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(requests).toHaveLength(0);
   });
 
+  it('no envía el pedido sin nombre: muestra el error y lleva el foco al campo (RF-09)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    renderCart([product._id]);
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.type(screen.getByLabelText(/nombre/i), '   ');
+    await user.type(screen.getByLabelText(/teléfono/i), '59170000009');
+    await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByText('Escribe tu nombre.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/nombre/i)).toHaveFocus();
+    expect(requests).toHaveLength(0);
+  });
+
+  it.each(['abc', '7000000', '5917000000912345'])('no envía el pedido con el teléfono «%s»: muestra el error y lleva el foco al campo (RF-09, TRD 4.1)', async (phone) => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    renderCart([product._id]);
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
+    await user.type(screen.getByLabelText(/teléfono/i), phone);
+    await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByText('Escribe tu teléfono con código de país, por ejemplo 591 70000000.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/teléfono/i)).toHaveFocus();
+    expect(requests).toHaveLength(0);
+  });
+
+  it('con 422 muestra el mensaje que devuelve el servidor y no el genérico de conexión (TRD 4)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const serverMessage = 'El teléfono no tiene WhatsApp activo';
+    server.use(http.post('*/api/pedidos', () => HttpResponse.json({ error: { codigo: 'DATOS_INVALIDOS', mensaje: serverMessage } }, { status: 422 }), { once: true }));
+    renderCart([product._id]);
+    await goToOrderForm(user);
+
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(serverMessage);
+    expect(screen.getByRole('alert')).not.toHaveTextContent(/revisa tu conexión/i);
+  });
+
+  it('mientras se envía el pedido el botón dice «Enviando…» y queda marcado como ocupado (RNF-04)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    // Responde con fallo de red para que un envío aún pendiente no cree un pedido en el test siguiente.
+    server.use(
+      http.post('*/api/pedidos', async () => {
+        await delay(200);
+        return HttpResponse.error();
+      }),
+    );
+    renderCart([product._id]);
+    await goToOrderForm(user);
+    const sendButton = sendOrderButton();
+
+    await user.click(sendButton);
+
+    expect(sendButton).toHaveTextContent('Enviando…');
+    expect(sendButton).toHaveAttribute('aria-busy', 'true');
+    expect(sendButton).toHaveAttribute('aria-disabled', 'true');
+    expect(sendButton).toHaveFocus();
+    await screen.findByRole('alert');
+    expect(sendButton).toHaveTextContent('Enviar pedido por WhatsApp');
+    expect(sendButton).toHaveAttribute('aria-busy', 'false');
+  });
+
   it('CP-01: crea el pedido, muestra código, total y plazo, abre el enlace de la API y vacía el carrito', async () => {
     const user = userEvent.setup();
     const [first, second] = availableProducts();
