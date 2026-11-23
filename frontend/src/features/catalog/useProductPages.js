@@ -49,6 +49,5 @@ export function useProductPages(query, listName) {
     hasMore: Boolean(nextCursor),
     moreStatus,
     loadMore,
-    reload: firstPage.reload,
   };
 }
