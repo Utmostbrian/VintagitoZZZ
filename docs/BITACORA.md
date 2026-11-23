@@ -85,6 +85,15 @@ Higiene de git: diez commits de la capa de datos (los ocho de #15 y dos posterio
 
 Los pendientes de integración de la vuelta 3 quedaron cerrados: `Modal` lleva las opciones que usa Mi página, y `Toast.jsx`, `Skeleton.jsx` y `ToastProvider` ya no existen en `dev`.
 
+## CI/CD de la integración (23/11/2026, 15:40)
+
+Sobre `dev` en `d2f03d1`, con #14, #2, #7, #8 y #10 ya fusionados:
+
+- CI de `dev`: verde ([run 45249401381](https://github.com/Utmostbrian/VintagitoZZZ/actions/runs/45249401381)). En local con Node 26.8.2, los mismos pasos del CI en verde: lint, 392 pruebas del frontend y 21 de la base de datos, build y `npm audit --audit-level=high` sin vulnerabilidades.
+- Smoke y E2E contra `vite preview` del build de `dev` con el mock: 18 de 18 flujos en verde a 1440 y 360 px (portada con las cuatro colecciones, Acerca de, catálogo con ficha y cierre por la huella, 404, Inventario, Finanzas, Chat IA, Redes sociales y Mi página), y 5 de 5 en la regresión del carrito, la barra del panel y la recuperación de clave. Sin scroll horizontal, errores de consola, avisos flotantes ni esqueletos.
+- No se desplegó a staging: no existe el proyecto de Vercel. Las pruebas no escribieron en Atlas, así que no quedaron datos que limpiar.
+- El paquete de preparación para producción (bloqueos, configuración, migraciones con ensayo y reversión) está en el espacio de QA. Producción sigue sin tocarse.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.
