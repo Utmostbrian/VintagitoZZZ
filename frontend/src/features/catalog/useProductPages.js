@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { listProducts } from '@/services/productService';
@@ -14,6 +14,7 @@ export function useProductPages(query, listName) {
   const [extraPages, setExtraPages] = useState({ key: null, pages: [] });
   const [more, setMore] = useState({ key: null, status: 'idle' });
   const moreStatus = more.key === queryKey ? more.status : 'idle';
+  const latestRequest = useRef(0);
 
   const pages = [firstPage.data, ...(extraPages.key === queryKey ? extraPages.pages : [])].filter(Boolean);
   const items = firstPage.status === 'success' ? pages.flatMap((page) => page.items) : [];
@@ -25,14 +26,19 @@ export function useProductPages(query, listName) {
   }, [firstPage.status, firstPage.data, listName]);
 
   const loadMore = useCallback(async () => {
+    // `more` guarda una sola carga: la respuesta tardía de una consulta anterior no debe pisarla,
+    // o reactivaría «Ver más» con la carga vigente en vuelo y un segundo clic duplicaría la página.
+    const request = ++latestRequest.current;
+    const isLatest = () => request === latestRequest.current;
     setMore({ key: queryKey, status: 'loading' });
     try {
       const page = await listProducts({ ...JSON.parse(queryKey), cursor: nextCursor });
+      if (!isLatest()) return;
       setExtraPages((current) => ({ key: queryKey, pages: [...(current.key === queryKey ? current.pages : []), page] }));
       track(EVENT_NAMES.viewItemList, { lista: listName, product_ids: page.items.map((item) => item._id) });
       setMore({ key: queryKey, status: 'idle' });
     } catch {
-      setMore({ key: queryKey, status: 'error' });
+      if (isLatest()) setMore({ key: queryKey, status: 'error' });
     }
   }, [queryKey, nextCursor, listName]);
 
