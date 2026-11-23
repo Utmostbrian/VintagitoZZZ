@@ -21,10 +21,10 @@ export function AuthLayout({ title, subtitle, children }) {
   return (
     <div className="flex min-h-dvh flex-col bg-paper text-ink">
       <main className="flex justify-center px-4 pt-6 md:pt-[70px]">
-        <div className="flex w-full max-w-[502px] flex-col overflow-hidden rounded-[36px] bg-ink">
+        <div className="flex w-full max-w-[502px] flex-col overflow-hidden rounded-[30px] bg-ink">
           <Brand isPageHeading={!title} subtitle={subtitle} />
           {title ? (
-            <section className="mt-[18px] flex min-h-[406px] flex-col items-center rounded-[28px] border-2 border-ink bg-paper px-6 pt-[30px] pb-10 text-center">
+            <section className="mt-4 flex min-h-[409px] flex-col items-center rounded-[20px] border-2 border-ink bg-paper px-6 pt-[30px] pb-10 text-center">
               <h1 className="text-2xl font-semibold">{title}</h1>
               {children}
             </section>

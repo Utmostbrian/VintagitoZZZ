@@ -47,3 +47,12 @@ describe('Anillo de foco en la tarjeta de acceso (RNF-03, WCAG 2.4.7)', () => {
     expect(focusRingColorOf(screen.getByLabelText('Correo electrónico'))).toBe(PAPER);
   });
 });
+
+describe('Fila de huellas del pie (wireframes «Inicio de sesión»)', () => {
+  it('dibuja las 17 huellas del wireframe con el recurso huellas.webp', () => {
+    const { container } = render(<AuthLayout />);
+    const paws = container.querySelectorAll('img[src="/assets/mascot/huellas.webp"]');
+    expect(paws).toHaveLength(17);
+    expect(container.querySelector('img[src="/assets/mascot/logoprincipal.webp"][width="64"]')).toBeNull();
+  });
+});

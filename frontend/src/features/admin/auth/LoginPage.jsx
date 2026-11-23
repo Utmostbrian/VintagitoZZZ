@@ -46,7 +46,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout subtitle="Panel de administración">
-      <form onSubmit={submit} className="flex flex-col px-6 pt-[22px] pb-[38px] sm:px-[42px]">
+      <form onSubmit={submit} className="flex flex-col px-6 pt-[22px] pb-[39px] sm:pr-[45px] sm:pl-[42px]">
         <IconField
           label="Correo electrónico"
           icon="mail"
@@ -66,10 +66,10 @@ export default function LoginPage() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <Link to="/admin/recuperar" className="mt-1 flex min-h-11 items-center self-end text-[0.8rem] text-paper hover:underline">
+        <Link to="/admin/recuperar" className="mt-0.5 flex min-h-11 items-center self-end text-[0.8rem] text-paper hover:underline">
           ¿Olvidaste tu contraseña?
         </Link>
-        <label className="flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-paper">
+        <label className="-mt-[22px] flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-paper">
           <input
             type="checkbox"
             checked={remember}
@@ -82,7 +82,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={pending}
-          className="mt-3 min-h-12 self-center rounded-lg border-2 border-paper px-7 text-xl font-medium text-paper hover:bg-strong disabled:opacity-60"
+          className="mt-[7px] min-h-12 min-w-[217px] self-center rounded-lg border-2 border-paper px-7 text-xl font-medium text-paper hover:bg-strong disabled:opacity-60"
         >
           {pending ? 'Ingresando…' : 'Ingresar al panel'}
         </button>
