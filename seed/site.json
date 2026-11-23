@@ -92,7 +92,9 @@
       "imagen": "products/star_treck_poelra_negra1",
       "texto": "Un estilo único. Muchas formas de llevarlo.",
       "origen": "manual",
-      "productos": ["star-treck-poelra-negra"]
+      "productos": ["star-treck-poelra-negra"],
+      "visible": true,
+      "orden": 1
     },
     {
       "plataforma": "instagram",
@@ -100,7 +102,9 @@
       "imagen": "products/nike_sudadera_negra1",
       "texto": "Un estilo único. Muchas formas de llevarlo.",
       "origen": "manual",
-      "productos": ["nike-sudadera-negra"]
+      "productos": ["nike-sudadera-negra"],
+      "visible": true,
+      "orden": 2
     },
     {
       "plataforma": "instagram",
@@ -108,7 +112,9 @@
       "imagen": "products/polo_jeans_company_azul1",
       "texto": "Un estilo único. Muchas formas de llevarlo.",
       "origen": "manual",
-      "productos": ["polo-jeans-company-azul"]
+      "productos": ["polo-jeans-company-azul"],
+      "visible": true,
+      "orden": 3
     },
     {
       "plataforma": "tiktok",
@@ -117,7 +123,9 @@
       "titulo": "Nuevos favoritos",
       "texto": "Hallazgos que no se repiten",
       "origen": "manual",
-      "productos": ["nfl-jersey-azul"]
+      "productos": ["nfl-jersey-azul"],
+      "visible": true,
+      "orden": 4
     },
     {
       "plataforma": "tiktok",
@@ -126,7 +134,9 @@
       "titulo": "Arma tu outfit",
       "texto": "Ideas para combinar tus prendas",
       "origen": "manual",
-      "productos": ["nike-90s-solera"]
+      "productos": ["nike-90s-solera"],
+      "visible": true,
+      "orden": 5
     }
   ]
 }

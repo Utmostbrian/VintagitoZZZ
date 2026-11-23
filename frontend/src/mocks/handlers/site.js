@@ -2,7 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { db } from '../db';
 import { apiPath } from '../http';
 
-const byOrder = (a, b) => a.orden - b.orden;
+export const byOrder = (a, b) => a.orden - b.orden;
 
 /** GET /api/sitio: imágenes por bloque, perfiles visibles y bloques de portada (TRD §4, RF-26 y RF-28). */
 export const siteHandlers = [
@@ -18,5 +18,7 @@ export const siteHandlers = [
     });
   }),
 
-  http.get(apiPath('/api/social/publicaciones'), () => HttpResponse.json(db.site.publicaciones)),
+  http.get(apiPath('/api/social/publicaciones'), () =>
+    HttpResponse.json(db.site.publicaciones.filter((post) => post.visible).sort(byOrder)),
+  ),
 ];
