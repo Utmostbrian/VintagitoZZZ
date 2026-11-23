@@ -5,6 +5,8 @@ import { isPreviewPlatform } from './previewPlatforms';
 import { SocialPreviewCard } from './SocialPreviewCard';
 
 const SOCIAL_SECTION = '/#redes';
+// Márgenes (107 y 119 px sobre los 1099 px interiores) y columnas de 430 px del wireframe P-13 como tope: en anchos menores se encogen en proporción.
+const WIREFRAME_GRID = 'lg:mr-[min(119px,10.83%)] lg:ml-[min(107px,9.74%)] lg:grid-cols-[repeat(2,minmax(0,430px))]';
 const ACTION = 'flex min-h-11 items-center gap-[5.5px] font-heading text-xl leading-none hover:underline';
 
 async function loadPreview() {
@@ -22,7 +24,7 @@ function PreviewBody({ preview }) {
         <span className="text-[33px]">Ven y siguenos en</span>
         <span className="text-[46.5px]">¡Nuestras Redes!</span>
       </p>
-      <ul className="mt-[70px] grid gap-[89px] lg:mt-[35px] lg:ml-[107px] lg:gap-[13px] lg:grid-cols-[repeat(2,430px)]">
+      <ul className={`mt-[70px] grid gap-[89px] lg:mt-[35px] lg:gap-[13px] ${WIREFRAME_GRID}`}>
         {profiles.map((profile) => (
           <li key={profile.plataforma}>
             <SocialPreviewCard profile={profile} posts={posts.filter((post) => post.plataforma === profile.plataforma)} />

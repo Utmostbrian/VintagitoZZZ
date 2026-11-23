@@ -174,6 +174,18 @@ describe('Redes sociales (P-13, RF-28)', () => {
     expect(saveButton()).toHaveClass('h-11', 'lg:pointer-fine:h-10');
   });
 
+  it('la vista en vivo encoge las dos tarjetas en anchos menores al del wireframe en vez de cortar TikTok', async () => {
+    await renderEditor();
+    const preview = screen.getByRole('region', { name: 'Vista en vivo' });
+    await within(preview).findByRole('article', { name: 'TikTok' });
+
+    const cards = within(preview).getByRole('list');
+    // Columnas fijas de 430 px más el margen de 107 px suman 980 px: entre 1024 y 1290 px no caben y la sección recorta.
+    expect(cards).not.toHaveClass('lg:grid-cols-[repeat(2,430px)]');
+    expect(cards).not.toHaveClass('lg:ml-[107px]');
+    expect(cards).toHaveClass('lg:grid-cols-[repeat(2,minmax(0,430px))]', 'lg:ml-[min(107px,9.74%)]', 'lg:mr-[min(119px,10.83%)]');
+  });
+
   it('si no carga, lo dice en una línea de texto', async () => {
     server.use(http.get(profilesPath, () => errorResponse(500, 'ERROR_INTERNO', 'Fallo transitorio')));
     await renderPage();
