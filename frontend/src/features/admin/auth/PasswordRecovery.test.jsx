@@ -1,0 +1,73 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it } from 'vitest';
+import { db } from '@/mocks/db';
+import { renderAdmin } from '@/test/renderAdmin';
+
+const ADMIN_EMAIL = db.users.find((user) => user.rol === 'admin').email;
+const location = () => screen.getByTestId('location');
+
+async function requestCode(user) {
+  renderAdmin('/admin/recuperar');
+  await user.type(await screen.findByLabelText('Correo electrónico'), ADMIN_EMAIL);
+  await user.click(screen.getByRole('button', { name: 'Enviar código' }));
+  await screen.findByRole('heading', { name: 'Código de Verificación' });
+}
+
+async function typeCode(user, code) {
+  await user.type(screen.getByLabelText('Dígito 1 de 6'), code);
+  await user.click(screen.getByRole('button', { name: 'Verificar' }));
+}
+
+describe('Recuperación de contraseña (P-08)', () => {
+  it('pide el código, lo verifica y cambia la clave hasta volver al inicio de sesión', async () => {
+    const user = userEvent.setup();
+    await requestCode(user);
+    expect(location()).toHaveTextContent('/admin/recuperar/codigo');
+    await typeCode(user, db.passwordResets.get(ADMIN_EMAIL).code);
+    await user.type(await screen.findByLabelText('Nueva contraseña'), 'NuevaClave1');
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'NuevaClave1');
+    await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+    await waitFor(() => expect(location()).toHaveTextContent(/^\/admin\/login$/));
+    expect(await screen.findByText('Tu contraseña se actualizó. Ingresa con la nueva.')).toBeInTheDocument();
+  });
+
+  it('avisa si el código es incorrecto y no avanza', async () => {
+    const user = userEvent.setup();
+    await requestCode(user);
+    const wrongCode = db.passwordResets.get(ADMIN_EMAIL).code === '000000' ? '111111' : '000000';
+    await typeCode(user, wrongCode);
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('El código no es válido o ya venció'));
+    expect(location()).toHaveTextContent('/admin/recuperar/codigo');
+  });
+
+  it('«Reenviar» genera un código nuevo y lo confirma en pantalla', async () => {
+    const user = userEvent.setup();
+    await requestCode(user);
+    const firstCode = db.passwordResets.get(ADMIN_EMAIL).code;
+    db.passwordResets.get(ADMIN_EMAIL).code = `x${firstCode}`;
+    await user.click(screen.getByRole('button', { name: 'Reenviar' }));
+    expect(await screen.findByText('Te enviamos un código nuevo.')).toBeInTheDocument();
+    expect(db.passwordResets.get(ADMIN_EMAIL).code).toMatch(/^\d{6}$/);
+  });
+
+  it('valida en el navegador la regla de la clave y que ambas coincidan', async () => {
+    const user = userEvent.setup();
+    renderAdmin('/admin/recuperar/nueva-clave', { state: { resetToken: 'sin-uso' } });
+    await user.type(await screen.findByLabelText('Nueva contraseña'), 'solominusculas');
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'solominusculas');
+    await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('La contraseña debe tener al menos 8 caracteres, con mayúsculas y minúsculas.'));
+    await user.clear(screen.getByLabelText('Nueva contraseña'));
+    await user.type(screen.getByLabelText('Nueva contraseña'), 'NuevaClave1');
+    await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Las contraseñas no coinciden.'));
+  });
+
+  it('sin pasar por el paso anterior vuelve a «Olvidaste tu contraseña»', async () => {
+    renderAdmin('/admin/recuperar/codigo');
+    expect(await screen.findByRole('heading', { name: 'Olvidaste tu contraseña' })).toBeInTheDocument();
+    renderAdmin('/admin/recuperar/nueva-clave');
+    expect(await screen.findAllByRole('heading', { name: 'Olvidaste tu contraseña' })).toHaveLength(2);
+  });
+});
