@@ -9,3 +9,8 @@ export function RetryAlert({ message, onRetry, className = '' }) {
     </div>
   );
 }
+
+/** Aviso de taxonomías sin cargar, compartido por el inventario y el alta desde Inicio. */
+export function TaxonomiesRetryAlert({ taxonomies, className }) {
+  return <RetryAlert message={`No se pudieron cargar las categorías: ${taxonomies.error.message}`} onRetry={taxonomies.reload} className={className} />;
+}

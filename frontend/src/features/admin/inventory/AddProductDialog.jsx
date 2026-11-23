@@ -1,5 +1,5 @@
 import { FORM_PAW, ProductForm } from './ProductForm';
-import { RetryAlert } from './RetryAlert';
+import { TaxonomiesRetryAlert } from './RetryAlert';
 import { useTaxonomies } from './useTaxonomies';
 
 // Posición del diálogo en el wireframe 01 · Añadir producto: el mismo formulario, centrado sobre Inicio.
@@ -9,7 +9,7 @@ const HOME_FRAME = `sm:max-w-[849px] xl:translate-x-[91.5px] ${FORM_PAW}`;
 export function AddProductDialog({ onClose }) {
   const taxonomies = useTaxonomies();
   if (taxonomies.status === 'error') {
-    return <RetryAlert message={`No se pudieron cargar las categorías: ${taxonomies.error.message}`} onRetry={taxonomies.reload} className="mt-4" />;
+    return <TaxonomiesRetryAlert taxonomies={taxonomies} className="mt-4" />;
   }
   if (!taxonomies.loaded) return null;
   return (

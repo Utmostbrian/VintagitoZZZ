@@ -4,7 +4,7 @@ import { DeleteProductDialog } from './DeleteProductDialog';
 import { InventorySummary } from './InventorySummary';
 import { ProductForm } from './ProductForm';
 import { ProductsPanel } from './ProductsPanel';
-import { RetryAlert } from './RetryAlert';
+import { TaxonomiesRetryAlert } from './RetryAlert';
 import { useProductPages } from './useProductPages';
 import { useTaxonomies } from './useTaxonomies';
 
@@ -42,9 +42,7 @@ export default function Inventory() {
 
       {pages.data ? <InventorySummary summary={pages.data.resumen} /> : <p role="status">Cargando inventario…</p>}
 
-      {taxonomies.status === 'error' && (
-        <RetryAlert message={`No se pudieron cargar las categorías: ${taxonomies.error.message}`} onRetry={taxonomies.reload} />
-      )}
+      {taxonomies.status === 'error' && <TaxonomiesRetryAlert taxonomies={taxonomies} />}
 
       {taxonomies.loaded && (
         <>
