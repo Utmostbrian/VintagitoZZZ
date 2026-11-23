@@ -280,6 +280,14 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect(body.colecciones_portada.map((card) => card.orden)).toEqual(body.colecciones_portada.map((_, index) => index + 1));
   });
 
+  it('los textos secundarios sobre el fondo del panel usan text-strong: text-muted da 4,26:1 sobre canvas, bajo AA', async () => {
+    renderEditor();
+    expect(screen.getByText('Cargando Mi página…')).toHaveClass('text-strong');
+    await screen.findByRole('heading', { level: 1, name: 'Mi página' });
+    expect(screen.getByText('Edita y organiza tu contenido')).toHaveClass('text-strong');
+    expect(screen.getByText('Los cambios se aplicarán al guardar.')).toHaveClass('text-strong');
+  });
+
   it('no ofrece añadir colecciones: la portada muestra las que ya tiene', async () => {
     renderEditor();
     await screen.findByRole('list', { name: 'Colecciones de portada' });

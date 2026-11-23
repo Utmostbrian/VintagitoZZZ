@@ -95,7 +95,7 @@ function SiteEditorForm({ initial, styles }) {
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="pt-1.5">
           <h1 className="font-heading text-4xl">Mi página</h1>
-          <p className="mt-2.75 text-sm text-muted">Edita y organiza tu contenido</p>
+          <p className="mt-2.75 text-sm text-strong">Edita y organiza tu contenido</p>
         </div>
         <div className="flex flex-col items-end gap-2">
           <Button
@@ -117,7 +117,7 @@ function SiteEditorForm({ initial, styles }) {
         <FeaturedProductsSection products={draft.featured} limit={limits.destacados} onChange={change('featured')} />
         <CoverCollectionsSection covers={draft.covers} styles={styles} limit={limits.colecciones} onChange={change('covers')} />
       </div>
-      <p className="mt-6.5 text-[0.625rem] text-muted">Los cambios se aplicarán al guardar.</p>
+      <p className="mt-6.5 text-[0.625rem] text-strong">Los cambios se aplicarán al guardar.</p>
       {blocker.state === 'blocked' && <LeaveDialog blocker={blocker} onSave={save} />}
     </div>
   );
@@ -129,7 +129,7 @@ const loadEditor = () => Promise.all([getSiteAdmin(), listFeaturedProducts(), li
 export default function SiteEditor() {
   const { status, data } = useAsync(loadEditor, []);
 
-  if (status === 'loading') return <p className="text-muted">Cargando Mi página…</p>;
+  if (status === 'loading') return <p className="text-strong">Cargando Mi página…</p>;
   if (status === 'error') return <p role="alert">No pudimos cargar el contenido de la portada.</p>;
   return <SiteEditorForm initial={{ site: data[0], featured: data[1] }} styles={data[2]} />;
 }
