@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
-import { AddButton, IconButton, RowControls } from './RowControls';
+import { Icon } from '@/components/ui/Icon';
 
-function ProfileRow({ profile, index, total, onChange, onMove, onRemove }) {
-  const [editing, setEditing] = useState(!profile._id);
+const ICON_BUTTON = 'flex size-11 items-center justify-center text-muted hover:text-ink lg:w-7';
+
+function ProfileRow({ profile, position, locked, onChange, onRemove }) {
+  const [editing, setEditing] = useState(false);
   const inputRef = useRef(null);
-  const inputId = `red-${profile.key}`;
+  const inputId = `red-${profile._id}`;
 
   function startEditing() {
     setEditing(true);
@@ -12,8 +14,8 @@ function ProfileRow({ profile, index, total, onChange, onMove, onRemove }) {
   }
 
   return (
-    <fieldset className="flex flex-wrap items-center gap-x-4 gap-y-2 md:flex-nowrap">
-      <legend className="sr-only">Red {index + 1}</legend>
+    <fieldset className="flex items-center gap-1 lg:gap-0">
+      <legend className="sr-only">Red {position}</legend>
       <label htmlFor={inputId} className="sr-only">
         URL
       </label>
@@ -24,40 +26,35 @@ function ProfileRow({ profile, index, total, onChange, onMove, onRemove }) {
         inputMode="url"
         value={profile.url}
         readOnly={!editing}
-        onChange={(event) => onChange({ url: event.target.value })}
-        placeholder="https://www.instagram.com/tu-cuenta"
-        className={`min-h-11 w-full min-w-0 rounded-panel border border-line px-4 text-sm md:flex-1 ${editing ? 'bg-paper' : 'bg-field underline'}`}
+        onChange={(event) => onChange(event.target.value)}
+        className={`h-11 min-w-0 flex-1 rounded-md border border-locked-border px-[21px] text-xs text-strong lg:h-10 ${editing ? 'bg-paper' : 'bg-locked-field hover:underline'}`}
       />
-      <RowControls index={index} total={total} hidden={!profile.visible} onChange={onChange} onMove={onMove} onRemove={onRemove}>
-        <IconButton icon="pencil" label="Editar" disabled={editing} onClick={startEditing} />
-      </RowControls>
+      <div className="flex lg:mr-7 lg:ml-[54px]">
+        <button type="button" aria-label="Editar" disabled={locked} onClick={startEditing} className={ICON_BUTTON}>
+          <Icon name="edit" className="size-[15px]" />
+        </button>
+        <button type="button" aria-label="Quitar" disabled={locked} onClick={onRemove} className={ICON_BUTTON}>
+          <Icon name="trash" className="size-[15px]" />
+        </button>
+      </div>
     </fieldset>
   );
 }
 
-/** «Tus redes actuales» del wireframe P-13: enlaces de Instagram y TikTok que ve la tienda. */
-export function ProfileList({ profiles, onChange, onMove, onRemove, onAdd }) {
+/** Campos de «Tus redes actuales» (P-13): cada red se edita o se quita; agregar no está en el wireframe. */
+export function ProfileList({ profiles, locked, onChange, onRemove }) {
   return (
-    <section aria-labelledby="redes-actuales">
-      <h2 id="redes-actuales" className="font-heading text-lg">
-        Tus redes actuales
-      </h2>
-      <p className="mt-1 text-sm text-strong">Agrega o edita los enlaces de Instagram y TikTok que se mostrarán en tu página.</p>
-      {!profiles.length && <p className="mt-6 text-sm text-strong">Todavía no tienes redes. Agrega tu primer enlace.</p>}
-      <div className="mt-6 space-y-5">
-        {profiles.map((profile, index) => (
-          <ProfileRow
-            key={profile.key}
-            profile={profile}
-            index={index}
-            total={profiles.length}
-            onChange={(changes) => onChange(index, changes)}
-            onMove={(offset) => onMove(index, offset)}
-            onRemove={() => onRemove(index)}
-          />
-        ))}
-      </div>
-      <AddButton onClick={onAdd}>+ Agregar red</AddButton>
-    </section>
+    <div className="space-y-[21px]">
+      {profiles.map((profile, index) => (
+        <ProfileRow
+          key={profile._id}
+          profile={profile}
+          position={index + 1}
+          locked={locked}
+          onChange={(url) => onChange(profile._id, url)}
+          onRemove={() => onRemove(profile._id)}
+        />
+      ))}
+    </div>
   );
 }

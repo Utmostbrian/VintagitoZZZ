@@ -18,7 +18,5 @@ export const siteHandlers = [
     });
   }),
 
-  http.get(apiPath('/api/social/publicaciones'), () =>
-    HttpResponse.json(db.site.publicaciones.filter((post) => post.visible).sort(byOrder)),
-  ),
+  http.get(apiPath('/api/social/publicaciones'), () => HttpResponse.json(db.site.publicaciones)),
 ];

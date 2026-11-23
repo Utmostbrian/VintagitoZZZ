@@ -107,7 +107,7 @@ export const catalogHandlers = [
   http.get(apiPath('/api/productos/:id'), ({ params }) => {
     const product = db.products.find((item) => item._id === params.id && item.estado_publicacion === 'publicada');
     if (!product) return errorResponse(404, 'NO_ENCONTRADO', 'La prenda no existe');
-    const posts = db.site.publicaciones.filter((post) => post.visible && post.productos.includes(product.slug));
+    const posts = db.site.publicaciones.filter((post) => post.productos.includes(product.slug));
     return HttpResponse.json({ ...toPublicProduct(product), estado_stock: effectiveStock(product), publicaciones: posts });
   }),
 
