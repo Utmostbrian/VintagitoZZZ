@@ -32,19 +32,20 @@ async function parseBody(response) {
 }
 
 /**
- * Petición al Core API. `options` acepta method, query, body (JSON o FormData) y headers.
- * Envía cookies para el refresh token y el access token en Authorization. El tiempo máximo
- * es holgado porque el plan gratuito de Render tarda en despertar (TRD v1.4 §7).
+ * Petición al Core API. `options` acepta method, query, body (JSON o FormData), headers y
+ * anonymous. Envía cookies para el refresh token y el access token en Authorization, salvo con
+ * anonymous, que no manda ninguno de los dos. El tiempo máximo es holgado porque el plan
+ * gratuito de Render tarda en despertar (TRD v1.4 §7).
  */
 export async function apiRequest(path, options = {}) {
-  const { method = 'GET', query, body, headers = {} } = options;
+  const { method = 'GET', query, body, headers = {}, anonymous = false } = options;
   const isForm = body instanceof FormData;
   const response = await fetch(buildUrl(path, query), {
     method,
-    credentials: 'include',
+    credentials: anonymous ? 'omit' : 'include',
     headers: {
       ...(body && !isForm ? { 'Content-Type': 'application/json' } : {}),
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...(accessToken && !anonymous ? { Authorization: `Bearer ${accessToken}` } : {}),
       ...headers,
     },
     body: body && !isForm ? JSON.stringify(body) : body,

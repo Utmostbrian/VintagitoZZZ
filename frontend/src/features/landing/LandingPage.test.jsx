@@ -2,7 +2,6 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { saveAnalyticsConsent } from '@/lib/analytics';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { FEATURED_AUTOPLAY_MS } from './FeaturedGrid';
@@ -131,7 +130,6 @@ describe('LandingPage (P-01)', () => {
   });
 
   it('registra view_item_list de destacados cuando la analítica está aceptada (RF-25)', async () => {
-    saveAnalyticsConsent(true);
     renderPublicPage(<LandingPage />);
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toContain('view_item_list'));
     expect(db.events.find((event) => event.tipo === 'view_item_list')).toMatchObject({ lista: 'destacados' });

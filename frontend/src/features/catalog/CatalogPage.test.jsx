@@ -2,7 +2,6 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
-import { saveAnalyticsConsent } from '@/lib/analytics';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import CatalogPage from './CatalogPage';
@@ -122,7 +121,6 @@ describe('CatalogPage (P-02)', () => {
   });
 
   it('registra view_item_list con las prendas mostradas (RF-25)', async () => {
-    saveAnalyticsConsent(true);
     renderCatalog();
     await waitFor(() => expect(db.events.some((event) => event.tipo === 'view_item_list')).toBe(true));
     const event = db.events.find((item) => item.tipo === 'view_item_list');

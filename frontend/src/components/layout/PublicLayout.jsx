@@ -1,7 +1,6 @@
 import { Outlet } from 'react-router';
 import { SiteProvider } from '@/context/SiteContext';
 import { ProductModal } from '@/features/catalog/ProductModal';
-import { CookieNotice } from './CookieNotice';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
@@ -17,7 +16,6 @@ export function PublicLayout() {
       </main>
       <Footer />
       <ProductModal />
-      <CookieNotice />
     </SiteProvider>
   );
 }

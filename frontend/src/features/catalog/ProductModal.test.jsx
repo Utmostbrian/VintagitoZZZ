@@ -1,7 +1,6 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { saveAnalyticsConsent } from '@/lib/analytics';
 import { db } from '@/mocks/db';
 import CatalogPage from './CatalogPage';
 import { renderCatalogRoute } from './testing';
@@ -49,7 +48,6 @@ describe('ProductModal (P-03)', () => {
   });
 
   it('lleva la prenda al carrito una sola vez y registra view_item y add_to_cart (RF-07, RF-25)', async () => {
-    saveAnalyticsConsent(true);
     const product = available();
     const user = userEvent.setup();
     openProduct(product);

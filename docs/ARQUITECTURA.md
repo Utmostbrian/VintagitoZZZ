@@ -81,4 +81,5 @@ del proyecto** para cada publicación; ningún cambio llega a `main` sin esa aut
 - El carrito guarda solo IDs y fechas en `localStorage`.
 - Los permisos por sección (`features/admin/shell/sections.js`) son solo de interfaz; el servidor
   los repite en cada ruta.
-- La analítica (GA4 y `POST /api/eventos`) se activa solo después de aceptar el aviso de cookies.
+- Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
+  visitante, así que no hay aviso de cookies ni GA4 (`docs/CAMBIOS_PRD_TRD.md`, cambio 7).
