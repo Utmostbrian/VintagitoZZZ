@@ -347,4 +347,12 @@ describe('Inventario: estilos, colecciones y tipos (RF-16)', () => {
     await user.click(taxonomies.getByRole('button', { name: 'Añadir tipo de prenda' }));
     await waitFor(() => expect(db.types.some((type) => type.nombre === 'Gorras')).toBe(true));
   });
+
+  it.each(['Nuevo estilo', 'Nuevo tipo de prenda'])('el campo «%s» tiene una etiqueta visible con contraste AA', async (name) => {
+    await renderInventory();
+    const taxonomies = within(screen.getByRole('region', { name: 'Estilos, colecciones y tipos' }));
+    const [label] = taxonomies.getByRole('textbox', { name }).labels;
+    expect(label).toHaveTextContent(name);
+    expect(contrastRatio(label)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+  });
 });

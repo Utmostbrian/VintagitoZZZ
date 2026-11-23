@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useId, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { useToast } from '@/components/ui/Toast';
 import { adminCollections, adminGarmentTypes, adminStyles } from '@/services/adminService';
@@ -48,6 +48,7 @@ function useTaxonomyAction(onChanged) {
 function TaxonomyList({ title, singular, items, service, onChanged }) {
   const run = useTaxonomyAction(onChanged);
   const [editingId, setEditingId] = useState(null);
+  const newItemId = useId();
 
   async function handleAdd(event) {
     event.preventDefault();
@@ -82,11 +83,16 @@ function TaxonomyList({ title, singular, items, service, onChanged }) {
           </li>
         ))}
       </ul>
-      <form onSubmit={handleAdd} className="mt-3 flex gap-2">
-        <input name="nombre" required aria-label={`Nuevo ${singular}`} placeholder={`Nuevo ${singular}`} className={FIELD_CLASS} />
-        <button type="submit" aria-label={`Añadir ${singular}`} className={ICON_BUTTON}>
-          <Icon name="plus" className="size-5" />
-        </button>
+      <form onSubmit={handleAdd} className="mt-3">
+        <label htmlFor={newItemId} className="text-sm text-strong">
+          Nuevo {singular}
+        </label>
+        <div className="mt-1 flex gap-2">
+          <input id={newItemId} name="nombre" required className={FIELD_CLASS} />
+          <button type="submit" aria-label={`Añadir ${singular}`} className={ICON_BUTTON}>
+            <Icon name="plus" className="size-5" />
+          </button>
+        </div>
       </form>
     </div>
   );
