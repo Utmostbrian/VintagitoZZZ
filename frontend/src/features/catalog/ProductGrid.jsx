@@ -1,52 +1,55 @@
-import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { useEffect, useRef } from 'react';
 import { ProductCard } from './ProductCard';
 
-const SKELETON_CARDS = 8;
-const GRID = 'grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-[76px] lg:gap-y-[77px]';
+// Columnas fijas de 261 px (CATÁLOGO) o 257 px (Colección) con el paso de 338 px de los wireframes.
+const GRID_VARIANTS = {
+  catalog: 'lg:grid-cols-[repeat(4,261px)] lg:gap-x-[77px]',
+  collection: 'lg:grid-cols-[repeat(4,257px)] lg:gap-x-[81px] lg:justify-center',
+};
 
-/** Grilla de 4 columnas del wireframe CATÁLOGO con sus estados de carga, vacío y error. */
-export function ProductGrid({ pages, listName }) {
-  if (pages.status === 'loading') {
-    return (
-      <div className={GRID} role="status" aria-label="Cargando prendas">
-        {Array.from({ length: SKELETON_CARDS }, (_, index) => (
-          <Skeleton key={index} className="aspect-[261/396]" />
-        ))}
-      </div>
-    );
-  }
+/** Pide la página siguiente cuando el final de la grilla entra en pantalla (RF-05: scroll infinito). */
+function useLoadMoreOnScroll(pages) {
+  const sentinel = useRef(null);
+  const canLoad = pages.hasMore && pages.moreStatus === 'idle';
+  const { loadMore } = pages;
 
+  useEffect(() => {
+    if (!canLoad || !sentinel.current) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) {
+        observer.disconnect();
+        loadMore();
+      }
+    });
+    observer.observe(sentinel.current);
+    return () => observer.disconnect();
+  }, [canLoad, loadMore]);
+
+  return sentinel;
+}
+
+/** Grilla de prendas de los wireframes CATÁLOGO y Colección, con sus estados en una línea de texto. */
+export function ProductGrid({ pages, listName, variant }) {
+  const sentinel = useLoadMoreOnScroll(pages);
+
+  if (pages.status === 'loading') return <p role="status">Cargando prendas…</p>;
   if (pages.status === 'error') {
-    return (
-      <div role="alert" className="flex flex-col items-center gap-4 py-16 text-center">
-        <p className="text-lg">No pudimos cargar las prendas. Revisa tu conexión e intenta otra vez.</p>
-        <Button onClick={pages.reload}>Reintentar</Button>
-      </div>
-    );
+    return <p role="alert">No pudimos cargar las prendas. Revisa tu conexión y vuelve a abrir la página.</p>;
   }
-
-  if (!pages.items.length) {
-    return <p className="py-16 text-center text-lg">No encontramos prendas con estos filtros. Quita alguno para ver más.</p>;
-  }
+  if (!pages.items.length) return <p>No encontramos prendas con estos filtros. Prueba con otra categoría o estilo.</p>;
 
   return (
     <>
-      <ul className={GRID}>
+      <ul className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:gap-y-[77px] ${GRID_VARIANTS[variant]}`}>
         {pages.items.map((product, index) => (
           <li key={product._id}>
-            <ProductCard product={product} listName={listName} position={index + 1} />
+            <ProductCard product={product} listName={listName} position={index + 1} variant={variant} />
           </li>
         ))}
       </ul>
-      {pages.hasMore && (
-        <div className="mt-12 flex flex-col items-center gap-3">
-          <Button variant="outline" onClick={pages.loadMore} disabled={pages.moreStatus === 'loading'}>
-            Ver más prendas
-          </Button>
-          {pages.moreStatus === 'error' && <p role="alert">No pudimos cargar más prendas. Intenta otra vez.</p>}
-        </div>
-      )}
+      <div ref={sentinel} aria-hidden="true" />
+      {pages.moreStatus === 'loading' && <p role="status">Cargando más prendas…</p>}
+      {pages.moreStatus === 'error' && <p role="alert">No pudimos cargar más prendas. Cambia un filtro o recarga la página.</p>}
     </>
   );
 }

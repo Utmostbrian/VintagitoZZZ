@@ -1,13 +1,24 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router';
+import { Link, useMatch, useNavigate } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
-import { useSite } from '@/context/SiteContext';
 import { useCart } from '@/hooks/useCart';
 
-const linkClass = ({ isActive }) =>
-  `font-heading text-xl md:text-[2.2rem] leading-none underline-offset-[0.35em] ${isActive ? 'underline decoration-[3px]' : 'hover:underline'}`;
+const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.19 };
 
-function SearchForm({ className = '' }) {
+// Posición y subrayado de cada opción del menú medidos sobre los wireframes de 1440 px; el subrayado
+// solo existe en Catálogo y Colecciones, cada uno con la altura y el largo que trae su pantalla.
+const MENU_ITEMS = {
+  home: 'lg:left-[10.17%]',
+  catalog: 'lg:left-[31.06%] after:-left-[0.9px] after:top-[48.5px] after:w-[140px]',
+  collections: 'lg:left-[55.54%] after:-left-[2.9px] after:top-[40.5px] after:w-[186.5px]',
+  contact: 'lg:left-[80.04%]',
+};
+const itemClass = 'relative font-heading text-xl leading-none whitespace-nowrap lg:text-[2.2rem]';
+const underlineClass = "after:absolute after:h-[3px] after:bg-ink after:content-['']";
+const menuLinkClass = (item, active) =>
+  `${itemClass} ${MENU_ITEMS[item]} ${active ? underlineClass : ''} inline-flex min-h-11 items-center lg:absolute lg:top-[36px] lg:block lg:min-h-0`;
+
+function SearchForm() {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
   const submit = (event) => {
@@ -15,7 +26,11 @@ function SearchForm({ className = '' }) {
     navigate(`/catalogo${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ''}`);
   };
   return (
-    <form role="search" onSubmit={submit} className={`relative ${className}`}>
+    <form
+      role="search"
+      onSubmit={submit}
+      className="relative order-last w-full lg:order-none lg:mt-10 lg:mr-[7.64%] lg:ml-[12.84%] lg:max-w-[699px] lg:flex-1"
+    >
       <label htmlFor="site-search" className="sr-only">
         Buscar prendas
       </label>
@@ -24,68 +39,55 @@ function SearchForm({ className = '' }) {
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        className="h-11 w-full rounded-full bg-paper pr-14 pl-5 text-ink"
+        className="h-[42px] w-full rounded-full bg-paper pr-14 pl-5 text-ink"
       />
-      <button type="submit" aria-label="Buscar" className="absolute inset-y-0 right-1 flex w-11 items-center justify-center text-ink">
-        <Icon name="search" className="size-5" />
+      <button
+        type="submit"
+        aria-label="Buscar"
+        className="absolute -top-px right-[39px] flex size-11 items-center justify-center text-ink"
+      >
+        <Icon name="search-header" className="size-5" />
       </button>
     </form>
   );
 }
 
-function CollectionsMenu() {
-  const { data } = useSite();
-  const [open, setOpen] = useState(false);
-  const styles = data?.styles ?? [];
+/** «Colecciones» lleva a la sección del inicio; dentro de una colección va subrayado con el triángulo cerrado del wireframe. */
+function CollectionsItem() {
+  const insideCollection = useMatch('/colecciones/:slug') !== null;
   return (
-    <li className="relative" onMouseLeave={() => setOpen(false)}>
-      <div className="flex items-center gap-2">
-        <NavLink to="/colecciones" className={linkClass}>
-          Colecciones
-        </NavLink>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="collections-menu"
-          aria-label="Ver colecciones"
-          onClick={() => setOpen((value) => !value)}
-          className="flex size-11 items-center justify-center"
-        >
-          <Icon name="chevron-down" className="size-6" />
-        </button>
-      </div>
-      {open && (
-        <ul id="collections-menu" className="absolute top-full left-0 z-40 min-w-56 border-2 border-ink bg-paper py-2">
-          {styles.map((style) => (
-            <li key={style._id}>
-              <Link
-                to={`/colecciones/${style.slug}`}
-                onClick={() => setOpen(false)}
-                className="block px-5 py-3 font-heading text-xl hover:bg-canvas"
-              >
-                {style.nombre}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+    <li>
+      <Link
+        to="/#colecciones"
+        aria-current={insideCollection ? 'page' : undefined}
+        className={menuLinkClass('collections', insideCollection)}
+      >
+        Colecciones
+        {insideCollection && (
+          <Icon
+            name="triangle-down"
+            className="ml-2 h-[15.75px] w-[28.58px] lg:absolute lg:top-[14.25px] lg:left-[192.43px] lg:ml-0"
+          />
+        )}
+      </Link>
     </li>
   );
 }
 
-/** Barra superior negra (logotipo, búsqueda, carrito) y menú blanco de los wireframes P-01 a P-07. */
+/** Barra superior negra (logotipo, búsqueda, carrito) y menú blanco de los wireframes de la tienda. */
 export function Navbar() {
   const { count } = useCart();
+  const insideCatalog = useMatch('/catalogo') !== null;
   return (
     <header>
       <div className="bg-ink text-paper">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 md:h-[118px] md:flex-nowrap md:px-12 md:py-0">
-          <Link to="/" className="font-display text-2xl leading-none tracking-tight md:text-[2.4rem]">
-            VINTAGITOZZZ
+        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 lg:h-[118px] lg:flex-nowrap lg:items-start lg:gap-0 lg:pt-0 lg:pr-[92.07px] lg:pb-0 lg:pl-[49px]">
+          <Link to="/" className="shrink-0 lg:mt-[46px]">
+            <img src={LOGO.src} alt="VINTAGITOZZZ" width={LOGO.width} height={LOGO.height} className="h-auto w-44 lg:w-[249.15px]" />
           </Link>
-          <SearchForm className="order-last w-full md:order-none md:mx-auto md:w-[698px]" />
-          <Link to="/carrito" className="relative ml-auto flex size-12 items-center justify-center md:ml-0 md:size-16">
-            <Icon name="shopping-cart" className="size-9 md:size-14" label={`Carrito, ${count} prendas`} />
+          <SearchForm />
+          <Link to="/carrito" className="relative ml-auto flex shrink-0 items-center justify-center lg:mt-[30px] lg:ml-0">
+            <Icon name="cart-header" className="h-[38px] w-[41px] lg:h-[51.93px] lg:w-[55.93px]" label={`Carrito, ${count} prendas`} />
             {count > 0 && (
               <span aria-hidden="true" className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-paper text-sm font-bold text-ink">
                 {count}
@@ -95,20 +97,20 @@ export function Navbar() {
         </div>
       </div>
       <nav aria-label="Principal" className="border-b-4 border-ink bg-paper">
-        <ul className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 overflow-x-auto px-4 py-4 md:h-[107px] md:justify-around md:py-0">
+        <ul className="relative mx-auto flex max-w-[1440px] flex-wrap items-center justify-center gap-x-5 px-4 py-2 lg:block lg:h-[106px] lg:p-0">
           <li>
-            <NavLink to="/" end className={linkClass}>
+            <Link to="/" className={menuLinkClass('home', false)}>
               Inicio
-            </NavLink>
+            </Link>
           </li>
           <li>
-            <NavLink to="/catalogo" className={linkClass}>
+            <Link to="/catalogo" aria-current={insideCatalog ? 'page' : undefined} className={menuLinkClass('catalog', insideCatalog)}>
               Catálogo
-            </NavLink>
+            </Link>
           </li>
-          <CollectionsMenu />
+          <CollectionsItem />
           <li>
-            <a href="#contacto" className={linkClass({ isActive: false })}>
+            <a href="#contacto" className={menuLinkClass('contact', false)}>
               Contacto
             </a>
           </li>

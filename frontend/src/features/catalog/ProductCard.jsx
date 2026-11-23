@@ -7,50 +7,57 @@ import { formatPrice } from '@/lib/money';
 import { productHref } from './productLink';
 import { useAddToCart } from './useAddToCart';
 
-const CARD_IMAGE_SIZES = '(min-width: 1024px) 261px, (min-width: 640px) 33vw, 50vw';
+// CATÁLOGO usa tarjetas de 261 px y Colección de 257 px; la foto mide 285 px de alto en ambas.
+const CARD_VARIANTS = {
+  catalog: { width: 261, sizes: '(min-width: 1024px) 261px, (min-width: 640px) 33vw, 50vw', image: 'aspect-[261/285]' },
+  collection: { width: 257, sizes: '(min-width: 1024px) 257px, (min-width: 640px) 33vw, 50vw', image: 'aspect-[257/285]' },
+};
+const PHOTO_HEIGHT = 285;
 
-/** Tarjeta de prenda del catálogo (wireframe CATÁLOGO: foto 261×285, estado, título, precio y carrito). */
-export function ProductCard({ product, listName, position, onAdd }) {
+/** Tarjeta de prenda de los wireframes CATÁLOGO y Colección: foto, estado, título, precio y carrito. */
+export function ProductCard({ product, listName, position, variant = 'catalog', onAdd }) {
   const location = useLocation();
   const { inCart, addToCart } = useAddToCart(product);
   const available = product.estado_stock === 'disponible';
+  const card = CARD_VARIANTS[variant];
+  const href = productHref(location, product._id);
+  const trackSelect = () => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: listName, posicion: position });
 
   return (
-    <article className="flex flex-col">
-      <Link
-        to={productHref(location, product._id)}
-        onClick={() => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: listName, posicion: position })}
-        className="relative block aspect-[261/285] border-2 border-ink"
-      >
+    <article className="relative flex flex-col">
+      <Link to={href} onClick={trackSelect} className={`block border-2 border-ink ${card.image}`}>
         <ResponsiveImage
           source={product.imagenes[0]}
           alt={product.titulo}
-          width={261}
-          height={285}
-          sizes={CARD_IMAGE_SIZES}
+          width={card.width}
+          height={PHOTO_HEIGHT}
+          sizes={card.sizes}
           className="size-full object-cover"
         />
-        <StockBadge status={product.estado_stock} className="absolute bottom-0 left-0 min-w-[45%]" />
       </Link>
-      <div className="flex min-h-[111px] flex-1 flex-col justify-between border-2 border-t-0 border-ink px-3 pt-3 pb-2">
-        <h3 className="text-[0.95rem] leading-snug">
-          <Link to={productHref(location, product._id)}>{product.titulo}</Link>
+      <StockBadge
+        status={product.estado_stock}
+        className="absolute top-[calc(100%-112px)] left-px flex h-[27px] w-[119px] items-center px-[6px] py-0 text-xl leading-none"
+      />
+      <div className="relative h-[111px] border-2 border-t-0 border-ink pt-[38px] pr-11 pl-[15px]">
+        <h3 className="truncate font-sans text-base leading-none">
+          <Link to={href} onClick={trackSelect}>
+            {product.titulo}
+          </Link>
         </h3>
-        <div className="flex items-center justify-between">
-          <p className="font-heading text-[1.8rem] leading-none">{formatPrice(product.precio)}</p>
-          <button
-            type="button"
-            onClick={(event) => {
-              onAdd?.(event.currentTarget);
-              addToCart();
-            }}
-            disabled={!available || inCart}
-            aria-label={inCart ? `${product.titulo} ya está en el carrito` : `Agregar ${product.titulo} al carrito`}
-            className="flex size-11 items-center justify-center disabled:opacity-40"
-          >
-            <Icon name={inCart ? 'check' : 'shopping-cart'} className="size-7" />
-          </button>
-        </div>
+        <p className="mt-[15px] font-heading text-[1.85rem] leading-none">{formatPrice(product.precio)}</p>
+        <button
+          type="button"
+          onClick={(event) => {
+            onAdd?.(event.currentTarget);
+            addToCart();
+          }}
+          disabled={!available || inCart}
+          aria-label={inCart ? `${product.titulo} ya está en el carrito` : `Agregar ${product.titulo} al carrito`}
+          className="absolute right-[3px] bottom-[11px] flex size-11 items-center justify-center disabled:opacity-40"
+        >
+          <Icon name="cart-card" className="h-[25.13px] w-[28.96px]" />
+        </button>
       </div>
     </article>
   );

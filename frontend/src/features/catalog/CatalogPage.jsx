@@ -1,16 +1,15 @@
-import { Skeleton } from '@/components/ui/Skeleton';
 import { useSite } from '@/context/SiteContext';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
 import { Chip } from './Chip';
+import { CATALOG_CONTAINER } from './pageContainer';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
 import { useFilters } from './useFilters';
 
-const CATALOG_MASCOT = '/assets/mascot/logo-logosinfondo.webp';
 const LIST_NAME = 'catalogo';
 
-/** P-02 Catálogo: banner del sitio, categorías, estilos y listado filtrable (RF-01 a RF-03, RF-05). */
+/** P-02 Catálogo (wireframe CATÁLOGO): banner del sitio, «Todo», categorías, estilos y prendas (RF-01 a RF-03, RF-05). */
 export default function CatalogPage() {
   const site = useSite();
   const types = useAsync(listGarmentTypes, []);
@@ -20,21 +19,18 @@ export default function CatalogPage() {
 
   return (
     <>
-      {banner && (
-        <PageBanner variant="catalog" photo={banner} title={banner.titulo} subtitle={banner.subtitulo} mascot={CATALOG_MASCOT} />
-      )}
+      {banner && <PageBanner variant="catalog" photo={banner} title={banner.titulo} subtitle={banner.subtitulo} />}
       {site.status === 'error' && <h1 className="sr-only">Catálogo</h1>}
-      {site.status === 'loading' && (
-        <Skeleton className="mt-10 h-[220px] sm:h-[320px] md:mt-[75px] lg:h-[441px]" />
-      )}
-      <div className="page-container flex flex-col gap-6 py-12 lg:py-10">
-        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-5 font-heading text-3xl text-paper">Todo</h2>
-        <div className="flex flex-wrap items-center gap-4 lg:gap-6">
+      <div className={`${CATALOG_CONTAINER} flex flex-col pt-12 pb-16 lg:pt-14 lg:pb-[76px]`}>
+        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[19px] font-heading text-[2rem] text-paper lg:ml-[3px]">
+          Todo
+        </h2>
+        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:mt-[21px] lg:ml-px lg:flex-nowrap lg:gap-[55px]">
           <select
             aria-label="Categorías"
             value={selectedType}
             onChange={(event) => setValue('tipo', event.target.value)}
-            className="min-h-11 w-full border-2 border-ink bg-paper px-3 text-lg sm:w-[300px]"
+            className="h-11 w-full appearance-none border-4 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_center] bg-no-repeat pl-3 font-sans text-xl sm:w-[300px] lg:h-10"
           >
             <option value="">Categorías</option>
             {(types.data ?? []).map((type) => (
@@ -44,7 +40,7 @@ export default function CatalogPage() {
             ))}
           </select>
           {site.data && (
-            <div className="flex flex-wrap gap-3 lg:gap-6" aria-label="Estilos" role="group">
+            <div className="flex flex-wrap gap-3 lg:flex-nowrap lg:gap-[28px]" aria-label="Estilos" role="group">
               {site.data.styles.map((style) => (
                 <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)}>
                   {style.nombre}
@@ -53,7 +49,7 @@ export default function CatalogPage() {
             </div>
           )}
         </div>
-        <ProductBrowser listName={LIST_NAME} types={types.data ?? []} />
+        <ProductBrowser listName={LIST_NAME} variant="catalog" />
       </div>
     </>
   );

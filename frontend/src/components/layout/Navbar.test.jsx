@@ -1,0 +1,51 @@
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { CartProvider } from '@/context/CartContext';
+import { SiteProvider } from '@/context/SiteContext';
+import { Navbar } from './Navbar';
+
+const renderNavbar = (url) => {
+  const router = createMemoryRouter([{ path: '*', element: <Navbar /> }], { initialEntries: [url] });
+  render(
+    <CartProvider>
+      <SiteProvider>
+        <RouterProvider router={router} />
+      </SiteProvider>
+    </CartProvider>,
+  );
+  return router;
+};
+const menu = () => screen.getByRole('navigation', { name: 'Principal' });
+
+describe('Navbar', () => {
+  it('«Colecciones» lleva a la sección de colecciones del inicio (cambio 7)', () => {
+    renderNavbar('/catalogo');
+    expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
+  });
+
+  // Cambio 7: el wireframe Colección dibuja el triángulo cerrado y nunca la lista abierta.
+  it.each(['/catalogo', '/colecciones/vintage'])('en %s no hay desplegable de colecciones', async (url) => {
+    renderNavbar(url);
+    const link = within(menu()).getByRole('link', { name: 'Colecciones' });
+    expect(link).toHaveAttribute('href', '/#colecciones');
+    expect(within(menu()).queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+  });
+
+  it('dentro de una colección «Colecciones» va subrayado con el triángulo del wireframe', () => {
+    renderNavbar('/colecciones/vintage');
+    const link = within(menu()).getByRole('link', { name: 'Colecciones' });
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link.querySelector('[style*="triangle-down"]')).not.toBeNull();
+  });
+
+  it('busca prendas en el catálogo desde la barra superior (RF-03)', async () => {
+    const user = userEvent.setup();
+    const router = renderNavbar('/');
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar prendas' }), 'nike{Enter}');
+    expect(router.state.location.pathname).toBe('/catalogo');
+    expect(router.state.location.search).toBe('?q=nike');
+  });
+});

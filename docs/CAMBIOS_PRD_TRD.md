@@ -132,12 +132,15 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 | Aviso de cookies | TRD §5 (analítica tras consentimiento) | Sin GA4. Los eventos propios (`POST /api/eventos`) se envían sin cookies ni identificadores del dispositivo, así que no necesitan aviso. |
 | Panel lateral «Filtros» (talla, precio y otros) | PRD RF-05 | Los filtros del wireframe Catálogo: desplegable «Categorías» (tipo de prenda) y chips de colección. |
 | Página índice `/colecciones` | Navegación por estilo (PRD) | El enlace «Colecciones» del menú lleva a «Nuestras Colecciones» de la portada; cada colección conserva su página. |
-| Página 404 | Sin requisito | Una ruta desconocida redirige a la portada. |
 | `/dev/ui-kit` | Herramienta interna | Se borra. |
 | Menú desplegable móvil del sitio y del panel | RNF-03 | Los mismos elementos del wireframe se reacomodan en el ancho del celular, sin piezas nuevas. |
 | Avisos flotantes (toasts) | Sin requisito | La confirmación es la que dibuja el wireframe (por ejemplo «Ventana guardar» en Mi página o el contador del carrito). |
 | Esqueletos de carga y bloques de error con ilustración | TRD §7 (arranque en frío) | Una línea de texto con la tipografía del wireframe mientras carga o si falla. |
 | Aviso visible de prenda que dejó de estar disponible y de prenda agregada desde «Prendas que te pueden interesar» | PRD RF-08 y RF-11 («la pantalla nombra la prenda perdida»), RNF-04 | La prenda sale de la lista y el contador cambia; el texto del aviso se anuncia al lector de pantalla (`role="status"`). |
+
+**Excepción (decisión del responsable, 23/11/2026):** la página 404 se mantiene. Una ruta
+desconocida muestra «Página no encontrada» con la ilustración `mascot/error.webp` y el botón «Volver al
+inicio», aunque los wireframes no la dibujen.
 
 **Propuesta:** el PRD retira esos requisitos de la interfaz o el equipo UI los dibuja; si se dibujan,
 se construyen tal cual.

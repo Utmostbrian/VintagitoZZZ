@@ -1,9 +1,9 @@
 import { Link } from 'react-router';
-import { Icon } from '@/components/ui/Icon';
 import { useSite } from '@/context/SiteContext';
 
 const headingClass = 'font-heading text-2xl uppercase';
 const linkClass = 'inline-flex min-h-11 items-center text-xl hover:underline';
+const listClass = 'mt-3 space-y-2 lg:mt-[29px]';
 
 /** Pie negro con navegación, nosotros y perfiles sociales editables (RF-28). */
 export function Footer() {
@@ -11,15 +11,15 @@ export function Footer() {
   const profiles = data?.site.perfiles ?? [];
   return (
     <footer id="contacto" className="bg-ink text-paper">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 sm:grid-cols-2 md:px-[118px] lg:grid-cols-[1fr_1fr_1fr_auto]">
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 sm:grid-cols-2 lg:h-[365px] lg:grid-cols-[284px_286.6px_393.86px_238px] lg:gap-0 lg:pt-[60px] lg:pr-0 lg:pb-0 lg:pl-[120.55px]">
         <nav aria-labelledby="footer-nav">
           <h2 id="footer-nav" className={headingClass}>
             Navegación
           </h2>
-          <ul className="mt-3 space-y-1">
+          <ul className={listClass}>
             <li><Link to="/" className={linkClass}>Inicio</Link></li>
             <li><Link to="/catalogo" className={linkClass}>Catálogo</Link></li>
-            <li><Link to="/colecciones" className={linkClass}>Colecciones</Link></li>
+            <li><Link to="/#colecciones" className={linkClass}>Colecciones</Link></li>
             <li><a href="#contacto" className={linkClass}>Contacto</a></li>
           </ul>
         </nav>
@@ -27,7 +27,7 @@ export function Footer() {
           <h2 id="footer-about" className={headingClass}>
             Nosotros
           </h2>
-          <ul className="mt-3 space-y-1">
+          <ul className={listClass}>
             <li><Link to="/nosotros" className={linkClass}>Acerca de vintagitozzz</Link></li>
             <li><a href="#contacto" className={linkClass}>Contáctanos</a></li>
           </ul>
@@ -36,18 +36,23 @@ export function Footer() {
           <h2 id="footer-social" className={headingClass}>
             Síguenos
           </h2>
-          <ul className="mt-3 space-y-1">
+          <ul className={listClass}>
             {profiles.map((profile) => (
               <li key={profile.plataforma}>
-                <a href={profile.url} target="_blank" rel="noreferrer" className={`${linkClass} gap-3`}>
-                  <Icon name={profile.plataforma} className="size-8" />
+                <a href={profile.url} target="_blank" rel="noreferrer" className={`${linkClass} gap-5`}>
+                  <span className="flex w-[31px] justify-center">
+                    <img src={`/assets/social/${profile.plataforma}.webp`} alt="" height="31" className="h-[31px] w-auto" />
+                  </span>
                   @{profile.usuario}
                 </a>
               </li>
             ))}
           </ul>
         </section>
-        <img src="/assets/mascot/logo2.webp" alt="" width="220" height="220" loading="lazy" className="hidden size-[220px] justify-self-end lg:block" />
+        {/* El wireframe recorta el logotipo a 238 × 219 desde una imagen de 360 px desplazada (−62, −68). */}
+        <div className="relative hidden h-[219px] w-[238px] overflow-hidden lg:mt-[9px] lg:block">
+          <img src="/assets/mascot/logo2.webp" alt="" width="360" height="360" loading="lazy" className="absolute top-[-68px] left-[-62px] w-[360px] max-w-none" />
+        </div>
       </div>
     </footer>
   );

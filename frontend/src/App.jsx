@@ -10,26 +10,22 @@ const AdminRoutes = lazy(() => import('@/features/admin/AdminRoutes'));
 const LandingPage = lazy(() => import('@/features/landing/LandingPage'));
 const AboutPage = lazy(() => import('@/features/landing/AboutPage'));
 const CatalogPage = lazy(() => import('@/features/catalog/CatalogPage'));
-const CollectionsPage = lazy(() => import('@/features/catalog/CollectionsPage'));
 const CollectionPage = lazy(() => import('@/features/catalog/CollectionPage'));
 const CartPage = lazy(() => import('@/features/checkout/CartPage'));
-const UiKitPage = lazy(() => import('@/features/dev/UiKitPage'));
 
 const withSuspense = (element) => (
   <Suspense fallback={<p role="status" className="p-8 text-center">Cargando…</p>}>{element}</Suspense>
 );
 
-const router = createBrowserRouter([
+const routes = [
   {
     element: <PublicLayout />,
     children: [
       { index: true, element: withSuspense(<LandingPage />) },
       { path: 'nosotros', element: withSuspense(<AboutPage />) },
       { path: 'catalogo', element: withSuspense(<CatalogPage />) },
-      { path: 'colecciones', element: withSuspense(<CollectionsPage />) },
       { path: 'colecciones/:slug', element: withSuspense(<CollectionPage />) },
       { path: 'carrito', element: withSuspense(<CartPage />) },
-      { path: 'dev/ui-kit', element: withSuspense(<UiKitPage />) },
       { path: '*', element: <NotFound /> },
     ],
   },
@@ -41,7 +37,9 @@ const router = createBrowserRouter([
       </AuthProvider>,
     ),
   },
-]);
+];
+
+const router = createBrowserRouter(routes);
 
 export function App() {
   return (

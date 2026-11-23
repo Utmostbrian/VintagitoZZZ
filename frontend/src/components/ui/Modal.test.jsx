@@ -32,6 +32,18 @@ describe('Modal', () => {
     expect(close).toHaveFocus();
   });
 
+  it('nombra el diálogo solo para lectores de pantalla: el wireframe no tiene título visible', () => {
+    const { dialog } = renderModal();
+    expect(within(dialog).getByRole('heading', { name: 'Ficha' })).toHaveClass('sr-only');
+  });
+
+  it('solo la pata y la cruz reciben el clic: la caja transparente del botón no tapa el contenido', () => {
+    const { dialog } = renderModal();
+    const close = within(dialog).getByRole('button', { name: 'Cerrar' });
+    expect(close).toHaveClass('pointer-events-none');
+    close.querySelectorAll('svg > g').forEach((group) => expect(group).toHaveClass('pointer-events-auto'));
+  });
+
   it('cierra con Escape', async () => {
     const { onClose } = renderModal();
     await userEvent.keyboard('{Escape}');

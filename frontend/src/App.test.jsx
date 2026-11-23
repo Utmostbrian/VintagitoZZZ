@@ -1,11 +1,27 @@
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
-import { App } from './App';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
+// El router del navegador se crea al importar App, así que cada URL necesita una importación limpia.
+const renderAppAt = async (url) => {
+  window.history.replaceState(null, '', url);
+  vi.resetModules();
+  const { App } = await import('./App');
+  return render(<App />);
+};
 
 describe('App', () => {
+  afterEach(() => window.history.replaceState(null, '', '/'));
+
   it('no monta regiones de avisos flotantes que el wireframe no dibuja', async () => {
-    const { container } = render(<App />);
+    const { container } = await renderAppAt('/');
     await screen.findAllByRole('link');
     expect(container.querySelector('[aria-live]')).toBeNull();
+  });
+
+  // Cambio 7: /colecciones y /dev/ui-kit ya no existen; la 404 se conserva por decisión del responsable.
+  it.each(['/no-existe', '/colecciones', '/dev/ui-kit'])('%s muestra «Página no encontrada»', async (url) => {
+    await renderAppAt(url);
+    expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
+    expect(window.location.pathname).toBe(url);
   });
 });

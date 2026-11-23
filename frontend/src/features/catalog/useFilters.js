@@ -26,14 +26,6 @@ export function useFilters() {
     return result;
   }, [params]);
 
-  const active = useMemo(
-    () =>
-      Object.entries(query).flatMap(([key, value]) =>
-        Array.isArray(value) ? value.map((item) => ({ key, value: item })) : [{ key, value }],
-      ),
-    [query],
-  );
-
   const update = useCallback(
     (key, nextValue) =>
       setParams((current) => {
@@ -54,10 +46,5 @@ export function useFilters() {
     [params, update],
   );
 
-  const remove = useCallback(
-    (key, value) => (LIST_KEYS.includes(key) ? toggle(key, value) : update(key, '')),
-    [toggle, update],
-  );
-
-  return { query, active, toggle, remove, setValue: update };
+  return { query, toggle, setValue: update };
 }
