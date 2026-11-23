@@ -1,0 +1,134 @@
+# Endpoints que piden los wireframes del panel y no figuran en el TRD v1.4 §4.
+# El frontend y su mock (frontend/src/mocks) ya los usan con este contrato; el Core API
+# debe implementarlos igual. Convenciones del TRD §4: JSON UTF-8, errores
+# { error: { codigo, mensaje, detalles } }, validación Zod por ruta, límites de peticiones.
+openapi: 3.1.0
+info:
+  title: VintagitoZZZ Core API - endpoints adicionales del panel
+  version: 1.4.0
+paths:
+  /api/auth/recuperar:
+    post:
+      summary: Envía un código de 6 dígitos al correo del usuario del panel
+      description: Responde 202 exista o no el correo, para no revelar cuentas. Límite de peticiones como /api/auth/*.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [email], properties: { email: { type: string, format: email } } }
+      responses:
+        '202': { description: Código enviado si el correo existe }
+        '422': { $ref: '#/components/responses/Invalid' }
+        '429': { $ref: '#/components/responses/TooMany' }
+  /api/auth/recuperar/verificar:
+    post:
+      summary: Valida el código y entrega un token de un solo uso para cambiar la contraseña
+      description: El código vence a los 10 minutos y se invalida tras 5 intentos fallidos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, codigo]
+              properties: { email: { type: string, format: email }, codigo: { type: string, pattern: '^\d{6}$' } }
+      responses:
+        '200':
+          description: Código válido
+          content: { application/json: { schema: { type: object, properties: { reset_token: { type: string } } } } }
+        '401': { description: Código incorrecto o vencido }
+        '429': { $ref: '#/components/responses/TooMany' }
+  /api/auth/recuperar/cambiar:
+    post:
+      summary: Cambia la contraseña con el token de recuperación
+      description: Mínimo 8 caracteres con mayúsculas y minúsculas (wireframe «Cambia tu contraseña»). Invalida los refresh tokens vigentes.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reset_token, password]
+              properties: { reset_token: { type: string }, password: { type: string, minLength: 8 } }
+      responses:
+        '204': { description: Contraseña cambiada }
+        '401': { description: Token inválido o usado }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /api/auth/perfil:
+    patch:
+      summary: Edita nombre, correo o contraseña del usuario con sesión
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: { type: string }
+                email: { type: string, format: email }
+                password_actual: { type: string, description: Obligatoria para cambiar correo o contraseña }
+                password_nueva: { type: string, minLength: 8 }
+      responses:
+        '200':
+          description: Perfil actualizado
+          content: { application/json: { schema: { $ref: '#/components/schemas/Usuario' } } }
+        '401': { description: Sin sesión o contraseña actual incorrecta }
+        '409': { description: El correo ya está en uso }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /api/admin/sitio:
+    patch:
+      summary: Guarda carrusel de marcas, destacados y colecciones de portada (Mi página)
+      description: Solo admin. Reemplaza las listas enviadas; destacados hasta 6 y colecciones de portada hasta 4 (wireframes de Mi página). Las imágenes se suben antes con PUT /api/admin/sitio/imagenes/:bloque o POST /api/admin/productos/imagenes.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                marcas:
+                  type: array
+                  items: { type: object, required: [nombre, imagen, orden], properties: { nombre: { type: string }, imagen: { type: string, description: public_id o ruta de assets }, orden: { type: integer } } }
+                destacados:
+                  type: array
+                  maxItems: 6
+                  items: { type: object, required: [product_id, orden], properties: { product_id: { type: string }, orden: { type: integer }, desde: { type: string, format: date-time }, hasta: { type: string, format: date-time } } }
+                colecciones_portada:
+                  type: array
+                  maxItems: 4
+                  items: { type: object, required: [estilo, cloudinary_public_id, orden, visible], properties: { estilo: { type: string }, cloudinary_public_id: { type: string }, orden: { type: integer }, visible: { type: boolean } } }
+      responses:
+        '200': { description: Contenido guardado; GET /api/sitio ya lo refleja }
+        '403': { description: Rol sin permiso }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /api/admin/productos/imagenes:
+    post:
+      summary: Sube una foto de prenda a Cloudinary (carpeta products, type upload)
+      description: curador y admin. JPEG, PNG o WebP hasta UPLOAD_MAX_MB (5); tipo verificado por magic bytes, EXIF eliminado, nombre UUID (TRD v1.4 4.7 y §5). Devuelve el public_id que luego se guarda en products.imagenes.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema: { type: object, required: [archivo], properties: { archivo: { type: string, format: binary } } }
+      responses:
+        '201':
+          description: Imagen subida
+          content: { application/json: { schema: { type: object, properties: { public_id: { type: string, example: products/3f2a9c1e-...} } } } }
+        '413': { description: Supera UPLOAD_MAX_MB }
+        '415': { description: Tipo no admitido }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    Usuario:
+      type: object
+      properties: { id: { type: string }, nombre: { type: string }, email: { type: string }, rol: { type: string, enum: [admin, curador] } }
+    Error:
+      type: object
+      properties: { error: { type: object, properties: { codigo: { type: string }, mensaje: { type: string }, detalles: { type: object } } } }
+  responses:
+    Invalid: { description: Datos inválidos, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    TooMany: { description: Demasiados intentos, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }

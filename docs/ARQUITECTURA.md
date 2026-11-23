@@ -51,8 +51,9 @@ acceso tras 5 intentos, rutas públicas sin `costo`. Cuando el Core API esté li
 
 ## Endpoints que piden los wireframes y no están en el TRD v1.4
 
-Los wireframes del panel incluyen pantallas que el TRD no lista. El frontend los consume con estos
-contratos propuestos; el equipo de backend debe validarlos antes de implementarlos:
+Los wireframes del panel incluyen pantallas que el TRD no lista. Su contrato completo está en
+`docs/api/openapi-panel-adicional.yaml` (OpenAPI 3.1); el frontend y el mock ya lo usan y el Core API
+lo implementa igual:
 
 | Pantalla | Endpoint propuesto |
 |---|---|
