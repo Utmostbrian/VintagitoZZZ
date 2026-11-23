@@ -37,4 +37,17 @@ describe('Modal', () => {
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledOnce();
   });
+
+  it('sin huella cuando el wireframe no la dibuja: el foco va al primer control (Ventana guardar)', () => {
+    const { dialog } = renderModal({ hideClose: true });
+    expect(within(dialog).queryByRole('button', { name: 'Cerrar' })).toBeNull();
+    expect(within(dialog).getByRole('button', { name: 'Llevar al Carrito' })).toHaveFocus();
+  });
+
+  it('acepta las medidas de cada ventana sin cambiar su comportamiento', () => {
+    const { dialog } = renderModal({ classNames: { frame: 'max-w-[923px]', title: 'text-lg', backdrop: 'lg:pl-72' } });
+    expect(dialog).toHaveClass('max-w-[923px]');
+    expect(within(dialog).getByRole('heading', { name: 'Ficha' })).toHaveClass('text-lg');
+    expect(dialog.parentElement).toHaveClass('lg:pl-72');
+  });
 });

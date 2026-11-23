@@ -44,8 +44,22 @@ function PawCloseButton({ onClose, className }) {
  * Diálogo accesible: atrapa el foco, cierra con Escape o la huella de la esquina y
  * devuelve el foco al control que lo abrió (RNF-04). `size` sigue los tamaños de los wireframes.
  * `placement="side"` lo convierte en panel lateral desde lg (filtros del catálogo, RNF-03).
+ * `hideClose` quita la huella en las ventanas que no la dibujan; `classNames` lleva las medidas
+ * propias de cada wireframe: `frame` reemplaza el ancho de `size`, `box` el radio y alto del marco,
+ * `title` el estilo del título y `backdrop` se suma al fondo.
  */
-export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', placement = 'center', children, className = '' }) {
+export function Modal({
+  open,
+  onClose,
+  title,
+  hideTitle = false,
+  hideClose = false,
+  size = 'lg',
+  placement = 'center',
+  children,
+  className = '',
+  classNames = {},
+}) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -79,21 +93,21 @@ export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', pl
 
   if (!open) return null;
   return (
-    <div className={`fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 ${PLACEMENTS[placement].backdrop}`}>
+    <div className={`fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 ${PLACEMENTS[placement].backdrop} ${classNames.backdrop ?? ''}`}>
       <button type="button" aria-label="Cerrar" tabIndex={-1} className="absolute inset-0 cursor-default" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative w-full ${PLACEMENTS[placement].frame} ${WIDTHS[size]}`}
+        className={`relative w-full ${PLACEMENTS[placement].frame} ${classNames.frame ?? WIDTHS[size]}`}
       >
         <div
-          className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${PLACEMENTS[placement].dialog}`}
+          className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? PLACEMENTS[placement].dialog}`}
         >
-          <PawCloseButton onClose={onClose} className={PLACEMENTS[placement].close} />
+          {!hideClose && <PawCloseButton onClose={onClose} className={PLACEMENTS[placement].close} />}
           <div className={`min-h-0 flex-1 overflow-y-auto ${className}`}>
-            <h2 id={titleId} className={hideTitle ? 'sr-only' : 'px-6 pt-6 font-heading text-2xl sm:px-10'}>
+            <h2 id={titleId} className={hideTitle ? 'sr-only' : (classNames.title ?? 'px-6 pt-6 font-heading text-2xl sm:px-10')}>
               {title}
             </h2>
             {children}
