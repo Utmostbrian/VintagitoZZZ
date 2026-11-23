@@ -1,0 +1,469 @@
+{
+  "_nota": "Datos SINTÉTICOS solo para desarrollo y pruebas del panel (clientes y pedidos inventados, teléfonos 5917000xxxx). Nunca se cargan en producción.",
+  "clientes": [
+    {
+      "id": "cli-001",
+      "nombre": "Camila Rojas",
+      "telefono": "59170000001",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "instagram",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-002",
+      "nombre": "Diego Vargas",
+      "telefono": "59170000002",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "tiktok",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-003",
+      "nombre": "Valeria Flores",
+      "telefono": "59170000003",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "directo",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-004",
+      "nombre": "Mateo Quispe",
+      "telefono": "59170000004",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "directo",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-005",
+      "nombre": "Lucía Mamani",
+      "telefono": "59170000005",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "directo",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-006",
+      "nombre": "Sebastián Gutiérrez",
+      "telefono": "59170000006",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "instagram",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-007",
+      "nombre": "Daniela Choque",
+      "telefono": "59170000007",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "instagram",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-008",
+      "nombre": "Andrés Torrez",
+      "telefono": "59170000008",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "directo",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-009",
+      "nombre": "Sofía Arce",
+      "telefono": "59170000009",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "directo",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-010",
+      "nombre": "Joaquín Rivero",
+      "telefono": "59170000010",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "directo",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-011",
+      "nombre": "Fernanda Paz",
+      "telefono": "59170000011",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "tiktok",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    },
+    {
+      "id": "cli-012",
+      "nombre": "Nicolás Rocha",
+      "telefono": "59170000012",
+      "consentimiento": {
+        "aceptado": true,
+        "fecha": "2026-10-01T12:00:00Z",
+        "version_aviso": "v1"
+      },
+      "origen_utm": {
+        "source": "directo",
+        "medium": "social",
+        "campaign": "lanzamiento"
+      }
+    }
+  ],
+  "pedidos": [
+    {
+      "codigo_orden": "ORD-2026-801",
+      "cliente_id": "cli-002",
+      "items": [
+        {
+          "sku": "VTZ-0032",
+          "titulo": "Camiseta deportiva Under Armour",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        }
+      ],
+      "total": 45,
+      "estado_flujo": "entregado",
+      "origen": "web",
+      "createdAt": "2026-10-04T15:00:00Z",
+      "fecha_pago": "2026-10-04T20:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-802",
+      "cliente_id": "cli-003",
+      "items": [
+        {
+          "sku": "VTZ-0029",
+          "titulo": "Polo Ralph Lauren Big Pony azul",
+          "precio_unitario": 115,
+          "costo_unitario": null
+        }
+      ],
+      "total": 115,
+      "estado_flujo": "entregado",
+      "origen": "web",
+      "createdAt": "2026-10-07T16:00:00Z",
+      "fecha_pago": "2026-10-07T21:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-803",
+      "cliente_id": "cli-004",
+      "items": [
+        {
+          "sku": "VTZ-0016",
+          "titulo": "Short cargo Polo Jeans",
+          "precio_unitario": 40,
+          "costo_unitario": null
+        },
+        {
+          "sku": "VTZ-0001",
+          "titulo": "Solera FUBU",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        }
+      ],
+      "total": 85,
+      "estado_flujo": "entregado",
+      "origen": "web",
+      "createdAt": "2026-10-10T17:00:00Z",
+      "fecha_pago": "2026-10-10T22:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-804",
+      "cliente_id": "cli-005",
+      "items": [
+        {
+          "sku": "VTZ-0020",
+          "titulo": "Chompa Russell",
+          "precio_unitario": 50,
+          "costo_unitario": null
+        }
+      ],
+      "total": 50,
+      "estado_flujo": "entregado",
+      "origen": "web",
+      "createdAt": "2026-10-13T18:00:00Z",
+      "fecha_pago": "2026-10-13T23:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-805",
+      "cliente_id": "cli-006",
+      "items": [
+        {
+          "sku": "VTZ-0003",
+          "titulo": "Solera AND1 azul",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        }
+      ],
+      "total": 45,
+      "estado_flujo": "entregado",
+      "origen": "web",
+      "createdAt": "2026-10-16T19:00:00Z",
+      "fecha_pago": "2026-10-17T00:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-806",
+      "cliente_id": "cli-007",
+      "items": [
+        {
+          "sku": "VTZ-0004",
+          "titulo": "Solera Nike 90s",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        },
+        {
+          "sku": "VTZ-0010",
+          "titulo": "Track pant Starter azul",
+          "precio_unitario": 60,
+          "costo_unitario": null
+        }
+      ],
+      "total": 105,
+      "estado_flujo": "entregado",
+      "origen": "web",
+      "createdAt": "2026-10-19T20:00:00Z",
+      "fecha_pago": "2026-10-20T01:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-807",
+      "cliente_id": "cli-008",
+      "items": [
+        {
+          "sku": "VTZ-0027",
+          "titulo": "Polera Star Trek negra",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        }
+      ],
+      "total": 45,
+      "estado_flujo": "pagado",
+      "origen": "web",
+      "createdAt": "2026-10-22T21:00:00Z",
+      "fecha_pago": "2026-10-23T02:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-808",
+      "cliente_id": "cli-009",
+      "items": [
+        {
+          "sku": "VTZ-0034",
+          "titulo": "Henley verde",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        }
+      ],
+      "total": 45,
+      "estado_flujo": "pagado",
+      "origen": "web",
+      "createdAt": "2026-10-25T22:00:00Z",
+      "fecha_pago": "2026-10-26T03:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-809",
+      "cliente_id": "cli-010",
+      "items": [
+        {
+          "sku": "VTZ-0015",
+          "titulo": "Short cargo Dickies",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        },
+        {
+          "sku": "VTZ-0035",
+          "titulo": "Henley azul",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        }
+      ],
+      "total": 90,
+      "estado_flujo": "pagado",
+      "origen": "web",
+      "createdAt": "2026-10-28T23:00:00Z",
+      "fecha_pago": "2026-10-29T04:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-810",
+      "cliente_id": "cli-011",
+      "items": [
+        {
+          "sku": "VTZ-0022",
+          "titulo": "Jersey NFL azul",
+          "precio_unitario": 100,
+          "costo_unitario": null
+        }
+      ],
+      "total": 100,
+      "estado_flujo": "pagado",
+      "origen": "web",
+      "createdAt": "2026-11-01T00:00:00Z",
+      "fecha_pago": "2026-11-01T05:00:00Z"
+    },
+    {
+      "codigo_orden": "ORD-2026-811",
+      "cliente_id": "cli-012",
+      "items": [
+        {
+          "sku": "VTZ-0033",
+          "titulo": "Camiseta deportiva NFL",
+          "precio_unitario": 45,
+          "costo_unitario": null
+        }
+      ],
+      "total": 45,
+      "estado_flujo": "confirmado",
+      "origen": "web",
+      "createdAt": "2026-11-04T01:00:00Z",
+      "fecha_pago": null
+    },
+    {
+      "codigo_orden": "ORD-2026-812",
+      "cliente_id": "cli-001",
+      "items": [
+        {
+          "sku": "VTZ-0011",
+          "titulo": "Track pant Starter negro",
+          "precio_unitario": 60,
+          "costo_unitario": null
+        },
+        {
+          "sku": "VTZ-0007",
+          "titulo": "Track pant Nike negro",
+          "precio_unitario": 50,
+          "costo_unitario": null
+        }
+      ],
+      "total": 110,
+      "estado_flujo": "confirmado",
+      "origen": "web",
+      "createdAt": "2026-11-07T02:00:00Z",
+      "fecha_pago": null
+    },
+    {
+      "codigo_orden": "ORD-2026-813",
+      "cliente_id": "cli-002",
+      "items": [
+        {
+          "sku": "VTZ-0013",
+          "titulo": "Short AND1",
+          "precio_unitario": 30,
+          "costo_unitario": null
+        }
+      ],
+      "total": 30,
+      "estado_flujo": "pendiente",
+      "origen": "web",
+      "createdAt": "2026-11-10T03:00:00Z",
+      "fecha_pago": null
+    },
+    {
+      "codigo_orden": "ORD-2026-814",
+      "cliente_id": "cli-003",
+      "items": [
+        {
+          "sku": "VTZ-0009",
+          "titulo": "Track pant Puma azul",
+          "precio_unitario": 60,
+          "costo_unitario": null
+        }
+      ],
+      "total": 60,
+      "estado_flujo": "pendiente",
+      "origen": "web",
+      "createdAt": "2026-11-13T04:00:00Z",
+      "fecha_pago": null
+    },
+    {
+      "codigo_orden": "ORD-2026-815",
+      "cliente_id": "cli-004",
+      "items": [],
+      "total": 0,
+      "estado_flujo": "cancelado",
+      "origen": "web",
+      "createdAt": "2026-11-16T05:00:00Z",
+      "fecha_pago": null
+    },
+    {
+      "codigo_orden": "ORD-2026-816",
+      "cliente_id": "cli-005",
+      "items": [],
+      "total": 0,
+      "estado_flujo": "cancelado",
+      "origen": "web",
+      "createdAt": "2026-11-19T06:00:00Z",
+      "fecha_pago": null
+    }
+  ]
+}

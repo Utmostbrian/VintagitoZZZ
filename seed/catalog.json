@@ -1,0 +1,929 @@
+{
+  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas, condición y costo no venían en el inventario y quedan en null hasta que el cliente los cargue desde el panel. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas.",
+  "moneda": {
+    "codigo": "BOB",
+    "simbolo": "Bs"
+  },
+  "tipos": [
+    {
+      "slug": "camisetas",
+      "nombre": "Camisetas",
+      "orden": 1
+    },
+    {
+      "slug": "soleras",
+      "nombre": "Soleras",
+      "orden": 2
+    },
+    {
+      "slug": "chompas",
+      "nombre": "Chompas",
+      "orden": 3
+    },
+    {
+      "slug": "pantalones",
+      "nombre": "Pantalones",
+      "orden": 4
+    },
+    {
+      "slug": "shorts",
+      "nombre": "Shorts",
+      "orden": 5
+    }
+  ],
+  "estilos": [
+    {
+      "slug": "streetwear",
+      "nombre": "Streetwear",
+      "orden": 1,
+      "colecciones": [
+        {
+          "slug": "streetwear",
+          "nombre": "Streetwear"
+        }
+      ]
+    },
+    {
+      "slug": "deportivos",
+      "nombre": "Deportivos",
+      "orden": 2,
+      "colecciones": [
+        {
+          "slug": "deportivos",
+          "nombre": "Deportivos"
+        }
+      ]
+    },
+    {
+      "slug": "vintage",
+      "nombre": "Vintage",
+      "orden": 3,
+      "colecciones": [
+        {
+          "slug": "vintage",
+          "nombre": "Vintage"
+        }
+      ]
+    },
+    {
+      "slug": "old-money",
+      "nombre": "Old Money",
+      "orden": 4,
+      "colecciones": [
+        {
+          "slug": "old-money",
+          "nombre": "Old Money"
+        }
+      ]
+    },
+    {
+      "slug": "y2k",
+      "nombre": "Y2K",
+      "orden": 5,
+      "colecciones": [
+        {
+          "slug": "y2k",
+          "nombre": "Y2K"
+        }
+      ]
+    }
+  ],
+  "productos": [
+    {
+      "sku": "VTZ-0001",
+      "slug": "fubu-solera",
+      "titulo": "Solera FUBU",
+      "descripcion": null,
+      "tipo": "soleras",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/fubu_solera1",
+        "products/fubu_solera2",
+        "products/fubu_solera3"
+      ]
+    },
+    {
+      "sku": "VTZ-0002",
+      "slug": "adidas-nfl-solera",
+      "titulo": "Solera Adidas NFL",
+      "descripcion": null,
+      "tipo": "soleras",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/adidas_nfl_solera1",
+        "products/adidas_nfl_solera2",
+        "products/adidas_nfl_solera3",
+        "products/adidas_nfl_solera4"
+      ]
+    },
+    {
+      "sku": "VTZ-0003",
+      "slug": "and1-azul-solera",
+      "titulo": "Solera AND1 azul",
+      "descripcion": null,
+      "tipo": "soleras",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/and1_azul_solera1",
+        "products/and1_azul_solera2",
+        "products/and1_azul_solera3"
+      ]
+    },
+    {
+      "sku": "VTZ-0004",
+      "slug": "nike-90s-solera",
+      "titulo": "Solera Nike 90s",
+      "descripcion": null,
+      "tipo": "soleras",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": {
+        "orden": 2
+      },
+      "imagenes": [
+        "products/nike_90s_solera1",
+        "products/nike_90s_solera2",
+        "products/nike_90s_solera3",
+        "products/nike_90s_solera4"
+      ]
+    },
+    {
+      "sku": "VTZ-0005",
+      "slug": "adidas-track-pant-azul",
+      "titulo": "Track pant Adidas azul",
+      "descripcion": null,
+      "tipo": "pantalones",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 50,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/adidas_track_pant_azul1",
+        "products/adidas_track_pant_azul2",
+        "products/adidas_track_pant_azul3"
+      ]
+    },
+    {
+      "sku": "VTZ-0006",
+      "slug": "nfl-track-pant-azul",
+      "titulo": "Track pant NFL azul",
+      "descripcion": null,
+      "tipo": "pantalones",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 80,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/nfl_track_pant_azul1",
+        "products/nfl_track_pant_azul2",
+        "products/nfl_track_pant_azul3"
+      ]
+    },
+    {
+      "sku": "VTZ-0007",
+      "slug": "nike-track-pant-negro",
+      "titulo": "Track pant Nike negro",
+      "descripcion": null,
+      "tipo": "pantalones",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 50,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/nike_track_pant_negro1",
+        "products/nike_track_pant_negro2",
+        "products/nike_track_pant_negro3",
+        "products/nike_track_pant_negro4",
+        "products/nike_track_pant_negro5"
+      ]
+    },
+    {
+      "sku": "VTZ-0008",
+      "slug": "puma-buzo-gris",
+      "titulo": "Buzo Puma gris",
+      "descripcion": null,
+      "tipo": "pantalones",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 60,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/puma_buzo_gris1",
+        "products/puma_buzo_gris2",
+        "products/puma_buzo_gris3"
+      ]
+    },
+    {
+      "sku": "VTZ-0009",
+      "slug": "puma-track-pant-azul",
+      "titulo": "Track pant Puma azul",
+      "descripcion": null,
+      "tipo": "pantalones",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 60,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/puma_track_pant_azul1",
+        "products/puma_track_pant_azul2",
+        "products/puma_track_pant_azul3"
+      ]
+    },
+    {
+      "sku": "VTZ-0010",
+      "slug": "starter-track-pant-azul",
+      "titulo": "Track pant Starter azul",
+      "descripcion": null,
+      "tipo": "pantalones",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 60,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/starter_track_pant_azul1",
+        "products/starter_track_pant_azul2",
+        "products/starter_track_pant_azul4"
+      ]
+    },
+    {
+      "sku": "VTZ-0011",
+      "slug": "starter-track-pant-negro",
+      "titulo": "Track pant Starter negro",
+      "descripcion": null,
+      "tipo": "pantalones",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 60,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/starter_track_pant_negro1",
+        "products/starter_track_pant_negro2",
+        "products/starter_track_pant_negro3"
+      ]
+    },
+    {
+      "sku": "VTZ-0012",
+      "slug": "polo-jeans-company-azul",
+      "titulo": "Jeans Polo Jeans Company azul",
+      "descripcion": null,
+      "tipo": "pantalones",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 50,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/polo_jeans_company_azul1",
+        "products/polo_jeans_company_azul2",
+        "products/polo_jeans_company_azul3",
+        "products/polo_jeans_company_azul4"
+      ]
+    },
+    {
+      "sku": "VTZ-0013",
+      "slug": "and1-short",
+      "titulo": "Short AND1",
+      "descripcion": null,
+      "tipo": "shorts",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 30,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/and1_short1",
+        "products/and1_short2",
+        "products/and1_short3",
+        "products/and1_short4"
+      ]
+    },
+    {
+      "sku": "VTZ-0014",
+      "slug": "nike90s-short",
+      "titulo": "Short Nike 90s",
+      "descripcion": null,
+      "tipo": "shorts",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 70,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/nike90s_short1",
+        "products/nike90s_short2",
+        "products/nike90s_short3"
+      ]
+    },
+    {
+      "sku": "VTZ-0015",
+      "slug": "dickies-cargo",
+      "titulo": "Short cargo Dickies",
+      "descripcion": null,
+      "tipo": "shorts",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/dickies_cargo1",
+        "products/dickies_cargo2",
+        "products/dickies_cargo3",
+        "products/dickies_cargo4"
+      ]
+    },
+    {
+      "sku": "VTZ-0016",
+      "slug": "polo-jeans-cargo",
+      "titulo": "Short cargo Polo Jeans",
+      "descripcion": null,
+      "tipo": "shorts",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 40,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/polo_jeans_cargo1",
+        "products/polo_jeans_cargo2",
+        "products/polo_jeans_cargo3"
+      ]
+    },
+    {
+      "sku": "VTZ-0017",
+      "slug": "nike-sudadera-negra",
+      "titulo": "Sudadera Nike negra con capucha",
+      "descripcion": null,
+      "tipo": "chompas",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 50,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": {
+        "orden": 6
+      },
+      "imagenes": [
+        "products/nike_sudadera_negra1",
+        "products/nike_sudadera_negra2",
+        "products/nike_sudadera_negra3",
+        "products/nike_sudadera_negra4"
+      ]
+    },
+    {
+      "sku": "VTZ-0018",
+      "slug": "polo-ralph-lauren-sudadera-azul",
+      "titulo": "Sudadera Polo Ralph Lauren azul",
+      "descripcion": null,
+      "tipo": "chompas",
+      "estilo": "old-money",
+      "coleccion": "old-money",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 50,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": {
+        "orden": 5
+      },
+      "imagenes": [
+        "products/polo_ralph_lauren_sudadera_azul1",
+        "products/polo_ralph_lauren_sudadera_azul2",
+        "products/polo_ralph_lauren_sudadera_azul3",
+        "products/polo_ralph_lauren_sudadera_azul4"
+      ]
+    },
+    {
+      "sku": "VTZ-0019",
+      "slug": "nike-sudadera-morada",
+      "titulo": "Sudadera Nike morada",
+      "descripcion": null,
+      "tipo": "chompas",
+      "estilo": "y2k",
+      "coleccion": "y2k",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 70,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/nike_sudadera_morada1",
+        "products/nike_sudadera_morada2",
+        "products/nike_sudadera_morada3"
+      ]
+    },
+    {
+      "sku": "VTZ-0020",
+      "slug": "russell-sudadera-chompa",
+      "titulo": "Chompa Russell",
+      "descripcion": null,
+      "tipo": "chompas",
+      "estilo": "y2k",
+      "coleccion": "y2k",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 50,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/russell_sudadera_chompa1",
+        "products/russell_sudadera_chompa2",
+        "products/russell_sudadera_chompa3"
+      ]
+    },
+    {
+      "sku": "VTZ-0021",
+      "slug": "russell-jersey-blanco",
+      "titulo": "Jersey Russell blanco",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 30,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/russell_jersey_blanco1",
+        "products/russell_jersey_blanco2",
+        "products/russell_jersey_blanco3",
+        "products/russell_jersey_blanco4"
+      ]
+    },
+    {
+      "sku": "VTZ-0022",
+      "slug": "nfl-jersey-azul",
+      "titulo": "Jersey NFL azul",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 100,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": {
+        "orden": 3
+      },
+      "imagenes": [
+        "products/nfl_jersey_azul1",
+        "products/nfl_jersey_azul2",
+        "products/nfl_jersey_azul3",
+        "products/nfl_jersey_azul4"
+      ]
+    },
+    {
+      "sku": "VTZ-0023",
+      "slug": "champion-jersey-azul",
+      "titulo": "Jersey Champion azul",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 50,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/champion_jersey_azul1",
+        "products/champion_jersey_azul2",
+        "products/champion_jersey_azul3",
+        "products/champion_jersey_azul4"
+      ]
+    },
+    {
+      "sku": "VTZ-0024",
+      "slug": "nfl-jersey-morado",
+      "titulo": "Jersey NFL morado",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 100,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/nfl_jersey_morado1",
+        "products/nfl_jersey_morado2",
+        "products/nfl_jersey_morado3",
+        "products/nfl_jersey_morado4"
+      ]
+    },
+    {
+      "sku": "VTZ-0025",
+      "slug": "santa-cruz-polera-cafe",
+      "titulo": "Polera Santa Cruz café",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "streetwear",
+      "coleccion": "streetwear",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/santa_cruz_polera_cafe1",
+        "products/santa_cruz_polera_cafe2",
+        "products/santa_cruz_polera_cafe3"
+      ]
+    },
+    {
+      "sku": "VTZ-0026",
+      "slug": "liquid-blue-90s",
+      "titulo": "Polera Liquid Blue 90s",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "vintage",
+      "coleccion": "vintage",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 100,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": {
+        "orden": 4
+      },
+      "imagenes": [
+        "products/liquid_blue_90s1",
+        "products/liquid_blue_90s2",
+        "products/liquid_blue_90s3",
+        "products/liquid_blue_90s4"
+      ]
+    },
+    {
+      "sku": "VTZ-0027",
+      "slug": "star-treck-poelra-negra",
+      "titulo": "Polera Star Trek negra",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "vintage",
+      "coleccion": "vintage",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": {
+        "orden": 1
+      },
+      "imagenes": [
+        "products/star_treck_poelra_negra1",
+        "products/star_treck_poelra_negra2",
+        "products/star_treck_poelra_negra3"
+      ]
+    },
+    {
+      "sku": "VTZ-0028",
+      "slug": "lee-polera-verde",
+      "titulo": "Polera Lee verde",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "vintage",
+      "coleccion": "vintage",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/lee_polera_verde1",
+        "products/lee_polera_verde2",
+        "products/lee_polera_verde3"
+      ]
+    },
+    {
+      "sku": "VTZ-0029",
+      "slug": "polo-ralph-lauren-big-logo-azul",
+      "titulo": "Polo Ralph Lauren Big Pony azul",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "old-money",
+      "coleccion": "old-money",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 115,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/polo_ralph_lauren_big_logo_azul1",
+        "products/polo_ralph_lauren_big_logo_azul2",
+        "products/polo_ralph_lauren_big_logo_azul3",
+        "products/polo_ralph_lauren_big_logo_azul4"
+      ]
+    },
+    {
+      "sku": "VTZ-0030",
+      "slug": "polo-ralph-lauren-azul",
+      "titulo": "Polo Ralph Lauren azul",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "old-money",
+      "coleccion": "old-money",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/polo_ralph_lauren_azul1",
+        "products/polo_ralph_lauren_azul2",
+        "products/polo_ralph_lauren_azul3"
+      ]
+    },
+    {
+      "sku": "VTZ-0031",
+      "slug": "polo-ralph-lauren-big-logo-rojo",
+      "titulo": "Polo Ralph Lauren Big Pony rojo",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "old-money",
+      "coleccion": "old-money",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 115,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/polo_ralph_lauren_big_logo_rojo1",
+        "products/polo_ralph_lauren_big_logo_rojo2",
+        "products/polo_ralph_lauren_big_logo_rojo3",
+        "products/polo_ralph_lauren_big_logo_rojo4"
+      ]
+    },
+    {
+      "sku": "VTZ-0032",
+      "slug": "under-armour-camiseta-deportivo",
+      "titulo": "Camiseta deportiva Under Armour",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/under_armour_camiseta_deportivo1",
+        "products/under_armour_camiseta_deportivo2",
+        "products/under_armour_camiseta_deportivo3",
+        "products/under_armour_camiseta_deportivo4"
+      ]
+    },
+    {
+      "sku": "VTZ-0033",
+      "slug": "nfl-camiseta-deportiva",
+      "titulo": "Camiseta deportiva NFL",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "deportivos",
+      "coleccion": "deportivos",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/nfl_camiseta_deportiva1",
+        "products/nfl_camiseta_deportiva2",
+        "products/nfl_camiseta_deportiva3",
+        "products/nfl_camiseta_deportiva4"
+      ]
+    },
+    {
+      "sku": "VTZ-0034",
+      "slug": "henley-verde",
+      "titulo": "Henley verde",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "vintage",
+      "coleccion": "vintage",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/henley_verde1",
+        "products/henley_verde2",
+        "products/henley_verde3"
+      ]
+    },
+    {
+      "sku": "VTZ-0035",
+      "slug": "henley-azul",
+      "titulo": "Henley azul",
+      "descripcion": null,
+      "tipo": "camisetas",
+      "estilo": "vintage",
+      "coleccion": "vintage",
+      "talla_etiqueta": null,
+      "medidas_cm": null,
+      "condicion": null,
+      "detalles_uso": null,
+      "precio": 45,
+      "costo": null,
+      "estado_stock": "disponible",
+      "estado_publicacion": "publicada",
+      "destacado": null,
+      "imagenes": [
+        "products/henley_azul1",
+        "products/henley_azul2",
+        "products/henley_azul3",
+        "products/henley_azul4"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "_nota": "Usuarios SINTÉTICOS del panel solo para desarrollo. La contraseña del mock sale de VITE_MOCK_ADMIN_PASSWORD; nunca se guarda en el repositorio.",
+  "usuarios": [
+    { "id": "usr-admin", "nombre": "Administrador", "email": "admin@vintagitozzz.test", "rol": "admin", "activo": true },
+    { "id": "usr-curador", "nombre": "Curador", "email": "curador@vintagitozzz.test", "rol": "curador", "activo": true }
+  ]
+}
