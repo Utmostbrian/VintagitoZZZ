@@ -10,6 +10,8 @@ const LAYOUTS = [
   { width: 360, className: 'sm:hidden' },
 ];
 const POINT_INSET = 28;
+// Separación horizontal mínima, en unidades del viewBox, para que dos rótulos de semana no se pisen.
+const MIN_LABEL_GAP = 48;
 
 /** Paso «redondo» (1, 2 o 5 × 10ⁿ) para que el eje muestre montos legibles. */
 function niceStep(rawStep) {
@@ -26,7 +28,14 @@ function buildGeometry(weeks, width) {
   const top = step * GRID_STEPS;
   const x = (index) => firstX + (weeks.length > 1 ? (index / (weeks.length - 1)) * (lastX - firstX) : 0);
   const y = (amount) => plot.bottom - (amount / top) * (plot.bottom - plot.top);
-  const points = weeks.map((week, index) => ({ ...week, x: x(index), y: y(week.monto) }));
+  const gap = weeks.length > 1 ? (lastX - firstX) / (weeks.length - 1) : MIN_LABEL_GAP;
+  const labelStride = Math.ceil(MIN_LABEL_GAP / gap);
+  const points = weeks.map((week, index) => ({
+    ...week,
+    x: x(index),
+    y: y(week.monto),
+    labeled: index % labelStride === 0,
+  }));
   const ticks = Array.from({ length: GRID_STEPS + 1 }, (_, index) => ({ value: index * step, y: y(index * step) }));
   return { plot, points, ticks };
 }
@@ -57,12 +66,16 @@ function ChartSvg({ weeks, width, className }) {
       {points.map((point) => (
         <g key={point.desde}>
           <circle cx={point.x} cy={point.y} r="5" className="fill-ink" />
-          <text x={point.x} y={point.y - 12} textAnchor="middle" className="fill-strong/70 text-[11px]">
-            {formatPrice(point.monto)}
-          </text>
-          <text x={point.x} y={HEIGHT - 8} textAnchor="middle" className="fill-strong/70 text-[11px]">
-            {formatWeekAxis(point)}
-          </text>
+          {point.labeled && (
+            <>
+              <text x={point.x} y={point.y - 12} textAnchor="middle" className="fill-strong/70 text-[11px]">
+                {formatPrice(point.monto)}
+              </text>
+              <text x={point.x} y={HEIGHT - 8} textAnchor="middle" className="fill-strong/70 text-[11px]">
+                {formatWeekAxis(point)}
+              </text>
+            </>
+          )}
         </g>
       ))}
     </svg>
