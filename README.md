@@ -210,6 +210,7 @@ Ramas `feat/<modulo>` desde `dev`, pull request hacia `dev` y commits en españo
 | [`docs/DISENO.md`](docs/DISENO.md) | Tokens, tipografías, recursos por pantalla y medidas de los wireframes |
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Ramas, commits y revisión |
 | [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml) | Endpoints del panel que no están en el TRD v1.4 |
+| [`docs/CAMBIOS_PRD_TRD.md`](docs/CAMBIOS_PRD_TRD.md) | Cambios propuestos a la próxima versión del PRD y el TRD |
 
 ## Créditos y licencias
 

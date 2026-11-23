@@ -10,7 +10,7 @@ paths:
   /api/auth/recuperar:
     post:
       summary: Envía un código de 6 dígitos al correo del usuario del panel
-      description: Responde 202 exista o no el correo, para no revelar cuentas. Límite de peticiones como /api/auth/*.
+      description: Responde 202 exista o no el correo, para no revelar cuentas. Límite de peticiones como /api/auth/*. El Core API envía el código con la API transaccional de Brevo (plan gratuito); ver docs/CAMBIOS_PRD_TRD.md §2.
       requestBody:
         required: true
         content:
