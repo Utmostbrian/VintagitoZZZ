@@ -5,18 +5,15 @@ import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { currentUser, requireRole } from '../auth';
 
 /**
- * Sección Inventario del panel (TRD §4, «Endpoints del panel»): prendas, taxonomías, fotos y
- * predicción. El curador entra a todo salvo predicción y nunca recibe ni guarda el costo (TRD §5).
+ * Sección Inventario del panel (TRD §4, «Endpoints del panel»): prendas, taxonomías y fotos.
+ * El curador entra a todo, pero nunca recibe ni guarda el costo (TRD §5).
  */
 const EDITORS = ['admin', 'curador'];
-const ADMIN_ONLY = ['admin'];
 const DEFAULT_PAGE_SIZE = 24;
 const MAX_PAGE_SIZE = 60;
 const PUBLICATION_STATES = ['borrador', 'programada', 'publicada'];
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const BYTES_PER_MB = 1024 * 1024;
-const FORECAST_WEEKS = 4;
-const WEEK_MS = 7 * 24 * 60 * 60_000;
 const EDITABLE_FIELDS = [
   'titulo', 'descripcion', 'tipo_id', 'coleccion_id', 'talla_etiqueta', 'medidas_cm', 'condicion',
   'detalles_uso', 'precio', 'costo', 'estado_publicacion', 'publicar_en', 'destacado', 'imagenes',
@@ -233,59 +230,6 @@ function syncProductStyles(collection) {
   });
 }
 
-/** Semana a la que pertenece una venta, contada hacia atrás desde la última venta registrada. */
-const weeksBefore = (date, anchor) => Math.floor((anchor - Date.parse(date)) / WEEK_MS);
-
-/**
- * Predicción por promedio móvil de 4 semanas (TRD 4.4). El historial del seed tiene menos de
- * ML_MIN_SEMANAS, así que el servicio real también devolvería origen «promedio_movil». La ventana
- * se cuenta desde la última venta para que el seed, que es fijo, siempre tenga datos.
- */
-function buildForecast() {
-  const sold = db.products.filter((product) => product.fecha_venta);
-  const anchor = Math.max(...sold.map((product) => Date.parse(product.fecha_venta)));
-  const groups = new Map();
-  sold.forEach((product) => {
-    const week = weeksBefore(product.fecha_venta, anchor);
-    if (week >= FORECAST_WEEKS) return;
-    const key = `${product.estilo_id}|${product.tipo_id}`;
-    const weekly = groups.get(key) ?? Array(FORECAST_WEEKS).fill(0);
-    weekly[week] += 1;
-    groups.set(key, weekly);
-  });
-  const predicciones = [...groups].flatMap(([key, weekly]) => {
-    const [estilo_id, tipo_id] = key.split('|');
-    const esperado = Math.round((weekly.reduce((sum, count) => sum + count, 0) / FORECAST_WEEKS) * 10) / 10;
-    return Array.from({ length: FORECAST_WEEKS }, (_, index) => ({
-      estilo_id,
-      tipo_id,
-      semana: new Date(anchor + (index + 1) * WEEK_MS).toISOString(),
-      esperado,
-      minimo: Math.min(...weekly),
-      maximo: Math.max(...weekly),
-    }));
-  });
-  return { fecha_entrenamiento: new Date().toISOString(), origen: 'promedio_movil', semanas_usadas: FORECAST_WEEKS, predicciones };
-}
-
-let latestForecast = null;
-
-const forecastHandlers = [
-  http.get(apiPath('/api/admin/predicciones'), () => {
-    const denied = requireRole(ADMIN_ONLY);
-    if (denied) return denied;
-    latestForecast ??= buildForecast();
-    return HttpResponse.json(latestForecast);
-  }),
-
-  http.post(apiPath('/api/admin/predicciones/entrenar'), () => {
-    const denied = requireRole(ADMIN_ONLY);
-    if (denied) return denied;
-    latestForecast = buildForecast();
-    return HttpResponse.json({ estado: 'en_proceso' }, { status: 202 });
-  }),
-];
-
 export const inventoryHandlers = [
   ...productHandlers,
   ...taxonomyHandlers({
@@ -316,5 +260,4 @@ export const inventoryHandlers = [
     required: ['nombre'],
     usedBy: [{ collection: 'products', field: 'tipo_id' }],
   }),
-  ...forecastHandlers,
 ];

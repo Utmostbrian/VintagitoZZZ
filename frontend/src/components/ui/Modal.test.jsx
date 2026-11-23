@@ -54,4 +54,10 @@ describe('Modal', () => {
     unmount();
     expect(document.body.style.overflow).toBe('');
   });
+
+  it('frameClassName fija el marco con la medida del diálogo de su wireframe en vez del tamaño genérico', () => {
+    const { dialog } = renderModal({ size: 'sm', frameClassName: 'sm:max-w-[491px]' });
+    expect(dialog).toHaveClass('sm:max-w-[491px]');
+    expect(dialog).not.toHaveClass('max-w-lg');
+  });
 });

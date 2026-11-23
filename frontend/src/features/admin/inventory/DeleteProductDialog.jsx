@@ -2,33 +2,45 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 
-/** Confirmación «¿Eliminar producto?» del wireframe P-10. `onConfirm` hace el borrado y avisa. */
+// Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
+const DELETE_FRAME = 'sm:max-w-[491px] xl:translate-x-[111.5px] xl:-translate-y-[29.5px] [--radius-modal:30px]';
+const ACTION_CLASS = 'h-[49px] w-[161px] rounded-[15px]! px-0 font-sans! text-[1.75rem] font-semibold';
+
+/** Confirmación «¿Eliminar producto?» del wireframe P-10. Si `onConfirm` falla, muestra el motivo y deja reintentar. */
 export function DeleteProductDialog({ product, onClose, onConfirm }) {
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
 
   async function handleConfirm() {
     setBusy(true);
-    await onConfirm(product);
-    setBusy(false);
+    setError(null);
+    try {
+      await onConfirm(product);
+    } catch (confirmError) {
+      setError(confirmError.message);
+      setBusy(false);
+    }
   }
 
   return (
-    <Modal open onClose={onClose} title="¿Eliminar producto?" hideTitle size="sm" className="sm:max-w-[490px]">
-      <div className="px-6 pt-16 pb-8 text-center sm:px-8 sm:pt-8">
-        <p aria-hidden="true" className="font-heading text-[2rem]">
+    <Modal open onClose={onClose} title="¿Eliminar producto?" hideTitle frameClassName={DELETE_FRAME}>
+      <div className="px-6 pt-16 pb-8 text-center sm:px-[41px] sm:pt-[18px] sm:pb-[27px]">
+        <p aria-hidden="true" className="font-heading text-4xl leading-none sm:text-[38px]">
           ¿Eliminar producto?
         </p>
-        <p className="mt-4 text-2xl">
+        <p className="mx-auto mt-4 max-w-[410px] text-2xl leading-[31px] sm:mt-[17px]">
           Esta acción es permanente. Una vez eliminado, no podrás restaurarlo.
         </p>
-        <p className="mt-2 text-muted">
-          {product.titulo} · {product.sku}
-        </p>
-        <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:justify-between">
-          <Button size="lg" disabled={busy} onClick={handleConfirm} className="rounded-(--radius-panel)!">
+        {error && (
+          <p role="alert" className="mt-3 font-semibold">
+            {error}
+          </p>
+        )}
+        <div className="mt-[30px] flex flex-col items-center gap-4 sm:-mr-[7px] sm:flex-row sm:justify-between">
+          <Button disabled={busy} onClick={handleConfirm} className={ACTION_CLASS}>
             Eliminar
           </Button>
-          <Button size="lg" variant="outline" onClick={onClose} className="rounded-(--radius-panel)!">
+          <Button variant="outline" onClick={onClose} className={`${ACTION_CLASS} border-2`}>
             Cancelar
           </Button>
         </div>

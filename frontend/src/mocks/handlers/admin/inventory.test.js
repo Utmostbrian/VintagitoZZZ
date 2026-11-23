@@ -186,27 +186,3 @@ describe('taxonomías (mock, TRD §4)', () => {
     expect(db.types.some((type) => type._id === created._id)).toBe(false);
   });
 });
-
-describe('predicción de demanda (mock, RF-23)', () => {
-  it('no la entrega al curador', async () => {
-    await signIn(CURATOR_EMAIL);
-    expect((await call('/api/admin/predicciones')).status).toBe(403);
-  });
-
-  it('devuelve rangos por estilo y tipo con su origen y fecha de entrenamiento', async () => {
-    await signIn(ADMIN_EMAIL);
-    const body = await (await call('/api/admin/predicciones')).json();
-    expect(body.origen).toBe('promedio_movil');
-    expect(Date.parse(body.fecha_entrenamiento)).not.toBeNaN();
-    expect(body.predicciones.length).toBeGreaterThan(0);
-    body.predicciones.forEach((row) => {
-      expect(row.minimo).toBeLessThanOrEqual(row.esperado);
-      expect(row.esperado).toBeLessThanOrEqual(row.maximo);
-    });
-  });
-
-  it('acepta un entrenamiento a pedido con 202', async () => {
-    await signIn(ADMIN_EMAIL);
-    expect((await call('/api/admin/predicciones/entrenar', { method: 'POST' })).status).toBe(202);
-  });
-});

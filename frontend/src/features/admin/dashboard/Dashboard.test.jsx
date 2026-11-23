@@ -1,10 +1,11 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AuthProvider } from '@/context/AuthContext';
 import { env } from '@/lib/env';
+import { db } from '@/mocks/db';
 import { apiPath, errorResponse } from '@/mocks/http';
 import { server } from '@/mocks/server';
 import { RequireRole } from '../shell/RequireRole';
@@ -95,8 +96,24 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(screen.getByTitle('Vista en vivo de la tienda')).toHaveAttribute('src', '/');
     expect(screen.getByRole('link', { name: /Abrir/ })).toHaveAttribute('target', '_blank');
     expect(screen.getByRole('link', { name: 'Editar mi página' })).toHaveAttribute('href', '/admin/mi-pagina');
-    expect(screen.getByRole('link', { name: 'Añadir producto' })).toHaveAttribute('href', '/admin/inventario?nuevo');
     expect(screen.getByRole('link', { name: 'Consultar finanzas' })).toHaveAttribute('href', '/admin/finanzas');
     expect(screen.getByRole('link', { name: 'Gestionar redes' })).toHaveAttribute('href', '/admin/redes-sociales');
+  });
+
+  it('«Añadir producto» abre el alta de prenda sobre Inicio y la guarda sin salir (wireframe 01 · Añadir producto)', async () => {
+    const user = userEvent.setup();
+    await renderDashboard();
+    await user.click(screen.getByRole('button', { name: 'Añadir producto' }));
+    const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
+    await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Short desde Inicio');
+    await user.click(form.getByRole('button', { name: 'Categoría' }));
+    await user.click(form.getByRole('radio', { name: db.types[0].nombre }));
+    await user.click(form.getByRole('button', { name: 'Colección' }));
+    await user.click(form.getByRole('radio', { name: db.collections[0].nombre }));
+    await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '90');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(db.products.at(-1)).toMatchObject({ titulo: 'Short desde Inicio', estado_publicacion: 'publicada' });
+    expect(screen.getByRole('heading', { level: 1, name: '¡Hola, Administrador!' })).toBeInTheDocument();
   });
 });

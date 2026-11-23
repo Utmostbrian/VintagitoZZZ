@@ -7,7 +7,7 @@ const PLACEMENTS = {
     backdrop: 'sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6',
     frame: '',
     dialog: 'sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)',
-    close: 'sm:absolute sm:-top-[80.05px] sm:-right-[60.22px] sm:m-0 sm:w-[168.14px]',
+    close: 'sm:absolute sm:top-[var(--paw-top,-80.05px)] sm:right-[var(--paw-right,-60.22px)] sm:m-0 sm:w-[168.14px]',
   },
   side: {
     backdrop: 'lg:items-stretch lg:justify-start',
@@ -17,6 +17,8 @@ const PLACEMENTS = {
   },
 };
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
+// Cuenta global: con modales anidados el orden de limpieza de React no es fiable para restaurar el scroll.
+let openModalCount = 0;
 
 function PawCloseButton({ onClose, className }) {
   const clipId = useId();
@@ -44,8 +46,10 @@ function PawCloseButton({ onClose, className }) {
  * Diálogo accesible: atrapa el foco, cierra con Escape o la huella de la esquina y
  * devuelve el foco al control que lo abrió (RNF-04). `size` sigue los tamaños de los wireframes.
  * `placement="side"` lo convierte en panel lateral desde lg (filtros del catálogo, RNF-03).
+ * `frameClassName` reemplaza el ancho de `size` cuando un wireframe fija la medida exacta del diálogo;
+ * puede mover la huella de cierre con las variables `--paw-top` y `--paw-right`.
  */
-export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', placement = 'center', children, className = '' }) {
+export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', placement = 'center', children, className = '', frameClassName }) {
   const dialogRef = useRef(null);
   const titleId = useId();
 
@@ -69,12 +73,12 @@ export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', pl
       }
     };
     document.addEventListener('keydown', handleKey);
-    // Un modal abierto encima de otro debe devolver el bloqueo del de abajo, no liberarlo.
-    const previousOverflow = document.body.style.overflow;
+    openModalCount += 1;
     document.body.style.overflow = 'hidden';
     return () => {
       document.removeEventListener('keydown', handleKey);
-      document.body.style.overflow = previousOverflow;
+      openModalCount -= 1;
+      if (!openModalCount) document.body.style.overflow = '';
       opener?.focus?.();
     };
   }, [open, onClose]);
@@ -88,7 +92,7 @@ export function Modal({ open, onClose, title, hideTitle = false, size = 'lg', pl
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative w-full ${PLACEMENTS[placement].frame} ${WIDTHS[size]}`}
+        className={`relative w-full ${PLACEMENTS[placement].frame} ${frameClassName ?? WIDTHS[size]}`}
       >
         <div
           className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${PLACEMENTS[placement].dialog}`}

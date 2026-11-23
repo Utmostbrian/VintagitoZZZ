@@ -1,15 +1,19 @@
 import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
-import { Skeleton } from '@/components/ui/Skeleton';
+import { STOCK_LABELS } from '@/components/ui/stockLabels';
 import { formatPrice } from '@/lib/money';
 import { CategoryFilter } from './CategoryFilter';
 import { nameById } from './nameById';
 import { RetryAlert } from './RetryAlert';
 import { PAGE_SIZE } from './useProductPages';
 
-const STOCK_LABELS = { disponible: 'Disponible', reservada: 'Reservada', vendida: 'Agotado' };
+// El wireframe del panel llama «Agotado» a la prenda vendida.
+const PANEL_STOCK_LABELS = { ...STOCK_LABELS, vendida: 'Agotado' };
 const PUBLICATION_LABELS = { borrador: 'Borrador', programada: 'Programada' };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
+// Caja de 24 px del wireframe; el ::before lleva el área táctil a 44 px de alto.
+const PAGE_BUTTON_CLASS =
+  "relative min-h-11 min-w-11 rounded-(--radius-badge) px-2 lg:min-h-6 lg:min-w-6 lg:px-1.5 lg:before:absolute lg:before:inset-x-0 lg:before:-inset-y-2.5 lg:before:content-['']";
 
 function SearchForm({ query, onSearch }) {
   const [draft, setDraft] = useState({ query, text: query });
@@ -23,9 +27,9 @@ function SearchForm({ query, onSearch }) {
         event.preventDefault();
         onSearch(text.trim());
       }}
-      className="flex min-h-11 flex-1 items-center gap-3 rounded-(--radius-badge) bg-canvas px-3 sm:max-w-[380px]"
+      className="flex min-h-11 flex-1 items-center gap-3 rounded-[6px] bg-canvas px-3 sm:max-w-[380px] lg:mr-3 lg:min-h-[38px]"
     >
-      <Icon name="search" className="size-5 text-muted" />
+      <Icon name="search" className="size-5 shrink-0 text-muted" />
       <input
         type="search"
         name="q"
@@ -41,27 +45,27 @@ function SearchForm({ query, onSearch }) {
 
 function ProductRow({ product, taxonomies, onEdit, onDelete }) {
   return (
-    <tr className="border-b border-line/30">
-      <td className="py-2 pr-4 pl-12">
-        <p className="text-base text-ink">{product.titulo}</p>
-        <p className="text-xs text-muted">{product.sku}</p>
+    <tr className="border-b border-field lg:h-12 lg:first:h-[50px] lg:first:*:pt-0.5">
+      <td className="py-1 pr-4 pl-12">
+        <p className="text-[15px] leading-5 font-medium text-ink">{product.titulo}</p>
+        <p className="text-[10px] text-muted">{product.sku}</p>
       </td>
       <td className="pr-4">{nameById(taxonomies.types, product.tipo_id)}</td>
       <td className="pr-4">{nameById(taxonomies.collections, product.coleccion_id)}</td>
       <td className="pr-4 whitespace-nowrap">{formatPrice(product.precio)}</td>
       <td className="pr-4">
-        <span className="inline-block rounded-(--radius-badge) bg-canvas px-3 py-1 text-ink">{STOCK_LABELS[product.estado_stock]}</span>
+        <span className="inline-block min-w-20 rounded-[5px] bg-canvas px-2 text-center text-[13px] leading-[25px] font-medium text-ink lg:translate-y-[1.5px]">{PANEL_STOCK_LABELS[product.estado_stock]}</span>
         {PUBLICATION_LABELS[product.estado_publicacion] && (
           <span className="mt-1 block text-xs text-muted">{PUBLICATION_LABELS[product.estado_publicacion]}</span>
         )}
       </td>
       <td>
-        <div className="flex gap-1">
+        <div className="flex">
           <button type="button" onClick={() => onEdit(product)} aria-label={`Editar ${product.titulo}`} className={ACTION_CLASS}>
-            <Icon name="pencil" className="size-5" />
+            <Icon name="pencil" className="size-4" />
           </button>
           <button type="button" onClick={() => onDelete(product)} aria-label={`Eliminar ${product.titulo}`} className={ACTION_CLASS}>
-            <Icon name="trash" className="size-5" />
+            <Icon name="trash" className="size-4" />
           </button>
         </div>
       </td>
@@ -76,15 +80,14 @@ function Pagination({ pages, page }) {
   const loading = status === 'loading';
   const first = page.total ? pageIndex * PAGE_SIZE + 1 : 0;
   const last = pageIndex * PAGE_SIZE + page.items.length;
-  const pageButton = 'min-h-11 min-w-11 rounded-(--radius-badge) px-2';
 
   return (
-    <nav aria-label="Paginación" className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-muted">
-      <p>
+    <nav aria-label="Paginación" className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-muted lg:mt-[13px]">
+      <p className="text-[10px]">
         Mostrando {first}–{last} de {page.total} productos
       </p>
-      <div className="flex items-center gap-1">
-        <button type="button" disabled={!pageIndex || loading} onClick={() => goToPage(pageIndex - 1)} className={`${pageButton} disabled:opacity-50`}>
+      <div className="flex items-center gap-1 lg:w-[262px]">
+        <button type="button" disabled={!pageIndex || loading} onClick={() => goToPage(pageIndex - 1)} className={`${PAGE_BUTTON_CLASS} lg:mr-5 lg:px-0 disabled:opacity-50`}>
           ‹ Anterior
         </button>
         {Array.from({ length: pageIndex + 1 }, (_, index) => (
@@ -95,13 +98,13 @@ function Pagination({ pages, page }) {
             aria-current={index === pageIndex ? 'page' : undefined}
             disabled={loading}
             onClick={() => goToPage(index)}
-            className={`${pageButton} ${index === pageIndex ? 'bg-muted text-paper' : ''}`}
+            className={`${PAGE_BUTTON_CLASS} ${index === pageIndex ? 'bg-muted text-paper' : ''}`}
           >
             {index + 1}
           </button>
         ))}
         {data?.siguiente_cursor && (
-          <button type="button" aria-label={`Página ${pageIndex + 2}`} disabled={loading} onClick={goToNextPage} className={pageButton}>
+          <button type="button" aria-label={`Página ${pageIndex + 2}`} disabled={loading} onClick={goToNextPage} className={PAGE_BUTTON_CLASS}>
             {pageIndex + 2}
           </button>
         )}
@@ -118,19 +121,7 @@ function Pagination({ pages, page }) {
 }
 
 function TableBody({ pages, taxonomies, onEdit, onDelete }) {
-  if (!pages.data) {
-    return (
-      <tbody>
-        {Array.from({ length: PAGE_SIZE }, (_, index) => (
-          <tr key={index}>
-            <td colSpan={6} className="py-2">
-              <Skeleton className="h-10 w-full" />
-            </td>
-          </tr>
-        ))}
-      </tbody>
-    );
-  }
+  if (!pages.data) return <tbody />;
   if (!pages.data.items.length) {
     return (
       <tbody>
@@ -154,14 +145,14 @@ function TableBody({ pages, taxonomies, onEdit, onDelete }) {
 /** Tarjeta «Productos» del wireframe P-10: búsqueda, filtro por categoría, tabla y paginación. */
 export function ProductsPanel({ pages, taxonomies, onAdd, onEdit, onDelete }) {
   return (
-    <section aria-labelledby="productos-titulo" className="rounded-(--radius-panel) bg-paper px-5 py-6">
-      <div className="flex flex-wrap items-center gap-4">
+    <section aria-labelledby="productos-titulo" className="rounded-(--radius-panel) bg-paper px-5 py-6 lg:py-[13px]">
+      <div className="flex flex-wrap items-center gap-4 lg:-mr-0.5 lg:gap-x-2">
         <h2 id="productos-titulo" className="mr-auto text-lg font-semibold text-ink">
           Productos
         </h2>
         <SearchForm query={pages.query} onSearch={pages.search} />
         <CategoryFilter types={taxonomies.types} selected={pages.typeSlugs} onChange={pages.setTypeSlugs} />
-        <button type="button" onClick={onAdd} className="min-h-11 rounded-(--radius-badge) bg-ink px-3 text-sm text-paper hover:bg-strong">
+        <button type="button" onClick={onAdd} className="min-h-11 rounded-[6px] bg-ink px-3 text-sm text-paper hover:bg-strong lg:min-h-10 lg:w-32 lg:px-0 lg:text-[13px]">
           + Añadir producto
         </button>
       </div>
@@ -170,16 +161,16 @@ export function ProductsPanel({ pages, taxonomies, onAdd, onEdit, onDelete }) {
         <RetryAlert message={`No se pudo cargar el inventario: ${pages.error.message}`} onRetry={pages.reload} className="mt-4" />
       )}
 
-      <div className="mt-4 overflow-x-auto">
-        <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className="w-full min-w-[760px] text-left text-sm">
-          <thead className="bg-canvas text-xs text-strong uppercase">
-            <tr>
-              <th scope="col" className="py-3 pl-12 font-medium">Producto</th>
-              <th scope="col" className="font-medium">Categoría</th>
-              <th scope="col" className="font-medium">Colección</th>
-              <th scope="col" className="font-medium">Precio</th>
-              <th scope="col" className="font-medium">Estado</th>
-              <th scope="col" className="font-medium">Acciones</th>
+      <div className="mt-4 overflow-x-auto lg:mt-[13px]">
+        <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className="w-full min-w-[760px] lg:table-fixed text-left text-sm">
+          <thead className="text-xs text-strong uppercase">
+            <tr className="bg-canvas">
+              <th scope="col" className="lg:w-[364px] rounded-l-[4px] py-2 pl-12 font-medium">Producto</th>
+              <th scope="col" className="lg:w-[174px] font-medium">Categoría</th>
+              <th scope="col" className="lg:w-[176px] font-medium">Colección</th>
+              <th scope="col" className="lg:w-[136px] font-medium">Precio</th>
+              <th scope="col" className="lg:w-[134.5px] pl-5 font-medium">Estado</th>
+              <th scope="col" className="lg:w-[127.5px] rounded-r-[4px] pl-5 font-medium">Acciones</th>
             </tr>
           </thead>
           <TableBody pages={pages} taxonomies={taxonomies} onEdit={onEdit} onDelete={onDelete} />

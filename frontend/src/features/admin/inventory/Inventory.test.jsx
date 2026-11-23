@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ToastProvider } from '@/components/ui/Toast';
 import { AuthProvider } from '@/context/AuthContext';
 import { env } from '@/lib/env';
 import { formatPrice } from '@/lib/money';
@@ -15,14 +14,13 @@ import { contrastRatio } from '@/test/contrast';
 import AdminRoutes from '../AdminRoutes';
 import { RequireRole } from '../shell/RequireRole';
 import Inventory from './Inventory';
-import { ADD_PRODUCT_PARAM } from './addProductParam';
 import { PAGE_SIZE } from './useProductPages';
 
 const ADMIN_EMAIL = 'admin@vintagitozzz.test';
 const CURATOR_EMAIL = 'curador@vintagitozzz.test';
 
 /** `insidePanel` monta la pantalla en las rutas reales del panel, con el lienzo de AdminLayout. */
-async function renderInventory({ email = ADMIN_EMAIL, path = '/admin/inventario', insidePanel = false, aside = null } = {}) {
+async function mountInventory({ email = ADMIN_EMAIL, path = '/admin/inventario', insidePanel = false, aside = null } = {}) {
   await login({ email, password: env.mockAdminPassword });
   const page = insidePanel ? (
     <Routes>
@@ -35,16 +33,29 @@ async function renderInventory({ email = ADMIN_EMAIL, path = '/admin/inventario'
   );
   render(
     <MemoryRouter initialEntries={[path]}>
-      <ToastProvider>
-        <AuthProvider>
-          {aside}
-          {page}
-        </AuthProvider>
-      </ToastProvider>
+      <AuthProvider>
+        {aside}
+        {page}
+      </AuthProvider>
     </MemoryRouter>,
   );
+}
+
+async function renderInventory(options) {
+  await mountInventory(options);
   return within(await screen.findByRole('table', { name: 'Productos' }));
 }
+
+/** Los desplegables negros del wireframe: se abren con su botón y se elige una opción. */
+async function pick(user, scope, dropdown, option) {
+  await user.click(scope.getByRole('button', { name: dropdown }));
+  await user.click(scope.getByRole('radio', { name: option }));
+}
+
+const openAddForm = async (user) => {
+  await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+  return within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+};
 
 const productRows = (table) => table.getAllByRole('row').slice(1);
 const unsold = () => db.products.filter((product) => effectiveStock(product) !== 'vendida');
@@ -76,6 +87,22 @@ describe('Inventario: resumen (P-10, RF-16)', () => {
       summary.getByText('Total productos'),
     ];
     texts.forEach((text) => expect(contrastRatio(text)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL));
+  });
+});
+
+describe('Inventario: solo lo que dibuja el wireframe P-10', () => {
+  it('mientras carga muestra una línea de texto, sin bloques grises de carga', async () => {
+    await mountInventory();
+    expect(await screen.findByText('Cargando inventario…')).toHaveAttribute('role', 'status');
+    expect(document.querySelector('.animate-pulse')).toBeNull();
+    await screen.findByRole('region', { name: 'Resumen del inventario' });
+    expect(screen.queryByText('Cargando inventario…')).not.toBeInTheDocument();
+  });
+
+  it('no muestra predicción de demanda ni el gestor de estilos, colecciones y tipos', async () => {
+    await renderInventory();
+    expect(screen.queryByRole('region', { name: /Predicción/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Estilos, colecciones y tipos' })).not.toBeInTheDocument();
   });
 });
 
@@ -146,6 +173,8 @@ describe('Inventario: tabla de productos', () => {
     const dialog = within(screen.getByRole('dialog', { name: '¿Eliminar producto?' }));
     await user.click(dialog.getByRole('button', { name: 'Eliminar' }));
     expect(await screen.findByText(`Mostrando 1–${PAGE_SIZE} de ${PAGE_SIZE} productos`)).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(/eliminada/)).not.toBeInTheDocument();
     expect(productRows(table)).toHaveLength(PAGE_SIZE);
     expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page');
   });
@@ -155,7 +184,7 @@ describe('Inventario: tabla de productos', () => {
     table.getAllByRole('columnheader').forEach((header) => expect(contrastRatio(header)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL));
   });
 
-  it('elimina una prenda tras confirmar y avisa si un pedido la usa', async () => {
+  it('si el API rechaza el borrado, lo dice en una línea dentro del diálogo y lo deja abierto', async () => {
     const user = userEvent.setup();
     const ordered = db.products.find((product) => product._id === db.orders[0].items[0].product_id);
     const table = await renderInventory({ path: `/admin/inventario?q=${ordered.sku}` });
@@ -163,34 +192,58 @@ describe('Inventario: tabla de productos', () => {
     await user.click(table.getByRole('button', { name: `Eliminar ${ordered.titulo}` }));
     const dialog = within(screen.getByRole('dialog', { name: '¿Eliminar producto?' }));
     await user.click(dialog.getByRole('button', { name: 'Eliminar' }));
-    expect(await screen.findByText(/está en un pedido/)).toBeInTheDocument();
+    expect(await dialog.findByRole('alert')).toHaveTextContent(/está en un pedido/);
+    expect(dialog.getByRole('button', { name: 'Eliminar' })).toBeEnabled();
+  });
+
+  it('el diálogo de borrado lleva solo el título, el aviso y los dos botones del wireframe', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Eliminar ${target.titulo}` }));
+    const dialog = screen.getByRole('dialog', { name: '¿Eliminar producto?' });
+    expect(within(dialog).queryByText(target.sku, { exact: false })).not.toBeInTheDocument();
   });
 });
 
 describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
-  it('abre el alta de prenda al llegar desde «Añadir producto» de Inicio', async () => {
-    const user = userEvent.setup();
-    await renderInventory({ path: `/admin/inventario?${ADD_PRODUCT_PARAM}` });
-    const form = await screen.findByRole('dialog', { name: 'Añadir prenda' });
-    await user.click(within(form).getByRole('button', { name: 'Cerrar' }));
-    expect(screen.queryByRole('dialog', { name: 'Añadir prenda' })).not.toBeInTheDocument();
-  });
-
-  it('crea una prenda programada con su fecha y la muestra en la tabla', async () => {
+  it('crea una prenda publicada sin aviso flotante', async () => {
     const user = userEvent.setup();
     await renderInventory();
-    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
-    const form = within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+    const form = await openAddForm(user);
     await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Chompa sintética');
-    await user.selectOptions(form.getByRole('combobox', { name: 'Categoría' }), db.types[2].nombre);
-    await user.selectOptions(form.getByRole('combobox', { name: 'Colección' }), db.collections[0].nombre);
+    await pick(user, form, 'Categoría', db.types[2].nombre);
+    await pick(user, form, 'Colección', db.collections[0].nombre);
     await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '150');
-    await user.selectOptions(form.getByRole('combobox', { name: 'Publicación' }), 'Programada');
-    await user.type(form.getByLabelText('Publicar el'), '2099-01-01T10:00');
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() => expect(db.products.at(-1).titulo).toBe('Chompa sintética'));
-    expect(db.products.at(-1).estado_publicacion).toBe('programada');
+    expect(db.products.at(-1)).toMatchObject({ tipo_id: db.types[2]._id, coleccion_id: db.collections[0]._id, estado_publicacion: 'publicada' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText(/guardada/)).not.toBeInTheDocument();
+  });
+
+  it('el formulario trae solo los campos del wireframe: sin costo, publicación ni destacado', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    expect(form.queryByRole('spinbutton', { name: 'Costo' })).not.toBeInTheDocument();
+    expect(form.queryByRole('combobox', { name: 'Publicación' })).not.toBeInTheDocument();
+    expect(form.queryByRole('checkbox', { name: /Destacar/ })).not.toBeInTheDocument();
+  });
+
+  it('elegir una opción del desplegable la marca y cierra la lista', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    const collection = db.collections[1];
+    await pick(user, form, 'Colección', collection.nombre);
+    expect(form.queryByRole('radio', { name: collection.nombre })).not.toBeInTheDocument();
+    await user.click(form.getByRole('button', { name: 'Colección' }));
+    expect(form.getByRole('radio', { name: collection.nombre })).toBeChecked();
+    await user.keyboard('{Escape}');
+    expect(form.queryByRole('radio', { name: collection.nombre })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Añadir prenda' })).toBeInTheDocument();
   });
 
   it('muestra el error del API sin cerrar el formulario', async () => {
@@ -214,6 +267,21 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await user.type(price, '999');
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() => expect(db.products[1].precio).toBe(999));
+  });
+
+  it('editar no toca el costo, la publicación ni el destacado que ya tenía la prenda', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    Object.assign(target, { costo: 40, estado_publicacion: 'borrador', destacado: { desde: '2099-01-01T00:00:00.000Z', hasta: '2099-02-01T00:00:00.000Z' } });
+    const before = { costo: target.costo, estado_publicacion: target.estado_publicacion, destacado: target.destacado };
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '1');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(db.products[1]).toMatchObject(before);
   });
 
   it('quita la foto principal y elige otra foto como portada', async () => {
@@ -273,7 +341,9 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await user.selectOptions(modal.getByRole('combobox', { name: 'Estilo' }), db.styles[0].nombre);
     await user.click(modal.getByRole('button', { name: 'Guardar' }));
     const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
-    await waitFor(() => expect(form.getByRole('combobox', { name: 'Colección' })).toHaveDisplayValue('Gorras'));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar presentación de la colección' })).not.toBeInTheDocument());
+    await user.click(form.getByRole('button', { name: 'Colección' }));
+    expect(await form.findByRole('radio', { name: 'Gorras' })).toBeChecked();
   });
 
   it('conserva el formulario abierto y su borrador si falla la recarga de categorías', async () => {
@@ -299,69 +369,12 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
   });
 });
 
-describe('Inventario: permisos del curador (TRD §5)', () => {
-  it('no muestra costo ni predicción al curador', async () => {
+describe('Inventario: curador (TRD §5)', () => {
+  it('el curador da de alta prendas con el mismo formulario, sin costo', async () => {
     const user = userEvent.setup();
     await renderInventory({ email: CURATOR_EMAIL });
-    expect(screen.queryByRole('region', { name: /Predicción/ })).not.toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
-    expect(screen.queryByRole('spinbutton', { name: 'Costo' })).not.toBeInTheDocument();
-  });
-
-  it('muestra el costo al administrador', async () => {
-    const user = userEvent.setup();
-    await renderInventory();
-    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
-    expect(screen.getByRole('spinbutton', { name: 'Costo' })).toBeInTheDocument();
-  });
-});
-
-describe('Inventario: predicción de demanda (RF-23, RNF-09)', () => {
-  it('muestra el rango, la fecha de entrenamiento y el origen', async () => {
-    await renderInventory();
-    const forecast = within(await screen.findByRole('region', { name: /Predicción/ }));
-    expect(await forecast.findByText(/Promedio móvil/)).toBeInTheDocument();
-    expect(forecast.getByText(/Último entrenamiento/)).toBeInTheDocument();
-    expect(forecast.getAllByText(/\d+ a \d+ prendas/).length).toBeGreaterThan(0);
-    forecast.getAllByText(/En las próximas/).forEach((note) => expect(contrastRatio(note)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL));
-  });
-
-  it('avisa si el servicio de predicción no responde y el inventario sigue usable', async () => {
-    server.use(
-      http.get('*/api/admin/predicciones', () =>
-        HttpResponse.json({ error: { codigo: 'IA_NO_DISPONIBLE', mensaje: 'Servicio de IA no disponible' } }, { status: 503 }),
-      ),
-    );
-    const table = await renderInventory();
-    const forecast = within(await screen.findByRole('region', { name: /Predicción/ }));
-    expect(await forecast.findByRole('alert')).toHaveTextContent(/no responde/);
-    expect(productRows(table).length).toBeGreaterThan(0);
-  });
-});
-
-describe('Inventario: estilos, colecciones y tipos (RF-16)', () => {
-  it('avisa con el 409 al borrar un tipo con prendas', async () => {
-    const user = userEvent.setup();
-    await renderInventory();
-    const taxonomies = within(screen.getByRole('region', { name: 'Estilos, colecciones y tipos' }));
-    await user.click(taxonomies.getByRole('button', { name: `Eliminar ${db.types[0].nombre}` }));
-    expect(await screen.findByText(/tiene prendas o colecciones/)).toBeInTheDocument();
-  });
-
-  it('crea un tipo de prenda nuevo', async () => {
-    const user = userEvent.setup();
-    await renderInventory();
-    const taxonomies = within(screen.getByRole('region', { name: 'Estilos, colecciones y tipos' }));
-    await user.type(taxonomies.getByRole('textbox', { name: 'Nuevo tipo de prenda' }), 'Gorras');
-    await user.click(taxonomies.getByRole('button', { name: 'Añadir tipo de prenda' }));
-    await waitFor(() => expect(db.types.some((type) => type.nombre === 'Gorras')).toBe(true));
-  });
-
-  it.each(['Nuevo estilo', 'Nuevo tipo de prenda'])('el campo «%s» tiene una etiqueta visible con contraste AA', async (name) => {
-    await renderInventory();
-    const taxonomies = within(screen.getByRole('region', { name: 'Estilos, colecciones y tipos' }));
-    const [label] = taxonomies.getByRole('textbox', { name }).labels;
-    expect(label).toHaveTextContent(name);
-    expect(contrastRatio(label)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
+    const form = await openAddForm(user);
+    expect(form.getByRole('button', { name: 'Guardar cambios' })).toBeInTheDocument();
+    expect(form.queryByRole('spinbutton', { name: 'Costo' })).not.toBeInTheDocument();
   });
 });

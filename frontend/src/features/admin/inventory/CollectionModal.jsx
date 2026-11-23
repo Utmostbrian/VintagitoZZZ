@@ -5,18 +5,17 @@ import { adminCollections } from '@/services/adminService';
 import { ImageUploadField } from './ImageUploadField';
 import { uploadImages } from './uploadImages';
 
-const FIELD_CLASS = 'min-h-11 w-full rounded-(--radius-panel) border border-line bg-field px-4 text-xl';
+// Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
+const COLLECTION_FRAME = 'sm:max-w-[923px] xl:translate-x-[99.5px] xl:-translate-y-[40px] [--radius-modal:30px]';
+const FIELD_CLASS = 'min-h-11 w-full rounded-[9.5px] border border-line bg-receipt px-4 text-base lg:min-h-[39px]';
+const ACTION_CLASS = 'w-[138px] lg:h-[42px] lg:min-h-0 rounded-[12px]! px-0 font-sans! text-2xl font-semibold';
 
 /**
  * «Editar presentación de la colección» del wireframe P-10: portada de la tarjeta de la página
  * principal y nombre visible. El estilo es obligatorio en el TRD §3, por eso se elige aquí.
  */
-export function CollectionModal({ collection, styles, onClose, onSaved }) {
-  const [draft, setDraft] = useState({
-    nombre: collection?.nombre ?? '',
-    estilo_id: collection?.estilo_id ?? '',
-    portada: collection?.portada ?? null,
-  });
+export function CollectionModal({ styles, onClose, onSaved }) {
+  const [draft, setDraft] = useState({ nombre: '', estilo_id: '', portada: null });
   const [status, setStatus] = useState({ busy: false, error: null });
 
   const update = (changes) => setDraft((current) => ({ ...current, ...changes }));
@@ -36,63 +35,59 @@ export function CollectionModal({ collection, styles, onClose, onSaved }) {
     event.preventDefault();
     setStatus({ busy: true, error: null });
     try {
-      const saved = collection ? await adminCollections.update(collection._id, draft) : await adminCollections.create(draft);
-      onSaved(saved);
+      onSaved(await adminCollections.create(draft));
     } catch (error) {
       setStatus({ busy: false, error: error.message });
     }
   }
 
   return (
-    <Modal open onClose={onClose} title="Editar presentación de la colección" size="lg" className="sm:max-w-[920px]">
-      <form onSubmit={handleSubmit} className="px-6 pt-2 pb-8 sm:px-8">
-        <p className="text-lg">Personaliza la imagen y el nombre de esta colección</p>
-        <p className="mt-8 text-2xl">Imagen de tarjeta (página principal)</p>
-        <div className="mt-6 grid gap-8 md:grid-cols-[420px_1fr]">
+    <Modal open onClose={onClose} title="Editar presentación de la colección" hideTitle frameClassName={COLLECTION_FRAME}>
+      <form onSubmit={handleSubmit} className="px-6 pt-16 pb-8 sm:px-[30px] sm:pt-[23.5px] sm:pb-[53px]">
+        <p aria-hidden="true" className="font-heading text-[1.875rem] leading-none">
+          Editar presentación de la colección
+        </p>
+        <p className="mt-3 text-lg leading-none">Personaliza la imagen y el nombre de esta colección</p>
+        <p className="mt-[35px] text-[1.375rem] leading-none">Imagen de tarjeta (página principal)</p>
+        <div className="mt-[28.5px] grid gap-8 md:grid-cols-[420px_minmax(0,401px)] md:gap-x-[29.5px]">
           <ImageUploadField
             label="Subir imagen"
             source={draft.portada}
             alt={`Portada de ${draft.nombre || 'la colección'}`}
             busy={status.busy}
             onFiles={handleCover}
-            className="aspect-[420/155] rounded-(--radius-card)"
+            className="aspect-[420/155] rounded-[15.37px]"
           />
-          <div className="flex flex-col gap-4">
-            <label className="text-2xl">
+          <div className="flex flex-col gap-2">
+            <label className="text-[1.375rem] leading-none">
               Nombre de visualización
-              <input
-                value={draft.nombre}
-                onChange={(event) => update({ nombre: event.target.value })}
-                className={`mt-2 ${FIELD_CLASS}`}
-              />
+              <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-[9px] ${FIELD_CLASS}`} />
             </label>
-            <label className="text-lg">
-              Estilo
-              <select value={draft.estilo_id} onChange={(event) => update({ estilo_id: event.target.value })} className={`mt-2 ${FIELD_CLASS}`}>
-                <option value="" disabled>
-                  Elige un estilo
+            {/* Fuera del wireframe: el TRD §3 exige estilo; ocupa el hueco libre sobre los botones. */}
+            <select aria-label="Estilo" value={draft.estilo_id} onChange={(event) => update({ estilo_id: event.target.value })} className={FIELD_CLASS}>
+              <option value="" disabled>
+                Elige un estilo
+              </option>
+              {styles.map((style) => (
+                <option key={style._id} value={style._id}>
+                  {style.nombre}
                 </option>
-                {styles.map((style) => (
-                  <option key={style._id} value={style._id}>
-                    {style.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
+              ))}
+            </select>
+            {status.error && (
+              <p role="alert" className="font-semibold">
+                {status.error}
+              </p>
+            )}
+            <div className="mt-auto flex justify-end gap-[22px] pt-[11px]">
+              <Button type="submit" disabled={status.busy} className={ACTION_CLASS}>
+                Guardar
+              </Button>
+              <Button variant="outline" onClick={onClose} className={`${ACTION_CLASS} border-2`}>
+                Cancelar
+              </Button>
+            </div>
           </div>
-        </div>
-        {status.error && (
-          <p role="alert" className="mt-4 font-semibold">
-            {status.error}
-          </p>
-        )}
-        <div className="mt-6 flex justify-end gap-5">
-          <Button type="submit" disabled={status.busy} className="min-w-34">
-            Guardar
-          </Button>
-          <Button variant="outline" onClick={onClose} className="min-w-34">
-            Cancelar
-          </Button>
         </div>
       </form>
     </Modal>

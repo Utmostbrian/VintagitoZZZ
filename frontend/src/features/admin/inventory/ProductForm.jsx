@@ -6,25 +6,16 @@ import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { currencySymbol } from '@/lib/money';
 import { adminProducts } from '@/services/adminService';
 import { CollectionModal } from './CollectionModal';
+import { Dropdown } from './Dropdown';
 import { ImageUploadField } from './ImageUploadField';
 import { uploadImages } from './uploadImages';
 
-const PUBLICATION_OPTIONS = [
-  { value: 'borrador', label: 'Borrador' },
-  { value: 'programada', label: 'Programada' },
-  { value: 'publicada', label: 'Publicada' },
-];
 const CONDITION_MAX = 10;
-const BOX_CLASS = 'min-h-11 rounded-(--radius-panel) border border-line/40 bg-paper px-3 text-sm';
+// El wireframe no tiene control de publicación: la prenda nueva sale publicada; editar no la toca.
+const NEW_PRODUCT_PUBLICATION = 'publicada';
+// Medida y posición del diálogo y de su huella en el wireframe P-10 (lienzo de 1440 con la barra lateral).
+const INVENTORY_FRAME = 'sm:max-w-[849px] xl:translate-x-[98.5px] xl:-translate-y-[2px] [--paw-top:-148px] [--paw-right:-56.35px]';
 
-/** Fecha ISO a «AAAA-MM-DDTHH:mm» en hora local, el formato de input datetime-local. */
-function toLocalInput(iso) {
-  if (!iso) return '';
-  const date = new Date(iso);
-  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-}
-
-const toIso = (localValue) => (localValue ? new Date(localValue).toISOString() : null);
 const toNumberOrNull = (value) => (value === '' ? null : Number(value));
 
 function draftFrom(product) {
@@ -37,18 +28,15 @@ function draftFrom(product) {
     largo: product?.medidas_cm?.largo ?? '',
     ancho: product?.medidas_cm?.pecho ?? '',
     precio: product?.precio ?? '',
-    costo: product?.costo ?? '',
-    estado_publicacion: product?.estado_publicacion ?? 'borrador',
-    publicar_en: toLocalInput(product?.publicar_en),
-    destacado: Boolean(product?.destacado),
-    destacado_desde: toLocalInput(product?.destacado?.desde),
-    destacado_hasta: toLocalInput(product?.destacado?.hasta),
     imagenes: product?.imagenes ?? [],
   };
 }
 
-/** «Ancho» del wireframe es el ancho de pecho de la prenda en plano (`medidas_cm.pecho` del TRD §3). */
-function payloadFrom(draft, { product, canSeeCost }) {
+/**
+ * «Ancho» del wireframe es el ancho de pecho de la prenda en plano (`medidas_cm.pecho` del TRD §3).
+ * Al editar se envían solo los campos del formulario: el PATCH conserva costo, publicación y destacado.
+ */
+function payloadFrom(draft, product) {
   const measures = { ...product?.medidas_cm, largo: toNumberOrNull(draft.largo), pecho: toNumberOrNull(draft.ancho) };
   const hasMeasures = Object.values(measures).some((value) => value != null);
   return {
@@ -59,45 +47,24 @@ function payloadFrom(draft, { product, canSeeCost }) {
     condicion: toNumberOrNull(draft.condicion),
     medidas_cm: hasMeasures ? measures : null,
     precio: Number(draft.precio),
-    ...(canSeeCost ? { costo: toNumberOrNull(draft.costo) } : {}),
-    estado_publicacion: draft.estado_publicacion,
-    publicar_en: draft.estado_publicacion === 'programada' ? toIso(draft.publicar_en) : null,
-    destacado: draft.destacado ? { desde: toIso(draft.destacado_desde), hasta: toIso(draft.destacado_hasta) } : null,
     imagenes: draft.imagenes,
+    ...(product ? {} : { estado_publicacion: NEW_PRODUCT_PUBLICATION }),
   };
 }
 
 /** Línea «Talla: L - XL ✎» del wireframe: el valor es un campo editable sin borde. */
-function SpecField({ label, prefix, suffix, ...inputProps }) {
+function SpecField({ label, suffix, valueClassName = '', ...inputProps }) {
   const inputId = useId();
   return (
-    <div className="flex items-center gap-2 text-2xl">
+    <div className="flex items-baseline gap-2">
       <label htmlFor={inputId} className="shrink-0">
         {label}
         <span aria-hidden="true">:</span>
       </label>
-      {prefix && <span>{prefix}</span>}
-      <input id={inputId} className="field-sizing-content min-w-12 max-w-40 border-b border-line/40 bg-transparent hover:border-line focus:border-ink" {...inputProps} />
-      {suffix && <span>{suffix}</span>}
-      <Icon name="pencil" className="size-4 shrink-0 text-muted" />
+      <input id={inputId} className={`field-sizing-content min-w-12 max-w-40 border-b border-line/40 bg-transparent hover:border-line focus:border-ink ${valueClassName}`} {...inputProps} />
+      {suffix && <span className={valueClassName}>{suffix}</span>}
+      <Icon name="pencil" className="size-3 shrink-0 self-center text-muted" />
     </div>
-  );
-}
-
-function Select({ label, value, onChange, placeholder, options }) {
-  return (
-    <label className="flex flex-col">
-      <select value={value} onChange={(event) => onChange(event.target.value)} aria-label={label} className={`${BOX_CLASS} min-w-32`}>
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {options.map((option) => (
-          <option key={option._id} value={option._id}>
-            {option.nombre}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }
 
@@ -118,9 +85,9 @@ function RemovePhotoButton({ number, onClick }) {
 function Gallery({ images, onRemove, onMakeCover }) {
   if (images.length < 2) return null;
   return (
-    <ul className="mt-6 grid grid-cols-3 gap-6">
+    <ul className="mt-7.5 grid grid-cols-3 gap-6">
       {images.slice(1).map((image, index) => (
-        <li key={image} className="relative aspect-square bg-field">
+        <li key={image} className="relative aspect-[110/107.5] overflow-hidden bg-field">
           <button type="button" onClick={() => onMakeCover(image)} aria-label={`Usar foto ${index + 2} como portada`} className="size-full">
             <ResponsiveImage source={image} alt="" width={110} height={110} sizes="110px" className="size-full object-cover" />
           </button>
@@ -131,11 +98,15 @@ function Gallery({ images, onRemove, onMakeCover }) {
   );
 }
 
+/** Opciones de un desplegable de una sola elección: la marcada es `selectedId`. */
+const radioOptions = (items, selectedId) => items.map((item) => ({ value: item._id, label: item.nombre, checked: item._id === selectedId }));
+
 /**
  * Modal «Añadir / editar producto» del wireframe P-10 (RF-16, RF-17). Guarda contra el API y
- * muestra su mensaje si rechaza el cambio. El costo solo lo ve y lo envía el administrador (TRD §5).
+ * muestra su mensaje si rechaza el cambio. `frameClassName` lo ubica donde lo dibuja el wireframe
+ * de la pantalla que lo abre.
  */
-export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved, onCollectionCreated }) {
+export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectionCreated, frameClassName = INVENTORY_FRAME }) {
   const [draft, setDraft] = useState(() => draftFrom(product));
   const [status, setStatus] = useState({ busy: false, uploading: false, error: null });
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
@@ -173,8 +144,8 @@ export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved,
   async function handleSubmit(event) {
     event.preventDefault();
     setStatus({ busy: true, uploading: false, error: null });
-    const payload = payloadFrom(draft, { product, canSeeCost });
     try {
+      const payload = payloadFrom(draft, product);
       const saved = product ? await adminProducts.update(product._id, payload) : await adminProducts.create(payload);
       onSaved(saved);
     } catch (error) {
@@ -190,8 +161,11 @@ export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved,
 
   return (
     <>
-      <Modal open onClose={handleClose} title={title} hideTitle size="lg" className="sm:max-w-[846px]">
-        <form onSubmit={handleSubmit} className="grid gap-8 px-6 pt-16 pb-10 sm:px-14 md:grid-cols-[minmax(0,378px)_1fr]">
+      <Modal open onClose={handleClose} title={title} hideTitle frameClassName={frameClassName}>
+        <form
+          onSubmit={handleSubmit}
+          className="grid gap-8 px-6 pt-16 pb-10 sm:px-14 md:grid-cols-[minmax(0,378px)_1fr] lg:min-h-[774px] lg:gap-x-[34px] lg:pt-[67px] lg:pr-8 lg:pb-[78px] lg:pl-[61px]"
+        >
           <div className="relative">
             <ImageUploadField
               label="Subir imágenes"
@@ -200,81 +174,72 @@ export function ProductForm({ product, taxonomies, canSeeCost, onClose, onSaved,
               multiple
               busy={status.uploading}
               onFiles={handleImages}
-              className="aspect-[378/492]"
+              className="aspect-[378/491]"
             />
             {draft.imagenes[0] && <RemovePhotoButton number={1} onClick={() => removeImage(draft.imagenes[0])} />}
             <Gallery images={draft.imagenes} onRemove={removeImage} onMakeCover={makeCover} />
           </div>
 
-          <div className="flex min-w-0 flex-col gap-5">
+          <div className="flex min-w-0 flex-col lg:pb-[50px]">
             <textarea
               aria-label="Nombre de la prenda"
               placeholder="Nombre de la prenda"
               rows={3}
               {...bind('titulo')}
-              className="resize-none bg-transparent font-display text-[2rem] leading-[1.35] uppercase placeholder:text-muted"
+              className="resize-none bg-transparent font-display text-[2rem] leading-[1.35] uppercase lg:leading-[44px] placeholder:text-muted"
             />
-            <div className="flex flex-wrap gap-4">
-              <Select label="Categoría" placeholder="Categoría" value={draft.tipo_id} onChange={(tipo_id) => update({ tipo_id })} options={taxonomies.types} />
-              <Select label="Colección" placeholder="Colección" value={draft.coleccion_id} onChange={(coleccion_id) => update({ coleccion_id })} options={taxonomies.collections} />
-              <button type="button" onClick={() => toggleCollectionModal(true)} className={BOX_CLASS}>
+            <div className="mt-3 flex flex-wrap gap-x-[25px] gap-y-3 lg:mt-px">
+              <Dropdown
+                label="Categoría"
+                legend="Categoría de la prenda"
+                type="radio"
+                options={radioOptions(taxonomies.types, draft.tipo_id)}
+                onSelect={(tipo_id) => update({ tipo_id })}
+              />
+              <Dropdown
+                label="Colección"
+                legend="Colección de la prenda"
+                type="radio"
+                options={radioOptions(taxonomies.collections, draft.coleccion_id)}
+                onSelect={(coleccion_id) => update({ coleccion_id })}
+              />
+              <button
+                type="button"
+                onClick={() => toggleCollectionModal(true)}
+                className="min-h-11 w-32 rounded-[5.5px] border border-field bg-paper text-xs text-strong lg:min-h-10"
+              >
                 + Añadir colección
               </button>
             </div>
 
-            <div className="space-y-1">
+            <div className="mt-[26px] text-2xl leading-[31px]">
               <SpecField label="Talla" {...bind('talla_etiqueta')} />
               <SpecField label="Estado" type="number" min="1" max={CONDITION_MAX} step="1" suffix={`/${CONDITION_MAX}`} {...bind('condicion')} />
               <SpecField label="Largo" type="number" min="0" suffix="cm" {...bind('largo')} />
               <SpecField label="Ancho" type="number" min="0" suffix="cm" {...bind('ancho')} />
             </div>
 
-            <fieldset className="grid gap-3 text-sm sm:grid-cols-2">
-              <legend className="sr-only">Publicación</legend>
-              <label className="flex flex-col gap-1">
-                Publicación
-                <select {...bind('estado_publicacion')} className={BOX_CLASS}>
-                  {PUBLICATION_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              {draft.estado_publicacion === 'programada' && (
-                <label className="flex flex-col gap-1">
-                  Publicar el
-                  <input type="datetime-local" required {...bind('publicar_en')} className={BOX_CLASS} />
-                </label>
-              )}
-              <label className="flex min-h-11 items-center gap-2 sm:col-span-2">
-                <input type="checkbox" checked={draft.destacado} onChange={(event) => update({ destacado: event.target.checked })} className="size-5 accent-ink" />
-                Destacar en la página principal
-              </label>
-              {draft.destacado && (
-                <>
-                  <label className="flex flex-col gap-1">
-                    Destacado desde
-                    <input type="datetime-local" required {...bind('destacado_desde')} className={BOX_CLASS} />
-                  </label>
-                  <label className="flex flex-col gap-1">
-                    Destacado hasta
-                    <input type="datetime-local" required {...bind('destacado_hasta')} className={BOX_CLASS} />
-                  </label>
-                </>
-              )}
-            </fieldset>
-
-            <div className="mt-auto space-y-2">
-              <SpecField label="Precio" type="number" min="0" step="any" prefix={currencySymbol} {...bind('precio')} />
-              {canSeeCost && <SpecField label="Costo" type="number" min="0" step="any" prefix={currencySymbol} {...bind('costo')} />}
+            <div className="mt-auto pt-8 text-2xl">
+              <SpecField
+                label="Precio"
+                type="number"
+                min="0"
+                step="any"
+                suffix={currencySymbol}
+                valueClassName="text-[40px] font-medium leading-none"
+                {...bind('precio')}
+              />
             </div>
             {status.error && (
-              <p role="alert" className="font-semibold">
+              <p role="alert" className="mt-3 font-semibold">
                 {status.error}
               </p>
             )}
-            <Button type="submit" size="lg" disabled={status.busy || status.uploading} className="self-start rounded-(--radius-panel)!">
+            <Button
+              type="submit"
+              disabled={status.busy || status.uploading}
+              className="mt-5 h-[65px] w-[253px] rounded-[10px]! px-0 font-sans! text-2xl font-medium"
+            >
               Guardar cambios
             </Button>
           </div>

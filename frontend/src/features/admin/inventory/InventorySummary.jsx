@@ -1,8 +1,8 @@
 import { Icon } from '@/components/ui/Icon';
 import { formatPrice } from '@/lib/money';
 
-const RADIUS = 110;
-const STROKE = 36;
+const RADIUS = 130;
+const STROKE = 40;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const percentOf = (count, total) => (total ? Math.round((count / total) * 100) : 0);
@@ -51,67 +51,65 @@ function Donut({ series, total }) {
   );
 }
 
-const PILL_POSITIONS = ['top-[10%] right-0', 'top-[30%] left-0', 'bottom-[8%] left-[8%]'];
+// Desde lg, cada bloque va donde lo dibuja el wireframe P-10 (lienzo de 1440, origen en el contenido).
+const PILL_POSITIONS = ['top-[10%] right-0 lg:top-[27px] lg:left-[238px] lg:right-auto', 'top-[30%] left-0 lg:top-[78px] lg:-left-[47px]', 'bottom-[8%] left-[8%]'];
+const TOTALS_COLUMNS = 'grid-cols-3 lg:grid-cols-[179px_149px_136px]';
 
 /** Resumen del inventario del wireframe P-10: anillo de disponibilidad, valor y totales (RF-16). */
 export function InventorySummary({ summary }) {
   const series = donutSeries(summary);
   return (
-    <section aria-label="Resumen del inventario" className="grid items-center gap-10 lg:grid-cols-2">
-      <div className="mx-auto w-full max-w-[360px]">
-        <div className="relative mx-auto aspect-square w-full max-w-[300px]">
+    <section aria-label="Resumen del inventario" className="relative grid items-center gap-10 lg:block lg:h-[429px]">
+      <div className="mx-auto w-full max-w-[360px] lg:contents">
+        <div className="relative mx-auto aspect-square w-full max-w-[282px] lg:absolute lg:top-[17px] lg:left-[129px] lg:w-[282px]">
           <Donut series={series} total={summary.total} />
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <p className="text-lg text-strong">Disponibles</p>
-            <p className="font-heading text-[4rem] leading-none text-ink">{summary.disponibles}</p>
+            <p className="font-medium text-strong">Disponibles</p>
+            <p className="text-[4rem] leading-none text-ink">{summary.disponibles}</p>
           </div>
           {series.map((item, index) => (
             <span
               key={item.key}
               aria-hidden="true"
-              className={`absolute rounded-full border-2 border-ink bg-paper px-4 py-1 text-xl text-ink ${PILL_POSITIONS[index]}`}
+              className={`absolute flex h-10 w-[78px] items-center justify-center rounded-[15.5px] border border-ink bg-paper text-xl text-ink ${PILL_POSITIONS[index]}`}
             >
               {percentOf(item.count, summary.total)}%
             </span>
           ))}
         </div>
-        <ul className="mt-8 space-y-3 px-6 text-sm">
+        <ul className="mt-8 space-y-[11px] px-6 text-xs lg:absolute lg:top-[329px] lg:left-[111px] lg:mt-0 lg:w-[327px] lg:px-0">
           {series.map((item) => (
-            <li key={item.key} className="grid grid-cols-[1fr_auto_4rem] items-center gap-4">
-              <span className="flex items-center gap-4 text-strong">
+            <li key={item.key} className="grid grid-cols-[1fr_auto_4rem] items-center gap-4 lg:grid-cols-[214px_90px_auto] lg:gap-0">
+              <span className="flex items-center gap-[17px] text-strong">
                 <span aria-hidden="true" className={`size-2.5 rounded-[2px] ${item.swatch}`} />
                 {item.label}
               </span>
-              <span>{item.count}</span>
-              <span className="text-right">{percentOf(item.count, summary.total)}%</span>
+              <span className="text-strong">{item.count}</span>
+              <span className="text-right text-strong lg:text-left">{percentOf(item.count, summary.total)}%</span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="space-y-10">
-        <div className="flex items-center gap-6 rounded-(--radius-card) bg-paper px-8 py-6">
-          <Icon name="coins" className="size-20 shrink-0 text-ink" />
-          <div className="min-w-0">
-            <p className="text-lg text-muted">Valor del inventario</p>
-            <p className="font-heading text-[2.5rem] leading-tight break-words text-ink sm:text-[4rem]">
-              {formatPrice(summary.valor_inventario)}
-            </p>
-          </div>
+      <div className="flex items-center gap-6 rounded-[20px] bg-paper px-8 py-6 lg:absolute lg:top-[18px] lg:left-[625px] lg:h-[132px] lg:w-[433px] lg:items-start lg:gap-0 lg:py-0 lg:pr-0 lg:pl-9">
+        <Icon name="coins" className="size-20 shrink-0 text-ink lg:mt-[29px] lg:h-[79px] lg:w-[74px]" />
+        <div className="min-w-0 lg:mt-[22px] lg:ml-10">
+          <p className="text-muted">Valor del inventario</p>
+          <p className="text-[2.5rem] leading-tight break-words text-ink sm:text-[4rem] lg:leading-none">{formatPrice(summary.valor_inventario)}</p>
         </div>
-        <dl aria-label="Totales" className="grid grid-cols-3 text-center">
-          {[
-            ['Total productos', summary.total],
-            ['Disponibles', summary.disponibles],
-            ['Agotados', summary.agotados],
-          ].map(([label, value], index) => (
-            <div key={label} className={`px-2 ${index ? 'border-l-2 border-ink' : ''}`}>
-              <dt className="text-sm text-strong sm:text-base">{label}</dt>
-              <dd className="font-heading text-[2.5rem] leading-tight text-ink sm:text-[3.5rem]">{value}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
+      <dl aria-label="Totales" className={`grid text-center lg:absolute lg:top-[185px] lg:left-[590px] ${TOTALS_COLUMNS}`}>
+        {[
+          ['Total productos', summary.total],
+          ['Disponibles', summary.disponibles],
+          ['Agotados', summary.agotados],
+        ].map(([label, value], index) => (
+          <div key={label} className={`px-2 lg:h-[91px] ${index ? 'border-l-[1.2px] border-ink' : ''}`}>
+            <dt className="text-sm text-strong lg:text-[0.9rem]">{label}</dt>
+            <dd className="text-[2.5rem] leading-tight text-ink sm:text-[3.6rem] lg:leading-none">{value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }
