@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ToastProvider } from '@/components/ui/Toast';
 import { CartProvider } from '@/context/CartContext';
 import { formatPrice } from '@/lib/money';
 import { db } from '@/mocks/db';
@@ -22,11 +21,9 @@ function renderCart(productIds) {
     { initialEntries: ['/carrito'] },
   );
   return render(
-    <ToastProvider>
-      <CartProvider>
-        <RouterProvider router={router} />
-      </CartProvider>
-    </ToastProvider>,
+    <CartProvider>
+      <RouterProvider router={router} />
+    </CartProvider>,
   );
 }
 
@@ -54,6 +51,7 @@ const notFeaturedProducts = () => availableProducts().filter((product) => !produ
 const recommendedAddButtons = () => screen.findAllByRole('button', { name: /^Agregar .* al carrito$/ });
 const productAddedBy = (addButton) => db.products.find((product) => addButton.getAttribute('aria-label') === `Agregar ${product.titulo} al carrito`);
 const pageTitle = () => screen.getByRole('heading', { level: 1, name: 'Mi carrito' });
+const announcement = () => screen.getByRole('status');
 
 const cartList = () => screen.getByRole('region', { name: 'Producto' });
 const summarySubtotal = () => within(screen.getByRole('region', { name: 'Resumen del pedido' })).getByText('Subtotal').nextElementSibling;
@@ -69,10 +67,33 @@ afterEach(() => {
 });
 
 describe('CartPage (P-04 a P-06)', () => {
-  it('muestra un estado vacío con enlace al catálogo', async () => {
+  it('vacío muestra la tarjeta «Producto» con una línea de texto y «Seguir comprando», sin resumen', async () => {
     renderCart([]);
-    expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Ver catálogo' })).toHaveAttribute('href', '/catalogo');
+    expect(await within(await screen.findByRole('region', { name: 'Producto' })).findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(within(cartList()).getByRole('link', { name: 'Seguir comprando' })).toHaveAttribute('href', '/catalogo');
+    expect(screen.queryByRole('region', { name: 'Resumen del pedido' })).not.toBeInTheDocument();
+  });
+
+  it('mientras carga muestra una línea de texto y no bloques de esqueleto', async () => {
+    const [product] = availableProducts();
+    server.use(
+      http.get('*/api/productos/:id', async () => {
+        await delay(200);
+      }),
+    );
+    const { container } = renderCart([product._id]);
+
+    expect(screen.getByText('Cargando tu carrito…')).toBeInTheDocument();
+    expect(container.querySelector('.animate-pulse')).toBeNull();
+    expect(await within(await screen.findByRole('region', { name: 'Producto' })).findByText(product.titulo)).toBeInTheDocument();
+  });
+
+  it('el botón para quitar muestra el ícono de basura del wireframe', async () => {
+    const [product] = availableProducts();
+    renderCart([product._id]);
+
+    const removeButton = await screen.findByRole('button', { name: `Quitar ${product.titulo} del carrito` });
+    expect(removeButton.querySelector('img')).toHaveAttribute('src', '/assets/icons/basura.webp');
   });
 
   it('al abrir retira las prendas no disponibles, las nombra y recalcula el total (RF-08)', async () => {
@@ -80,7 +101,7 @@ describe('CartPage (P-04 a P-06)', () => {
     const sold = db.products.find((product) => product.estado_stock === 'vendida');
     renderCart([available._id, sold._id]);
 
-    expect(await screen.findByText(new RegExp(`Ya no está disponible.*${sold.titulo}`))).toBeInTheDocument();
+    await waitFor(() => expect(announcement()).toHaveTextContent(new RegExp(`Ya no está disponible.*${sold.titulo}`)));
     expect(within(cartList()).getByText(available.titulo)).toBeInTheDocument();
     expect(within(cartList()).queryByText(sold.titulo)).not.toBeInTheDocument();
     expect(summarySubtotal()).toHaveTextContent(price(available.precio));
@@ -215,7 +236,7 @@ describe('CartPage (P-04 a P-06)', () => {
 
     expect(addButton).not.toBeInTheDocument();
     expect(neighbourButton).toHaveFocus();
-    expect(await screen.findByText(`Agregaste ${added.titulo} al carrito.`)).toBeInTheDocument();
+    expect(announcement()).toHaveTextContent(`Agregaste ${added.titulo} al carrito.`);
   });
 
   it('al agregar la única recomendada con el teclado el foco pasa al título de la página (WCAG 2.4.3)', async () => {
@@ -308,7 +329,8 @@ describe('CartPage (P-04 a P-06)', () => {
     );
     renderCart([kept._id, failing._id]);
 
-    expect(await screen.findByText('No pudimos cargar tu carrito.')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar tu carrito. Recarga la página para intentarlo de nuevo.');
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Confirmar Compra' })).not.toBeInTheDocument();
     expect(storedCartIds()).toEqual([kept._id, failing._id]);
   });
@@ -319,7 +341,7 @@ describe('CartPage (P-04 a P-06)', () => {
     renderCart([unpublished._id]);
 
     expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
-    expect(screen.queryByText('No pudimos cargar tu carrito.')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await waitFor(() => expect(storedCartIds()).toEqual([]));
   });
 
@@ -343,7 +365,7 @@ describe('CartPage (P-04 a P-06)', () => {
 
     await user.click(sendOrderButton());
 
-    expect(await screen.findByText(new RegExp(`Ya no está disponible.*${lost.titulo}`))).toBeInTheDocument();
+    await waitFor(() => expect(announcement()).toHaveTextContent(new RegExp(`Ya no está disponible.*${lost.titulo}`)));
     const summary = screen.getByRole('region', { name: 'Resumen del pedido' });
     expect(summarySubtotal()).toHaveTextContent(price(kept.precio));
     expect(within(summary).getByText(kept.titulo)).toBeInTheDocument();

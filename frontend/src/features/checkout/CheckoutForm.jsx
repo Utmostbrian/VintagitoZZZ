@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { CART_PANEL_CLASS, CART_PANEL_HEADING_CLASS, CART_PANEL_RULE_CLASS } from './cartPanelStyles';
 import { WhatsAppOrderButton } from './WhatsAppOrderButton';
 
 const UNPROCESSABLE_STATUS = 422;
@@ -67,11 +68,11 @@ export function CheckoutForm({ sending, submitError, onSubmit, onBack }) {
   });
 
   return (
-    <form noValidate onSubmit={handleSubmit} aria-labelledby={ids.heading} className="rounded-cart border-2 border-ink px-5 py-6 sm:px-10 sm:py-8">
-      <h2 id={ids.heading} ref={headingRef} tabIndex={-1} className="font-heading text-[2.75rem] leading-none">
+    <form noValidate onSubmit={handleSubmit} aria-labelledby={ids.heading} className={CART_PANEL_CLASS}>
+      <h2 id={ids.heading} ref={headingRef} tabIndex={-1} className={CART_PANEL_HEADING_CLASS}>
         Tus datos
       </h2>
-      <hr className="mt-4 mb-6 border-t-2 border-line" />
+      <hr className={`${CART_PANEL_RULE_CLASS} mb-6`} />
 
       <div className="space-y-5">
         <div>

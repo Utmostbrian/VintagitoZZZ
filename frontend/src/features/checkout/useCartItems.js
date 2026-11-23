@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { useToast } from '@/components/ui/Toast';
 import { useAsync } from '@/hooks/useAsync';
 import { useCart } from '@/hooks/useCart';
 import { getProduct } from '@/services/productService';
@@ -25,10 +24,9 @@ function lostItemsMessage(titles) {
   return `Ya no está disponible y la retiramos de tu carrito: ${titles.join(', ')}.`;
 }
 
-/** Prendas del carrito con su total, y la verificación de stock que anuncia lo retirado (RF-08, RNF-04). */
-export function useCartItems() {
+/** Prendas del carrito con su total, y la verificación de stock que anuncia lo retirado con `announce` (RF-08, RNF-04). */
+export function useCartItems(announce) {
   const { ids, reconcile } = useCart();
-  const { notify } = useToast();
   const idsRef = useRef(ids);
   useEffect(() => {
     idsRef.current = ids;
@@ -46,9 +44,9 @@ export function useCartItems() {
     (lostIds) => {
       if (!lostIds.length) return;
       const titles = lostIds.map((id) => data?.productsById.get(id)?.titulo).filter(Boolean);
-      notify(lostItemsMessage(titles));
+      announce(lostItemsMessage(titles));
     },
-    [data, notify],
+    [data, announce],
   );
 
   useEffect(() => {
@@ -63,5 +61,5 @@ export function useCartItems() {
 
   const items = useMemo(() => ids.map((id) => data?.productsById.get(id)).filter(Boolean), [ids, data]);
   const total = items.reduce((sum, item) => sum + item.precio, 0);
-  return { status, items, total, reload, verify, announceLost };
+  return { status, items, total, verify, announceLost };
 }
