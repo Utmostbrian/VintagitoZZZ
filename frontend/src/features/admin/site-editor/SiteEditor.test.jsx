@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { delay, http } from 'msw';
 import { env } from '@/lib/env';
 import { errorResponse } from '@/mocks/http';
@@ -91,6 +91,18 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     fireEvent.dragOver(third);
     fireEvent.drop(third);
     expect(brandNames().slice(0, 3)).toEqual(['Starter', 'Dickies', 'Carhartt']);
+  });
+
+  it('las flechas del carrusel desplazan la fila un ancho visible hacia cada lado', async () => {
+    const { user } = renderEditor();
+    await screen.findByRole('img', { name: 'Carhartt' });
+    const scrollBy = vi.fn();
+    Object.assign(brandsList(), { scrollBy });
+    Object.defineProperty(brandsList(), 'clientWidth', { value: 600 });
+
+    await user.click(screen.getByRole('button', { name: 'Ver marcas siguientes' }));
+    await user.click(screen.getByRole('button', { name: 'Ver marcas anteriores' }));
+    expect(scrollBy.mock.calls).toEqual([[{ left: 600, behavior: 'smooth' }], [{ left: -600, behavior: 'smooth' }]]);
   });
 
   it('añade una marca desde el recuadro Subir imagen, pide su nombre y la guarda', async () => {
