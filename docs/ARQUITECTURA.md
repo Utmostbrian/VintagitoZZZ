@@ -6,7 +6,7 @@ los contratos de API viven en el TRD; este documento explica cómo se reflejan e
 ## Estructura (`frontend/src/`)
 
 ```
-components/ui/        Button, Badge, Modal, Skeleton, Icon, ResponsiveImage
+components/ui/        Button, Badge, Modal, Icon, ResponsiveImage
 components/layout/    Navbar, Footer, PublicLayout, NotFound
 features/landing/     LandingPage (Hero, StyleGrid, FeaturedGrid, SocialSection), AboutPage
 features/catalog/     CatalogPage, CollectionPage, PageBanner, Chip, ProductBrowser, ProductGrid,
