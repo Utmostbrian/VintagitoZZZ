@@ -20,6 +20,7 @@ está escrito aquí.
 | 11 | TRD §3 (`site_content`, `social_links`, `social_posts`) | Campos que trae `seed/site.json` y el TRD no lista | Implementado en `database/` |
 | 12 | TRD §3 (índices de `products`) | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado en `database/` |
 | 13 | TRD §8 (entornos) y PRD §6 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
+| 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 | Reporte implementado en el mock; `monto` y `categoria` solo en el seed |
 
 ## 1. Endpoints adicionales del panel
 
@@ -236,6 +237,21 @@ en `_dev` o `_staging` ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
 Sudamérica, así que con el cluster en São Paulo cada consulta del Core API cruza regiones. Se
 mantiene São Paulo por cercanía con Bolivia y porque el cluster ya existía; si la latencia del
 catálogo supera el p95 de 120 ms (TRD §7), la alternativa es un M0 en `us-east-1` junto a Render.
+
+## 14. Contrato del reporte de Finanzas (P-11, RF-20 y RF-21)
+
+**Hoy:** el TRD no define de dónde salen los gastos ni qué devuelve el reporte que alimenta los
+KPIs, el gráfico, la dona y la tabla de reportes del wireframe SUPER_ADMIN 05.
+
+**Propuesta** (contrato en [`docs/api/openapi-panel-adicional.yaml`](api/openapi-panel-adicional.yaml)):
+
+- `documents` suma `monto` y `categoria`: los gastos del reporte son los documentos con monto.
+- Nuevo reporte `finanzas` con KPIs y su período anterior, serie semanal y gastos por categoría.
+- CSV con BOM UTF-8 y separador «;», que Excel en español abre sin pasos extra.
+
+**Por qué:** sin estos campos el wireframe de Finanzas no se puede llenar con datos del servidor.
+La bandeja de pedidos, la ficha de cliente, la biblioteca de documentos y la importación de ventas
+no están dibujadas en el wireframe, así que el panel no las construye (ver cambio 7).
 
 ## Fuentes consultadas (22/11/2026)
 

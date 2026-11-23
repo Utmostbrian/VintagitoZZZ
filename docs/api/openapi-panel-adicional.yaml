@@ -137,6 +137,40 @@ paths:
           content: { application/json: { schema: { type: object, properties: { public_id: { type: string, example: products/3f2a9c1e-...} } } } }
         '413': { description: Supera UPLOAD_MAX_MB }
         '415': { description: Tipo no admitido }
+  /api/admin/documentos:
+    post:
+      summary: Sube un comprobante, recibo o factura (RF-20) con monto y categoría
+      description: Agrega monto y categoria al modelo documents del TRD para que los gastos del reporte de finanzas salgan de los documentos. El resto del endpoint sigue igual que en el TRD.
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo, tipo]
+              properties:
+                archivo: { type: string, format: binary }
+                tipo: { type: string, enum: [comprobante_pago, recibo_compra, factura, otro] }
+                monto: { type: number, exclusiveMinimum: 0 }
+                categoria: { type: string, description: Solo se guarda si hay monto }
+      responses:
+        '201': { description: Documento creado }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /api/admin/reportes/{tipo}:
+    get:
+      summary: Reporte de finanzas de P-11 (RF-21)
+      description: 'Respuesta { titulo, columnas[{clave, etiqueta, formato}], filas, resumen[{clave, etiqueta, valor, formato}] }. finanzas agrega kpis {ingresos, gastos, ganancia_neta, pedidos} con valor y anterior (período previo de igual largo), serie semanal {desde, hasta, ingresos, gastos} y gastos_por_categoria. Con formato=csv devuelve text/csv UTF-8 con BOM, separador «;» (Excel en español) y nombre <tipo>-<desde>_<hasta>.csv; las celdas que empiezan con = + - @ se prefijan con comilla simple.'
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: tipo, in: path, required: true, schema: { type: string, enum: [finanzas] } }
+        - { name: desde, in: query, required: true, schema: { type: string, format: date } }
+        - { name: hasta, in: query, required: true, schema: { type: string, format: date } }
+        - { name: formato, in: query, schema: { type: string, enum: [csv] } }
+      responses:
+        '200': { description: Reporte en JSON o CSV }
+        '404': { description: Tipo de reporte desconocido }
+        '422': { description: Falta desde o hasta }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer }
