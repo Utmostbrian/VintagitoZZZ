@@ -30,6 +30,10 @@ export default function Inventory() {
   const isAdmin = user?.rol === ROLES.admin;
   const pages = useProductPages();
   const taxonomies = useAsync(loadTaxonomies, []);
+  // Una recarga fallida deja `data` en null: se conserva la última carga buena para no desmontar
+  // el formulario abierto y perder su borrador.
+  const [loadedTaxonomies, setLoadedTaxonomies] = useState(null);
+  if (taxonomies.data && taxonomies.data !== loadedTaxonomies) setLoadedTaxonomies(taxonomies.data);
   const [form, setForm] = useState(null);
   const [toDelete, setToDelete] = useState(null);
 
@@ -57,7 +61,7 @@ export default function Inventory() {
     <div className="space-y-6 px-4 py-8 sm:px-8">
       <header>
         <h1 className="font-heading text-3xl text-ink">Inventario</h1>
-        <p className="mt-1 text-muted">Gestiona tus productos y controla su disponibilidad.</p>
+        <p className="mt-1 text-strong">Gestiona tus productos y controla su disponibilidad.</p>
       </header>
 
       {pages.data ? <InventorySummary summary={pages.data.resumen} /> : <Skeleton className="h-64 w-full rounded-(--radius-panel)" />}
@@ -66,21 +70,21 @@ export default function Inventory() {
         <RetryAlert message={`No se pudieron cargar las categorías: ${taxonomies.error.message}`} onRetry={taxonomies.reload} />
       )}
 
-      {taxonomies.data && (
+      {loadedTaxonomies && (
         <>
           <ProductsPanel
             pages={pages}
-            taxonomies={taxonomies.data}
+            taxonomies={loadedTaxonomies}
             onAdd={() => setForm({ product: null })}
             onEdit={(product) => setForm({ product })}
             onDelete={setToDelete}
           />
-          {isAdmin && <ForecastView taxonomies={taxonomies.data} />}
-          <TaxonomyManager taxonomies={taxonomies.data} onChanged={taxonomies.reload} />
+          {isAdmin && <ForecastView taxonomies={loadedTaxonomies} />}
+          <TaxonomyManager taxonomies={loadedTaxonomies} onChanged={taxonomies.reload} />
           {form && (
             <ProductForm
               product={form.product}
-              taxonomies={taxonomies.data}
+              taxonomies={loadedTaxonomies}
               canSeeCost={isAdmin}
               onClose={closeForm}
               onSaved={handleSaved}

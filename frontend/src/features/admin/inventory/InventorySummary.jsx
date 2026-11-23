@@ -62,7 +62,7 @@ export function InventorySummary({ summary }) {
         <div className="relative mx-auto aspect-square w-full max-w-[300px]">
           <Donut series={series} total={summary.total} />
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <p className="text-lg text-muted">Disponibles</p>
+            <p className="text-lg text-strong">Disponibles</p>
             <p className="font-heading text-[4rem] leading-none text-ink">{summary.disponibles}</p>
           </div>
           {series.map((item, index) => (
@@ -78,7 +78,7 @@ export function InventorySummary({ summary }) {
         <ul className="mt-8 space-y-3 px-6 text-sm">
           {series.map((item) => (
             <li key={item.key} className="grid grid-cols-[1fr_auto_4rem] items-center gap-4">
-              <span className="flex items-center gap-4 text-muted">
+              <span className="flex items-center gap-4 text-strong">
                 <span aria-hidden="true" className={`size-2.5 rounded-[2px] ${item.swatch}`} />
                 {item.label}
               </span>
@@ -106,7 +106,7 @@ export function InventorySummary({ summary }) {
             ['Agotados', summary.agotados],
           ].map(([label, value], index) => (
             <div key={label} className={`px-2 ${index ? 'border-l-2 border-ink' : ''}`}>
-              <dt className="text-sm text-muted sm:text-base">{label}</dt>
+              <dt className="text-sm text-strong sm:text-base">{label}</dt>
               <dd className="font-heading text-[2.5rem] leading-tight text-ink sm:text-[3.5rem]">{value}</dd>
             </div>
           ))}

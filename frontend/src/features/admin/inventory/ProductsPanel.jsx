@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatPrice } from '@/lib/money';
@@ -11,14 +12,16 @@ const PUBLICATION_LABELS = { borrador: 'Borrador', programada: 'Programada' };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
 
 function SearchForm({ query, onSearch }) {
+  const [draft, setDraft] = useState({ query, text: query });
+  // Si la barra superior cambia ?q= con la tabla abierta, el campo toma ese valor sin remontarse:
+  // remontarlo le quitaba el foco a quien busca con Enter.
+  const text = draft.query === query ? draft.text : query;
   return (
     <form
       role="search"
-      // La clave reinicia el campo cuando la barra superior cambia ?q= con la tabla abierta.
-      key={query}
       onSubmit={(event) => {
         event.preventDefault();
-        onSearch(new FormData(event.currentTarget).get('q').trim());
+        onSearch(text.trim());
       }}
       className="flex min-h-11 flex-1 items-center gap-3 rounded-(--radius-badge) bg-canvas px-3 sm:max-w-[380px]"
     >
@@ -26,10 +29,11 @@ function SearchForm({ query, onSearch }) {
       <input
         type="search"
         name="q"
-        defaultValue={query}
+        value={text}
+        onChange={(event) => setDraft({ query, text: event.target.value })}
         aria-label="Buscar por nombre o SKU"
         placeholder="Buscar por nombre o SKU..."
-        className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-muted"
+        className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-strong"
       />
     </form>
   );

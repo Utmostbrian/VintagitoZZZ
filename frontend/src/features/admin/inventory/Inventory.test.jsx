@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { MemoryRouter } from 'react-router';
+import { Link, MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ToastProvider } from '@/components/ui/Toast';
 import { AuthProvider } from '@/context/AuthContext';
@@ -12,6 +12,7 @@ import { effectiveStock } from '@/mocks/http';
 import { server } from '@/mocks/server';
 import { login, logout } from '@/services/authService';
 import { contrastRatio } from '@/test/contrast';
+import AdminRoutes from '../AdminRoutes';
 import { RequireRole } from '../shell/RequireRole';
 import Inventory from './Inventory';
 import { PAGE_SIZE } from './useProductPages';
@@ -19,15 +20,24 @@ import { PAGE_SIZE } from './useProductPages';
 const ADMIN_EMAIL = 'admin@vintagitozzz.test';
 const CURATOR_EMAIL = 'curador@vintagitozzz.test';
 
-async function renderInventory({ email = ADMIN_EMAIL, path = '/admin/inventario' } = {}) {
+/** `insidePanel` monta la pantalla en las rutas reales del panel, con el lienzo de AdminLayout. */
+async function renderInventory({ email = ADMIN_EMAIL, path = '/admin/inventario', insidePanel = false, aside = null } = {}) {
   await login({ email, password: env.mockAdminPassword });
+  const page = insidePanel ? (
+    <Routes>
+      <Route path="/admin/*" element={<AdminRoutes />} />
+    </Routes>
+  ) : (
+    <RequireRole>
+      <Inventory />
+    </RequireRole>
+  );
   render(
     <MemoryRouter initialEntries={[path]}>
       <ToastProvider>
         <AuthProvider>
-          <RequireRole>
-            <Inventory />
-          </RequireRole>
+          {aside}
+          {page}
         </AuthProvider>
       </ToastProvider>
     </MemoryRouter>,
@@ -54,6 +64,18 @@ describe('Inventario: resumen (P-10, RF-16)', () => {
     const value = formatPrice(unsold().reduce((sum, product) => sum + product.precio, 0)).replace(/\s/g, ' ');
     expect(summary.getByText(value)).toBeInTheDocument();
   });
+
+  it('los textos grises del resumen y del encabezado cumplen contraste AA sobre el lienzo del panel', async () => {
+    await renderInventory({ insidePanel: true });
+    const summary = within(screen.getByRole('region', { name: 'Resumen del inventario' }));
+    const texts = [
+      screen.getByText(/Gestiona tus productos/),
+      ...summary.getAllByText('Disponibles'),
+      ...summary.getAllByText('Agotados'),
+      summary.getByText('Total productos'),
+    ];
+    texts.forEach((text) => expect(contrastRatio(text)).toBeGreaterThanOrEqual(WCAG_AA_NORMAL));
+  });
 });
 
 describe('Inventario: tabla de productos', () => {
@@ -63,6 +85,31 @@ describe('Inventario: tabla de productos', () => {
     await waitFor(() => expect(productRows(table)).toHaveLength(1));
     expect(productRows(table)[0]).toHaveTextContent(target.titulo);
     expect(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' })).toHaveValue(target.sku);
+  });
+
+  it('conserva el foco en el buscador al buscar con Enter', async () => {
+    const user = userEvent.setup();
+    const target = db.products[4];
+    const table = await renderInventory();
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' }), `${target.sku}{Enter}`);
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    expect(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' })).toHaveFocus();
+  });
+
+  it('toma el ?q= nuevo cuando otra parte del panel lo cambia con la tabla abierta', async () => {
+    const user = userEvent.setup();
+    const target = db.products[4];
+    const table = await renderInventory({ aside: <Link to={`/admin/inventario?q=${target.sku}`}>Buscar desde fuera</Link> });
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' }), 'borrador sin enviar');
+    await user.click(screen.getByRole('link', { name: 'Buscar desde fuera' }));
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    expect(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' })).toHaveValue(target.sku);
+  });
+
+  it('el texto de ayuda del buscador cumple contraste AA sobre su fondo', async () => {
+    await renderInventory();
+    const search = screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' });
+    expect(contrastRatio(search, { textPrefix: 'placeholder:text' })).toBeGreaterThanOrEqual(WCAG_AA_NORMAL);
   });
 
   it('filtra por categoría', async () => {
@@ -218,6 +265,28 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await user.click(modal.getByRole('button', { name: 'Guardar' }));
     const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
     await waitFor(() => expect(form.getByRole('combobox', { name: 'Colección' })).toHaveDisplayValue('Gorras'));
+  });
+
+  it('conserva el formulario abierto y su borrador si falla la recarga de categorías', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    const draftName = 'Chaqueta en borrador';
+    await user.type(within(screen.getByRole('dialog', { name: 'Añadir prenda' })).getByRole('textbox', { name: 'Nombre de la prenda' }), draftName);
+    await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
+    await user.selectOptions(modal.getByRole('combobox', { name: 'Estilo' }), db.styles[0].nombre);
+    server.use(
+      http.get('*/api/admin/tipos', () =>
+        HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 }),
+      ),
+    );
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    expect(await screen.findByText(/No se pudieron cargar las categorías/)).toBeInTheDocument();
+    const form = within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
+    expect(form.getByRole('textbox', { name: 'Nombre de la prenda' })).toHaveValue(draftName);
+    expect(screen.getByRole('table', { name: 'Productos', hidden: true })).toBeInTheDocument();
   });
 });
 
