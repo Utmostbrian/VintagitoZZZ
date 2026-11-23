@@ -2,14 +2,17 @@ import { useId } from 'react';
 import { formatPrice } from '@/lib/money';
 import { formatWeekAxis, formatWeekLong } from './format';
 
-const HEIGHT = 240;
+const HEIGHT = 244;
 const GRID_STEPS = 4;
 // El SVG escala con su contenedor: en teléfono se dibuja más angosto para que el texto siga legible.
 const LAYOUTS = [
-  { width: 720, className: 'hidden sm:block' },
+  { width: 728, className: 'hidden sm:block' },
   { width: 360, className: 'sm:hidden' },
 ];
-const POINT_INSET = 28;
+const POINT_INSET = 5;
+const PAW_MARKER = '/assets/mascot/pata.webp';
+const PAW_SIZE = 32;
+const PAW_TILT_DEG = 25;
 // Separación horizontal mínima, en unidades del viewBox, para que dos rótulos de semana no se pisen.
 const MIN_LABEL_GAP = 48;
 
@@ -21,7 +24,7 @@ function niceStep(rawStep) {
 }
 
 function buildGeometry(weeks, width) {
-  const plot = { left: 64, right: width - 16, top: 24, bottom: HEIGHT - 32 };
+  const plot = { left: 64, right: width - 14, top: 24, bottom: HEIGHT - 28 };
   const firstX = plot.left + POINT_INSET;
   const lastX = plot.right - POINT_INSET;
   const step = niceStep(Math.max(...weeks.map((week) => week.monto)) / GRID_STEPS);
@@ -56,7 +59,7 @@ function ChartSvg({ weeks, width, className }) {
       {ticks.map((tick) => (
         <g key={tick.value}>
           <line x1={plot.left} x2={plot.right} y1={tick.y} y2={tick.y} stroke="var(--color-field)" />
-          <text x={plot.left - 12} y={tick.y + 4} textAnchor="end" className="fill-strong/70 text-[11px]">
+          <text x={7} y={tick.y + 4} className="fill-strong/70 text-[11px]">
             {formatPrice(tick.value)}
           </text>
         </g>
@@ -65,13 +68,20 @@ function ChartSvg({ weeks, width, className }) {
       <polyline points={line} fill="none" stroke="var(--color-ink)" strokeWidth="2" />
       {points.map((point) => (
         <g key={point.desde}>
-          <circle cx={point.x} cy={point.y} r="5" className="fill-ink" />
+          <image
+            href={PAW_MARKER}
+            x={point.x - PAW_SIZE / 2}
+            y={point.y - PAW_SIZE / 2}
+            width={PAW_SIZE}
+            height={PAW_SIZE}
+            transform={`rotate(${PAW_TILT_DEG} ${point.x} ${point.y})`}
+          />
           {point.labeled && (
             <>
               <text x={point.x} y={point.y - 12} textAnchor="middle" className="fill-strong/70 text-[11px]">
                 {formatPrice(point.monto)}
               </text>
-              <text x={point.x} y={HEIGHT - 8} textAnchor="middle" className="fill-strong/70 text-[11px]">
+              <text x={point.x} y={HEIGHT - 4} textAnchor="middle" className="fill-strong/70 text-[11px]">
                 {formatWeekAxis(point)}
               </text>
             </>
@@ -105,7 +115,7 @@ function WeeklyTable({ weeks }) {
 }
 
 /** «Actividad de la tienda»: ventas por semana en SVG propio; la tabla oculta da los mismos datos a lectores de pantalla. */
-export function SalesChart({ weeks, total }) {
+export function SalesChart({ weeks, total, periodLabel }) {
   const titleId = useId();
 
   return (
@@ -115,18 +125,18 @@ export function SalesChart({ weeks, total }) {
           <h3 id={titleId} className="text-[0.95rem] font-medium text-strong">
             Actividad de la tienda
           </h3>
-          <p className="mt-1 text-xs text-strong/70">Ventas por semana del periodo</p>
+          <p className="mt-1 text-xs text-strong/70 lg:mt-0">Ventas semanales durante {periodLabel}</p>
         </div>
-        <p className="flex items-center gap-2 text-xs text-strong">
-          <span aria-hidden="true" className="size-2.5 rounded-full bg-ink" />
-          Ventas
+        <p className="flex items-center text-xs text-strong lg:mt-[11px]">
+          <img src={PAW_MARKER} alt="" width={PAW_SIZE} height={PAW_SIZE} className="size-8 rotate-[25deg]" />
+          <span className="mt-1.5">Ventas</span>
         </p>
       </div>
       {LAYOUTS.map((layout) => (
         <ChartSvg key={layout.width} weeks={weeks} {...layout} />
       ))}
       <WeeklyTable weeks={weeks} />
-      <p className="mt-4 px-6 text-xs text-strong/70">Ventas totales: {formatPrice(total)}</p>
+      <p className="mt-4 px-6 text-xs text-strong/70 lg:mt-3">Ventas totales: {formatPrice(total)}</p>
     </section>
   );
 }

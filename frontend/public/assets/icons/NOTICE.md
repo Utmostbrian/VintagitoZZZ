@@ -13,3 +13,5 @@
 - Marcas de redes de [Simple Icons](https://simpleicons.org) (CC0): instagram, tiktok.
 - Trazados copiados de los wireframes de alta fidelidad del equipo UI (CATÁLOGO y Colección),
   con su caja original: cart-header, cart-card, search-header, triangle-down.
+- Trazados copiados del wireframe 01 · Inicio (accesos rápidos), con su caja original y el
+  grosor de trazo que dibuja: layout-action, plus-action, bar-chart-action, share-action.
