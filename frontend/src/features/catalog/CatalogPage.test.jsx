@@ -10,6 +10,8 @@ import { renderCatalogRoute, scrollToGridEnd } from './testing';
 const renderCatalog = (url = '/catalogo') => renderCatalogRoute({ path: 'catalogo', element: <CatalogPage />, url });
 const cards = () => screen.queryAllByRole('article');
 const listed = (product) => product.estado_stock !== 'vendida';
+// El seed publica menos prendas disponibles que una página; con todas en stock el listado necesita la segunda.
+const restockEveryGarment = () => db.products.forEach((product) => Object.assign(product, { estado_stock: 'disponible' }));
 const failingNextPages = () =>
   http.get('*/api/productos', ({ request }) =>
     new URL(request.url).searchParams.get('cursor')
@@ -78,8 +80,16 @@ describe('CatalogPage (P-02)', () => {
   });
 
   it('avisa cuando ningún resultado cumple los filtros', async () => {
-    renderCatalog('/catalogo?q=sin-coincidencias-posibles');
-    expect(await screen.findByText(/no encontramos prendas/i)).toBeInTheDocument();
+    renderCatalog('/catalogo?estilo=estilo-sin-prendas');
+    expect(await screen.findByText(/no encontramos prendas con estos filtros/i)).toBeInTheDocument();
+  });
+
+  it('sin resultados por la búsqueda, el aviso la nombra y manda al buscador, no a las categorías (RF-03)', async () => {
+    renderCatalog('/catalogo?q=zzzz&tipo=camisetas');
+    const notice = await screen.findByText(/no encontramos prendas/i);
+    expect(notice).toHaveTextContent('«zzzz»');
+    expect(notice).toHaveTextContent(/buscador/i);
+    expect(notice).not.toHaveTextContent(/categoría/i);
   });
 
   it('avisa en una línea si la API falla, sin botones que el wireframe no tiene', async () => {
@@ -90,7 +100,8 @@ describe('CatalogPage (P-02)', () => {
   });
 
   it('carga la página siguiente al llegar al final de la grilla, sin botón «Ver más» (RF-05)', async () => {
-    renderCatalog('/catalogo?estado=disponible,reservada,vendida');
+    restockEveryGarment();
+    renderCatalog();
     await waitFor(() => expect(cards().length).toBeGreaterThan(0));
     expect(cards().length).toBeLessThan(db.products.length);
     expect(screen.queryByRole('button', { name: /ver más/i })).not.toBeInTheDocument();
@@ -102,7 +113,8 @@ describe('CatalogPage (P-02)', () => {
 
   it('el error de la página siguiente desaparece al cambiar los filtros (RF-05)', async () => {
     const user = userEvent.setup();
-    renderCatalog('/catalogo?estado=disponible,reservada,vendida');
+    restockEveryGarment();
+    renderCatalog();
     await waitFor(() => expect(cards().length).toBeGreaterThan(0));
     server.use(failingNextPages());
     scrollToGridEnd();

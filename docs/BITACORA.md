@@ -79,7 +79,20 @@ Conflictos resueltos:
 | #8, #10 | `styles/theme.css` | Se conservan los tokens de cada rama; tienen nombres distintos. |
 | #10 | `docs/CAMBIOS_PRD_TRD.md` | El contrato de Finanzas pasa a ser el cambio 14, porque del 8 al 13 ya eran de la base de datos. |
 
+Corrección posterior (23/11/2026, 15:30): en la fusión de #2, README, ARQUITECTURA y el NOTICE de íconos se resolvieron tomando el archivo entero de la portada, y se perdieron líneas de #15 y #14 que no estaban en conflicto (stack, scripts `db:*` y carpeta `database/` del README; estructura de la tienda y capa de datos en ARQUITECTURA). Se recuperaron en el PR del avance de la base de datos. Las demás fusiones se revisaron archivo por archivo contra la fusión automática y no perdieron nada.
+
+Higiene de git: diez commits de la capa de datos (los ocho de #15 y dos posteriores) citan a un asistente como coautor. La reescritura de sus mensajes ya está preparada sin cambiar ningún árbol, pero espera a que se detenga el flujo de agentes, porque `fix/tienda-fidelidad` ya integró ese historial y forzar `dev` antes desalinearía la rama.
+
 Los pendientes de integración de la vuelta 3 quedaron cerrados: `Modal` lleva las opciones que usa Mi página, y `Toast.jsx`, `Skeleton.jsx` y `ToastProvider` ya no existen en `dev`.
+
+## CI/CD de la integración (23/11/2026, 15:40)
+
+Sobre `dev` en `d2f03d1`, con #14, #2, #7, #8 y #10 ya fusionados:
+
+- CI de `dev`: verde ([run 45249401381](https://github.com/Utmostbrian/VintagitoZZZ/actions/runs/45249401381)). En local con Node 26.8.2, los mismos pasos del CI en verde: lint, 392 pruebas del frontend y 21 de la base de datos, build y `npm audit --audit-level=high` sin vulnerabilidades.
+- Smoke y E2E contra `vite preview` del build de `dev` con el mock: 18 de 18 flujos en verde a 1440 y 360 px (portada con las cuatro colecciones, Acerca de, catálogo con ficha y cierre por la huella, 404, Inventario, Finanzas, Chat IA, Redes sociales y Mi página), y 5 de 5 en la regresión del carrito, la barra del panel y la recuperación de clave. Sin scroll horizontal, errores de consola, avisos flotantes ni esqueletos.
+- No se desplegó a staging: no existe el proyecto de Vercel. Las pruebas no escribieron en Atlas, así que no quedaron datos que limpiar.
+- El paquete de preparación para producción (bloqueos, configuración, migraciones con ensayo y reversión) está en el espacio de QA. Producción sigue sin tocarse.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 

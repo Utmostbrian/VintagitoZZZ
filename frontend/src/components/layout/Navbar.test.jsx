@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
@@ -64,5 +64,26 @@ describe('Navbar', () => {
     await user.type(screen.getByRole('searchbox', { name: 'Buscar prendas' }), 'nike{Enter}');
     expect(router.state.location.pathname).toBe('/catalogo');
     expect(router.state.location.search).toBe('?q=nike');
+  });
+
+  it('el buscador muestra la búsqueda que filtra el catálogo y la sigue cuando cambia la URL (RF-03)', async () => {
+    const router = renderNavbar('/catalogo?q=zzzz&tipo=camisetas');
+    const searchbox = screen.getByRole('searchbox', { name: 'Buscar prendas' });
+    expect(searchbox).toHaveValue('zzzz');
+    await act(() => router.navigate('/catalogo?tipo=camisetas'));
+    expect(searchbox).toHaveValue('');
+  });
+
+  it('borrar el texto del buscador y enviar quita la búsqueda del catálogo (RF-03)', async () => {
+    const user = userEvent.setup();
+    const router = renderNavbar('/catalogo?q=zzzz');
+    await user.clear(screen.getByRole('searchbox', { name: 'Buscar prendas' }));
+    await user.keyboard('{Enter}');
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('fuera del catálogo el buscador no toma el ?q de la URL: ahí no filtra nada', () => {
+    renderNavbar('/colecciones/vintage?q=zzzz');
+    expect(screen.getByRole('searchbox', { name: 'Buscar prendas' })).toHaveValue('');
   });
 });
