@@ -334,6 +334,18 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect(select).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-6.25');
   });
 
+  it('los números de página del selector miden 44 px en pantallas táctiles y 28 px con mouse, como el wireframe', async () => {
+    const { user } = renderEditor();
+    const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    await user.click(within(featured).getAllByRole('button', { name: 'Editar' })[0]);
+    const pages = await screen.findByRole('navigation', { name: 'Páginas de productos' });
+    for (const name of ['‹ Anterior', '2', '3']) {
+      const pageButton = within(pages).getByRole('button', { name });
+      expect(pageButton).toHaveClass('min-h-11', 'min-w-11', 'lg:pointer-fine:min-h-7', 'lg:pointer-fine:min-w-7');
+      expect(pageButton).not.toHaveClass('min-w-7');
+    }
+  });
+
   it('Guardar cambios se dibuja activo aunque no haya cambios, como en el wireframe', async () => {
     renderEditor();
     await screen.findByRole('list', { name: 'Colecciones de portada' });

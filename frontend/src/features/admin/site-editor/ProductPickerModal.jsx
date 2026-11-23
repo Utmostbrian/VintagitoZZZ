@@ -10,7 +10,8 @@ import { PAGE_GAP, visiblePages } from './visiblePages';
 
 const PAGE_SIZE = 6;
 const SEARCH_DELAY_MS = 300;
-const PAGE_BUTTON_CLASS = 'min-h-11 min-w-7 px-1 lg:pointer-fine:min-h-7';
+// Caja de 28 px del wireframe con mouse en escritorio; en pantallas táctiles, 44 px (RNF-04).
+const PAGE_BUTTON_CLASS = 'min-h-11 min-w-11 px-1 lg:pointer-fine:min-h-7 lg:pointer-fine:min-w-7';
 
 const namesById = (items) => new Map(items.map((item) => [item._id, item.nombre]));
 
