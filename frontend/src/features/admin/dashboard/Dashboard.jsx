@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import { getDashboard } from '@/services/adminService';
+import { PeriodSelect } from '../shell/PeriodSelect';
 import { InventoryDonut } from './InventoryDonut';
 import { KpiStrip } from './KpiStrip';
 import { LivePreview } from './LivePreview';
@@ -9,32 +10,12 @@ import { QuickActions } from './QuickActions';
 import { SalesChart } from './SalesChart';
 
 const DAY_MS = 86_400_000;
-const PERIOD_DAYS = [7, 30, 90];
 const DEFAULT_PERIOD_DAYS = 30;
 
 const periodEndingNow = (days) => {
   const until = Date.now();
   return { desde: new Date(until - days * DAY_MS).toISOString(), hasta: new Date(until).toISOString() };
 };
-
-function PeriodSelect({ value, onChange }) {
-  return (
-    <label className="relative">
-      <span className="sr-only">Periodo del resumen</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="min-h-11 rounded-badge border border-field bg-paper px-4 text-[0.8rem] text-strong"
-      >
-        {PERIOD_DAYS.map((days) => (
-          <option key={days} value={days}>
-            Últimos {days} días
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 function SummaryLoading() {
   return <p role="status">Cargando el resumen…</p>;
@@ -81,7 +62,7 @@ export default function Dashboard() {
           <h2 id="dashboard-summary" className="font-heading text-[1.9rem] leading-tight">
             Este es el resumen de VINTAGITOZZZ
           </h2>
-          <PeriodSelect value={periodDays} onChange={setPeriodDays} />
+          <PeriodSelect label="Periodo del resumen" value={periodDays} onChange={setPeriodDays} />
         </div>
         {summary.status === 'loading' && <SummaryLoading />}
         {summary.status === 'error' && <SummaryError onRetry={summary.reload} />}

@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useToast } from '@/components/ui/Toast';
@@ -28,7 +27,7 @@ function MonthSelect({ months, value, onChange }) {
       <select
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-11 appearance-none rounded-(--radius-panel) border border-receipt bg-paper py-2 pr-9 pl-4 text-sm text-ink"
+        className="min-h-11 appearance-none rounded-badge border border-field bg-paper py-2 pr-7 pl-3.5 text-xs text-strong"
       >
         {months.map((month) => (
           <option key={month} value={month}>
@@ -36,17 +35,22 @@ function MonthSelect({ months, value, onChange }) {
           </option>
         ))}
       </select>
-      <Icon name="chevron-down" className="pointer-events-none absolute top-1/2 right-3 size-3 -translate-y-1/2" />
+      <Icon name="chevron-down" className="pointer-events-none absolute top-1/2 right-3 size-2.5 -translate-y-1/2" />
     </label>
   );
 }
 
 function ExportButton({ children, label, onClick }) {
   return (
-    <Button variant="outline" size="sm" onClick={onClick} aria-label={label} className="rounded-(--radius-panel) border border-receipt font-sans font-medium">
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="inline-flex min-h-11 items-center gap-1.5 rounded-badge border border-field bg-paper px-3.5 text-xs font-medium text-ink transition-colors hover:bg-canvas"
+    >
       {children}
-      <Icon name="arrow-left" className="size-3.5 -rotate-90" />
-    </Button>
+      <Icon name="arrow-left" className="size-3 -rotate-90" />
+    </button>
   );
 }
 
@@ -67,17 +71,18 @@ export function FinancialReports() {
       title="Reportes financieros"
       description="Consulta y exporta la información de tu negocio."
       actions={<MonthSelect months={months} value={month} onChange={setMonth} />}
+      className="md:pb-3"
     >
       {thirds.status === 'loading' && <Skeleton className="h-48 rounded-(--radius-panel)" />}
       {thirds.status === 'error' && <ErrorNotice error={thirds.error} onRetry={thirds.reload} />}
       {thirds.status === 'success' && (
         <div className="relative overflow-x-auto">
-          <table className="w-full min-w-[760px] text-sm">
+          <table className="w-full min-w-[760px] text-xs">
             <caption className="sr-only">Reportes de {formatMonth(month)}</caption>
-            <thead className="bg-canvas text-xs uppercase text-strong">
+            <thead className="bg-canvas text-[11px] uppercase text-strong">
               <tr>
                 {COLUMNS.map((column) => (
-                  <th key={column} scope="col" className="px-4 py-3 text-center font-medium">
+                  <th key={column} scope="col" className="px-4 py-2 text-center font-medium">
                     {column}
                   </th>
                 ))}
@@ -96,7 +101,7 @@ export function FinancialReports() {
                     <td className="px-4 py-3">{formatPrice(kpis.gastos.valor)}</td>
                     <td className="px-4 py-3">{formatPrice(kpis.ganancia_neta.valor)}</td>
                     <td className="px-4 py-3">{kpis.pedidos.valor}</td>
-                    <td className="py-2 pl-4">
+                    <td className="py-1.5 pl-4">
                       <div className="flex justify-end gap-3">
                         <ExportButton label={`Exportar CSV del ${third.label}`} onClick={() => exportCsv(third)}>
                           Exportar CSV

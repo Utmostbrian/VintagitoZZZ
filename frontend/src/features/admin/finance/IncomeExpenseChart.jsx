@@ -44,7 +44,7 @@ export function IncomeExpenseChart({ serie }) {
 
   return (
     <Panel title="Evolución de ingresos y gastos" description={`Totales semanales · ${currencySymbol}`} actions={legend}>
-      <div className="relative mt-6 ml-10 h-56">
+      <div className="relative mt-6 ml-10 h-51">
         {ticks.map((tick) => (
           <span key={tick} className="absolute -left-10 -translate-y-1/2 text-xs text-line" style={{ bottom: `${(tick / top) * 100}%` }}>
             {tickLabel(tick)}

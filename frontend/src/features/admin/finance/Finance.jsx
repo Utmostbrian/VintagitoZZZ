@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useAsync } from '@/hooks/useAsync';
 import { getReport } from '@/services/adminService';
+import { PeriodSelect } from '../shell/PeriodSelect';
 import { DocumentsLibrary } from './DocumentsLibrary';
 import { ExpenseDonut } from './ExpenseDonut';
 import { FinanceKpis } from './FinanceKpis';
@@ -13,27 +14,7 @@ import { ErrorNotice } from './Panel';
 import { ReportsExplorer } from './ReportsExplorer';
 import { SalesImport } from './SalesImport';
 
-const PERIOD_DAYS = [7, 30, 90];
 const DEFAULT_PERIOD_DAYS = 30;
-
-function PeriodSelect({ value, onChange }) {
-  return (
-    <label>
-      <span className="sr-only">Período</span>
-      <select
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className="min-h-11 appearance-none rounded-(--radius-panel) border border-receipt bg-paper px-4 py-2 text-sm text-ink"
-      >
-        {PERIOD_DAYS.map((days) => (
-          <option key={days} value={days}>
-            Últimos {days} días
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
 
 function FinanceOverview({ overview }) {
   if (overview.status === 'error') return <ErrorNotice error={overview.error} onRetry={overview.reload} />;
@@ -49,7 +30,7 @@ function FinanceOverview({ overview }) {
   return (
     <>
       <FinanceKpis kpis={kpis} />
-      <div className="grid items-center gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_376px]">
         <IncomeExpenseChart serie={serie} />
         <ExpenseDonut categories={categories} total={kpis.gastos.valor} />
       </div>
@@ -64,13 +45,13 @@ export default function Finance() {
   const overview = useAsync(() => getReport('finanzas', range), [range]);
 
   return (
-    <div className="mx-auto max-w-[1160px] space-y-10">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto flex max-w-[1160px] flex-col gap-6">
+      <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="font-heading text-4xl text-ink">Finanzas</h1>
-          <p className="mt-2 text-strong">Consulta el rendimiento financiero de tu tienda.</p>
+          <p className="mt-2 text-sm text-strong">Consulta el rendimiento financiero de tu tienda.</p>
         </div>
-        <PeriodSelect value={periodDays} onChange={setPeriodDays} />
+        <PeriodSelect label="Período" value={periodDays} onChange={setPeriodDays} />
       </header>
       <FinanceOverview overview={overview} />
       <FinancialReports />

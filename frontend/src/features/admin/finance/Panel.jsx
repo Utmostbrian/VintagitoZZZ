@@ -7,14 +7,14 @@ export function Panel({ title, description, actions, children, className = '' })
     <section aria-labelledby={titleId} className={`rounded-(--radius-panel) bg-paper p-5 md:p-6 ${className}`}>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 id={titleId} className="text-lg font-semibold text-ink">
+          <h2 id={titleId} className="text-base font-semibold text-ink">
             {title}
           </h2>
-          {description && <p className="mt-1 text-sm text-line">{description}</p>}
+          {description && <p className="mt-1 text-xs text-line">{description}</p>}
         </div>
         {actions}
       </div>
-      <div className="mt-5">{children}</div>
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
