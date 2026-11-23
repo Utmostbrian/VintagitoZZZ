@@ -40,7 +40,7 @@ export function CoverCollectionsSection({ covers, styles, limit, onChange }) {
         <CollectionCardModal
           card={editing}
           styles={styles}
-          usedSlugs={covers.map((card) => card.estilo)}
+          usedSlugs={covers.filter((card) => card.key !== editing.key).map((card) => card.estilo)}
           onApply={apply}
           onClose={() => setEditing(null)}
         />

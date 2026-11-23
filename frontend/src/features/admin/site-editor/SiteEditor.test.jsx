@@ -251,6 +251,20 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await waitFor(async () => expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).toContain('y2k'));
   });
 
+  it('tras elegir otra colección, la tarjeta puede volver a la suya dentro del mismo diálogo', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
+    await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
+    await user.click(within(dialog).getByRole('button', { name: 'Y2K' }));
+    await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
+
+    const options = within(dialog).getByRole('group', { name: 'Colecciones' });
+    expect(within(options).getByRole('button', { name: 'Vintage' })).toBeEnabled();
+    expect(within(options).getByRole('button', { name: 'Streetwear' })).toBeDisabled();
+  });
+
   it('Guardar cambios envía el orden de cada marca y de cada colección de portada, como exige el contrato del PATCH', async () => {
     let body;
     server.events.on('request:start', async ({ request }) => {

@@ -62,7 +62,7 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
               key={style.slug}
               type="button"
               aria-pressed={style.slug === value}
-              disabled={style.slug !== value && usedSlugs.includes(style.slug)}
+              disabled={usedSlugs.includes(style.slug)}
               onClick={() => choose(style.slug)}
               onKeyDown={closeList}
               className="flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-2xl font-semibold disabled:text-line lg:pointer-fine:min-h-8.5"
