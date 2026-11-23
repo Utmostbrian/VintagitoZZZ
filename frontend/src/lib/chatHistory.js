@@ -1,6 +1,6 @@
 const STORAGE_KEY_PREFIX = 'vintagitozzz:chat-ia';
 
-// Almacenamiento bloqueado (modo privado): el historial queda en memoria lo que dure la pestaña.
+// Almacenamiento bloqueado o lleno: el historial queda en memoria lo que dure la pestaña y manda sobre lo guardado.
 const unsavedHistory = new Map();
 
 /**
@@ -10,11 +10,12 @@ const unsavedHistory = new Map();
 export const chatHistoryKey = (userId) => `${STORAGE_KEY_PREFIX}:${userId}`;
 
 export function readChatHistory(userId) {
+  if (unsavedHistory.has(userId)) return unsavedHistory.get(userId);
   try {
     const stored = JSON.parse(localStorage.getItem(chatHistoryKey(userId)));
     return Array.isArray(stored) ? stored : [];
   } catch {
-    return unsavedHistory.get(userId) ?? [];
+    return [];
   }
 }
 
@@ -22,6 +23,7 @@ function writeChatHistory(userId, conversations) {
   try {
     if (conversations.length) localStorage.setItem(chatHistoryKey(userId), JSON.stringify(conversations));
     else localStorage.removeItem(chatHistoryKey(userId));
+    unsavedHistory.delete(userId);
   } catch {
     unsavedHistory.set(userId, conversations);
   }
