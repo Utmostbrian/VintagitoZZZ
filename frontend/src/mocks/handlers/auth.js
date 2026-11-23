@@ -53,7 +53,11 @@ export const authHandlers = [
 
   http.patch(apiPath('/api/auth/perfil'), async ({ request }) => {
     if (!activeSession) return errorResponse(401, 'SESION_VENCIDA', 'La sesión venció');
-    const { nombre, email } = await request.json();
+    const { nombre, email, password_actual: currentPassword, password_nueva: newPassword } = await request.json();
+    const changesCredentials = Boolean(newPassword) || (Boolean(email) && email !== activeSession.email);
+    if (changesCredentials && currentPassword !== env.mockAdminPassword) {
+      return errorResponse(401, 'CLAVE_ACTUAL_INCORRECTA', 'La contraseña actual no es correcta');
+    }
     Object.assign(activeSession, { ...(nombre ? { nombre } : {}), ...(email ? { email } : {}) });
     return HttpResponse.json(sessionPayload(activeSession).usuario);
   }),

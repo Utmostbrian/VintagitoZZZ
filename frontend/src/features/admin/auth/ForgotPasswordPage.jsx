@@ -1,4 +1,41 @@
-/** Pantalla pendiente: la construye la unidad dueña de esta sección (ver docs/ARQUITECTURA.md). */
+import { useState } from 'react';
+import { useNavigate } from 'react-router';
+import { requestPasswordReset } from '@/services/authService';
+import { AuthLayout, FormAlert, RecoveryButton } from './AuthLayout';
+import { IconField } from './IconField';
+import { useFormSubmit } from './useFormSubmit';
+
+/** Primer paso de la recuperación: pide el correo y envía el código de verificación. */
 export default function ForgotPasswordPage() {
-  return <h1 className="p-8 font-heading text-3xl">Olvidaste tu contraseña</h1>;
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const { pending, error, submit } = useFormSubmit(async () => {
+    await requestPasswordReset(email);
+    navigate('/admin/recuperar/codigo', { state: { email } });
+  });
+
+  return (
+    <AuthLayout title="Olvidaste tu contraseña">
+      <p className="mt-[26px] max-w-[310px] text-base leading-snug">
+        Ingresa tu correo electrónico y recibe un código para restablecer tu contraseña.
+      </p>
+      <form onSubmit={submit} className="mt-[37px] flex w-full max-w-[309px] flex-col items-center">
+        <IconField
+          label="Correo electrónico"
+          icon="mail"
+          tone="light"
+          type="email"
+          autoComplete="email"
+          required
+          className="w-full"
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <FormAlert message={error} className="mt-2" />
+        <RecoveryButton pending={pending} pendingLabel="Enviando…">
+          Enviar código
+        </RecoveryButton>
+      </form>
+    </AuthLayout>
+  );
 }

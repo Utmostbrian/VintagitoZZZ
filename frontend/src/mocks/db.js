@@ -77,11 +77,12 @@ export function createDatabase() {
     products,
     orders,
     customers: ordersSeed.clientes.map((customer) => ({ _id: customer.id, segmento: 'nuevo', ...customer })),
-    users: usersSeed.usuarios,
+    users: structuredClone(usersSeed.usuarios),
     site: structuredClone(siteSeed),
     events: [],
     idempotency: new Map(),
     loginAttempts: new Map(),
+    passwordResets: new Map(),
     orderSequence: orders.length,
   };
 }
