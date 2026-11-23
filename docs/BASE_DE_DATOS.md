@@ -27,31 +27,57 @@ const prendas = await Product.find({ estado_publicacion: 'publicada' }).sort({ f
 
 ## Entornos (solo dev y staging)
 
-Producción está **bloqueada**: no se crea su proyecto en Atlas y todos los scripts (`migrate`, `seed`,
+Producción está **bloqueada**: no existe su base y todos los scripts (`migrate`, `seed`,
 `admin:create`) rechazan cualquier base que no termine en `_dev` o `_staging`. Llegar a producción
 exige permiso explícito del responsable del proyecto, igual que `main` (ver `ARQUITECTURA.md`).
 
-| Entorno | Proyecto Atlas | Cluster | Base | Usuario (solo `readWrite` sobre su base) |
-|---|---|---|---|---|
-| Desarrollo | `VintagitoZZZ-dev` | `vtz-dev` (M0, AWS us-east-1) | `vintagitozzz_dev` | `vtz_dev_app` |
-| Pruebas (staging) | `VintagitoZZZ-dev` | `vtz-dev` | `vintagitozzz_staging` | `vtz_staging_app` |
+Las dos bases viven en el cluster que ya tenía la organización:
 
-- La región es la misma que la del Core API en Render (Virginia) para que la transacción de reserva
-  no sume latencia entre nubes.
-- Render Free no tiene IP de salida fija: la lista de acceso de staging admite `0.0.0.0/0` y la
-  protección queda en usuarios por base con contraseñas largas.
-- Cada integrante agrega su propia IP para desarrollo.
+| Elemento | Valor |
+|---|---|
+| Organización | `Brian's Org` (`6aff1a5cf7005d426cc8769e`) |
+| Proyecto | `Project 0` (`6aff1a5cf7005d426cc877c8`) |
+| Cluster | `vintagitoZZZ`, M0, MongoDB 8.0, AWS `sa-east-1` (São Paulo) |
+| Host | `vintagitozzz.zhg4mhi.mongodb.net` |
+
+| Entorno | Base | Usuario de base de datos | Archivo local |
+|---|---|---|---|
+| Desarrollo | `vintagitozzz_dev` | `vtz_dev_app` (`readWrite@vintagitozzz_dev`) | `database/.env` |
+| Pruebas (staging) | `vintagitozzz_staging` | `vtz_staging_app` (`readWrite@vintagitozzz_staging`) | `database/.env.staging` |
+
+- Cada usuario solo lee y escribe su propia base: `vtz_dev_app` no puede abrir staging.
+- El usuario `ybeizagao_db_user` (`atlasAdmin`) es del dueño y no lo usa ningún script.
+- La lista de acceso tiene la IP de quien creó el cluster. Cada integrante agrega la suya
+  (Network Access). Render Free no tiene IP de salida fija: cuando el Core API se despliegue en
+  staging hay que admitir `0.0.0.0/0`, y la protección queda en los usuarios por base.
+- São Paulo es la región de AWS más cercana a Bolivia; Render no tiene región en Sudamérica, así que
+  el Core API en Render suma la latencia entre regiones en cada consulta.
+
+### Acceso al proyecto en Atlas
+
+| Integrante | Rol en `Project 0` | Puede |
+|---|---|---|
+| Brian Serrudo (`ybeizagao@gmail.com`) | Organization Owner, Project Owner | Todo |
+| Alejandro Salvatierra | Project Owner | Usuarios de base, lista de IPs, cluster y datos |
+| Jose Maria Ayreyu | Project Data Access Read/Write | Ver el cluster y leer o escribir datos; no cambia red ni usuarios |
+
+Las credenciales de `vtz_dev_app` y `vtz_staging_app` se comparten por un canal privado, nunca en el
+repositorio ni en un issue.
 
 ## Configuración
 
-`database/.env` (no se versiona; copia de [`database/.env.example`](../database/.env.example)):
+`database/.env` para dev y `database/.env.staging` para staging (no se versionan; copias de
+[`database/.env.example`](../database/.env.example)):
 
 | Variable | Uso |
 |---|---|
-| `MONGODB_URI` | Cadena `mongodb+srv://` del cluster, sin nombre de base |
+| `MONGODB_URI` | Cadena `mongodb+srv://` del cluster con el usuario del entorno, sin nombre de base |
 | `MONGODB_DB` | `vintagitozzz_dev` o `vintagitozzz_staging` |
 | `SEED_USER_PASSWORD` | Contraseña de los usuarios sintéticos de `seed/users.dev.json` (mínimo 12) |
 | `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer administrador del panel |
+
+Los scripts leen `.env` salvo que `DB_ENV_FILE` indique otro archivo. Sin archivo, las variables
+llegan del entorno (CI y Render).
 
 ## Comandos
 
@@ -67,6 +93,13 @@ Desde la raíz del monorepo (Node 26, `.nvmrc`):
 | `npm run test --workspace database` | Pruebas con un replica set en memoria (no toca Atlas) |
 
 Orden para un entorno nuevo: `db:migrate` → `db:admin:create` → `db:seed` → `db:indexes:check`.
+
+Para staging se antepone el archivo del entorno:
+
+```bash
+DB_ENV_FILE=.env.staging npm run db:migrate          # bash
+$env:DB_ENV_FILE='.env.staging'; npm run db:migrate  # PowerShell
+```
 
 ## Migraciones
 

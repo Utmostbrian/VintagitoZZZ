@@ -217,10 +217,15 @@ El catálogo sin filtros y el orden por precio (`precio_asc` y `precio_desc` del
 
 **Decisión del responsable (23/11/2026):** el trabajo en la base se hace solo en dev y staging.
 Producción no se crea y queda prohibida hasta que el responsable lo autorice de forma explícita,
-igual que la rama `main`. Las dos bases viven en un mismo proyecto de Atlas (`VintagitoZZZ-dev`,
-cluster M0 `vtz-dev`), porque Atlas solo permite un M0 por proyecto. Cada base tiene su propio
-usuario con `readWrite` únicamente sobre ella. Los scripts de `database/` rechazan cualquier base
-que no termine en `_dev` o `_staging` ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
+igual que la rama `main`. Las dos bases viven en el cluster M0 que ya tenía la organización
+(`Project 0`, cluster `vintagitoZZZ`, AWS `sa-east-1`). Cada base tiene su propio usuario con
+`readWrite` únicamente sobre ella. Los scripts de `database/` rechazan cualquier base que no termine
+en `_dev` o `_staging` ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
+
+**Propuesta al TRD §8:** el TRD supone que Atlas y Render comparten región. Render no tiene región en
+Sudamérica, así que con el cluster en São Paulo cada consulta del Core API cruza regiones. Se
+mantiene São Paulo por cercanía con Bolivia y porque el cluster ya existía; si la latencia del
+catálogo supera el p95 de 120 ms (TRD §7), la alternativa es un M0 en `us-east-1` junto a Render.
 
 ## Fuentes consultadas (22/11/2026)
 
