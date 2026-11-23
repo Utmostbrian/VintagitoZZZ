@@ -17,7 +17,7 @@ const STEP_SUBTITLES = {
 };
 
 function CartLayout({ main, summary }) {
-  return <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,725fr)_minmax(0,536fr)]">{main}{summary}</div>;
+  return <div className="grid gap-10 lg:grid-cols-[minmax(0,725fr)_minmax(0,536fr)]">{main}{summary}</div>;
 }
 
 function EmptyCart() {

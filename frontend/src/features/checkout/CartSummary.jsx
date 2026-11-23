@@ -8,7 +8,7 @@ export function CartSummary({ items, total, showItems = false, children }) {
   return (
     <ReceiptTicket labelledBy={headingId}>
       <p className="text-center font-display text-3xl uppercase">Vintagitozzz</p>
-      <h2 id={headingId} className="mt-4 text-center font-heading text-[2.2rem] leading-tight">
+      <h2 id={headingId} className="mt-8 font-heading text-[2.2rem] leading-tight">
         Resumen del pedido
       </h2>
       <hr className="my-6 border-t-2 border-line" />

@@ -1,5 +1,5 @@
 const TEETH = 8;
-const TOOTH_DEPTH = '1.25rem';
+const TOOTH_DEPTH = '2.75rem';
 
 /** Borde dentado del ticket del wireframe CARRITO: TEETH dientes arriba y abajo. */
 function zigzagPolygon() {
@@ -18,7 +18,7 @@ const ZIGZAG_CLIP_PATH = zigzagPolygon();
 export function ReceiptTicket({ labelledBy, className = '', children }) {
   return (
     <section aria-labelledby={labelledBy} className={`drop-shadow-[var(--shadow-receipt)] ${className}`}>
-      <div className="bg-receipt px-6 py-14 sm:px-14" style={{ clipPath: ZIGZAG_CLIP_PATH }}>
+      <div className="h-full bg-receipt px-6 py-20 sm:px-14" style={{ clipPath: ZIGZAG_CLIP_PATH }}>
         {children}
       </div>
     </section>

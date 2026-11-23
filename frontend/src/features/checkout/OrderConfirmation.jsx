@@ -38,8 +38,8 @@ export function OrderConfirmation({ order, whatsappUrl }) {
       </ul>
       <hr className="my-6 border-t-2 border-line" />
       <p>
-        Tus prendas quedan reservadas hasta las {timeFormatter.format(new Date(order.reserva_expira))}. Termina de coordinar el
-        pago y la entrega por WhatsApp.
+        Tus prendas quedan reservadas hasta las {timeFormatter.format(new Date(order.reserva_expira))}; termina de coordinar
+        el pago y la entrega por WhatsApp.
       </p>
       <div className="mt-8 flex flex-col gap-3">
         <Button as="a" href={whatsappUrl} target="_blank" rel="noopener noreferrer" size="lg">
