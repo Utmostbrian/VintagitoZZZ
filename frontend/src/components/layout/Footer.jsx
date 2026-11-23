@@ -3,9 +3,10 @@ import { useSite } from '@/context/SiteContext';
 
 const headingClass = 'font-heading text-2xl uppercase';
 const linkClass = 'inline-flex min-h-11 items-center text-xl hover:underline';
-const listClass = 'mt-3 space-y-2 lg:mt-[12px] lg:space-y-[7px]';
+const listSpacing = 'mt-3 space-y-2 lg:space-y-[7px]';
+const listClass = `${listSpacing} lg:mt-[12px]`;
 // En el wireframe los íconos sociales empiezan 3 px más arriba que el texto de las otras columnas.
-const socialListClass = 'mt-3 space-y-2 lg:mt-[9px] lg:space-y-[7px]';
+const socialListClass = `${listSpacing} lg:mt-[9px]`;
 
 /** Pie negro con navegación, nosotros y perfiles sociales editables (RF-28). */
 export function Footer() {

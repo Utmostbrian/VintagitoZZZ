@@ -17,7 +17,7 @@ const withSuspense = (element) => (
   <Suspense fallback={<p role="status" className="p-8 text-center">Cargando…</p>}>{element}</Suspense>
 );
 
-const routes = [
+const router = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
@@ -37,9 +37,7 @@ const routes = [
       </AuthProvider>,
     ),
   },
-];
-
-const router = createBrowserRouter(routes);
+]);
 
 export function App() {
   return (

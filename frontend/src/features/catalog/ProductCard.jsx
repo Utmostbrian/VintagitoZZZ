@@ -12,7 +12,6 @@ import { useAddToCart } from './useAddToCart';
 const CARD_VARIANTS = {
   catalog: {
     width: 261,
-    sizes: '(min-width: 1024px) 261px, (min-width: 640px) 33vw, 50vw',
     image: 'aspect-[261/285]',
     badge: 'left-px',
     body: 'pl-[14px]',
@@ -20,7 +19,6 @@ const CARD_VARIANTS = {
   },
   collection: {
     width: 257,
-    sizes: '(min-width: 1024px) 257px, (min-width: 640px) 33vw, 50vw',
     image: 'aspect-[257/285]',
     badge: '-left-px',
     body: 'pl-[12px]',
@@ -28,6 +26,7 @@ const CARD_VARIANTS = {
   },
 };
 const PHOTO_HEIGHT = 285;
+const imageSizes = (width) => `(min-width: 1024px) ${width}px, (min-width: 640px) 33vw, 50vw`;
 
 /** Tarjeta de prenda de los wireframes CATÁLOGO y Colección: foto, estado, título, precio y carrito. */
 export function ProductCard({ product, listName, position, variant = 'catalog', onAdd }) {
@@ -46,7 +45,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
           alt={product.titulo}
           width={card.width}
           height={PHOTO_HEIGHT}
-          sizes={card.sizes}
+          sizes={imageSizes(card.width)}
           className="size-full object-cover"
         />
       </Link>

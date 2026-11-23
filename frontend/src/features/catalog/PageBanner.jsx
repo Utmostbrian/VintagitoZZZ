@@ -1,14 +1,10 @@
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { CATALOG_BOX } from './pageContainer';
 
-const MASCOTS = {
-  catalog: '/assets/mascot/gato-asomandose.webp',
-  collection: '/assets/mascot/gato-brazos-arriba.webp',
-};
-
 // Medidas del lienzo de 1440 de los wireframes; los recortes del gato son los de la caja del SVG.
 const VARIANTS = {
   catalog: {
+    mascotSrc: '/assets/mascot/gato-asomandose.webp',
     frame: 'mt-10 h-[220px] border-y-4 border-ink sm:h-[320px] lg:mt-[74px] lg:h-[445px]',
     photo: 'blur-[3.5px]',
     text: `${CATALOG_BOX} lg:pt-[139.5px] lg:pl-[29px]`,
@@ -19,6 +15,7 @@ const VARIANTS = {
     mascot: 'absolute top-[-19.2%] left-[-10.9%] w-[117.82%] max-w-none',
   },
   collection: {
+    mascotSrc: '/assets/mascot/gato-brazos-arriba.webp',
     frame: 'mt-10 h-[220px] overflow-hidden border-4 border-ink shadow-float sm:h-[320px] lg:mt-[69px] lg:h-[446px]',
     photo: 'blur-[5px]',
     text: 'px-5 sm:px-8 lg:pt-[199px] lg:pl-[35px]',
@@ -59,7 +56,7 @@ export function PageBanner({ photo, title, titleDetail, subtitle, variant }) {
         {subtitle && <p className={`font-heading leading-none ${styles.subtitle}`}>{subtitle}</p>}
       </div>
       <div className={`pointer-events-none absolute ${styles.mascotBox}`}>
-        <img src={MASCOTS[variant]} alt="" width="800" height="800" className={`h-auto ${styles.mascot}`} />
+        <img src={styles.mascotSrc} alt="" width="800" height="800" className={`h-auto ${styles.mascot}`} />
       </div>
     </section>
   );
