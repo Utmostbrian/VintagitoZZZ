@@ -10,25 +10,32 @@ Los wireframes están en el lienzo de **1440 px** (solo versión escritorio). La
 construye con el mismo componente y los puntos de quiebre de Tailwind (`sm`, `md`, `lg`), sin
 desplazamiento horizontal desde 360 px (RNF-03).
 
-## Escala 0,85 desde lg (pedido del responsable, 23/11/2026)
+## Escala 0,67 desde lg (pedido del responsable, 23/11/2026)
 
-Desde lg (1024 px de ancho) la página se dibuja al 85 % del wireframe: `html` lleva
-`zoom: var(--design-scale)` y `--design-scale` vale 0,85 desde lg y 1 debajo (`theme.css`). Bajo lg no
-se escala para no achicar los objetivos táctiles de 44 px.
+23/11/2026: escala 0,67 (equivalente al zoom de 67 % del navegador) pedida por el responsable; reemplaza la
+0,85 del mismo día.
 
+Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` lleva
+`zoom: var(--design-scale)` y `--design-scale` vale 0,67 desde lg y 1 debajo (`theme.css`).
+
+- Decisión: debajo de lg la escala queda en 1, por los objetivos táctiles de 44 px.
 - Las medidas del código siguen siendo las del SVG; la escala se aplica una sola vez sobre `html`.
 - El alto de la ventana se usa siempre como `var(--viewport-height)` y nunca con `dvh` o `vh`
-  directos: `100dvh` también queda al 85 % y `--viewport-height` lo compensa.
-- Con la escala, el ancho de diseño de 1440 px corresponde a una ventana de 1224 px (1440 × 0,85).
-  Las medidas se comparan en esa ventana contra el SVG × 0,85.
-- Las media queries leen el ancho real de la ventana y el lienzo mide el ancho real / 0,85. Los
-  cortes por encima de lg se declaran en `theme.css` ya multiplicados por la escala: `xl` (lienzo de
-  1280 px) y `wireframe` (lienzo de 1440 px, ventana de 1224 px). No se usan cortes arbitrarios
-  (`min-[…]:`) ni `2xl`, porque no compensan la escala.
+  directos: `100dvh` también queda al 67 % y `--viewport-height` (`100dvh` / escala) lo compensa.
+- El lienzo mide el ancho real / 0,67 (1528 px en una ventana de 1024, 2149 en una de 1440, 2194 en
+  una de 1470). Cada bloque que se posiciona con coordenadas del wireframe se dibuja sobre una caja de
+  1440 px centrada (`max-w-canvas`, de `--wireframe-width`); los fondos a sangre (foto de portada,
+  franja de marcas, barra superior y pie) ocupan todo el ancho.
+- Las media queries leen el ancho real de la ventana. Un corte de lienzo es su ancho × 0,67, con lg
+  como piso: `xl` (lienzo de 1280 px) y `wireframe` (lienzo de 1440 px) coinciden con lg (64rem),
+  porque en lg el lienzo ya mide 1528 px. No se usan cortes arbitrarios (`min-[…]:`) ni `2xl`, porque
+  no compensan la escala.
+- Medición: ventana de 1024 px, caja del SVG × 0,67 desplazada por el margen del lienzo centrado
+  (((1024 / 0,67) − 1440) / 2 × 0,67 ≈ 29 px reales), tolerancia ±1 px.
 - Límite conocido: el navegador redondea el grosor de los bordes a píxeles enteros del lienzo escalado
-  (4 px → 3, 3 px → 2, 2 px → 1, con cualquier densidad de pantalla). Cada borde que se apila en vertical
-  corre lo que sigue entre 0,5 y 0,8 px de diseño hacia arriba, y en las secciones bajas de la página
-  la diferencia acumulada llega a unos 1,5 px de diseño (1,3 px reales).
+  (con cualquier densidad de pantalla). Cada borde que se apila en vertical corre lo que sigue hacia
+  arriba, y en las secciones bajas de la portada y de «Nosotros» la diferencia acumulada llega a unos
+  1,5 px reales.
 
 ## Regla obligatoria (decisión del responsable, 23/11/2026)
 
@@ -56,8 +63,8 @@ se escala para no achicar los objetivos táctiles de 44 px.
   | Añadir colección | 04 · Inventario _ Añadir colección |
   | Eliminar producto | 04 · Inventario _ Eliminar producto |
 
-- Adaptación universal: con el ancho de diseño de 1440 px (ventana de 1224 px por la escala 0,85)
-  cada pantalla es idéntica a su wireframe; en cualquier otro ancho,
+- Adaptación universal: sobre el lienzo de 1440 px (centrado desde lg, al 67 %) cada pantalla es
+  idéntica a su wireframe; en cualquier otro ancho,
   del celular de 360 px a monitores grandes, se reacomodan las mismas piezas con los mismos colores,
   tipografías, bordes, radios y recursos, sin agregar piezas ni cambiar el estilo.
 
@@ -167,11 +174,11 @@ Cada pantalla se compara contra su wireframe antes de abrir o actualizar su PR:
 1. Las medidas, posiciones, rotaciones y recortes se leen del SVG de la pantalla (copia sin imágenes
    con `scripts/wireframes/strip-svg.py`), no se estiman sobre el PNG.
 2. Captura de página completa con Playwright (navegador Brave en modo headless) en una ventana de
-   1224 px (1440 px de diseño), con el mock y las fotos de `vintagitozzz/dev`.
+   1024 px (lienzo de 1440 px centrado, escala 0,67), con el mock y las fotos de `vintagitozzz/dev`.
 3. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
    posición, tamaño y alineación. Las fotos y los textos de negocio pueden cambiar; la estructura no.
 4. Tabla de medidas en el PR: para cada bloque (barra, menú, banner, títulos, tarjetas, botones,
-   mascota) la caja del SVG × 0,85 frente a `getBoundingClientRect()` de la pantalla construida en
-   una ventana de 1224 px. Solo se admite el redondeo a píxel del navegador (±1 px); cualquier otra
+   mascota) la caja del SVG × 0,67, desplazada por el margen del lienzo centrado, frente a
+   `getBoundingClientRect()` de la pantalla construida en una ventana de 1024 px. Solo se admite el redondeo a píxel del navegador (±1 px); cualquier otra
    diferencia se corrige.
 5. Captura a 360 px para comprobar que la versión móvil no tenga desplazamiento horizontal (RNF-03).

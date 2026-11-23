@@ -24,7 +24,7 @@ está escrito aquí.
 | 15 | PRD P-01 (portada) y cambio 3 | Los carruseles no llevan botón de pausa ni de reproducir | Implementado el 23/11/2026 |
 | 16 | PRD (carrito) y barra superior pública | El ícono del carrito no muestra el número de prendas | Implementado el 23/11/2026 |
 | 17 | PRD P-01 (portada) y cambio 3 | «Algunos de Nuestros Favoritos» cambia cada 2,5 s con transición de cartas | Implementado el 23/11/2026 |
-| 18 | PRD RNF-03 (adaptación a pantallas) y regla de medidas de `DISENO.md` | Escala 0,85 desde lg | Implementado el 23/11/2026 |
+| 18 | PRD RNF-03 (adaptación a pantallas) y regla de medidas de `DISENO.md` | Escala 0,67 desde lg (reemplaza la 0,85 del mismo día) | Implementado el 23/11/2026 |
 | 19 | PRD (navegación por estilo) y cambio 7 | Desplegable de «Colecciones» dentro de una colección | Implementado el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
@@ -305,23 +305,29 @@ posición y su tamaño.
 - Con «reducir movimiento» no avanza solo y el cambio de carta no se anima.
 - No agrega controles visibles.
 
-## 18. Escala 0,85 desde lg
+## 18. Escala 0,67 desde lg
 
 **Hoy:** a 1440 px cada pantalla medía exactamente lo mismo que su wireframe.
 
 **Pedido del responsable (23/11/2026):** en un MacBook de unos 1470 px lógicos la página se ve con
-demasiado zoom; tiene que verse un poco más alejada.
+demasiado zoom; primero se pidió 0,85 y luego el tamaño que muestra el navegador con el zoom al 67 %.
 
-- Desde lg (1024 px) todo se dibuja al 85 % con `zoom` sobre `html`. El valor vive en un solo token,
+23/11/2026: escala 0,67 (equivalente al zoom de 67 % del navegador) pedida por el responsable; reemplaza la
+0,85 del mismo día.
+
+- Desde lg (1024 px) todo se dibuja al 67 % con `zoom` sobre `html`. El valor vive en un solo token,
   `--design-scale` de `theme.css`.
-- Bajo lg la escala es 1, para que los objetivos táctiles sigan midiendo 44 px.
+- Decisión: debajo de lg la escala queda en 1, por los objetivos táctiles de 44 px.
 - `100dvh` se achica junto con la página, así que el alto de la ventana se toma de
   `--viewport-height` (`100dvh` dividido por la escala). Ningún componente usa `dvh` ni `vh` directo.
-- La tolerancia de las medidas pasa a ser ±1 px contra el SVG × 0,85 ([`DISENO.md`](DISENO.md)).
-- Los cortes `xl` y `wireframe` se declaran multiplicados por la escala, porque las media queries leen
-  el ancho real de la ventana y no el del lienzo.
-- El navegador redondea los bordes escalados a píxeles enteros (4 px → 3, 2 px → 1). Por eso lo que
-  queda bajo varios bordes se corre hasta 1,5 px de diseño; el detalle está en `DISENO.md`.
+- El lienzo mide el ancho real / 0,67 (2194 px en una ventana de 1470). Los bloques con coordenadas
+  del wireframe se dibujan sobre una caja de 1440 px centrada (`max-w-canvas`); los fondos a sangre
+  siguen a todo el ancho. El carrito, el pie y la barra superior usan el mismo token.
+- Los cortes `xl` y `wireframe` coinciden con lg, porque las media queries leen el ancho real de la
+  ventana y 1280 o 1440 px de lienzo por 0,67 caen bajo 1024 px.
+- La tolerancia de las medidas es ±1 px contra el SVG × 0,67 ([`DISENO.md`](DISENO.md)).
+- El navegador redondea los bordes escalados a píxeles enteros. Por eso lo que queda bajo varios
+  bordes se corre hasta 1,5 px reales; el detalle está en `DISENO.md`.
 
 ## 19. Desplegable de «Colecciones»
 
