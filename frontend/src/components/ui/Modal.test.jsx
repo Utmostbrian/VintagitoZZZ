@@ -31,6 +31,17 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it('la cruz de la huella es la X a mano del equipo UI con la caja que dibuja el wireframe', () => {
+    const { dialog } = renderModal();
+    const close = within(dialog).getByRole('button', { name: 'Cerrar' });
+    const cross = close.querySelector('image[href="/assets/mascot/fokin-x.svg"]');
+    expect(cross).toHaveAttribute('x', '1204.55');
+    expect(cross).toHaveAttribute('y', '908.61');
+    expect(cross).toHaveAttribute('width', '52.88');
+    expect(cross).toHaveAttribute('height', '52.88');
+    expect(close.querySelector('path')).toBeNull();
+  });
+
   it('pone el foco en la huella al abrir y lo mantiene dentro del diálogo (RNF-04)', async () => {
     const { dialog } = renderModal();
     const close = within(dialog).getByRole('button', { name: 'Cerrar' });

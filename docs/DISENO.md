@@ -94,6 +94,11 @@ Además:
   desde Mi página, sin esa geometría, queda dentro de la caja común de 122×65 px.
 - `/assets/mascot/pata.webp` es el botón de cerrar de las ventanas emergentes y aparece en seis
   pantallas del panel.
+- `/assets/mascot/fokin-x.svg` (`Assets/MASCOTA/fokin_x.svg`) es la X a mano sobre esa pata. Los cinco
+  wireframes que la dibujan (Ventana emergente, Inicio _ Añadir producto, Inventario _ Añadir colección,
+  Inventario _ Elegir colección de la prenda e Inventario_ Añadir_editar_producto) la traen como dos
+  trazos blancos de 9 px que coinciden con el archivo (IoU 0,996) en una caja de 52,88 × 52,88 sin giro;
+  en el SVG de la Ventana emergente, en `x = 1204,55, y = 908,61`. Se pinta en blanco con `invert`.
 - El favicon es la cara del gato recortada sin margen: `/favicon.ico` (16, 32 y 48 px),
   `/favicon.png` (512 px) y `/apple-touch-icon.png` (180 px, fondo blanco).
 - Los íconos de interfaz que no están en `Assets/ICONOS` (buscador, carrito, flechas) se copian
