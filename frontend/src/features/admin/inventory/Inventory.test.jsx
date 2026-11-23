@@ -99,6 +99,17 @@ describe('Inventario: solo lo que dibuja el wireframe P-10', () => {
     expect(screen.queryByText('Cargando inventario…')).not.toBeInTheDocument();
   });
 
+  it('si falla la carga de prendas deja solo el aviso de error, sin la línea de carga', async () => {
+    server.use(
+      http.get('*/api/admin/productos', () =>
+        HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 }),
+      ),
+    );
+    await mountInventory();
+    expect(await screen.findByText(/No se pudo cargar el inventario/)).toBeInTheDocument();
+    expect(screen.queryByText('Cargando inventario…')).not.toBeInTheDocument();
+  });
+
   it('no muestra predicción de demanda ni el gestor de estilos, colecciones y tipos', async () => {
     await renderInventory();
     expect(screen.queryByRole('region', { name: /Predicción/ })).not.toBeInTheDocument();
@@ -159,6 +170,26 @@ describe('Inventario: tabla de productos', () => {
     expect(productRows(table).some((row) => firstPage.includes(row.textContent))).toBe(false);
     await user.click(screen.getByRole('button', { name: /Anterior/ }));
     await waitFor(() => expect(productRows(table)[0].textContent).toBe(firstPage[0]));
+  });
+
+  it('al volver a un filtro anterior empieza otra vez en la primera página', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: 'Página 2' }));
+    expect(await screen.findByText(`Mostrando 7–12 de ${db.products.length} productos`)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Categoría/ }));
+    await user.click(screen.getByRole('checkbox', { name: db.types.find((item) => item.slug === 'pantalones').nombre }));
+    await user.click(screen.getByRole('checkbox', { name: 'Todo' }));
+    expect(await screen.findByText(`Mostrando 1–6 de ${db.products.length} productos`)).toBeInTheDocument();
+  });
+
+  it('las opciones del desplegable solo bajan de 44 px con puntero fino', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: /Categoría/ }));
+    const option = screen.getByRole('checkbox', { name: 'Todo' }).closest('label');
+    expect(option).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-7');
+    expect(option).not.toHaveClass('lg:min-h-7');
   });
 
   it('vuelve a la página anterior al borrar la única prenda de la última página', async () => {
@@ -364,6 +395,28 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar presentación de la colección' })).not.toBeInTheDocument());
     expect(db.styles).toHaveLength(styleCount);
     expect(db.collections.at(-1).estilo_id).toBe(existingStyle._id);
+  });
+
+  it('si falla el alta de la colección, el reintento reutiliza el estilo ya creado', async () => {
+    server.use(
+      http.post('*/api/admin/colecciones', () =>
+        HttpResponse.json({ error: { codigo: 'SERVICIO_NO_DISPONIBLE', mensaje: 'Servicio no disponible' } }, { status: 503 }),
+        { once: true },
+      ),
+    );
+    const user = userEvent.setup();
+    await renderInventory();
+    await user.click(screen.getByRole('button', { name: '+ Añadir producto' }));
+    await user.click(screen.getByRole('button', { name: '+ Añadir colección' }));
+    const modal = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    await user.type(modal.getByRole('textbox', { name: 'Nombre de visualización' }), 'Gorras');
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    expect(await modal.findByRole('alert')).toHaveTextContent('Servicio no disponible');
+    await user.click(modal.getByRole('button', { name: 'Guardar' }));
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar presentación de la colección' })).not.toBeInTheDocument());
+    const gorrasStyles = db.styles.filter((style) => style.nombre === 'Gorras');
+    expect(gorrasStyles).toHaveLength(1);
+    expect(db.collections.at(-1)).toMatchObject({ nombre: 'Gorras', estilo_id: gorrasStyles[0]._id });
   });
 
   it('conserva el formulario abierto y su borrador si falla la recarga de categorías', async () => {

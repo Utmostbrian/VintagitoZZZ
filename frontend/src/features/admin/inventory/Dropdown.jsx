@@ -44,7 +44,7 @@ export function Dropdown({ label, legend, type, options, onSelect, className = '
         <fieldset id={listId} className="absolute top-[34px] left-0 z-20 w-32 bg-ink py-[4.5px] text-xs text-paper">
           <legend className="sr-only">{legend}</legend>
           {options.map((option) => (
-            <label key={option.value} className="flex min-h-11 cursor-pointer items-center gap-2.5 pl-4.5 lg:min-h-7">
+            <label key={option.value} className="flex min-h-11 cursor-pointer items-center gap-2.5 pl-4.5 lg:pointer-fine:min-h-7">
               <input
                 type={type}
                 name={listId}

@@ -87,7 +87,7 @@ export default function Dashboard() {
         {summary.status === 'error' && <SummaryError onRetry={summary.reload} />}
         {summary.status === 'success' && <Summary data={summary.data} />}
       </section>
-      <QuickActions />
+      <QuickActions onProductAdded={summary.reload} />
     </div>
   );
 }

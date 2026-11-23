@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { adminCollections, adminStyles } from '@/services/adminService';
@@ -12,16 +12,21 @@ const ACTION_CLASS = 'w-[138px] lg:h-[42px] lg:min-h-0 rounded-[12px]! px-0 font
 
 const isSameName = (left, right) => left.localeCompare(right, 'es', { sensitivity: 'base' }) === 0;
 
-/** El TRD §3 exige estilo y el cambio 6 hace de cada colección su estilo: se reutiliza el homónimo o se crea. */
-async function styleIdFor(name, styles) {
-  const existing = styles.find((style) => isSameName(style.nombre, name.trim()));
-  return existing ? existing._id : (await adminStyles.create({ nombre: name.trim() }))._id;
-}
-
 /** «Editar presentación de la colección» del wireframe P-10: portada de la tarjeta de la página principal y nombre visible. */
 export function CollectionModal({ styles, onClose, onSaved }) {
   const [draft, setDraft] = useState({ nombre: '', portada: null });
   const [status, setStatus] = useState({ busy: false, error: null });
+  // Estilos creados en un intento cuya colección falló: el reintento los reutiliza en vez de chocar con 409.
+  const createdStyles = useRef([]);
+
+  /** El TRD §3 exige estilo y el cambio 6 hace de cada colección su estilo: se reutiliza el homónimo o se crea. */
+  async function styleIdFor(name) {
+    const existing = [...styles, ...createdStyles.current].find((style) => isSameName(style.nombre, name));
+    if (existing) return existing._id;
+    const created = await adminStyles.create({ nombre: name });
+    createdStyles.current.push(created);
+    return created._id;
+  }
 
   const update = (changes) => setDraft((current) => ({ ...current, ...changes }));
 
@@ -40,7 +45,7 @@ export function CollectionModal({ styles, onClose, onSaved }) {
     event.preventDefault();
     setStatus({ busy: true, error: null });
     try {
-      onSaved(await adminCollections.create({ ...draft, estilo_id: await styleIdFor(draft.nombre, styles) }));
+      onSaved(await adminCollections.create({ ...draft, estilo_id: await styleIdFor(draft.nombre.trim()) }));
     } catch (error) {
       setStatus({ busy: false, error: error.message });
     }

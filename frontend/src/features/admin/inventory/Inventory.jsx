@@ -40,7 +40,8 @@ export default function Inventory() {
         <p className="mt-1 text-sm text-strong">Gestiona tus productos y controla su disponibilidad.</p>
       </header>
 
-      {pages.data ? <InventorySummary summary={pages.data.resumen} /> : <p role="status">Cargando inventario…</p>}
+      {pages.data && <InventorySummary summary={pages.data.resumen} />}
+      {!pages.data && pages.status === 'loading' && <p role="status">Cargando inventario…</p>}
 
       {taxonomies.status === 'error' && <TaxonomiesRetryAlert taxonomies={taxonomies} />}
 

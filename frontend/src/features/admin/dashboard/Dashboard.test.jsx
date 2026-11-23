@@ -116,4 +116,48 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(db.products.at(-1)).toMatchObject({ titulo: 'Short desde Inicio', estado_publicacion: 'publicada' });
     expect(screen.getByRole('heading', { level: 1, name: '¡Hola, Administrador!' })).toBeInTheDocument();
   });
+
+  it('el alta desde Inicio conserva el foco y lo escrito cuando llega el resumen', async () => {
+    let releaseSummary;
+    const summaryGate = new Promise((resolve) => {
+      releaseSummary = resolve;
+    });
+    // Sin respuesta propia, MSW pasa al handler del mock cuando se libera la puerta.
+    server.use(http.get(apiPath('/api/admin/dashboard'), () => summaryGate, { once: true }));
+    const user = userEvent.setup();
+    await renderDashboard();
+    await user.click(screen.getByRole('button', { name: 'Añadir producto' }));
+    const name = within(await screen.findByRole('dialog', { name: 'Añadir prenda' })).getByRole('textbox', { name: 'Nombre de la prenda' });
+    await user.type(name, 'Chaq');
+    releaseSummary();
+    await screen.findByRole('group', { name: 'Ventas totales' });
+    await user.keyboard('ueta');
+    expect(name).toHaveFocus();
+    expect(name).toHaveValue('Chaqueta');
+  });
+
+  it('tras guardar desde Inicio vuelve a pedir la distribución del inventario', async () => {
+    const user = userEvent.setup();
+    await renderDashboard();
+    expect(await screen.findByText(`${db.products.length} productos en total`)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Añadir producto' }));
+    const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
+    await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Short desde Inicio');
+    await user.click(form.getByRole('button', { name: 'Categoría' }));
+    await user.click(form.getByRole('radio', { name: db.types[0].nombre }));
+    await user.click(form.getByRole('button', { name: 'Colección' }));
+    await user.click(form.getByRole('radio', { name: db.collections[0].nombre }));
+    await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '90');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    expect(await screen.findByText(`${db.products.length} productos en total`)).toBeInTheDocument();
+  });
+
+  it('mientras cargan las categorías del alta lo dice en una línea', async () => {
+    server.use(http.get(apiPath('/api/admin/tipos'), () => delay('infinite'), { once: true }));
+    const user = userEvent.setup();
+    await renderDashboard();
+    await screen.findByRole('group', { name: 'Ventas totales' });
+    await user.click(screen.getByRole('button', { name: 'Añadir producto' }));
+    expect(screen.getByRole('status')).toHaveTextContent(/^Cargando categorías…$/);
+  });
 });

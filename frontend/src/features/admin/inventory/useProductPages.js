@@ -17,6 +17,8 @@ export function useProductPages() {
   const [typeSlugs, setTypeSlugs] = useState([]);
   const filterKey = `${query}|${typeSlugs.join(',')}`;
   const [pages, setPages] = useState({ filterKey, cursors: [null] });
+  // Se descartan los cursores al cambiar el filtro; si no, volver a un filtro anterior restauraría su página.
+  if (pages.filterKey !== filterKey) setPages({ filterKey, cursors: [null] });
   const cursors = pages.filterKey === filterKey ? pages.cursors : [null];
   const cursor = cursors.at(-1);
 

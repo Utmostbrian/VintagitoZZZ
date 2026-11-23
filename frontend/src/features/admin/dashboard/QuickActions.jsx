@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { AddProductDialog } from '../inventory/AddProductDialog';
@@ -23,9 +23,17 @@ function QuickLink({ action }) {
 }
 
 /** Accesos rápidos de Inicio; «Añadir producto» abre el alta sobre la misma página (wireframe 01). */
-export function QuickActions() {
+export function QuickActions({ onProductAdded }) {
   const [adding, setAdding] = useState(false);
+  // Estable: Modal vuelve a enfocar su primer control cada vez que cambia onClose.
+  const close = useCallback(() => setAdding(false), []);
   const [editPage, ...otherLinks] = QUICK_LINKS;
+
+  function handleSaved() {
+    close();
+    onProductAdded();
+  }
+
   return (
     <nav aria-label="Accesos rápidos">
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
@@ -40,7 +48,7 @@ export function QuickActions() {
           <QuickLink key={action.to} action={action} />
         ))}
       </ul>
-      {adding && <AddProductDialog onClose={() => setAdding(false)} />}
+      {adding && <AddProductDialog onClose={close} onSaved={handleSaved} />}
     </nav>
   );
 }
