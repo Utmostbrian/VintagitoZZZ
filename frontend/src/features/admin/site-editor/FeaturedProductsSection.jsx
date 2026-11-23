@@ -3,7 +3,10 @@ import { EditorSection, TextAction } from './EditorSection';
 import { PresentationCard } from './PresentationCard';
 import { ProductPickerModal } from './ProductPickerModal';
 
-/** Productos destacados de la portada (RF-06): siempre `limit` espacios; uno libre se llena con «Editar». */
+/**
+ * Productos destacados de la portada (RF-06): siempre `limit` espacios; uno libre se llena con «Editar».
+ * «Mostrar» es el texto que el SVG de 02 Mi página _ Inicio dibuja en todas estas tarjetas; libera el espacio.
+ */
 export function FeaturedProductsSection({ products, limit, onChange }) {
   // null: selector cerrado; un índice reemplaza esa tarjeta y products.length llena el primer espacio libre.
   const [slot, setSlot] = useState(null);
@@ -23,7 +26,7 @@ export function FeaturedProductsSection({ products, limit, onChange }) {
           <PresentationCard key={product._id} title={product.titulo} source={product.imagenes[0]} alt={product.titulo}>
             <TextAction onClick={() => setSlot(index)}>Editar</TextAction>
             <span aria-hidden="true">·</span>
-            <TextAction onClick={() => onChange(products.filter((item) => item._id !== product._id))}>Quitar</TextAction>
+            <TextAction onClick={() => onChange(products.filter((item) => item._id !== product._id))}>Mostrar</TextAction>
           </PresentationCard>
         ))}
         {Array.from({ length: freeSlots }, (_, index) => (

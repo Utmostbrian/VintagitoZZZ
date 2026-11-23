@@ -1,7 +1,7 @@
 import { DraftImage } from './DraftImage';
 
 /**
- * Tarjeta de destacados y colecciones: foto con velo, título y acciones «Editar · Quitar». Sin foto
+ * Tarjeta de destacados y colecciones: foto con velo, título y acciones del wireframe («Editar · Mostrar» o «Editar · Quitar»). Sin foto
  * queda sobre fondo claro con texto oscuro, como la tarjeta vacía del wireframe.
  */
 export function PresentationCard({ title, source, file, alt, children }) {

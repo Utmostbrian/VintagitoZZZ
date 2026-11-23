@@ -20,7 +20,7 @@ export function EditorSection({ title, description, action, children }) {
 }
 
 /**
- * Botón de texto «Editar · Quitar» de las tarjetas y del encabezado de cada sección. Con mouse en
+ * Botón de texto de las tarjetas («Editar», «Mostrar», «Quitar») y del encabezado de cada sección. Con mouse en
  * escritorio toma la altura del texto del wireframe; en pantallas táctiles conserva 44 px (RNF-04).
  */
 export function TextAction({ className = '', ...props }) {

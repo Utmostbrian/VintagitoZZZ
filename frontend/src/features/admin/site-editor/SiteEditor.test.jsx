@@ -147,11 +147,19 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await waitFor(async () => expect((await featuredIds())[0]).toBe('prd-vtz-0002'));
   });
 
-  it('Quitar deja el espacio libre y su Editar abre el selector', async () => {
+  it('las tarjetas de destacados dicen «Editar · Mostrar» como el SVG de 02 Mi página _ Inicio', async () => {
+    renderEditor();
+    const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    const filled = within(featured).getAllByRole('img').length;
+    expect(within(featured).getAllByRole('button', { name: 'Mostrar' })).toHaveLength(filled);
+    expect(within(featured).queryByRole('button', { name: 'Quitar' })).toBeNull();
+  });
+
+  it('Mostrar deja el espacio libre y su Editar abre el selector', async () => {
     const { user } = renderEditor();
     const featured = await screen.findByRole('list', { name: 'Productos destacados' });
     const slots = within(featured).getAllByRole('listitem').length;
-    await user.click(within(featured).getAllByRole('button', { name: 'Quitar' })[0]);
+    await user.click(within(featured).getAllByRole('button', { name: 'Mostrar' })[0]);
     expect(within(featured).getAllByRole('listitem')).toHaveLength(slots);
     await user.click(within(featured).getByRole('button', { name: /^Editar espacio libre/ }));
     expect(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' })).toBeInTheDocument();
