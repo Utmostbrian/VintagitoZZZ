@@ -12,7 +12,8 @@ export function useProductPages(query, listName) {
   const queryKey = JSON.stringify(query);
   const firstPage = useAsync(() => listProducts(JSON.parse(queryKey)), [queryKey]);
   const [extraPages, setExtraPages] = useState({ key: null, pages: [] });
-  const [moreStatus, setMoreStatus] = useState('idle');
+  const [more, setMore] = useState({ key: null, status: 'idle' });
+  const moreStatus = more.key === queryKey ? more.status : 'idle';
 
   const pages = [firstPage.data, ...(extraPages.key === queryKey ? extraPages.pages : [])].filter(Boolean);
   const items = firstPage.status === 'success' ? pages.flatMap((page) => page.items) : [];
@@ -24,14 +25,14 @@ export function useProductPages(query, listName) {
   }, [firstPage.status, firstPage.data, listName]);
 
   const loadMore = useCallback(async () => {
-    setMoreStatus('loading');
+    setMore({ key: queryKey, status: 'loading' });
     try {
       const page = await listProducts({ ...JSON.parse(queryKey), cursor: nextCursor });
       setExtraPages((current) => ({ key: queryKey, pages: [...(current.key === queryKey ? current.pages : []), page] }));
       track(EVENT_NAMES.viewItemList, { lista: listName, product_ids: page.items.map((item) => item._id) });
-      setMoreStatus('idle');
+      setMore({ key: queryKey, status: 'idle' });
     } catch {
-      setMoreStatus('error');
+      setMore({ key: queryKey, status: 'error' });
     }
   }, [queryKey, nextCursor, listName]);
 

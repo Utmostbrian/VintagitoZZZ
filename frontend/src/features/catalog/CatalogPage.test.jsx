@@ -87,6 +87,40 @@ describe('CatalogPage (P-02)', () => {
     expect(screen.queryByRole('button', { name: 'Ver más prendas' })).not.toBeInTheDocument();
   });
 
+  it('confirmar el precio con Enter deja el foco en el campo del panel (RNF-03)', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await user.click(await screen.findByRole('button', { name: /filtros/i }));
+    const panel = await screen.findByRole('dialog', { name: 'Filtros' });
+    await user.type(within(panel).getByLabelText('Desde'), '100{Enter}');
+    expect(await screen.findByRole('button', { name: /Quitar filtro Precio desde/ })).toBeInTheDocument();
+    expect(document.activeElement).toBe(within(panel).getByLabelText('Desde'));
+    expect(within(panel).getByLabelText('Desde')).toHaveValue(100);
+
+    await user.click(screen.getByRole('button', { name: /Quitar filtro Precio desde/ }));
+    expect(within(panel).getByLabelText('Desde')).toHaveValue(null);
+  });
+
+  it('el error de «Ver más» desaparece al cambiar los filtros (RF-05)', async () => {
+    const user = userEvent.setup();
+    renderCatalog('/catalogo?estado=disponible,reservada,vendida&precio_min=31');
+    const more = await screen.findByRole('button', { name: 'Ver más prendas' });
+    server.use(
+      http.get('*/api/productos', ({ request }) =>
+        new URL(request.url).searchParams.get('cursor')
+          ? HttpResponse.json({ error: { codigo: 'X', mensaje: 'caído' } }, { status: 503 })
+          : undefined,
+      ),
+    );
+    await user.click(more);
+    expect(await screen.findByText(/no pudimos cargar más prendas/i)).toBeInTheDocument();
+    server.resetHandlers();
+
+    await user.click(screen.getByRole('button', { name: /Quitar filtro Precio desde/ }));
+    expect(await screen.findByRole('button', { name: 'Ver más prendas' })).toBeInTheDocument();
+    expect(screen.queryByText(/no pudimos cargar más prendas/i)).not.toBeInTheDocument();
+  });
+
   it('registra view_item_list con las prendas mostradas (RF-25)', async () => {
     saveAnalyticsConsent(true);
     renderCatalog();

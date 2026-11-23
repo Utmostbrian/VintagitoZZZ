@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { STOCK_LABELS } from '@/components/ui/stockLabels';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
@@ -25,12 +26,19 @@ function OptionGroup({ legend, name, options, selected, onToggle }) {
 }
 
 function PriceInput({ label, name, value, onCommit }) {
+  const inputRef = useRef(null);
   const commit = (event) => onCommit(name, event.target.value);
+
+  // Sincroniza sin remontar el input: un remount al confirmar con Enter sacaba el foco del diálogo.
+  useEffect(() => {
+    inputRef.current.value = value ?? '';
+  }, [value]);
+
   return (
     <label className="flex flex-1 flex-col gap-1 text-base">
       {label}
       <input
-        key={value ?? ''}
+        ref={inputRef}
         type="number"
         min="0"
         inputMode="numeric"
