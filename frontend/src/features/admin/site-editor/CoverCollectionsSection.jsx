@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CollectionCardModal } from './CollectionCardModal';
 import { EditorSection, TextAction } from './EditorSection';
+import { updateByKey } from './editorState';
 import { PresentationCard } from './PresentationCard';
 
 /** Colecciones de la portada (RF-26): «Quitar» oculta la tarjeta sin borrar su imagen y «Mostrar» la vuelve a publicar. */
@@ -8,7 +9,7 @@ export function CoverCollectionsSection({ covers, styles, limit, onChange }) {
   const [editing, setEditing] = useState(null);
   const styleNames = new Map(styles.map((style) => [style.slug, style.nombre]));
 
-  const update = (key, changes) => onChange(covers.map((card) => (card.key === key ? { ...card, ...changes } : card)));
+  const update = (key, changes) => onChange(updateByKey(covers, key, changes));
 
   const apply = (card) => {
     update(card.key, card);

@@ -9,6 +9,9 @@ export function moveItem(items, from, to) {
   return next;
 }
 
+/** Copia de `items` con `changes` aplicados al elemento cuya `key` coincide. */
+export const updateByKey = (items, key, changes) => items.map((item) => (item.key === key ? { ...item, ...changes } : item));
+
 const toSlug = (text) =>
   text
     .toLowerCase()

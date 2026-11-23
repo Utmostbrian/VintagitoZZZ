@@ -3,7 +3,7 @@ import { Icon } from '@/components/ui/Icon';
 import { ACCEPTED_IMAGE_TYPES } from '@/lib/imageUpload';
 import { DraftImage } from './DraftImage';
 import { EditorSection, TextAction } from './EditorSection';
-import { moveItem, newBrand } from './editorState';
+import { moveItem, newBrand, updateByKey } from './editorState';
 import { ImageProblem, ImageUploadField } from './ImageUploadField';
 import { useImagePicker } from './useImagePicker';
 
@@ -11,6 +11,16 @@ const KEY_OFFSETS = { ArrowLeft: -1, ArrowRight: 1 };
 // Las flechas van centradas en el margen lateral de la sección, fuera de la fila de logos, como en el wireframe.
 const ARROW_CLASS = 'absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center lg:pointer-fine:size-5';
 const TILE_CLASS = 'relative h-17.5 w-41 shrink-0 snap-start';
+
+function ScrollArrow({ label, icon, className, onClick }) {
+  return (
+    <button type="button" aria-label={label} onClick={onClick} className={`${ARROW_CLASS} ${className}`}>
+      <span className="flex size-4 items-center justify-center rounded-full bg-ink text-paper">
+        <Icon name={icon} className="size-3" />
+      </span>
+    </button>
+  );
+}
 
 /** Logo del carrusel: el botón mueve la marca con ← → y al pulsarlo abre el selector para cambiar su imagen. */
 function BrandTile({ brand, position, total, buttonRef, onKeyDown, onImage, onRename }) {
@@ -77,7 +87,7 @@ export function BrandCarouselSection({ brands, onChange }) {
     pendingFocus.current = null;
   }, [brands]);
 
-  const update = (key, changes) => onChange(brands.map((brand) => (brand.key === key ? { ...brand, ...changes } : brand)));
+  const update = (key, changes) => onChange(updateByKey(brands, key, changes));
 
   const move = (from, to) => {
     const next = moveItem(brands, from, to);
@@ -107,11 +117,7 @@ export function BrandCarouselSection({ brands, onChange }) {
       }
     >
       <div className="relative">
-        <button type="button" aria-label="Ver marcas anteriores" onClick={() => scrollBy(-1)} className={`${ARROW_CLASS} -left-2.5 -translate-x-1/2`}>
-          <span className="flex size-4 items-center justify-center rounded-full bg-ink text-paper">
-            <Icon name="chevron-left" className="size-3" />
-          </span>
-        </button>
+        <ScrollArrow label="Ver marcas anteriores" icon="chevron-left" onClick={() => scrollBy(-1)} className="-left-2.5 -translate-x-1/2" />
         {/* Seis logos de 164 px con 26 px entre sí ocupan 1114 px; el wireframe los dibuja en 1112, así que la fila asoma 2 px sobre el margen. */}
         <ul ref={scroller} aria-label="Marcas del carrusel" className="flex lg:-mr-0.5 snap-x gap-6.5 overflow-x-auto py-1">
           {brands.map((brand, index) => (
@@ -150,11 +156,7 @@ export function BrandCarouselSection({ brands, onChange }) {
             />
           </li>
         </ul>
-        <button type="button" aria-label="Ver marcas siguientes" onClick={() => scrollBy(1)} className={`${ARROW_CLASS} -right-2.5 translate-x-1/2`}>
-          <span className="flex size-4 items-center justify-center rounded-full bg-ink text-paper">
-            <Icon name="chevron-right" className="size-3" />
-          </span>
-        </button>
+        <ScrollArrow label="Ver marcas siguientes" icon="chevron-right" onClick={() => scrollBy(1)} className="-right-2.5 translate-x-1/2" />
       </div>
       <p className="mt-9 text-[0.625rem] text-muted">Rotación automática</p>
       <p aria-live="polite" className="sr-only">
