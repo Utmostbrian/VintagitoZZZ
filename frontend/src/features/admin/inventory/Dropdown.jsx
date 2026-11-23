@@ -3,9 +3,9 @@ import { useId, useRef, useState } from 'react';
 /**
  * Desplegable negro de los wireframes P-10 («Categoría ⌄», «Colección ⌄»). Con `type="radio"` se
  * elige una opción y la lista se cierra; con `type="checkbox"` se marcan varias. Escape cierra
- * solo la lista, no el diálogo que la contiene. `className` fija el ancho de la caja del wireframe.
+ * solo la lista, no el diálogo que la contiene.
  */
-export function Dropdown({ label, legend, type, options, onSelect, className = 'w-32' }) {
+export function Dropdown({ label, legend, type, options, onSelect }) {
   const [open, setOpen] = useState(false);
   const listId = useId();
   const buttonRef = useRef(null);
@@ -35,7 +35,7 @@ export function Dropdown({ label, legend, type, options, onSelect, className = '
         aria-controls={listId}
         onKeyDown={handleKeyDown}
         onClick={() => setOpen((value) => !value)}
-        className={`flex min-h-11 items-center justify-center gap-2 rounded-[5.5px] border border-field bg-paper text-xs text-ink lg:pointer-fine:min-h-10 ${className}`}
+        className="flex min-h-11 w-32 items-center justify-center gap-2 rounded-[5.5px] border border-field bg-paper text-xs text-ink lg:pointer-fine:min-h-10"
       >
         {label}
         <span aria-hidden="true">⌄</span>

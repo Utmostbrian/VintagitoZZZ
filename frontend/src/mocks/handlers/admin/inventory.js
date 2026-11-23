@@ -72,12 +72,12 @@ function applyServerFields(product, previous = {}) {
 
 function inventorySummary() {
   const counts = { disponible: 0, reservada: 0, vendida: 0 };
+  let unsoldValue = 0;
   db.products.forEach((product) => {
-    counts[effectiveStock(product)] += 1;
+    const stock = effectiveStock(product);
+    counts[stock] += 1;
+    if (stock !== 'vendida') unsoldValue += product.precio;
   });
-  const unsoldValue = db.products
-    .filter((product) => effectiveStock(product) !== 'vendida')
-    .reduce((sum, product) => sum + product.precio, 0);
   return {
     total: db.products.length,
     disponibles: counts.disponible,
