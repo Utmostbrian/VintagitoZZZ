@@ -1,0 +1,203 @@
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ToastProvider } from '@/components/ui/Toast';
+import { CartProvider } from '@/context/CartContext';
+import { formatPrice } from '@/lib/money';
+import { db } from '@/mocks/db';
+import { server } from '@/mocks/server';
+import CartPage from './CartPage';
+
+const availableProducts = () => db.products.filter((product) => product.estado_stock === 'disponible' && product.estado_publicacion === 'publicada');
+
+function renderCart(productIds) {
+  localStorage.setItem('vtz-carrito', JSON.stringify(productIds.map((id) => ({ id, addedAt: '2026-11-20T12:00:00.000Z' }))));
+  const router = createMemoryRouter(
+    [
+      { path: '/carrito', element: <CartPage /> },
+      { path: '/catalogo', element: <p>Catálogo</p> },
+    ],
+    { initialEntries: ['/carrito'] },
+  );
+  return render(
+    <ToastProvider>
+      <CartProvider>
+        <RouterProvider router={router} />
+      </CartProvider>
+    </ToastProvider>,
+  );
+}
+
+// Testing Library colapsa el espacio duro que pone Intl.NumberFormat; el esperado se normaliza igual.
+const price = (amount) => formatPrice(amount).replace(/\s/g, ' ');
+
+const storedCartIds = () => JSON.parse(localStorage.getItem('vtz-carrito')).map((entry) => entry.id);
+
+function recordOrderRequests() {
+  const requests = [];
+  server.events.on('request:start', ({ request }) => {
+    if (request.method === 'POST' && new URL(request.url).pathname === '/api/pedidos') requests.push(request.headers.get('Idempotency-Key'));
+  });
+  return requests;
+}
+
+async function goToOrderForm(user) {
+  await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+  await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
+  await user.type(screen.getByLabelText(/teléfono/i), '+591 700-00009');
+  await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
+}
+
+const cartList = () => screen.getByRole('region', { name: 'Producto' });
+const summarySubtotal = () => within(screen.getByRole('region', { name: 'Resumen del pedido' })).getByText('Subtotal').nextElementSibling;
+const sendOrderButton = () => screen.getByRole('button', { name: 'Enviar pedido por WhatsApp' });
+
+let openSpy;
+beforeEach(() => {
+  openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+});
+afterEach(() => {
+  server.events.removeAllListeners();
+  vi.restoreAllMocks();
+});
+
+describe('CartPage (P-04 a P-06)', () => {
+  it('muestra un estado vacío con enlace al catálogo', async () => {
+    renderCart([]);
+    expect(await screen.findByText('Tu carrito está vacío')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver catálogo' })).toHaveAttribute('href', '/catalogo');
+  });
+
+  it('al abrir retira las prendas no disponibles, las nombra y recalcula el total (RF-08)', async () => {
+    const [available] = availableProducts();
+    const sold = db.products.find((product) => product.estado_stock === 'vendida');
+    renderCart([available._id, sold._id]);
+
+    expect(await screen.findByText(new RegExp(`Ya no está disponible.*${sold.titulo}`))).toBeInTheDocument();
+    expect(within(cartList()).getByText(available.titulo)).toBeInTheDocument();
+    expect(within(cartList()).queryByText(sold.titulo)).not.toBeInTheDocument();
+    expect(summarySubtotal()).toHaveTextContent(price(available.precio));
+    await waitFor(() => expect(storedCartIds()).toEqual([available._id]));
+  });
+
+  it('quita una prenda con su botón y recalcula el subtotal (RF-07)', async () => {
+    const user = userEvent.setup();
+    const [first, second] = availableProducts();
+    renderCart([first._id, second._id]);
+
+    await user.click(await screen.findByRole('button', { name: `Quitar ${first.titulo} del carrito` }));
+    expect(within(cartList()).queryByText(first.titulo)).not.toBeInTheDocument();
+    expect(summarySubtotal()).toHaveTextContent(price(second.precio));
+  });
+
+  it('no envía el pedido sin aceptar el aviso de privacidad (RNF-07)', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    renderCart([product._id]);
+
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
+    await user.type(screen.getByLabelText(/teléfono/i), '59170000009');
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByText('Acepta el aviso de privacidad para enviar tu pedido.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/acepto el aviso de privacidad/i)).toHaveFocus();
+    expect(requests).toHaveLength(0);
+  });
+
+  it('CP-01: crea el pedido, muestra código, total y plazo, abre el enlace de la API y vacía el carrito', async () => {
+    const user = userEvent.setup();
+    const [first, second] = availableProducts();
+    renderCart([first._id, second._id]);
+
+    await goToOrderForm(user);
+    await user.click(sendOrderButton());
+
+    const order = await waitFor(() => {
+      expect(db.orders.at(-1).items).toHaveLength(2);
+      return db.orders.at(-1);
+    });
+    const confirmation = await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(within(confirmation).getByText(order.codigo_orden)).toBeInTheDocument();
+    expect(within(confirmation).getByText(price(first.precio + second.precio))).toBeInTheDocument();
+    expect(within(confirmation).getByText(/reservadas hasta las/i)).toBeInTheDocument();
+    expect(openSpy).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/wa\.me\/\d+\?text=/), '_blank', 'noopener');
+    expect(within(confirmation).getByRole('link', { name: /abrir whatsapp/i })).toHaveAttribute('href', openSpy.mock.calls[0][0]);
+    expect(db.customers.find((customer) => customer._id === order.cliente_id).telefono).toBe('59170000009');
+    expect(db.products.find((product) => product._id === first._id).estado_stock).toBe('reservada');
+    expect(storedCartIds()).toEqual([]);
+  });
+
+  it('CP-03: con 409 retira la prenda perdida, la nombra, recalcula el total y no abre WhatsApp', async () => {
+    const user = userEvent.setup();
+    const [lost, kept] = availableProducts();
+    // La consulta de disponibilidad llega antes de que el comprador 2 reserve la prenda.
+    server.use(
+      http.post('*/api/productos/disponibilidad', async ({ request }) => {
+        const { ids } = await request.json();
+        return HttpResponse.json(ids.map((id) => ({ id, estado_stock: 'disponible' })));
+      }),
+    );
+    renderCart([lost._id, kept._id]);
+    await goToOrderForm(user);
+    Object.assign(db.products.find((product) => product._id === lost._id), {
+      estado_stock: 'reservada',
+      reservado_hasta: new Date(Date.now() + 30 * 60_000).toISOString(),
+    });
+    const ordersBefore = db.orders.length;
+
+    await user.click(sendOrderButton());
+
+    expect(await screen.findByText(new RegExp(`Ya no está disponible.*${lost.titulo}`))).toBeInTheDocument();
+    const summary = screen.getByRole('region', { name: 'Resumen del pedido' });
+    expect(summarySubtotal()).toHaveTextContent(price(kept.precio));
+    expect(within(summary).getByText(kept.titulo)).toBeInTheDocument();
+    expect(within(summary).queryByText(lost.titulo)).not.toBeInTheDocument();
+    expect(sendOrderButton()).toBeEnabled();
+    expect(openSpy).not.toHaveBeenCalled();
+    expect(db.orders).toHaveLength(ordersBefore);
+    expect(db.products.find((product) => product._id === kept._id).estado_stock).toBe('disponible');
+    expect(storedCartIds()).toEqual([kept._id]);
+  });
+
+  it('CP-05: dos toques seguidos crean un solo pedido y un solo begin_checkout', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('vtz-cookies-aceptadas', 'true');
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    renderCart([product._id]);
+    await goToOrderForm(user);
+    const ordersBefore = db.orders.length;
+
+    await user.dblClick(sendOrderButton());
+
+    await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(db.orders).toHaveLength(ordersBefore + 1);
+    expect(new Set(requests).size).toBe(1);
+    await waitFor(() => expect(db.events.filter((event) => event.tipo === 'begin_checkout')).toHaveLength(1));
+    expect(openSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('CP-05: el reintento manual tras un fallo de red reutiliza la Idempotency-Key y no repite begin_checkout', async () => {
+    const user = userEvent.setup();
+    localStorage.setItem('vtz-cookies-aceptadas', 'true');
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    server.use(http.post('*/api/pedidos', () => HttpResponse.error(), { once: true }));
+    renderCart([product._id]);
+    await goToOrderForm(user);
+
+    await user.click(sendOrderButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no pudimos enviar tu pedido/i);
+    expect(requests).toHaveLength(1);
+
+    await user.click(sendOrderButton());
+    await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(requests).toHaveLength(2);
+    expect(requests[1]).toBe(requests[0]);
+    await waitFor(() => expect(db.events.filter((event) => event.tipo === 'begin_checkout')).toHaveLength(1));
+  });
+});
