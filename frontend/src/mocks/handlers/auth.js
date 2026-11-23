@@ -15,6 +15,9 @@ const sessionPayload = (user) => ({
   usuario: { id: user.id, nombre: user.nombre, email: user.email, rol: user.rol },
 });
 
+/** Clave vigente de la cuenta: la que se fijó en esta sesión del mock o la de VITE_MOCK_ADMIN_PASSWORD. */
+const mockPasswordOf = (email) => db.passwords.get(email) ?? env.mockAdminPassword;
+
 function recentFailures(email, now) {
   const attempts = (db.loginAttempts.get(email) ?? []).filter((time) => now - time < LOCK_WINDOW_MS);
   db.loginAttempts.set(email, attempts);
@@ -30,7 +33,8 @@ export const authHandlers = [
       return errorResponse(429, 'ACCESO_BLOQUEADO', 'El acceso está bloqueado por 15 minutos');
     }
     const user = db.users.find((item) => item.email === normalizedEmail && item.activo);
-    const validPassword = Boolean(env.mockAdminPassword) && password === env.mockAdminPassword;
+    const expectedPassword = mockPasswordOf(normalizedEmail);
+    const validPassword = Boolean(expectedPassword) && password === expectedPassword;
     if (!user || !validPassword) {
       db.loginAttempts.get(normalizedEmail).push(now);
       return errorResponse(401, 'CREDENCIALES_INVALIDAS', INVALID_CREDENTIALS);
@@ -55,7 +59,7 @@ export const authHandlers = [
     if (!activeSession) return errorResponse(401, 'SESION_VENCIDA', 'La sesión venció');
     const { nombre, email, password_actual: currentPassword, password_nueva: newPassword } = await request.json();
     const changesCredentials = Boolean(newPassword) || (Boolean(email) && email !== activeSession.email);
-    if (changesCredentials && currentPassword !== env.mockAdminPassword) {
+    if (changesCredentials && currentPassword !== mockPasswordOf(activeSession.email)) {
       return errorResponse(401, 'CLAVE_ACTUAL_INCORRECTA', 'La contraseña actual no es correcta');
     }
     Object.assign(activeSession, { ...(nombre ? { nombre } : {}), ...(email ? { email } : {}) });

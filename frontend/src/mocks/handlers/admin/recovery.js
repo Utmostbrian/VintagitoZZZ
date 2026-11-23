@@ -55,6 +55,7 @@ export const recoveryHandlers = [
       return errorResponse(422, 'CLAVE_DEBIL', 'La contraseña debe tener al menos 8 caracteres, con mayúsculas y minúsculas');
     }
     db.passwordResets.delete(entry[0]);
+    db.passwords.set(entry[0], password);
     return new HttpResponse(null, { status: 204 });
   }),
 ];
