@@ -67,12 +67,12 @@ lo implementa igual:
 | Entorno | Frontend | Core API y servicio de IA | Datos y medios |
 |---|---|---|---|
 | Desarrollo | Vite en :5173 (mock MSW o Core API local) | Express :4000, FastAPI :8000 | Atlas M0 `vintagitozzz_dev` + Cloudinary `vintagitozzz/dev` |
-| Pruebas (staging) | Vercel, rama `develop` (vistas previas) | Render Free | Atlas M0 `vintagitozzz_staging` + Cloudinary `vintagitozzz/staging` |
+| Pruebas (staging) | Vercel, promoción desde `dev` (vistas previas) | Render Free | Atlas M0 `vintagitozzz_staging` + Cloudinary `vintagitozzz/staging` |
 | Producción | Vercel, rama `main` | Render Free | Atlas M0 `vintagitozzz_prod` + Cloudinary `vintagitozzz/prod` |
 
 El repositorio cubre los tres entornos, pero el trabajo diario se hace en desarrollo y staging:
-`develop` alimenta staging y es la rama donde entran los pull requests. Producción (`main` y el
-despliegue de producción en Vercel y Render) se toca **solo con permiso explícito del responsable
+`dev` (entorno `dev` de GitHub) es la rama de integración donde entran los pull requests;
+staging (entorno `Staging`) recibe lo que se promueve desde `dev`. Producción (`main` y el despliegue de producción en Vercel y Render) se toca **solo con permiso explícito del responsable
 del proyecto** para cada publicación; ningún cambio llega a `main` sin esa autorización.
 
 ## Seguridad en el frontend (TRD §5)
