@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http } from 'msw';
 import { MemoryRouter } from 'react-router';
@@ -41,6 +41,7 @@ const thread = () => screen.getByRole('log', { name: 'Mensajes de la conversaci�
 const answer = (description) => within(thread()).findByText(new RegExp(`^${description}\\.`));
 const SALES_ANSWER = 'Monto y cantidad de prendas vendidas';
 const conversations = () => screen.getByRole('navigation', { name: 'Conversaciones' });
+const storedTitles = () => JSON.parse(localStorage.getItem(CONVERSATIONS_STORAGE_KEY)).map((conversation) => conversation.titulo);
 
 afterEach(() => logout());
 
@@ -99,6 +100,20 @@ describe('Chat IA (P-12, RF-24)', () => {
     await renderChat();
     await userEvent.setup().click(within(conversations()).getByRole('button', { name: /¿Cuánto vendí\?/ }));
     expect(await answer(SALES_ANSWER)).toBeInTheDocument();
+  });
+
+  it('conserva la conversación que guardó otra pestaña cuando esta pestaña escribe la suya', async () => {
+    await renderChat();
+    const fromOtherTab = JSON.stringify([{ id: 'c-otra', titulo: 'cuanto vendi', actualizada: new Date().toISOString(), mensajes: [] }]);
+    localStorage.setItem(CONVERSATIONS_STORAGE_KEY, fromOtherTab);
+    act(() => {
+      window.dispatchEvent(new StorageEvent('storage', { key: CONVERSATIONS_STORAGE_KEY, newValue: fromOtherTab }));
+    });
+    expect(await within(conversations()).findByRole('button', { name: /cuanto vendi/ })).toBeInTheDocument();
+
+    await ask('como esta mi inventario');
+
+    await waitFor(() => expect(storedTitles()).toEqual(['como esta mi inventario', 'cuanto vendi']));
   });
 
   it('separa las conversaciones de hoy y las anteriores y las filtra con el buscador', async () => {

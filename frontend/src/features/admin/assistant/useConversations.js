@@ -28,6 +28,15 @@ export function useConversations() {
     }
   }, [conversations]);
 
+  // Cada pestaña reescribe la lista completa: sin releer lo que guardó otra, la pisaría.
+  useEffect(() => {
+    const syncFromOtherTab = (event) => {
+      if (event.key === CONVERSATIONS_STORAGE_KEY) setConversations(readStored());
+    };
+    window.addEventListener('storage', syncFromOtherTab);
+    return () => window.removeEventListener('storage', syncFromOtherTab);
+  }, []);
+
   const startConversation = useCallback((titulo) => {
     const id = crypto.randomUUID();
     setConversations((current) => [{ id, titulo, actualizada: new Date().toISOString(), mensajes: [] }, ...current]);
