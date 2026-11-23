@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { formatPrice } from '@/lib/money';
 import { db } from '@/mocks/db';
+import { orderHandlers } from '@/mocks/handlers/orders';
 import { server } from '@/mocks/server';
 import CartPage from './CartPage';
 
@@ -413,5 +414,65 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(requests).toHaveLength(2);
     expect(requests[1]).toBe(requests[0]);
     await waitFor(() => expect(db.events.filter((event) => event.tipo === 'begin_checkout')).toHaveLength(1));
+  });
+
+  it('CP-05: si el servidor creó el pedido pero la respuesta se perdió, el reintento recupera ese pedido y no vacía el carrito', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    const requests = recordOrderRequests();
+    const [createOrderHandler] = orderHandlers;
+    server.use(
+      http.post(
+        '*/api/pedidos',
+        async ({ request }) => {
+          await createOrderHandler.resolver({ request, params: {}, cookies: {} });
+          return HttpResponse.error();
+        },
+        { once: true },
+      ),
+    );
+    renderCart([product._id]);
+    await goToOrderForm(user);
+    const ordersBefore = db.orders.length;
+
+    await user.click(sendOrderButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no pudimos enviar tu pedido/i);
+    expect(db.orders).toHaveLength(ordersBefore + 1);
+
+    await user.click(sendOrderButton());
+    await screen.findByRole('region', { name: 'Pedido registrado' });
+    expect(requests).toHaveLength(2);
+    expect(requests[1]).toBe(requests[0]);
+    expect(db.orders).toHaveLength(ordersBefore + 1);
+    expect(openSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('el error de un envío anterior no reaparece al volver a abrir el formulario', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    server.use(http.post('*/api/pedidos', () => HttpResponse.error(), { once: true }));
+    renderCart([product._id]);
+    await goToOrderForm(user);
+    await user.click(sendOrderButton());
+    expect(await screen.findByRole('alert')).toHaveTextContent(/no pudimos enviar tu pedido/i);
+
+    await user.click(screen.getByRole('button', { name: 'Volver al carrito' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+
+    expect(screen.getByLabelText(/nombre/i)).toHaveValue('');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('RF-08: cuenta cada prenda retirada aunque no tenga ficha', async () => {
+    renderCart(['prenda-inexistente-1', 'prenda-inexistente-2']);
+
+    await waitFor(() => expect(announcement()).toHaveTextContent('2 prendas de tu carrito ya no están disponibles y las retiramos.'));
+  });
+
+  it('RF-08: nombra las prendas retiradas con ficha y suma las que no la tienen', async () => {
+    const sold = db.products.find((product) => product.estado_stock === 'vendida');
+    renderCart([sold._id, 'prenda-inexistente-1']);
+
+    await waitFor(() => expect(announcement()).toHaveTextContent(`Ya no está disponible y la retiramos de tu carrito: ${sold.titulo}, otra prenda.`));
   });
 });

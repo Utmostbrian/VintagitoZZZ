@@ -58,6 +58,7 @@ export default function CartPage() {
     remove(id);
   };
   const backToCart = () => {
+    order.dismissError();
     setStep('cart');
     focusTitle();
   };

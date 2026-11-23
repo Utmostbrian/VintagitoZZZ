@@ -15,9 +15,16 @@ async function loadCartProducts(ids, reconcile) {
   return { productsById: new Map(loaded.map((product) => [product._id, product])), lostIds };
 }
 
-function lostItemsMessage(titles) {
-  if (!titles.length) return 'Una prenda de tu carrito ya no está disponible y la retiramos.';
-  return `Ya no está disponible y la retiramos de tu carrito: ${titles.join(', ')}.`;
+/** Una prenda que dio 404 no tiene título: se cuenta para que el aviso no omita ninguna (RF-08). */
+function lostItemsMessage(titles, lostCount) {
+  const untitledCount = lostCount - titles.length;
+  if (!titles.length) {
+    return lostCount === 1
+      ? 'Una prenda de tu carrito ya no está disponible y la retiramos.'
+      : `${lostCount} prendas de tu carrito ya no están disponibles y las retiramos.`;
+  }
+  const untitled = untitledCount === 1 ? ['otra prenda'] : untitledCount > 1 ? [`otras ${untitledCount} prendas`] : [];
+  return `Ya no está disponible y la retiramos de tu carrito: ${[...titles, ...untitled].join(', ')}.`;
 }
 
 /** Prendas del carrito con su total, y la verificación de stock que anuncia lo retirado con `announce` (RF-08, RNF-04). */
@@ -39,7 +46,7 @@ export function useCartItems(announce) {
     (lostIds) => {
       if (!lostIds.length) return;
       const titles = lostIds.map((id) => data?.productsById.get(id)?.titulo).filter(Boolean);
-      announce(lostItemsMessage(titles));
+      announce(lostItemsMessage(titles, lostIds.length));
     },
     [data, announce],
   );

@@ -31,12 +31,14 @@ export function useOrderSubmission({ items, total, verify, announceLost }) {
       sendingRef.current = true;
       setState({ ...IDLE, status: 'sending' });
       try {
-        const lostIds = await verify();
+        const ids = items.map((item) => item._id);
+        // Un intento pendiente pudo crear el pedido y reservar las prendas: verificar ahora las daría por perdidas.
+        const isRetry = attemptRef.current?.cartSignature === ids.join(',');
+        const lostIds = isRetry ? [] : await verify();
         if (lostIds.length) {
           setState(IDLE);
           return lostIds;
         }
-        const ids = items.map((item) => item._id);
         const result = await createOrder({ ids, ...customer, consentimiento: { aceptado: true } }, keyForAttempt(ids));
         attemptRef.current = null;
         clear();
@@ -61,5 +63,8 @@ export function useOrderSubmission({ items, total, verify, announceLost }) {
     [items, verify, keyForAttempt, clear, removeMany, announceLost],
   );
 
-  return { ...state, submit };
+  // La clave del intento se conserva: el carrito no cambió y un reintento no debe duplicar el pedido.
+  const dismissError = useCallback(() => setState(IDLE), []);
+
+  return { ...state, submit, dismissError };
 }
