@@ -1,6 +1,4 @@
 import { useState } from 'react';
-import { Button } from '@/components/ui/Button';
-import { Skeleton } from '@/components/ui/Skeleton';
 import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
 import { getDashboard } from '@/services/adminService';
@@ -39,22 +37,17 @@ function PeriodSelect({ value, onChange }) {
 }
 
 function SummaryLoading() {
-  return (
-    <div role="status" aria-label="Cargando el resumen" className="space-y-8">
-      <Skeleton className="h-32 rounded-panel" />
-      <Skeleton className="h-72 rounded-panel" />
-    </div>
-  );
+  return <p role="status">Cargando el resumen…</p>;
 }
 
 function SummaryError({ onRetry }) {
   return (
-    <div className="rounded-panel border border-field bg-paper p-6 text-strong">
-      <p role="alert">No se pudo cargar el resumen. Puede que el servidor esté despertando; prueba de nuevo en unos segundos.</p>
-      <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
+    <p role="alert">
+      No se pudo cargar el resumen; puede que el servidor esté despertando.{' '}
+      <button type="button" onClick={onRetry} className="min-h-11 font-semibold underline underline-offset-2">
         Reintentar
-      </Button>
-    </div>
+      </button>
+    </p>
   );
 }
 

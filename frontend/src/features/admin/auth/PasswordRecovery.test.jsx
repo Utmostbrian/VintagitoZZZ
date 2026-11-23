@@ -34,7 +34,7 @@ describe('Recuperación de contraseña (P-08)', () => {
     await user.type(screen.getByLabelText('Confirmar contraseña'), 'NuevaClave1');
     await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
     await waitFor(() => expect(location()).toHaveTextContent(/^\/admin\/login$/));
-    expect(await screen.findByText('Tu contraseña se actualizó. Ingresa con la nueva.')).toBeInTheDocument();
+    expect(screen.queryByText('Tu contraseña se actualizó. Ingresa con la nueva.')).not.toBeInTheDocument();
   });
 
   it('avisa si el código es incorrecto y no avanza', async () => {
@@ -46,14 +46,16 @@ describe('Recuperación de contraseña (P-08)', () => {
     expect(location()).toHaveTextContent('/admin/recuperar/codigo');
   });
 
-  it('«Reenviar» genera un código nuevo y lo confirma en pantalla', async () => {
+  it('«Reenviar» genera un código nuevo y vacía las casillas, sin aviso emergente', async () => {
     const user = userEvent.setup();
     await requestCode(user);
     const firstCode = db.passwordResets.get(ADMIN_EMAIL).code;
     db.passwordResets.get(ADMIN_EMAIL).code = `x${firstCode}`;
+    await user.type(codeBox(1), '123');
     await user.click(screen.getByRole('button', { name: 'Reenviar' }));
-    expect(await screen.findByText('Te enviamos un código nuevo.')).toBeInTheDocument();
-    expect(db.passwordResets.get(ADMIN_EMAIL).code).toMatch(/^\d{6}$/);
+    await waitFor(() => expect(db.passwordResets.get(ADMIN_EMAIL).code).toMatch(/^\d{6}$/));
+    await waitFor(() => expect(typedCode()).toBe(''));
+    expect(screen.queryByText('Te enviamos un código nuevo.')).not.toBeInTheDocument();
   });
 
   it('corregir una casilla con el cursor detrás del dígito lo reemplaza sin tocar la siguiente', async () => {

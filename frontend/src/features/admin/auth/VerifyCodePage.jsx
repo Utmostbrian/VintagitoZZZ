@@ -1,6 +1,5 @@
 import { useRef, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
-import { useToast } from '@/components/ui/Toast';
 import { requestPasswordReset, verifyResetCode } from '@/services/authService';
 import { AuthLayout, FormAlert, RecoveryButton } from './AuthLayout';
 import { FormError, useFormSubmit } from './useFormSubmit';
@@ -56,7 +55,6 @@ function CodeBoxes({ digits, onChange }) {
 /** Segundo paso de la recuperación: seis casillas para el código y la opción de reenviarlo. */
 export default function VerifyCodePage() {
   const navigate = useNavigate();
-  const { notify } = useToast();
   const email = useLocation().state?.email;
   const [digits, setDigits] = useState(emptyCode);
   const verify = useFormSubmit(async () => {
@@ -68,7 +66,6 @@ export default function VerifyCodePage() {
   const resend = useFormSubmit(async () => {
     await requestPasswordReset(email);
     setDigits(emptyCode());
-    notify('Te enviamos un código nuevo.');
   });
 
   // El aviso muestra el resultado de la última acción, no un error viejo de la otra.
