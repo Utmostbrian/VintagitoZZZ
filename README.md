@@ -58,7 +58,7 @@ Reglas de negocio que el frontend respeta y el mock reproduce:
 - El enlace `wa.me` no lleva datos personales del cliente.
 - El acceso al panel se bloquea 15 minutos tras 5 intentos fallidos.
 - El carrito guarda solo IDs y fechas en `localStorage`; el token de acceso vive en memoria.
-- La analítica (GA4 y `POST /api/eventos`) se activa solo después de aceptar las cookies.
+- La analítica es solo `POST /api/eventos`, sin cookies ni identificadores, así que no hay aviso de cookies.
 
 ## Stack
 
@@ -106,7 +106,6 @@ entorno las define en su `.env.*.local` o en la configuración de Vercel.
 | `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_FOLDER` | Nube y carpeta del entorno (`vintagitozzz/dev`, `/staging`, `/prod`) |
 | `VITE_UPLOAD_MAX_MB`, `VITE_DOCS_MAX_MB` | Topes de subida que valida el panel antes de enviar |
 | `VITE_CURRENCY_CODE`, `VITE_LOCALE` | Moneda (ISO 4217) y formato de precios |
-| `VITE_GA4_MEASUREMENT_ID` | Google Analytics 4; vacío lo desactiva |
 | `VITE_MOCK_WHATSAPP_PHONE`, `VITE_MOCK_RESERVA_MINUTOS`, `VITE_MOCK_ADMIN_PASSWORD` | Solo para el mock |
 
 ## Scripts

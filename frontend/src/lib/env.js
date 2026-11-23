@@ -19,7 +19,6 @@ export const env = {
   cloudinaryFolder: readRequired('VITE_CLOUDINARY_FOLDER').replace(/^\/+|\/+$/g, ''),
   currencyCode: readRequired('VITE_CURRENCY_CODE'),
   locale: readRequired('VITE_LOCALE'),
-  ga4MeasurementId: import.meta.env.VITE_GA4_MEASUREMENT_ID ?? '',
   mockWhatsappPhone: import.meta.env.VITE_MOCK_WHATSAPP_PHONE ?? '',
   mockReservationMinutes: Number(import.meta.env.VITE_MOCK_RESERVA_MINUTOS ?? 0),
   mockAdminPassword: import.meta.env.VITE_MOCK_ADMIN_PASSWORD ?? '',
