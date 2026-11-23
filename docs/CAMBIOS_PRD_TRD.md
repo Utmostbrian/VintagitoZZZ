@@ -1,6 +1,6 @@
 # Cambios propuestos al PRD y al TRD (sobre la v1.4)
 
-Este documento junta los cambios que salieron durante la construcción del frontend y que deben
+Este documento junta los cambios que salieron durante la construcción del frontend y de la base de datos, y que deben
 pasar a la próxima versión del PRD y del TRD. Cada cambio indica la sección afectada, qué dice hoy
 el documento, qué se propone y por qué. Hasta que el equipo los apruebe, el código sigue lo que
 está escrito aquí.
@@ -14,6 +14,12 @@ está escrito aquí.
 | 5 | PRD (inventario) y TRD (modelo `products`) | Datos que no venían en el inventario del cliente | Pendiente del cliente |
 | 6 | PRD (pendiente «Nombres de estilos, colecciones y tipos de prenda») y TRD §3 (`estilos`) | Las colecciones son las de los wireframes | Decidido el 23/11/2026 |
 | 7 | PRD y TRD en lo que los wireframes no dibujan | Solo existe la interfaz de los wireframes | Decidido el 23/11/2026 |
+| 8 | TRD §3 (modelo de datos) | Colecciones `password_resets` y `refresh_tokens` | Implementado en `database/` |
+| 9 | TRD §3 (`products`) | Campo `slug` único en la prenda | Implementado en `database/` |
+| 10 | TRD §3 (índices de `orders`) | Índice único de `idempotency_key` parcial | Implementado en `database/` |
+| 11 | TRD §3 (`site_content`, `social_links`, `social_posts`) | Campos que trae `seed/site.json` y el TRD no lista | Implementado en `database/` |
+| 12 | TRD §3 (índices de `products`) | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado en `database/` |
+| 13 | TRD §8 (entornos) y PRD §6 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -145,6 +151,81 @@ se construyen tal cual.
 El paso de datos del pedido (nombre, teléfono y aviso de privacidad) y la confirmación con el enlace de
 WhatsApp no están dibujados, pero sin ellos no hay pedido (RF-09). Se conservan dentro de la
 tarjeta «Producto» y del ticket del wireframe CARRITO, con sus medidas, hasta que el equipo UI los dibuje.
+
+## 8. Colecciones de autenticación
+
+**Hoy:** el TRD §3 no tiene dónde guardar el código de recuperación (cambio 2) ni los refresh tokens,
+aunque el §4 pide que `/api/auth/refresh` rote el token y responda `401` si «ya se usó».
+
+**Propuesta:** dos colecciones con índice TTL sobre `expira_en`, que borra solo lo vencido:
+
+| Colección | Campos | Reglas |
+|---|---|---|
+| `password_resets` | `user_id`, `codigo_hash`, `intentos`, `expira_en`, `usado_en` | Código de 6 dígitos con argon2id, nunca en claro. Vence a los 10 minutos y se invalida tras 5 intentos. |
+| `refresh_tokens` | `user_id`, `token_hash`, `expira_en`, `revocado_en`, `reemplazado_por` | SHA-256 del token con índice único. Al rotar, el anterior queda revocado y apunta al nuevo. |
+
+## 9. `slug` de la prenda
+
+**Hoy:** la colección `products` del TRD no tiene `slug`, pero el frontend abre la ficha con
+`?prenda=<slug>` y `seed/catalog.json` ya trae uno por prenda.
+
+**Propuesta:** `products.slug` en minúsculas con índice único (`slug_unique`).
+
+## 10. Idempotency-Key en las ventas importadas
+
+**Hoy:** el TRD define `{ idempotency_key: 1 }` como índice único. Las ventas importadas por CSV
+(RF-22) no tienen clave: con el índice único, la segunda venta importada choca con la primera.
+
+**Propuesta:** índice único **parcial** (`idempotency_key: { $exists: true }`). Los pedidos web llevan
+la clave; en las ventas importadas el campo no existe. Se usa `$exists` y no `$type: 'string'` porque
+el planificador de MongoDB no aplica un filtro `$type` a una búsqueda por igualdad, y la consulta de
+idempotencia terminaba en COLLSCAN. Por la misma razón el índice `paid_at` usa `$exists`.
+
+## 11. Contenido de la landing y redes
+
+**Hoy:** el TRD §3 define `site_content` con `bloque`, `cloudinary_public_id`, `texto_alternativo` y
+`actualizado_por`, y `social_links` con `plataforma`, `url`, `visible` y `orden`.
+
+**Propuesta:** lo que ya usa el frontend en `seed/site.json` y en el contrato de «Mi página»:
+
+| Colección | Campos que se agregan |
+|---|---|
+| `site_content` | `titulo`, `subtitulo`, `texto`, `secciones` y `llamado` (bloque «Nosotros»); `items` para los bloques de lista `marcas`, `categorias_portada` y `colecciones_portada`. `texto_alternativo` sigue siendo obligatorio cuando el bloque tiene imagen (RF-26). |
+| `social_links` | `usuario` y `lema`, que muestra la sección de redes del wireframe |
+| `social_posts` | `titulo` (tarjetas de TikTok) |
+
+## 12. Índices del catálogo
+
+**Hoy:** el TRD §3 tiene índices por estilo, colección y tipo/talla ordenados por `fecha_publicacion`.
+El catálogo sin filtros y el orden por precio (`precio_asc` y `precio_desc` del frontend) no tienen
+índice, y `explain` mostraba SORT en memoria, que el TRD prohíbe.
+
+**Propuesta:**
+
+- Índices nuevos `catalog_newest` `{ estado_publicacion, estado_stock, fecha_publicacion: -1, sku }` y
+  `catalog_price` `{ estado_publicacion, estado_stock, precio, sku }`.
+- El SKU entra como desempate en todos los índices del catálogo, igual que en el mock del frontend.
+  Sin desempate, dos prendas con la misma fecha o el mismo precio pueden repetirse o saltarse entre
+  páginas de la paginación por cursor.
+- `precio_desc` ordena por `{ precio: -1, sku: -1 }` para recorrer el mismo índice al revés. El mock
+  usa `sku: 1` en ese caso; la diferencia solo cambia el orden entre prendas de igual precio.
+
+## 13. Solo dev y staging en Atlas
+
+**Hoy:** el TRD §8 y el PRD §6 listan tres bases: `vintagitozzz_dev`, `vintagitozzz_staging` y
+`vintagitozzz_prod`.
+
+**Decisión del responsable (23/11/2026):** el trabajo en la base se hace solo en dev y staging.
+Producción no se crea y queda prohibida hasta que el responsable lo autorice de forma explícita,
+igual que la rama `main`. Las dos bases viven en el cluster M0 que ya tenía la organización
+(`Project 0`, cluster `vintagitoZZZ`, AWS `sa-east-1`). Cada base tiene su propio usuario con
+`readWrite` únicamente sobre ella. Los scripts de `database/` rechazan cualquier base que no termine
+en `_dev` o `_staging` ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
+
+**Propuesta al TRD §8:** el TRD supone que Atlas y Render comparten región. Render no tiene región en
+Sudamérica, así que con el cluster en São Paulo cada consulta del Core API cruza regiones. Se
+mantiene São Paulo por cercanía con Bolivia y porque el cluster ya existía; si la latencia del
+catálogo supera el p95 de 120 ms (TRD §7), la alternativa es un M0 en `us-east-1` junto a Render.
 
 ## Fuentes consultadas (22/11/2026)
 

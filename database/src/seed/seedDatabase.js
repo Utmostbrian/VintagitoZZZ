@@ -1,0 +1,135 @@
+import catalog from '../../../seed/catalog.json' with { type: 'json' };
+import site from '../../../seed/site.json' with { type: 'json' };
+import orders from '../../../seed/orders.dev.json' with { type: 'json' };
+import users from '../../../seed/users.dev.json' with { type: 'json' };
+import { readRequired } from '../lib/env.js';
+import { hashPassword, MIN_PASSWORD_LENGTH } from '../lib/passwords.js';
+import { idsBy, insertMissing, toInsertable } from '../lib/upsert.js';
+import { Counter } from '../models/counter.js';
+import { Customer } from '../models/customer.js';
+import { Order } from '../models/order.js';
+import { Product } from '../models/product.js';
+import { SiteContent } from '../models/siteContent.js';
+import { SocialLink, SocialPost } from '../models/social.js';
+import { Coleccion, GarmentType, Style } from '../models/taxonomy.js';
+import { User } from '../models/user.js';
+
+// Fecha fija para que días hasta la venta y antigüedad den lo mismo en cada carga (pedidos desde octubre).
+const SEED_PUBLISHED_AT = new Date('2026-10-01T12:00:00Z');
+const SOLD_STATES = ['pagado', 'entregado'];
+const RESERVED_STATES = ['pendiente', 'confirmado'];
+
+const prepareAll = (Model, docs) => Promise.all(docs.map((doc) => toInsertable(Model, doc)));
+
+async function seedProducts() {
+  const [styleIds, collectionIds, typeIds] = await Promise.all([
+    idsBy(Style.collection, 'slug'),
+    idsBy(Coleccion.collection, 'slug'),
+    idsBy(GarmentType.collection, 'slug'),
+  ]);
+  if (!styleIds.size) throw new Error('No hay estilos: corre npm run migrate antes del seed');
+  const products = await prepareAll(
+    Product,
+    catalog.productos.map(({ estilo, coleccion, tipo, destacado, ...product }) => ({
+      ...product,
+      estilo_id: styleIds.get(estilo),
+      coleccion_id: collectionIds.get(coleccion),
+      tipo_id: typeIds.get(tipo),
+      destacado: destacado && { desde: null, hasta: null, ...destacado },
+      fecha_publicacion: product.estado_publicacion === 'publicada' ? SEED_PUBLISHED_AT : null,
+    })),
+  );
+  await insertMissing(Product.collection, ['sku'], products);
+}
+
+async function seedOrders() {
+  await insertMissing(Customer.collection, ['telefono'], await prepareAll(Customer, orders.clientes.map(({ id: _id, ...customer }) => customer)));
+  const customerIds = await idsBy(Customer.collection, 'telefono');
+  const phoneBySeedId = new Map(orders.clientes.map(({ id, telefono }) => [id, telefono]));
+  const products = new Map(
+    (await Product.find({}, { sku: 1, talla_etiqueta: 1 }).lean()).map((product) => [product.sku, product]),
+  );
+
+  const docs = await prepareAll(
+    Order,
+    orders.pedidos.map((order) => ({
+      ...order,
+      cliente_id: customerIds.get(phoneBySeedId.get(order.cliente_id)),
+      items: order.items.map((item) => ({
+        ...item,
+        product_id: products.get(item.sku)?._id ?? null,
+        talla: products.get(item.sku)?.talla_etiqueta ?? null,
+      })),
+      historial_estados: [{ estado: order.estado_flujo, fecha: order.createdAt, actor: 'seed' }],
+    })),
+  );
+  await insertMissing(Order.collection, ['codigo_orden'], docs);
+  await applyOrderStock();
+  await syncOrderCounter();
+}
+
+/** Deja cada prenda con el estado que implica su pedido, como el mock del frontend (mocks/db.js). */
+async function applyOrderStock() {
+  const placed = await Order.find({ estado_flujo: { $in: [...SOLD_STATES, ...RESERVED_STATES] } }).lean();
+  await Product.bulkWrite(
+    placed.flatMap((order) =>
+      order.items
+        .filter((item) => item.product_id)
+        .map((item) => ({
+          updateOne: {
+            filter: { _id: item.product_id, estado_stock: 'disponible' },
+            update: SOLD_STATES.includes(order.estado_flujo)
+              ? { $set: { estado_stock: 'vendida', fecha_venta: order.fecha_pago } }
+              : { $set: { estado_stock: 'reservada', reservado_orden: order._id } },
+          },
+        })),
+    ),
+  );
+}
+
+/** El contador de la serie arranca después del último código cargado (ORD-2026-816 → 816). */
+async function syncOrderCounter() {
+  const bySeries = new Map();
+  orders.pedidos.forEach(({ codigo_orden: code }) => {
+    const [, year, number] = code.split('-');
+    bySeries.set(`orden-${year}`, Math.max(bySeries.get(`orden-${year}`) ?? 0, Number(number)));
+  });
+  await Promise.all(
+    [...bySeries].map(([series, seq]) => Counter.updateOne({ _id: series }, { $max: { seq } }, { upsert: true })),
+  );
+}
+
+async function seedSite() {
+  const { bloques, marcas, categorias_portada: categories, colecciones_portada: collections } = site;
+  const blocks = [
+    ...Object.entries(bloques).map(([bloque, content]) => ({ bloque, ...content })),
+    { bloque: 'marcas', items: marcas },
+    { bloque: 'categorias_portada', items: categories },
+    { bloque: 'colecciones_portada', items: collections },
+  ];
+  await insertMissing(SiteContent.collection, ['bloque'], await prepareAll(SiteContent, blocks));
+  await insertMissing(SocialLink.collection, ['url'], await prepareAll(SocialLink, site.perfiles));
+
+  const productIds = await idsBy(Product.collection, 'slug');
+  const posts = site.publicaciones.map(({ productos, ...post }) => ({
+    ...post,
+    product_ids: productos.map((slug) => productIds.get(slug)).filter(Boolean),
+  }));
+  await insertMissing(SocialPost.collection, ['plataforma', 'imagen'], await prepareAll(SocialPost, posts));
+}
+
+async function seedUsers() {
+  const password = readRequired('SEED_USER_PASSWORD');
+  if (password.length < MIN_PASSWORD_LENGTH) throw new Error(`SEED_USER_PASSWORD necesita ${MIN_PASSWORD_LENGTH} caracteres`);
+  const password_hash = await hashPassword(password);
+  const docs = users.usuarios.map(({ id: _id, ...user }) => ({ ...user, password_hash }));
+  await insertMissing(User.collection, ['email'], await prepareAll(User, docs));
+}
+
+/** Carga seed/*.json en dev o staging. Inserta solo lo que falta: se puede correr varias veces. */
+export async function seedDatabase() {
+  await seedProducts();
+  await seedOrders();
+  await seedSite();
+  await seedUsers();
+}

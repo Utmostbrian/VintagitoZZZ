@@ -25,7 +25,7 @@ Explica las decisiones que no se ven en el código y su requisito (RF-xx, RNF-xx
 
 Tipos: `feat` (funcionalidad nueva), `fix` (corrección), `refactor` (sin cambiar comportamiento),
 `test`, `docs`, `style` (formato), `chore` (mantenimiento), `ci`, `build`, `perf`.
-Alcances habituales: `landing`, `catalogo`, `carrito`, `panel`, `mock`, `cloudinary`, `assets`, `ci`.
+Alcances habituales: `landing`, `catalogo`, `carrito`, `panel`, `mock`, `cloudinary`, `assets`, `ci`, `db`.
 
 Ejemplo:
 
@@ -49,3 +49,6 @@ archivos `.env` con valores reales.
 - Comentarios solo para explicar el porqué de una decisión.
 - Toda pantalla nueva incluye estados de carga, vacío y error, y funciona con teclado.
 - `npm run lint`, `npm test` y `npm run build` en verde antes de abrir el PR.
+- Base de datos: todo cambio de colecciones o índices entra como migración nueva en
+  `database/migrations/` (nunca editando una ya aplicada) y se documenta en `docs/BASE_DE_DATOS.md`.
+  Solo se migran dev y staging; producción exige permiso explícito del responsable.
