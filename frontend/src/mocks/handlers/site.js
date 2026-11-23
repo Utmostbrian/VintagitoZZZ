@@ -4,6 +4,12 @@ import { apiPath } from '../http';
 
 const byOrder = (a, b) => a.orden - b.orden;
 
+/** El seed vincula publicaciones por slug de prenda; la API responde product_ids como social_posts (TRD §3, RF-14). */
+function toPublicPost({ productos, ...post }) {
+  const productIds = db.products.filter((product) => productos.includes(product.slug)).map((product) => product._id);
+  return { ...post, product_ids: productIds };
+}
+
 /** GET /api/sitio: imágenes por bloque, perfiles visibles y bloques de portada (TRD §4, RF-26 y RF-28). */
 export const siteHandlers = [
   http.get(apiPath('/api/sitio'), () => {
@@ -18,5 +24,5 @@ export const siteHandlers = [
     });
   }),
 
-  http.get(apiPath('/api/social/publicaciones'), () => HttpResponse.json(db.site.publicaciones)),
+  http.get(apiPath('/api/social/publicaciones'), () => HttpResponse.json(db.site.publicaciones.map(toPublicPost))),
 ];

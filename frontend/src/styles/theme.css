@@ -71,6 +71,15 @@
   /* Ancho útil del contenido público: 87 px a 1363 px en el lienzo de 1440 px. */
   --container-page: 1276px;
   --container-admin: 880px;
+
+  /* Franja de marcas de la portada: desplazamiento continuo (se detiene con prefers-reduced-motion). */
+  --animate-marquee: marquee 40s linear infinite;
+
+  @keyframes marquee {
+    to {
+      transform: translateX(-100%);
+    }
+  }
 }
 
 @layer base {

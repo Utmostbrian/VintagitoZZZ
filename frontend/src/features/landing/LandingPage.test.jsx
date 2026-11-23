@@ -1,0 +1,90 @@
+import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { describe, expect, it } from 'vitest';
+import { saveAnalyticsConsent } from '@/lib/analytics';
+import { db } from '@/mocks/db';
+import { server } from '@/mocks/server';
+import LandingPage from './LandingPage';
+import { renderPublicPage } from './testUtils';
+
+const featuredProducts = () =>
+  db.products.filter((product) => product.destacado).sort((a, b) => a.destacado.orden - b.destacado.orden);
+
+describe('LandingPage (P-01)', () => {
+  it('lleva a cada tipo de la portada al catálogo filtrado y a cada estilo en un toque (RF-12)', async () => {
+    renderPublicPage(<LandingPage />);
+    const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
+    for (const card of db.site.categorias_portada) {
+      const type = db.types.find((item) => item.slug === card.tipo);
+      expect(await within(categories).findByRole('link', { name: new RegExp(type.nombre) })).toHaveAttribute(
+        'href',
+        `/catalogo?tipo=${type.slug}`,
+      );
+    }
+    expect(within(categories).getByRole('link', { name: 'Ver Catálogo' })).toHaveAttribute('href', '/catalogo');
+
+    const collections = screen.getByRole('region', { name: 'Nuestras Colecciones' });
+    const visibleCards = db.site.colecciones_portada.filter((card) => card.visible);
+    expect(within(collections).getAllByRole('link')).toHaveLength(visibleCards.length);
+    for (const card of visibleCards) {
+      const style = db.styles.find((item) => item.slug === card.estilo);
+      expect(within(collections).getByRole('link', { name: style.nombre })).toHaveAttribute('href', `/colecciones/${style.slug}`);
+    }
+  });
+
+  it('muestra las marcas del sitio en la franja de la portada', async () => {
+    renderPublicPage(<LandingPage />);
+    const brands = await screen.findByRole('list', { name: 'Marcas' });
+    const names = within(brands).getAllByRole('img').map((image) => image.getAttribute('alt'));
+    expect(names).toEqual(db.site.marcas.map((brand) => brand.nombre));
+  });
+
+  it('abre cualquier prenda destacada en un toque y rota el carrusel con los botones (RF-06, RF-12)', async () => {
+    const user = userEvent.setup();
+    const featured = featuredProducts();
+    renderPublicPage(<LandingPage />);
+    const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+    const firstLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
+    expect(firstLink).toHaveAttribute('href', `/?prenda=${featured[0]._id}`);
+    expect(firstLink).toHaveAttribute('aria-current', 'true');
+
+    await user.click(within(carousel).getByRole('button', { name: 'Ver favorito siguiente' }));
+    expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('registra view_item_list de destacados cuando la analítica está aceptada (RF-25)', async () => {
+    saveAnalyticsConsent(true);
+    renderPublicPage(<LandingPage />);
+    await waitFor(() => expect(db.events.map((event) => event.tipo)).toContain('view_item_list'));
+    expect(db.events.find((event) => event.tipo === 'view_item_list')).toMatchObject({ lista: 'destacados' });
+  });
+
+  it('enlaza los perfiles y lleva cada publicación a su prenda vinculada (RF-13, RF-14)', async () => {
+    renderPublicPage(<LandingPage />);
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    expect(social).toHaveAttribute('id', 'redes');
+    for (const profile of db.site.perfiles) {
+      expect(within(social).getAllByRole('link', { name: new RegExp(`@${profile.usuario}`) })[0]).toHaveAttribute(
+        'href',
+        profile.url,
+      );
+    }
+    const [post] = db.site.publicaciones;
+    const linked = db.products.find((product) => product.slug === post.productos[0]);
+    await waitFor(() =>
+      expect(within(social).getAllByRole('link').map((link) => link.getAttribute('href'))).toContain(`/?prenda=${linked._id}`),
+    );
+  });
+
+  it('ofrece reintentar cuando los destacados no cargan', async () => {
+    server.use(http.get('*/api/productos/destacados', () => HttpResponse.json({}, { status: 503 })));
+    const user = userEvent.setup();
+    renderPublicPage(<LandingPage />);
+    const retry = await screen.findByRole('button', { name: 'Reintentar' });
+    server.resetHandlers();
+    await user.click(retry);
+    const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+    expect(await within(carousel).findByRole('link', { name: featuredProducts()[0].titulo })).toBeInTheDocument();
+  });
+});
