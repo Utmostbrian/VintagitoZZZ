@@ -39,12 +39,12 @@ export function AuthLayout({ title, titleWeight = 'font-semibold', subtitle, chi
 }
 
 /** Botón negro de las pantallas de recuperación («Enviar código», «Verificar», «Cambiar contraseña»). */
-export function RecoveryButton({ pending, pendingLabel, labelSize = 'text-lg', children }) {
+export function RecoveryButton({ pending, pendingLabel, labelSize = 'text-lg', minWidth = 'min-w-[141px]', children }) {
   return (
     <button
       type="submit"
       disabled={pending}
-      className={`min-h-11 min-w-[141px] rounded-[10px] bg-ink px-[11px] ${labelSize} font-semibold text-paper hover:bg-strong disabled:opacity-60`}
+      className={`min-h-11 ${minWidth} rounded-[10px] bg-ink px-[11px] ${labelSize} font-semibold text-paper hover:bg-strong disabled:opacity-60`}
     >
       {pending ? pendingLabel : children}
     </button>
