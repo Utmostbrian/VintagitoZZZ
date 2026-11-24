@@ -4,7 +4,7 @@ Registro de cada vuelta del flujo (entendimiento, construcción, limpieza, ciber
 
 Los reportes completos de seguridad y QA están publicados como comentarios en cada PR.
 
-## Estado al 23/11/2026, 18:30
+## Estado al 24/11/2026, 01:45
 
 | Unidad | PR | Rama | Estado |
 |---|---|---|---|
@@ -27,11 +27,13 @@ Los reportes completos de seguridad y QA están publicados como comentarios en c
 | Búsqueda visible en el catálogo | #17 | fix/tienda-fidelidad | Fusionado en `dev` (`0eb7c37`) |
 | CI sin atribución a asistentes | #20 | ci/sin-atribucion | Fusionado en `dev` (`902643d`) |
 | Resultado del CI/CD en `dev` | #21 | docs/bitacora-cicd-dev | Fusionado en `dev` (`ffa5ea0`) |
-| Mi página: selector de destacados | #19 | feat/panel-mi-pagina | QA en curso sobre `a1a63cb` |
-| Cruz `fokin_x` en la huella de cierre | #22 | feat/fokin-x | QA pendiente |
-| Fidelidad de las páginas públicas | — | fix/fidelidad-publica | En construcción |
-| Fidelidad del panel | — | fix/fidelidad-panel | En construcción |
-| Aviso de cookies | — | feat/cookies-y-faltantes | Pausado: espera decisiones del responsable |
+| Bitácora de la vuelta 5 | #23 | docs/bitacora-23-11 | Fusionado en `dev` (`d9d3d76`) |
+| Mi página: selector de destacados | #19 | feat/panel-mi-pagina | Fusionado en `dev` (`12f73ca`) |
+| Cruz `fokin_x` en la huella de cierre | #22 | feat/fokin-x | Fusionado en `dev` (`2a6a581`) |
+| Fidelidad del panel | #24 | fix/fidelidad-panel | Fusionado en `dev` (`62419bf`) |
+| Fidelidad de las páginas públicas | #25 | fix/fidelidad-publica | Fusionado en `dev` (`ba2ed68`) |
+| Aviso de cookies | #26 | feat/cookies-y-faltantes | Fusionado en `dev` (`baa4c42`) |
+| Desplegables del panel con clic o toque | #27 | fix/desplegable-panel | En curso: QA r2 sobre `ad69e2c` |
 
 ## Vuelta 1 (22/11/2026)
 
@@ -115,21 +117,74 @@ Sobre `dev` en `d2f03d1`, con #14, #2, #7, #8 y #10 ya fusionados:
 |---|---|
 | No agregar botones de pausa en los carruseles | Se borran `PlaybackToggle` y sus usos. Un test impide que vuelva un botón «Pausar» o «Reanudar». El carrusel se detiene solo con el puntero encima o con foco, y no se mueve con `prefers-reduced-motion`. |
 | Respetar assets y tamaños del wireframe | Auditoría con medición automática del SVG contra `getBoundingClientRect` en las pantallas públicas y del panel. Las desviaciones confirmadas se corrigen en `fix/fidelidad-publica` y `fix/fidelidad-panel`. |
-| Menos zoom | Escala global 0,85 desde 1024 px, definida en una sola variable (`--design-scale`). Debajo de 1024 px se mantiene en 1 para no bajar los objetivos táctiles de 44 px. |
+| Menos zoom | Escala global 0,85 desde 1024 px, definida en una sola variable (`--design-scale`). Debajo de 1024 px se mantiene en 1 para no bajar los objetivos táctiles de 44 px. Reemplazada el mismo día por 0,67 (cambio 18, #25; ver vuelta 6). |
 | «Algunos de Nuestros Favoritos» más rápido y con transición de cartas | El cambio de prenda pasa de 4 s a 2,5 s. La transición de unos 600 ms anima `transform` y `opacity` en la carta y `clip-path` en el recorte de la foto. En reposo las medidas siguen siendo las del wireframe. |
 | Aviso de cookies del wireframe `cookies.svg` | Vuelve el aviso, que el cambio 7 había quitado. GA4 se carga solo después de «Aceptar» y solo si existe `VITE_GA4_MEASUREMENT_ID`. |
 
 ### Decisiones pendientes del responsable
 
-| Tema | Detalle |
-|---|---|
-| Posición del aviso de cookies | El wireframe dibuja la tarjeta sin la página. Propuesta: fija abajo y centrada, sin fondo oscurecido. |
-| Botones del aviso | Rectángulo de 227×51, que con el trazo de 2 px se ve de 229×53. Propuesta: caja de 227×51 con el trazo por fuera. |
-| Botón «Guardar» y campo «Contraseña actual» del perfil | No están en el wireframe, pero sin ellos no se puede guardar ni cambiar la clave con seguridad. Siguen en la app. |
-| Desplegable «Colección» en el formulario de producto | Los wireframes Añadir/editar producto y Elegir colección de la prenda se contradicen. |
-| Ortografía del wireframe | El wireframe dice «codigo», «Recuerdame» y «Olvidaste tu contraseña?». La app mantiene la ortografía correcta. |
+| Tema | Detalle | Estado |
+|---|---|---|
+| Posición del aviso de cookies | El wireframe dibuja la tarjeta sin la página. Propuesta: fija abajo y centrada, sin fondo oscurecido. | Resuelta en #26 (cambio 30): fija al pie, centrada, sin fondo oscurecido. |
+| Botones del aviso | Rectángulo de 227×51, que con el trazo de 2 px se ve de 229×53. Propuesta: caja de 227×51 con el trazo por fuera. | Resuelta en #26 (cambio 30): se toma la caja visible del SVG con el trazo, 229×53 y 228×53. |
+| Botón «Guardar» y campo «Contraseña actual» del perfil | No están en el wireframe, pero sin ellos no se puede guardar ni cambiar la clave con seguridad. Siguen en la app. | Pendiente (cambio 26) |
+| Desplegable «Colección» en el formulario de producto | Los wireframes Añadir/editar producto y Elegir colección de la prenda se contradicen. | Pendiente (cambio 27) |
+| Ortografía del wireframe | El wireframe dice «codigo», «Recuerdame» y «Olvidaste tu contraseña?». La app mantiene la ortografía correcta. | Pendiente (cambio 28) |
 
 Higiene de git: la coautoría de un asistente sigue en diez commits de `dev`. La protección contra force push impide reescribir `dev`; en su lugar, el job `atribucion` del CI y un hook `commit-msg` local evitan commits nuevos con esa coautoría.
+
+## Vuelta 6 (23/11/2026, 18:30, a 24/11/2026, 01:45)
+
+Fusiones en `dev`, en este orden:
+
+| PR | Unidad | Commit de fusión |
+|---|---|---|
+| #19 | Mi página: selector de destacados | `12f73ca` |
+| #22 | Cruz `fokin_x` en la huella de cierre | `2a6a581` |
+| #24 | Fidelidad del panel | `62419bf` |
+| #25 | Fidelidad de las páginas públicas | `ba2ed68` |
+| #26 | Aviso de cookies | `baa4c42` |
+
+- #24, fidelidad del panel: cambios 20 a 29 de `docs/CAMBIOS_PRD_TRD.md`. Pasó QA en cinco vueltas (r1 a r5) y una vía corta en `ae8d9cd`, que cerró los dos hallazgos low de r5. Quedan registradas como inconsistencias del propio wireframe, sin corregir: «Cerrar sesión», que los wireframes dibujan a distancias distintas del borde inferior según la pantalla (el panel usa 46,7 px, la de la mayoría), y el modal «Añadir producto» abierto desde Inicio (Δy +38, porque el wireframe lo centra en el lienzo de 1644 px).
+- #25, fidelidad de las páginas públicas: cambios 15 a 19. Pasó QA en r1 a r6 y una vía corta en `512e7d0`, que cerró los dos low de r6.
+  - Escala `--design-scale` de 0,67 desde lg, equivalente al zoom del 67 % que pidió el responsable. Reemplaza la 0,85 de la vuelta 5. Por debajo de lg vale 1, para no bajar los objetivos táctiles de 44 px.
+  - Ancho completo, sin lienzo centrado: cada pieza lleva su centro a su fracción del ancho del SVG.
+  - Favoritos avanza solo cada 2500 ms con transición de cartas. Sin botones de pausa, por pedido del responsable.
+  - El panel se dibuja en una columna con el ancho y el centro de su SVG, y sus modales se centran con `wf-dialog-cx`.
+- #26, aviso de cookies: cambio 30. El responsable pidió activarlo («activa la pantalla de cookies inicial»); la ubicación y los botones de 229×53 se tomaron del SVG, y con eso se cierran las dos decisiones del aviso que la vuelta 5 dejó pendientes. GA4 se carga solo tras «Aceptar» y solo si existe `VITE_GA4_MEASUREMENT_ID`. El aviso no se muestra dentro de la «Vista en vivo» del panel.
+
+### QA por PR
+
+| PR | Corrida | Commit | Veredicto | Comentario |
+|---|---|---|---|---|
+| #24 | r1 | `234c74d` | Aprobado con observaciones | [7117767980](https://github.com/Utmostbrian/VintagitoZZZ/pull/24#issuecomment-7117767980) |
+| #24 | r2 | `67594af` | Aprobado con observaciones | [7118222740](https://github.com/Utmostbrian/VintagitoZZZ/pull/24#issuecomment-7118222740) |
+| #24 | r3 | `b505f23` | Aprobado con observaciones | [7118618315](https://github.com/Utmostbrian/VintagitoZZZ/pull/24#issuecomment-7118618315) |
+| #24 | r4 | `0c2e06a` | Aprobado con observaciones | [7120096367](https://github.com/Utmostbrian/VintagitoZZZ/pull/24#issuecomment-7120096367) |
+| #24 | r5 | `b6631d3` | Aprobado con observaciones | [7120640248](https://github.com/Utmostbrian/VintagitoZZZ/pull/24#issuecomment-7120640248) |
+| #24 | Vía corta | `ae8d9cd` | Aprobado | [7120682078](https://github.com/Utmostbrian/VintagitoZZZ/pull/24#issuecomment-7120682078) |
+| #25 | r1 | `37d661a` | Aprobado con observaciones | [7118065228](https://github.com/Utmostbrian/VintagitoZZZ/pull/25#issuecomment-7118065228) |
+| #25 | r2 | `413517d` | Aprobado con observaciones | [7118476259](https://github.com/Utmostbrian/VintagitoZZZ/pull/25#issuecomment-7118476259) |
+| #25 | r3b | `2931b5d` | Aprobado con observaciones | [7120505909](https://github.com/Utmostbrian/VintagitoZZZ/pull/25#issuecomment-7120505909) |
+| #25 | r4 | `c3c34ce` | Aprobado con observaciones | [7121131810](https://github.com/Utmostbrian/VintagitoZZZ/pull/25#issuecomment-7121131810) |
+| #25 | r5 | `82f4eac` | Aprobado con observaciones | [7121672176](https://github.com/Utmostbrian/VintagitoZZZ/pull/25#issuecomment-7121672176) |
+| #25 | r6 | `f97d745` | Aprobado con observaciones | [7121986626](https://github.com/Utmostbrian/VintagitoZZZ/pull/25#issuecomment-7121986626) |
+| #25 | Vía corta | `512e7d0` | Aprobado | [7122055356](https://github.com/Utmostbrian/VintagitoZZZ/pull/25#issuecomment-7122055356) |
+| #26 | r1 | `a9af663` | Aprobado con observaciones | [7122382034](https://github.com/Utmostbrian/VintagitoZZZ/pull/26#issuecomment-7122382034) |
+| #26 | Vía corta | `daf3869` | Aprobado | [7122441903](https://github.com/Utmostbrian/VintagitoZZZ/pull/26#issuecomment-7122441903) |
+| #27 | r1 | `f805406` | Aprobado con observaciones (1 medium, 1 low) | [7123142674](https://github.com/Utmostbrian/VintagitoZZZ/pull/27#issuecomment-7123142674) |
+| #27 | r2 | `ad69e2c` | En curso | — |
+
+La revisión de seguridad de la fase 3 quedó sin hallazgos en #24 (`234c74d`) y en #25 (`37d661a`).
+
+### QA E2E final sobre `dev` en `baa4c42`
+
+Playwright headless contra el servidor de Vite con el mock, a 390, 1024, 1440 y 1920 px. Veredicto: **aprobado con observaciones**, solo en Chromium: WebKit no se corrió porque la versión 2359 que pide Playwright no está instalada.
+
+- Flujos: aviso de cookies, 404, portada, catálogo, carrito y panel. Todos pasaron en los cuatro anchos salvo un paso del panel.
+- En las 144 páginas auditadas no hubo scroll horizontal, botones de pausa ni `pageerror`.
+- F1 (high): los desplegables «Categoría» y «Colección» del formulario de prenda, y el filtro de Inventario, no elegían la opción al hacer clic o tocar su texto; solo funcionaban con teclado. Se corrige en #27 (`fix/desplegable-panel`), que está en QA r2.
+- O1: el login sin sesión registra un 401 de `/api/auth/refresh`. Es la comprobación de sesión esperada y no rompe nada.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
@@ -152,6 +207,13 @@ Pendientes del área:
 
 ## Pendientes generales
 
+- Decisiones del responsable: botón «Guardar» y campo «Contraseña actual» del perfil (cambio 26), desplegable «Colección» del formulario de prenda (cambio 27), ortografía del wireframe (cambio 28), contrato de `kpis` con 6 o 3 indicadores (cambio 20) y «Reservadas» en la dona de Inventario (cambio 21).
+- Assets de los gatos en mayor resolución: el gato con los brazos arriba (original de 1081 px) y el gato acostado (500 px) quedan por debajo del doble de su tamaño dibujado.
+- `ImageUploadField` está duplicado en `features/admin/inventory/` y `features/admin/site-editor/`; hay que unificarlo.
+- «Subir imágenes» del modal «Añadir producto» mide 4–5 px menos de ancho que en el SVG; el centro coincide.
+- Probar en WebKit: el QA E2E y el de #27 corrieron solo en Chromium.
+- Configurar el ID real de GA4 (`VITE_GA4_MEASUREMENT_ID`); hoy solo se probó con un ID falso.
+- #27 (desplegables del panel): terminar QA r2 y fusionar.
 - La rama `develop` no tiene commits propios (la reemplazó `dev`, cambio 4); falta borrarla con el visto bueno del responsable.
-- Staging en Vercel: no existe proyecto; espera la sesión del responsable.
-- Producción (`main`) sigue sin tocarse: requiere autorización explícita del responsable.
+- Staging en Vercel: no existe proyecto; requiere que el responsable inicie sesión con `vercel login`.
+- Producción (`main`) sigue sin tocarse: no está autorizada por el responsable.
