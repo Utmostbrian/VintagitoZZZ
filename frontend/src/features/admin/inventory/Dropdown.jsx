@@ -27,13 +27,13 @@ export function Dropdown({ label, legend, type, options, onSelect }) {
   }
 
   return (
-    <div className="relative" onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}>
+    <div role="presentation" className="relative" onKeyDown={handleKeyDown} onBlur={(event) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false)}>
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={listId}
-        onKeyDown={handleKeyDown}
+        onMouseDown={(event) => event.currentTarget.focus()}
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 w-32 items-center gap-2 rounded-[5.5px] pl-[13px] border border-field bg-paper text-xs text-ink lg:pointer-fine:min-h-10"
       >
@@ -50,7 +50,6 @@ export function Dropdown({ label, legend, type, options, onSelect }) {
                 name={listId}
                 checked={option.checked}
                 onChange={() => handleSelect(option.value)}
-                onKeyDown={handleKeyDown}
                 className="size-2 shrink-0 appearance-none border border-paper checked:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
               />
               {option.label}
