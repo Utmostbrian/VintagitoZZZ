@@ -81,7 +81,8 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
   | Eliminar producto | 04 · Inventario _ Eliminar producto |
   | Aviso de cookies | Alta Fidelidad / cookies |
 
-- Adaptación universal: desde lg, a todo el ancho y al 67 %, cada pantalla conserva las medidas y
+- Adaptación universal: desde lg, a todo el ancho y al 67 % (el panel y el acceso, a ancho / 1440 por el
+  cambio 40), cada pantalla conserva las medidas y
   las posiciones relativas de su wireframe; en cualquier otro ancho,
   del celular de 360 px a monitores grandes, se reacomodan las mismas piezas con los mismos colores,
   tipografías, bordes, radios y recursos, sin agregar piezas ni cambiar el estilo.
