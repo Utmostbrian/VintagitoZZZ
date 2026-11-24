@@ -1016,6 +1016,12 @@ abajo 758,5) y desplazan 61 px por dentro. La tienda pública sigue en 0,67.
   pantallas del panel necesitan desplazamiento vertical. Los modales más altos que la ventana entran
   completos y desplazan su contenido por dentro.
 - Si se prefiere un tamaño menor, la única forma de conservar las proporciones es no ocupar todo el ancho.
+- Pendiente de decisión del responsable: como la escala sigue al ancho de la ventana en px CSS, el zoom del
+  navegador no agranda el panel ni el acceso mientras el ancho CSS quede sobre lg. Medido: a 1920 px la
+  tarjeta de acceso mide 669 px al 100, 125, 150 y 175 %, y recién al 200 % pasa a la maquetación móvil
+  (1004 px, × 1,5); a 1470 px el salto llega al 150 % (× 1,47) y al 200 % el texto mide × 1,96. La tienda,
+  con 0,67 fijo, sí crece con cada paso. No hay forma en CSS de separar el zoom del navegador del ancho de la
+  ventana; detectarlo con JavaScript (`outerWidth / innerWidth`) falla con paneles laterales del navegador.
 
 ## 41. Pantalla 404 del wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA» (24/11/2026)
 
