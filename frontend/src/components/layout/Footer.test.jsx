@@ -20,7 +20,9 @@ function Layout() {
   useScrollToHash();
   return (
     <SiteProvider>
-      <Outlet />
+      <main>
+        <Outlet />
+      </main>
       <Footer />
     </SiteProvider>
   );
@@ -73,6 +75,7 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
     });
   });
   afterEach(() => {
+    vi.restoreAllMocks();
     delete window.scrollTo;
     delete window.matchMedia;
     delete Element.prototype.scrollIntoView;
@@ -131,5 +134,24 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
     await act(() => router.navigate(1));
     expect(screen.getByText('Nuestras Colecciones')).toBeInTheDocument();
     expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['Inicio', '/catalogo', () => screen.getByRole('main')],
+    ['Acerca de vintagitozzz', '/', () => screen.getByRole('main')],
+    ['Colecciones', '/catalogo', () => document.getElementById('colecciones')],
+  ])('«%s» desde %s deja el foco en el destino, sin desplazar: el siguiente Tab no vuelve al pie', async (name, from, destination) => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    renderSite(from);
+    await userEvent.click(footerLink(name));
+    await vi.waitFor(() => expect(destination()).toHaveFocus());
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+  });
+
+  it('«Contacto» deja el foco en el enlace: ya está dentro del destino', async () => {
+    renderSite('/catalogo');
+    await userEvent.click(footerLink('Contacto'));
+    await vi.waitFor(() => expect(scrolledInto).toEqual([['contacto', 'smooth']]));
+    expect(footerLink('Contacto')).toHaveFocus();
   });
 });

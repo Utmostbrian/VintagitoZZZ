@@ -33,6 +33,13 @@ function followTarget(target, behavior) {
   return stop;
 }
 
+/** Deja el foco en el destino sin desplazar: si quedara en el pie, el siguiente Tab volvería a bajar. */
+function focusDestination(element) {
+  if (!element || element.contains(document.activeElement)) return;
+  if (!element.hasAttribute('tabindex')) element.setAttribute('tabindex', '-1');
+  element.focus({ preventScroll: true });
+}
+
 /**
  * Baja a la sección del fragmento (/#colecciones) en cada navegación. Espera a que aparezca porque
  * la página de destino se descarga aparte y el desplazamiento propio del router ya pasó. Si el enlace
@@ -50,7 +57,10 @@ export function useScrollToHash() {
     const behavior = smooth && !prefersReducedMotion() ? 'smooth' : 'auto';
     const id = decodeHash(hash);
     if (!id) {
-      if (smooth) window.scrollTo({ top: 0, behavior });
+      if (smooth) {
+        window.scrollTo({ top: 0, behavior });
+        focusDestination(document.querySelector('main'));
+      }
       return undefined;
     }
     let stopFollowing;
@@ -59,6 +69,7 @@ export function useScrollToHash() {
       if (!target) return false;
       if (follow) stopFollowing = followTarget(target, behavior);
       else target.scrollIntoView({ behavior });
+      if (smooth) focusDestination(target);
       return true;
     };
     if (reachTarget()) return stopFollowing;
