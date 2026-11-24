@@ -22,8 +22,10 @@ const VARIANTS = {
     text: 'px-5 sm:px-8 lg:pt-[199px] lg:pl-[35px]',
     title: 'text-4xl drop-shadow-[0_4px_4px_rgb(0_0_0/0.3)] sm:text-6xl lg:text-[90px]',
     titleDetail: 'block ml-[15%] font-heading normal-case text-2xl drop-shadow-[0_4px_4px_rgb(0_0_0/0.3)] sm:text-5xl lg:mt-[7.5px] lg:ml-[189px] lg:text-[75px]',
-    mascotBox: 'inset-0',
-    mascot: 'absolute top-[1.83%] left-[42.08%] w-[60.24%] max-w-none',
+    // Desde lg el marco se estira con la ventana pero su alto es fijo: el gato guarda la caja del SVG en px.
+    mascotBox: 'inset-0 lg:right-auto lg:bottom-auto lg:-top-[4px] lg:h-[442px] lg:w-[548px] lg:wf-cx-1039.5 lg:overflow-hidden',
+    mascot:
+      'absolute top-[1.83%] left-[42.08%] w-[60.24%] max-w-none lg:top-[2.71%] lg:left-[-19.68%] lg:w-[139.27%]',
   },
 };
 
