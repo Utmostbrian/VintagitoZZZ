@@ -28,4 +28,18 @@ describe('KpiStrip', () => {
     expect(within(best).getByText(/· 0\s?% del total$/)).toBeInTheDocument();
     expect(best).not.toHaveTextContent('NaN');
   });
+
+  it('reproduce los divisores y la tipografía del wireframe 01 · Inicio', () => {
+    render(<KpiStrip weeks={weeksWith([100, 300, 0])} total={400} periodLabel="los últimos 21 días" />);
+    const groups = screen.getAllByRole('group');
+    groups.forEach((group) => {
+      const [label, value, note] = group.children;
+      expect(group).toHaveClass('lg:h-[111px]', 'lg:pt-[13px]', 'lg:border-l', 'lg:border-ink');
+      expect(label).toHaveClass('text-[13px]', 'leading-none', 'font-medium', 'uppercase', 'text-ink');
+      expect(value).toHaveClass('mt-[15px]', 'text-[29px]', 'leading-none', 'font-semibold', 'text-strong', 'group-first:text-ink');
+      expect(note).toHaveClass('mt-[17.5px]', 'text-[11.2px]', 'leading-none', 'text-strong/70');
+    });
+    // El wireframe corre el texto de la columna central 9,3 px a la izquierda de su eje.
+    expect(groups[1]).toHaveClass('lg:pr-[34.6px]');
+  });
 });

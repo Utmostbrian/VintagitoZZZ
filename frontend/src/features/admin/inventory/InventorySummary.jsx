@@ -93,9 +93,9 @@ export function InventorySummary({ summary }) {
 
       <div className="flex items-center gap-6 rounded-[20px] bg-paper px-8 py-6 lg:absolute lg:top-[18px] lg:left-[calc(625/1152*100%)] lg:h-[132px] lg:w-[calc(433/1152*100%)] lg:items-start lg:gap-0 lg:py-0 lg:pr-0 lg:pl-[33px]">
         <Icon name="coins-summary" className="size-20 shrink-0 text-ink lg:mt-[25px] lg:h-[86px] lg:w-[81px]" />
-        <div className="min-w-0 lg:mt-[22px] lg:ml-9">
-          <p className="text-muted">Valor del inventario</p>
-          <p className="text-[2.5rem] leading-tight font-semibold break-words text-ink sm:text-[4rem] lg:mt-[7px] lg:leading-none">{formatPrice(summary.valor_inventario)}</p>
+        <div className="min-w-0 lg:mt-[24.5px] lg:ml-9">
+          <p className="text-[16.5px] leading-none text-muted">Valor del inventario</p>
+          <p className="text-[2.5rem] leading-tight font-semibold break-words text-ink sm:text-[4rem] lg:mt-[12.5px] lg:text-[65px] lg:leading-none">{formatPrice(summary.valor_inventario)}</p>
         </div>
       </div>
       <dl aria-label="Totales" className={`grid text-center lg:absolute lg:top-[185px] lg:left-[calc(590/1152*100%)] lg:w-[calc(464/1152*100%)] ${TOTALS_COLUMNS}`}>
@@ -105,8 +105,8 @@ export function InventorySummary({ summary }) {
           ['Agotados', summary.agotados],
         ].map(([label, value], index) => (
           <div key={label} className={`px-2 lg:h-[91px] ${index ? 'border-l-[1.2px] border-ink' : ''}`}>
-            <dt className="text-sm text-strong lg:pt-1 lg:text-[0.9rem]">{label}</dt>
-            <dd className="text-[2.5rem] leading-tight font-semibold text-ink sm:text-[3.6rem] lg:mt-2 lg:leading-none">{value}</dd>
+            <dt className="text-sm text-strong lg:pt-[5px] lg:text-[14.5px]">{label}</dt>
+            <dd className="text-[2.5rem] leading-tight font-semibold text-ink sm:text-[3.6rem] lg:mt-[7.5px] lg:leading-none">{value}</dd>
           </div>
         ))}
       </dl>

@@ -243,6 +243,13 @@ describe('Inventario: tabla de productos', () => {
       'lg:w-[calc(433/1152*100%)]',
     );
     expect(summary.getByLabelText('Totales')).toHaveClass('lg:left-[calc(590/1152*100%)]', 'lg:w-[calc(464/1152*100%)]', 'lg:grid-cols-[179fr_149fr_136fr]');
+    const valueLabel = summary.getByText('Valor del inventario');
+    expect(valueLabel.parentElement.previousElementSibling.style.maskImage).toBe('url(/assets/icons/coins-summary.svg)');
+    expect(valueLabel).toHaveClass('text-[16.5px]', 'leading-none', 'text-muted');
+    expect(valueLabel.nextElementSibling).toHaveClass('lg:mt-[12.5px]', 'lg:text-[65px]', 'font-semibold', 'text-ink');
+    const totals = within(summary.getByLabelText('Totales'));
+    expect(totals.getByText('Total productos')).toHaveClass('lg:pt-[5px]', 'lg:text-[14.5px]', 'text-strong');
+    expect(totals.getByText('Total productos').nextElementSibling).toHaveClass('lg:mt-[7.5px]');
   });
 
   it('desde lg cada diálogo de Inventario se ancla a los bordes que le da su SVG y se estira con la ventana', async () => {
