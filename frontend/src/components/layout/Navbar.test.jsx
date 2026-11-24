@@ -100,6 +100,15 @@ describe('Navbar', () => {
       expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
     });
 
+    it('se cierra cuando el foco sale del menú sin tocar la pantalla', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      await openDropdown(user);
+
+      act(() => screen.getByRole('searchbox', { name: 'Buscar prendas' }).focus());
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
     it('queda cerrado al volver a la colección, por enlace o con atrás y adelante', async () => {
       const user = userEvent.setup();
       const [collection] = coverCollections();
