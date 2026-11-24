@@ -1,5 +1,6 @@
 import { Icon } from '@/components/ui/Icon';
 import { formatPrice } from '@/lib/money';
+import { withReservedInStock } from '../stockCounts';
 
 const RADIUS = 130;
 const STROKE = 40;
@@ -7,17 +8,11 @@ const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
 const percentOf = (count, total) => (total ? Math.round((count / total) * 100) : 0);
 
-/** Series del anillo: disponibles en negro y agotados en gris; las reservadas solo si hay. */
-function donutSeries({ disponibles, agotados, reservadas }) {
-  const series = [
-    { key: 'disponibles', label: 'Disponibles', count: disponibles, color: 'text-ink', swatch: 'bg-ink' },
-    { key: 'agotados', label: 'Agotados', count: agotados, color: 'text-chart-secondary', swatch: 'bg-chart-secondary' },
-  ];
-  if (reservadas) {
-    series.push({ key: 'reservadas', label: 'Reservadas', count: reservadas, color: 'text-chart-tertiary', swatch: 'bg-chart-tertiary' });
-  }
-  return series;
-}
+/** Series del anillo del wireframe: disponibles en negro y agotados en gris. */
+const donutSeries = ({ disponibles, agotados }) => [
+  { key: 'disponibles', label: 'Disponibles', count: disponibles, color: 'text-ink', swatch: 'bg-ink' },
+  { key: 'agotados', label: 'Agotados', count: agotados, color: 'text-chart-secondary', swatch: 'bg-chart-secondary' },
+];
 
 /** Largo y desplazamiento de cada arco: cada serie empieza donde termina la anterior. */
 function donutArcs(series, total) {
@@ -52,11 +47,12 @@ function Donut({ series, total }) {
 }
 
 // Desde lg, cada bloque va donde lo dibuja el wireframe P-10, como fracción de los 1152 px del contenido.
-const PILL_POSITIONS = ['top-[10%] right-0 lg:top-[27px] lg:left-[238px] lg:right-auto', 'top-[30%] left-0 lg:top-[78px] lg:-left-[47px]', 'bottom-[8%] left-[8%]'];
+const PILL_POSITIONS = ['top-[10%] right-0 lg:top-[27px] lg:left-[238px] lg:right-auto', 'top-[30%] left-0 lg:top-[78px] lg:-left-[47px]'];
 const TOTALS_COLUMNS = 'grid-cols-3 lg:grid-cols-[179fr_149fr_136fr]';
 
 /** Resumen del inventario del wireframe P-10: anillo de disponibilidad, valor y totales (RF-16). */
-export function InventorySummary({ summary }) {
+export function InventorySummary({ summary: counts }) {
+  const summary = withReservedInStock(counts);
   const series = donutSeries(summary);
   return (
     <section aria-label="Resumen del inventario" className="relative grid items-center gap-10 lg:block lg:h-[429px]">

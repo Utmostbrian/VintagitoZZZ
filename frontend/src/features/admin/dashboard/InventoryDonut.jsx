@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { withReservedInStock } from '../stockCounts';
 import { formatCount, formatShare } from './format';
 
 const SIZE = 200;
@@ -34,9 +35,6 @@ function buildArcs(inventory) {
     return arc;
   });
 }
-
-// El wireframe solo distingue en stock y agotadas: una reserva sigue en stock hasta que vence o se confirma la venta.
-const withReservedInStock = ({ reservadas, ...counts }) => ({ ...counts, disponibles: counts.disponibles + reservadas });
 
 /** «Distribución del inventario»: dona en SVG; la leyenda lleva las cifras como texto. */
 export function InventoryDonut({ inventory: counts }) {

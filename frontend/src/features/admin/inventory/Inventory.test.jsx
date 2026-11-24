@@ -82,6 +82,17 @@ describe('Inventario: resumen (P-10, RF-16)', () => {
     expect(summary.getByText(value)).toBeInTheDocument();
   });
 
+  it('la dona solo distingue disponibles y agotados, como el wireframe: las reservadas cuentan como disponibles', async () => {
+    await renderInventory();
+    const summary = within(screen.getByRole('region', { name: 'Resumen del inventario' }));
+    const totals = within(summary.getByLabelText('Totales'));
+    expect(db.products.some((product) => effectiveStock(product) === 'reservada')).toBe(true);
+    expect(summary.queryByText('Reservadas')).toBeNull();
+    expect(summary.getAllByRole('listitem').map((item) => item.firstChild.textContent)).toEqual(['Disponibles', 'Agotados']);
+    expect(totals.getByText('Disponibles').nextSibling).toHaveTextContent(String(unsold().length));
+    expect(summary.getByText('Disponibles', { selector: 'p' }).nextSibling).toHaveTextContent(String(unsold().length));
+  });
+
   it('los textos grises del resumen y del encabezado cumplen contraste AA sobre el lienzo del panel', async () => {
     await renderInventory({ insidePanel: true });
     const summary = within(screen.getByRole('region', { name: 'Resumen del inventario' }));
