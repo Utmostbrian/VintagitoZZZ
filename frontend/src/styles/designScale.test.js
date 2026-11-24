@@ -46,13 +46,6 @@ describe('escala de diseño 0,67 desde lg', () => {
     expect(offenders.map(({ file }) => file)).toEqual([]);
   });
 
-  // Un corrimiento en px quedaría fijo mientras el lienzo crece con la ventana (2149 px a 1440, 2866 a 1920).
-  it('una ventana centrada lleva su centro a la fracción N/1440 del ancho de la ventana', () => {
-    expect(compact(themeCss)).toMatch(
-      /@utility wf-dialog-cx-\* \{ left: calc\(\(--value\(number\) \/ var\(--wireframe-width\) - 0\.5\) \* 100%\); \}/,
-    );
-  });
-
   it('ningún componente usa cortes arbitrarios ni 2xl, que no compensan la escala', () => {
     const offenders = sourceFiles.filter(({ source }) => /\b(min|max)-\[[\d.]+(rem|px)\]:|\b2xl:/.test(source));
     expect(offenders.map(({ file }) => file)).toEqual([]);

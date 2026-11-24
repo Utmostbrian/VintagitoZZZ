@@ -42,6 +42,23 @@ describe('ProductModal (P-03)', () => {
     expect(within(dialog).queryByRole('button', { name: 'Compartir' })).not.toBeInTheDocument();
   });
 
+  // Columnas fluidas (24/11/2026): la ventana se estira y la foto y los datos reparten el ancho como en el SVG (496 y
+  // 421 px). Las fotos y la columna de datos guardan su alto del wireframe para que la tarjeta mida sus 992 px.
+  it('desde lg la foto y los datos reparten el ancho de la ventana y conservan el alto del wireframe', async () => {
+    const product = available();
+    product.imagenes = [product.imagenes[0], product.imagenes[0], product.imagenes[0]];
+    openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    const photo = within(dialog).getByRole('img', { name: `${product.titulo}, foto 1` });
+    const layout = photo.closest('.grid');
+    expect(layout).toHaveClass('lg:grid-cols-[496fr_421fr]');
+    expect(photo).toHaveClass('lg:h-[647px]', 'lg:aspect-auto');
+    expect(photo).toHaveAttribute('sizes', expect.stringMatching(/^\(min-width: 1024px\) 54vw,/));
+    const thumbnail = within(dialog).getByRole('button', { name: 'Ver foto 1' }).querySelector('img');
+    expect(thumbnail).toHaveClass('lg:h-[141px]', 'lg:aspect-auto');
+    expect(layout.lastElementChild).toHaveClass('lg:h-[760px]');
+  });
+
   it('una prenda reservada muestra su estado y no se puede llevar al carrito (RF-04)', async () => {
     const product = available();
     product.estado_stock = 'reservada';

@@ -11,7 +11,8 @@ import { ConditionMeter } from './ConditionMeter';
 import { PRODUCT_QUERY_PARAM } from './productLink';
 import { useAddToCart } from './useAddToCart';
 
-const GALLERY_SIZES = '(min-width: 768px) 496px, 100vw';
+// Desde lg la foto ocupa 496 de las 917 partes del ancho que la ventana estirada deja a sus dos columnas.
+const GALLERY_SIZES = '(min-width: 1024px) 54vw, (min-width: 768px) 496px, 100vw';
 const THUMBNAIL_SIZES = '144px';
 
 function Gallery({ title, images }) {
@@ -25,7 +26,7 @@ function Gallery({ title, images }) {
         height={647}
         sizes={GALLERY_SIZES}
         priority
-        className="aspect-[496/647] w-full object-cover"
+        className="aspect-[496/647] w-full object-cover lg:aspect-auto lg:h-[647px]"
       />
       {images.length > 1 && (
         <ul className="grid grid-cols-3 gap-8">
@@ -38,7 +39,7 @@ function Gallery({ title, images }) {
                 onClick={() => setSelected(index)}
                 className="block w-full"
               >
-                <ResponsiveImage source={image} alt="" width={144} height={141} sizes={THUMBNAIL_SIZES} className="aspect-[144/141] w-full object-cover" />
+                <ResponsiveImage source={image} alt="" width={144} height={141} sizes={THUMBNAIL_SIZES} className="aspect-[144/141] w-full object-cover lg:aspect-auto lg:h-[141px]" />
               </button>
             </li>
           ))}
@@ -68,7 +69,7 @@ function CartAction({ product }) {
 function ProductDetails({ product }) {
   const { pecho, largo } = product.medidas_cm ?? {};
   return (
-    <div className="grid gap-8 px-6 pt-16 pb-8 sm:px-10 md:grid-cols-[minmax(0,496px)_1fr] md:gap-[43px] md:pt-[78px] md:pr-10 md:pb-[84.5px] md:pl-[70px]">
+    <div className="grid gap-8 px-6 pt-16 pb-8 sm:px-10 md:grid-cols-[minmax(0,496px)_1fr] md:gap-[43px] lg:grid-cols-[496fr_421fr] md:pt-[78px] md:pr-10 md:pb-[84.5px] md:pl-[70px]">
       <Gallery key={product._id} title={product.titulo} images={product.imagenes} />
       <div className="flex flex-col text-2xl lg:h-[760px] lg:text-[32.5px] lg:leading-[42px]">
         <p aria-hidden="true" className="max-w-[310px] font-display text-[3.5rem] leading-none uppercase lg:-mt-[9.5px] lg:text-[2rem] lg:leading-[59px]">

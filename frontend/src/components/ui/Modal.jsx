@@ -36,12 +36,12 @@ function PawCloseButton({ onClose, className }) {
 /**
  * Ventana emergente del wireframe (tarjeta de 1076 px con la huella en la esquina): atrapa el foco,
  * cierra con Escape o la huella y devuelve el foco al control que la abrió (RNF-04). El wireframe no
- * tiene título visible, así que `title` solo nombra el diálogo para lectores de pantalla. En el
- * wireframe la tarjeta queda 3,5 px a la derecha del centro (x = 184 en 1440 px).
+ * tiene título visible, así que `title` solo nombra el diálogo para lectores de pantalla. Desde lg la
+ * tarjeta guarda los 184 px a la izquierda y 177 px a la derecha del wireframe y se estira con la ventana.
  * Las ventanas del panel se anclan a su rect del SVG con `WIREFRAME_DIALOG_FRAME` en su `frame` y las que no
  * dibujan la huella usan `hideClose`. Todas traen sus medidas en `classNames`: `frame` y `box` reemplazan el ancho
- * y el radio de la tarjeta y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las variables `--paw-top` y `--paw-right`
- * y cambiar el alto máximo de la tarjeta con `--modal-max-height`.
+ * y el marco de la tarjeta y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las
+ * variables `--paw-top` y `--paw-right` y cambiar el alto máximo de la tarjeta con `--modal-max-height`.
  */
 export function Modal({ open, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);
@@ -86,7 +86,7 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative w-full ${classNames.frame ?? 'max-w-[1079px] lg:wf-dialog-cx-723.5'}`}
+        className={`relative w-full ${classNames.frame ?? 'lg:ml-[184px] lg:mr-[177px] lg:w-auto lg:min-w-0 lg:flex-1 lg:self-start'}`}
       >
         <div
           className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper sm:max-h-[var(--modal-max-height,calc(var(--viewport-height)-128px))] ${classNames.box ?? 'sm:rounded-(--radius-modal)'}`}
