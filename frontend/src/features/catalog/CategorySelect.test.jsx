@@ -94,6 +94,21 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(combobox()).not.toHaveAttribute('aria-activedescendant');
   });
 
+  it('con el puntero quieto sobre una fila, las flechas dejan en negro solo la opción activa', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(combobox());
+    await user.hover(screen.getByRole('option', { name: 'Camisas' }));
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Pantalones');
+    // jsdom no aplica :hover: se comprueba que ninguna fila se pinta por el puntero, solo por data-active.
+    screen.getAllByRole('option').forEach((option) => {
+      expect(option.className).not.toMatch(/hover:/);
+      expect(option).toHaveClass('data-active:bg-ink');
+    });
+    expect(screen.getByRole('option', { name: 'Camisas' })).not.toHaveAttribute('data-active');
+  });
+
   it('Escape cierra sin cambiar la categoría y el foco sigue en la caja', async () => {
     const onChange = vi.fn();
     const user = userEvent.setup();

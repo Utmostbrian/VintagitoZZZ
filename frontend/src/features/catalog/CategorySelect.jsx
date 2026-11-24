@@ -1,5 +1,5 @@
 import { useCallback, useId, useRef, useState } from 'react';
-import { DROPDOWN_BOX_CLASS, DROPDOWN_ROW_CLASS } from '@/components/ui/dropdown';
+import { DROPDOWN_BOX_CLASS, DROPDOWN_OPTION_CLASS } from '@/components/ui/dropdown';
 import { Icon } from '@/components/ui/Icon';
 import { useDismiss } from '@/hooks/useDismiss';
 
@@ -98,7 +98,7 @@ export function CategorySelect({ label, options, value, onChange, className = ''
               data-active={index === activeIndex || undefined}
               onMouseEnter={() => setActiveIndex(index)}
               onClick={() => choose(index)}
-              className={`${DROPDOWN_ROW_CLASS} cursor-pointer last:-mb-1`}
+              className={`${DROPDOWN_OPTION_CLASS} cursor-pointer last:-mb-1`}
             >
               {option.label}
             </li>

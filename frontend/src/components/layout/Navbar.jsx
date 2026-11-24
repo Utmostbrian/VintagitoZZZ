@@ -1,6 +1,6 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { Link, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router';
-import { DROPDOWN_BOX_CLASS, DROPDOWN_ROW_CLASS } from '@/components/ui/dropdown';
+import { DROPDOWN_BOX_CLASS, DROPDOWN_LINK_CLASS } from '@/components/ui/dropdown';
 import { Icon } from '@/components/ui/Icon';
 import { useSite } from '@/context/SiteContext';
 import { useCart } from '@/hooks/useCart';
@@ -130,7 +130,7 @@ function CollectionsItem() {
         <ul id={listId} aria-label="Colecciones" className={DROPDOWN_CLASS}>
           {collections.map((style) => (
             <li key={style.slug} className="last:-mb-1">
-              <Link to={`/colecciones/${style.slug}`} onClick={close} className={DROPDOWN_ROW_CLASS}>
+              <Link to={`/colecciones/${style.slug}`} onClick={close} className={DROPDOWN_LINK_CLASS}>
                 {style.nombre}
               </Link>
             </li>
