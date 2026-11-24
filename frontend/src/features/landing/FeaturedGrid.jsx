@@ -15,7 +15,7 @@ export const FEATURED_AUTOPLAY_MS = 2500;
 export const FEATURED_TRANSITION_MS = 600;
 export const FEATURED_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const CARD_TILT_DEG = 5;
-const CARD_DIP_SCALE = 0.96;
+export const CARD_DIP_SCALE = 0.96;
 
 // Bajo lg: tarjeta central con una vecina asomando a cada lado. Desde lg: las cinco cajas, recortes, sombras y
 // desenfoques del SVG Home (tarjeta central de 266×342 en x=593); las extremas se ocultan bajo lg para que el

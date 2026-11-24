@@ -6,7 +6,7 @@ import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { imageUrl } from '@/utils/cloudinary';
 import { BrandStrip } from './BrandStrip';
-import { FEATURED_AUTOPLAY_MS, FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
+import { CARD_DIP_SCALE, FEATURED_AUTOPLAY_MS, FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
 import { renderCatalogRoute } from '@/features/catalog/testing';
 
@@ -162,7 +162,29 @@ describe('LandingPage (P-01)', () => {
   });
 
   describe('transición de cartas del carrusel', () => {
+    // jsdom no calcula cajas: cada carta mide la caja de su posición en el SVG Home (x, y, ancho, alto).
+    const WIREFRAME_BOXES = {
+      'lg:-left-[calc(123/1440*100%)]': [-123, -94, 360, 547.5],
+      'lg:wf-x-282': [282, -28, 266, 404],
+      'lg:wf-x-593': [593, 0, 266, 342],
+      'lg:wf-x-896': [896, -38, 266, 404],
+      'lg:wf-x-1207': [1207, -99, 360, 547.5],
+    };
+    const LAYOUT_PROPERTIES = ['offsetLeft', 'offsetTop', 'offsetWidth', 'offsetHeight'];
+    const wireframeBox = (element) =>
+      Object.entries(WIREFRAME_BOXES).find(([slotClass]) => element.classList.contains(slotClass))?.[1] ?? [0, 0, 0, 0];
+
+    beforeEach(() => {
+      LAYOUT_PROPERTIES.forEach((property, position) =>
+        vi.spyOn(HTMLElement.prototype, property, 'get').mockImplementation(function measure() {
+          return wireframeBox(this)[position];
+        }),
+      );
+    });
+
     afterEach(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
       delete Element.prototype.animate;
       delete window.matchMedia;
     });
@@ -175,7 +197,11 @@ describe('LandingPage (P-01)', () => {
       return { carousel, featured };
     };
 
-    it('anima solo transform u opacity con la curva y la duración de la carta, y en reposo no deja transformación', async () => {
+    const transformAt = (keyframes, offset) => keyframes.find((frame) => frame.offset === offset)?.transform ?? '';
+    const tiltOf = (transform) => Number(transform.match(/rotate\((-?[\d.]+)deg\)/)?.[1] ?? 0);
+    const scaleOf = (transform) => transform.match(/scale\(([\d.]+), ([\d.]+)\)/)?.slice(1).map(Number) ?? [1, 1];
+
+    it('gira y achica cada carta a mitad del cambio con la curva y la duración de la carta, y en reposo no deja transformación', async () => {
       const user = userEvent.setup();
       const animate = vi.fn();
       Element.prototype.animate = animate;
@@ -183,21 +209,41 @@ describe('LandingPage (P-01)', () => {
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
-      expect(animate).toHaveBeenCalled();
+      const moves = animate.mock.calls
+        .map(([keyframes], index) => ({ keyframes, card: animate.mock.contexts[index] }))
+        .filter(({ keyframes }) => keyframes.some((frame) => 'transform' in frame));
+      expect(moves.length).toBeGreaterThanOrEqual(3);
       for (const [keyframes, options] of animate.mock.calls) {
         expect(options).toEqual({ duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING });
         const animated = new Set(keyframes.flatMap((frame) => Object.keys(frame)).filter((key) => key !== 'offset'));
         expect([...animated].every((key) => key === 'transform' || key === 'opacity')).toBe(true);
         expect(keyframes.at(-1)).toEqual(animated.has('transform') ? { transform: 'none' } : { opacity: 1 });
       }
+      for (const { keyframes, card } of moves) {
+        const [fromX, fromY] = scaleOf(keyframes[0].transform);
+        const [halfwayX, halfwayY] = scaleOf(transformAt(keyframes, 0.5));
+        expect(halfwayX).toBeCloseTo(((fromX + 1) / 2) * CARD_DIP_SCALE);
+        expect(halfwayY).toBeCloseTo(((fromY + 1) / 2) * CARD_DIP_SCALE);
+        const tilt = Math.abs(tiltOf(transformAt(keyframes, 0.5)));
+        const [minTilt, maxTilt] = card.hasAttribute('aria-current') ? [0, 0] : [4, 6];
+        expect(tilt).toBeGreaterThanOrEqual(minTilt);
+        expect(tilt).toBeLessThanOrEqual(maxTilt);
+      }
+      for (const card of within(carousel).getAllByRole('link').concat(within(carousel).getAllByRole('button'))) {
+        expect(card.style.transform).toBe('');
+      }
     });
 
     it('con movimiento reducido no rota sola ni anima el cambio de carta', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
       const user = userEvent.setup();
       const animate = vi.fn();
       Element.prototype.animate = animate;
       window.matchMedia = (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' });
       const { carousel, featured } = await renderCarousel();
+
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2 + 1));
+      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
