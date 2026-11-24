@@ -39,7 +39,8 @@
       "colecciones": [
         {
           "slug": "streetwear",
-          "nombre": "Streetwear"
+          "nombre": "Streetwear",
+          "portada": "/assets/collections/streetwear.webp"
         }
       ]
     },
@@ -50,7 +51,8 @@
       "colecciones": [
         {
           "slug": "deportivos",
-          "nombre": "Deportivos"
+          "nombre": "Deportivos",
+          "portada": "/assets/collections/deportivos.webp"
         }
       ]
     },
@@ -61,7 +63,8 @@
       "colecciones": [
         {
           "slug": "vintage",
-          "nombre": "Vintage"
+          "nombre": "Vintage",
+          "portada": "/assets/collections/vintage.webp"
         }
       ]
     },
@@ -72,7 +75,8 @@
       "colecciones": [
         {
           "slug": "old-money",
-          "nombre": "Old Money"
+          "nombre": "Old Money",
+          "portada": "/assets/collections/old-money.webp"
         }
       ]
     },
