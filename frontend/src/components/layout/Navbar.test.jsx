@@ -1,14 +1,34 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
-import { SiteProvider } from '@/context/SiteContext';
+import { SiteProvider, useSite } from '@/context/SiteContext';
 import { db } from '@/mocks/db';
+import { server } from '@/mocks/server';
 import { Navbar } from './Navbar';
 
+// Deja ver cuándo terminó de cargar el contenido del sitio, del que salen las colecciones del desplegable.
+function SiteStatus() {
+  return <output>{useSite().status}</output>;
+}
+
 const renderNavbar = (url) => {
-  const router = createMemoryRouter([{ path: '*', element: <Navbar /> }], { initialEntries: [url] });
+  const router = createMemoryRouter(
+    [
+      {
+        path: '*',
+        element: (
+          <>
+            <SiteStatus />
+            <Navbar />
+          </>
+        ),
+      },
+    ],
+    { initialEntries: [url] },
+  );
   render(
     <CartProvider>
       <SiteProvider>
@@ -32,12 +52,12 @@ describe('Navbar', () => {
     expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
   });
 
-  it('dentro de una colección «Colecciones» va subrayado con el triángulo cerrado del wireframe', () => {
+  it('dentro de una colección «Colecciones» va subrayado con el triángulo cerrado del wireframe', async () => {
     renderNavbar('/colecciones/vintage');
     const link = within(menu()).getByRole('link', { name: 'Colecciones' });
     expect(link).toHaveAttribute('aria-current', 'page');
     expect(link).toHaveAttribute('href', '/#colecciones');
-    const toggle = within(menu()).getByRole('button', { name: 'Ver colecciones' });
+    const toggle = await within(menu()).findByRole('button', { name: 'Ver colecciones' });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(toggle.querySelector('[style*="triangle-down"]')).not.toHaveClass('rotate-180');
     expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
@@ -51,9 +71,28 @@ describe('Navbar', () => {
         .map((card) => db.styles.find((style) => style.slug === card.estilo));
 
     const openDropdown = async (user) => {
-      await user.click(within(menu()).getByRole('button', { name: 'Ver colecciones' }));
+      await user.click(await within(menu()).findByRole('button', { name: 'Ver colecciones' }));
       return within(menu()).findByRole('list', { name: 'Colecciones' });
     };
+
+    it('mientras carga el contenido del sitio no dibuja el triángulo: no tendría colecciones que abrir', async () => {
+      renderNavbar('/colecciones/vintage');
+      expect(within(menu()).queryByRole('button', { name: 'Ver colecciones' })).not.toBeInTheDocument();
+      expect(await within(menu()).findByRole('button', { name: 'Ver colecciones' })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it.each([
+      ['si la carga del contenido del sitio falla', 'error', () => server.use(http.get('*/api/sitio', () => HttpResponse.json({}, { status: 503 })))],
+      ['sin colecciones de portada', 'success', () => (db.site.colecciones_portada = [])],
+    ])('%s no dibuja el triángulo ni abre una lista vacía', async (_, siteStatus, arrange) => {
+      arrange();
+      renderNavbar('/colecciones/vintage');
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(siteStatus));
+
+      expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('aria-current', 'page');
+      expect(within(menu()).queryByRole('button', { name: 'Ver colecciones' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
 
     it('el triángulo abierto apunta hacia arriba y lista las colecciones de «Nuestras Colecciones»', async () => {
       const user = userEvent.setup();

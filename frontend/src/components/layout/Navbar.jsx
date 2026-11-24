@@ -107,11 +107,13 @@ function useDismiss(open, close, toggleRef) {
 
 /**
  * «Colecciones» lleva a la sección del inicio. Dentro de una colección va subrayado y su triángulo abre la lista de
- * «Nuestras Colecciones», como en el wireframe Colección Old Money.
+ * «Nuestras Colecciones», como en el wireframe Colección Old Money. Sin colecciones que listar (cargando, con error o
+ * sin portada) el triángulo no se dibuja: el wireframe no tiene un panel vacío.
  */
 function CollectionsItem() {
   const insideCollection = useMatch('/colecciones/:slug') !== null;
   const collections = useCoverCollections();
+  const showsDropdown = insideCollection && collections.length > 0;
   const { key: locationKey } = useLocation();
   const [open, setOpen] = useState(false);
   // Cada navegación, también atrás y adelante, trae otra entrada del historial y el desplegable vuelve cerrado.
@@ -137,7 +139,7 @@ function CollectionsItem() {
       >
         Colecciones
       </Link>
-      {insideCollection && (
+      {showsDropdown && (
         <button
           ref={toggleRef}
           type="button"
@@ -150,7 +152,7 @@ function CollectionsItem() {
           <Icon name="triangle-down" className={`h-[15.75px] w-[28.58px] ${open ? 'rotate-180' : ''}`} />
         </button>
       )}
-      {open && (
+      {showsDropdown && open && (
         <ul id={listId} aria-label="Colecciones" className={DROPDOWN_CLASS}>
           {collections.map((style) => (
             <li key={style.slug} className="last:-mb-1">
