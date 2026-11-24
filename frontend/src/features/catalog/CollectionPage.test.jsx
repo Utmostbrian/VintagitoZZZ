@@ -16,6 +16,24 @@ describe('CollectionPage (P-02 por estilo)', () => {
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(expected));
   });
 
+  // Pedido del responsable (24/11/2026): la foto del banner es la del wireframe de cada colección, no la de su tarjeta de portada.
+  const stylesWithBanner = db.styles.filter((style) => db.collections.some((item) => item.estilo_id === style._id && item.portada));
+
+  it.each(stylesWithBanner)('el banner de $nombre usa la portada de su colección', async (style) => {
+    renderCollection(style.slug);
+    const banner = (await screen.findByRole('heading', { level: 1 })).closest('section');
+    const { portada } = db.collections.find((item) => item.estilo_id === style._id && item.portada);
+    await waitFor(() => expect(banner.querySelector(`img[src="${portada}"]`)).toBeInTheDocument());
+  });
+
+  it('una colección sin portada deja el banner sin foto, solo con el gato', async () => {
+    const style = db.styles.find((item) => !stylesWithBanner.some((withBanner) => withBanner.slug === item.slug));
+    renderCollection(style.slug);
+    const banner = (await screen.findByRole('heading', { level: 1, name: `Colección ${style.nombre}` })).closest('section');
+    const sources = [...banner.querySelectorAll('img')].map((image) => image.getAttribute('src'));
+    expect(sources).toEqual([expect.stringMatching(/^\/assets\/mascot\//)]);
+  });
+
   // SVG Colección: tarjetas de 259 px desde x 88 hasta 78 px del borde, con huecos de 79 px; el banner usa el mismo marco.
   it('desde lg las prendas van en cuatro columnas fluidas y el banner comparte sus márgenes', async () => {
     renderCollection('vintage');

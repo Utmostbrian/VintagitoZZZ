@@ -154,6 +154,7 @@ Imágenes que solo venían incrustadas en los wireframes y se importan con
 | `/assets/social/instagram.webp`, `/assets/social/tiktok.webp` | Pie de todas las pantallas públicas |
 | `/assets/icons/basura.webp` | Quitar prenda en el carrito |
 | `/assets/brands/dickies.webp` | Franja de marcas de la portada (versión del wireframe) |
+| `/assets/collections/<estilo>.webp` | Foto del banner de cada «Colección …» (`collection-banners.py`, recorte del pattern; es la `portada` de la colección, cambio 38) |
 
 Además:
 

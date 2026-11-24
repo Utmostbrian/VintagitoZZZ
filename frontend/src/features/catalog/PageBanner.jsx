@@ -19,7 +19,7 @@ const VARIANTS = {
     mascotSrc: '/assets/mascot/gato-brazos-arriba.webp',
     frame: `mt-10 h-[220px] overflow-hidden border-4 border-ink shadow-float sm:h-[320px] lg:mt-[69px] lg:h-[446px] ${CARD_FRAME.collection}`,
     photo: 'blur-[5px]',
-    text: 'px-5 sm:px-8 lg:pt-[199px] lg:pl-[35px]',
+    text: 'absolute inset-x-0 bottom-5 px-5 sm:bottom-8 sm:px-8 lg:static lg:pt-[199px] lg:pl-[35px]',
     title: 'text-4xl drop-shadow-[0_4px_4px_rgb(0_0_0/0.3)] sm:text-6xl lg:text-[90px]',
     titleDetail: 'block ml-[15%] font-heading normal-case text-2xl drop-shadow-[0_4px_4px_rgb(0_0_0/0.3)] sm:text-5xl lg:mt-[7.5px] lg:ml-[189px] lg:text-[75px]',
     // Desde lg el marco se estira con la ventana pero su alto es fijo: el gato guarda la caja del SVG en px.

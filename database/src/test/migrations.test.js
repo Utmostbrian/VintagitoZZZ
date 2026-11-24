@@ -3,6 +3,7 @@ import catalog from '../../../seed/catalog.json' with { type: 'json' };
 import { migrations, startMemoryDb } from './memoryDb';
 import { INDEXES } from '../../migrations/20261123120000-crear-colecciones-e-indices';
 import { EXPENSES_INDEX } from '../../migrations/20261123190000-indice-gastos-de-documentos';
+import * as collectionBanners from '../../migrations/20261124120000-portadas-de-colecciones';
 
 let memory;
 beforeAll(async () => {
@@ -32,6 +33,23 @@ describe('migraciones (TRD v1.4 §8)', () => {
     const style = await memory.db.collection('styles').findOne({ slug: 'old-money' });
     const collection = await memory.db.collection('collections').findOne({ slug: 'old-money' });
     expect(collection.estilo_id).toEqual(style._id);
+  });
+
+  // Pedido del responsable (24/11/2026): la foto del banner de cada colección es la de su wireframe.
+  it('da a cada colección la portada de seed/catalog.json sin pisar la que cambió el panel', async () => {
+    const collections = memory.db.collection('collections');
+    const seeded = catalog.estilos.flatMap((style) => style.colecciones).filter((collection) => collection.portada);
+    expect(seeded.length).toBeGreaterThan(0);
+    for (const { slug, portada } of seeded) expect((await collections.findOne({ slug })).portada).toBe(portada);
+
+    const [edited, ...untouched] = seeded;
+    await collections.updateOne({ slug: edited.slug }, { $set: { portada: 'collections/subida-desde-el-panel' } });
+    await collectionBanners.down(memory.db);
+    expect((await collections.findOne({ slug: edited.slug })).portada).toBe('collections/subida-desde-el-panel');
+    for (const { slug } of untouched) expect((await collections.findOne({ slug })).portada).toBeNull();
+    await collectionBanners.up(memory.db);
+    expect((await collections.findOne({ slug: edited.slug })).portada).toBe('collections/subida-desde-el-panel');
+    for (const { slug, portada } of untouched) expect((await collections.findOne({ slug })).portada).toBe(portada);
   });
 
   it('no deja que dos pedidos web repitan la Idempotency-Key, pero sí varias ventas importadas sin clave', async () => {
