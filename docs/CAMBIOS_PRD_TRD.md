@@ -982,7 +982,29 @@ pueden estirar (huecos que crecen) o dejar libres (lo que retiró el cambio 31).
 - La tienda pública no cambia: 0,67 desde lg. Bajo lg la escala sigue en 1.
 - Un navegador sin división de longitudes en `zoom` (Firefox hoy) queda en 0,67 con columnas fluidas
   (`@supports`).
+- «Cambiar contraseña» toma los 200 px de ancho de su SVG; su texto solo llegaba a 199 y, escalado, la
+  diferencia crecía hasta 2 px a 1920.
 - No se agregó ni se quitó ningún elemento.
+
+**Medidas** (Playwright, Chromium y WebKit, alto 900; px de la ventana; antes → después, esperado
+SVG × ancho / 1440; tabla completa en `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/dimensiones-panel/tablas.md`):
+
+| Pieza (SVG) | 1280 | 1440 | 1470 | 1920 | 2560 |
+|---|---|---|---|---|---|
+| Inicio: título del resumen → selector (521) | 664 → 463 (463) | 824 → 521 (521) | 854 → 532 (532) | 1304 → 694 (695) | 1944 → 926 (926) |
+| Inicio: columna KPI central (352) | 344 → 313 (313) | 399 → 352 (352) | 409 → 359 (359) | 563 → 469 (469) | 782 → 626 (626) |
+| Inicio: hueco entre accesos rápidos (41) | 27,5 → 36,4 (36,4) | 27,5 → 41,0 (41,0) | 27,5 → 41,8 (41,9) | 27,5 → 54,7 (54,7) | 27,5 → 72,9 (72,9) |
+| Inventario: dona → «Valor del inventario» (214) | 279 → 190 (190) | 348 → 214 (214) | 361 → 219 (219) | 555 → 285 (285) | 830 → 381 (380) |
+| Finanzas: columna de gastos → dona (60) | 93 → 53 (53) | 120 → 60 (60) | 125 → 61 (61) | 201 → 80 (80) | 308 → 107 (107) |
+| Chat IA: burbuja (590) | 572 → 524 (524) | 662 → 590 (590) | 679 → 602 (602) | 932 → 787 (787) | 1291 → 1049 (1049) |
+| Acceso: tarjeta, ancho (502) | 336 → 446 (446) | 336 → 502 (502) | 336 → 513 (513) | 336 → 669 (669) | — |
+| Acceso: tarjeta, borde izq. (471) | 473 → 419 (419) | 553 → 471 (471) | 568 → 481 (481) | 793 → 628 (628) | — |
+
+A 1440 px las 60 medidas (41 del panel y 19 del acceso) quedan a ±1 px en los dos motores. En otros anchos se
+pasan el alto de la tarjeta de redes (1,2 px a 1280 y 1,8 a 2560, depende del texto), el campo del chat a 2560
+(1,6) y cuatro medidas del acceso a 1920 (1,2 a 1,3 px, del píxel que ya sobraba a 1440). Sin scroll horizontal
+en ningún ancho; a 390 px nada cambia. Los modales de 780 px entran completos en 1470 × 783 (arriba 24,5,
+abajo 758,5) y desplazan 61 px por dentro. La tienda pública sigue en 0,67.
 
 **Consecuencias que se aceptan:**
 

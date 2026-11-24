@@ -282,9 +282,9 @@ ocupa todo el ancho interior (cambio 23 de `CAMBIOS_PRD_TRD.md`).
 Medición del cambio 40 (Chromium y WebKit, alto 900; panel a 1280, 1440, 1470, 1920 y 2560, acceso a 390,
 1280, 1440, 1470 y 1920): sangrías, anchos de columna, huecos y separaciones entre bloques de las seis
 secciones, y tarjeta, panel blanco, campos, botones y fila de huellas de las cuatro pantallas de acceso,
-quedan a ±1 px de SVG × ancho / 1440 a 1440 y 1470 px. Las alturas que dependen del texto (tarjetas de
-redes, tarjeta de acceso) se corren hasta 1,8 px a 2560 por el redondeo de las líneas. Sin scroll
-horizontal en ningún ancho. A 390 px nada cambia. Tablas y capturas en
+quedan a ±1 px de SVG × ancho / 1440 a 1440 px. En otros anchos se pasan solo las alturas que dependen del
+texto (tarjeta de redes, hasta 1,8 px a 2560; campo del chat, 1,6 a 2560) y el píxel que ya sobraba a 1440 en la tarjeta de acceso
+(1,3 px a 1920). Sin scroll horizontal en ningún ancho. A 390 px nada cambia. Tablas y capturas en
 `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/dimensiones-panel/`.
 
 | Elemento | Wireframe | Valor del SVG |

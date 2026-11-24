@@ -365,24 +365,6 @@ para nuestra tamanño».
 - Queda como estaba la diferencia propia del centro de Finanzas, que es la referencia: entre «Total» y la
   cifra hay 1,7 px más que en el SVG × 0,67.
 - La dona de Inventario ya no mostraba «Reservadas» (cambio 21); se quita ese pendiente de la lista.
-### Dimensiones del panel y de las pantallas de acceso
-
-- Pedidos del responsable: «igualmente las dimensiones del admin se ven muy alejadas, soluciona todo el
-  manejo de dimensiones en el ui» y «igualmente la seccion de login del superadmin no tiene las dimesiones
-  correctas, revisa los wireframes y reaplicalo correctamente en el codigo usando las reglas que ya te di
-  previamente». Rama `fix/dimensiones-panel`, cambio 40 de `docs/CAMBIOS_PRD_TRD.md`; regla en
-  `docs/DISENO.md`.
-- Causa medida: con 0,67 y columnas fluidas el panel reparte 1970 px donde su SVG dibuja 1216 (ventana de
-  1470); las columnas crecen y lo que va dentro con tamaño fijo no, así que los huecos crecen (título del
-  resumen a 854 px del selector de período; SVG × 0,67: 349). Las pantallas de acceso ya medían SVG × 0,67
-  a ±1 px y aun así se ven chicas en la ventana.
-- Regla: desde lg el panel y las pantallas de acceso se dibujan sobre un lienzo de 1440 px escalado al ancho
-  de la ventana (escala = ancho / 1440, tope en 2560 px). Una regla en `theme.css` activada por
-  `data-admin-panel`; ninguna pantalla se tocó por separado. La tienda pública sigue en 0,67.
-- Medido con Playwright en Chromium y WebKit a 1280, 1440, 1470, 1920 y 2560 px (panel) y a 390, 1280, 1440,
-  1470 y 1920 px (acceso): cada medida queda a ±1 px de SVG × ancho / 1440 y no hay scroll horizontal.
-  Capturas y tablas en `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/dimensiones-panel/`.
-
 ### Pantalla 404 del wireframe
 
 - Pedido del responsable: «la pantalla de 404 no se parece en nada acomo esta en los wirefrmaes,
@@ -402,6 +384,31 @@ para nuestra tamanño».
   de ±1 px; «Lamentamos…» queda 1,5 px más ancho en Chromium (3 en WebKit) por el DM Sans variable. Sin
   desplazamiento horizontal a 360, 390, 1024, 1440 y 1920. Capturas lado a lado con el wireframe en el
   workspace de QA.
+
+### Dimensiones del panel y de las pantallas de acceso
+
+- Pedidos del responsable: «igualmente las dimensiones del admin se ven muy alejadas, soluciona todo el
+  manejo de dimensiones en el ui» y «igualmente la seccion de login del superadmin no tiene las dimesiones
+  correctas, revisa los wireframes y reaplicalo correctamente en el codigo usando las reglas que ya te di
+  previamente». Rama `fix/dimensiones-panel`, cambio 40 de `docs/CAMBIOS_PRD_TRD.md`; regla en
+  `docs/DISENO.md`.
+- Causa medida: con 0,67 y columnas fluidas el panel reparte 1970 px donde su SVG dibuja 1216 (ventana de
+  1470); las columnas crecen y lo que va dentro con tamaño fijo no, así que los huecos crecen (título del
+  resumen a 854 px del selector de período; SVG × 0,67: 349). Las pantallas de acceso ya medían SVG × 0,67
+  a ±1 px y aun así se ven chicas en la ventana.
+- Regla: desde lg el panel y las pantallas de acceso se dibujan sobre un lienzo de 1440 px escalado al ancho
+  de la ventana (escala = ancho / 1440, tope en 2560 px). Una regla en `theme.css` activada por
+  `data-admin-panel`; ninguna pantalla se tocó por separado. La tienda pública sigue en 0,67.
+- Medido con Playwright en Chromium y WebKit, antes y después, a 1280, 1440, 1470, 1920 y 2560 px (panel, 41
+  medidas por ancho) y a 390, 1280, 1440, 1470 y 1920 px (acceso, 19 medidas): a 1440 px las 60 quedan a
+  ±1 px de SVG × ancho / 1440 en los dos motores. En los otros anchos se pasan solo las que dependen del
+  texto o de 1 px que ya sobraba a 1440: el alto de la tarjeta de redes (1,2 px a 1280, 1,8 a 2560), el
+  campo del chat a 2560 (1,6) y, en el acceso a 1920, el panel blanco, la tarjeta, el botón y la fila de
+  huellas (1,2 a 1,3). Sin scroll horizontal en ningún ancho; a 390 px nada cambia. Los modales de 780 px
+  entran completos en 1470 × 783 y desplazan 61 px por dentro. Medido sobre las donas nuevas (#42). Capturas
+  y tablas en `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/dimensiones-panel/`.
+- «Cambiar contraseña» medía 199 px por su texto; ahora toma los 200 px del SVG (`minWidth` de
+  `RecoveryButton`), porque con la escala la diferencia llegaba a 2 px a 1920.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
