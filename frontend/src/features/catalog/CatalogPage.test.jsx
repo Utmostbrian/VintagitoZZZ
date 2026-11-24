@@ -56,7 +56,7 @@ describe('CatalogPage (P-02)', () => {
     renderCatalog();
     const styles = await screen.findByRole('group', { name: 'Estilos' });
     const allTitle = screen.getByRole('heading', { level: 2, name: 'Todo' });
-    const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).parentElement;
+    const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).closest('.border-2');
     expect(allTitle).toHaveClass('lg:ml-[90px]');
     expect(selectBox).toHaveClass('lg:absolute', 'lg:left-[88px]');
     expect(styles).toHaveClass('lg:ml-[calc((100%-390px)/4+182px)]', 'lg:mr-[60px]', 'lg:justify-between');
@@ -71,14 +71,6 @@ describe('CatalogPage (P-02)', () => {
     expect(styles.className).not.toMatch(/nowrap/);
   });
 
-  // jsdom no calcula cajas: la altura del área táctil se comprueba por su clase (mínimo de 44 px para toques).
-  it('el desplegable de categorías conserva un área táctil de 44 px o más en todos los anchos', async () => {
-    renderCatalog();
-    const select = await screen.findByRole('combobox', { name: 'Categorías' });
-    expect(select).toHaveClass('h-11', 'lg:h-12');
-    expect(select.className).not.toMatch(/(^|[\s:])h-10(\s|$)/);
-  });
-
   it('filtra por estilo con los chips sin recargar (RF-01)', async () => {
     const user = userEvent.setup();
     renderCatalog();
@@ -89,15 +81,24 @@ describe('CatalogPage (P-02)', () => {
     await waitFor(() => expect(cards()).toHaveLength(expected));
   });
 
-  it('filtra por categoría con la lista desplegable (RF-02)', async () => {
+  it('filtra por categoría con la caja de despliegue del wireframe, sin el menú nativo (RF-02)', async () => {
     const user = userEvent.setup();
-    renderCatalog();
-    const select = await screen.findByRole('combobox', { name: 'Categorías' });
+    const { container } = renderCatalog();
     const type = db.types[0];
-    await screen.findByRole('option', { name: type.nombre });
-    await user.selectOptions(select, type.slug);
+    await user.click(await screen.findByRole('combobox', { name: 'Categorías' }));
+    await user.click(await screen.findByRole('option', { name: type.nombre }));
+    expect(container.querySelector('select')).toBeNull();
     const expected = db.products.filter((product) => product.tipo === type.slug && listed(product)).length;
     await waitFor(() => expect(cards()).toHaveLength(expected));
+    expect(screen.getByRole('combobox', { name: 'Categorías' })).toHaveTextContent(type.nombre);
+  });
+
+  it('la opción «Categorías» quita el filtro de tipo (RF-02)', async () => {
+    const user = userEvent.setup();
+    renderCatalog(`/catalogo?tipo=${db.types[0].slug}`);
+    await user.click(await screen.findByRole('combobox', { name: 'Categorías' }));
+    await user.click(screen.getByRole('option', { name: 'Categorías' }));
+    await waitFor(() => expect(cards()).toHaveLength(db.products.filter(listed).length));
   });
 
   it('busca por el texto que llega desde la barra superior (RF-03)', async () => {

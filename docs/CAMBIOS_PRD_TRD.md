@@ -40,6 +40,7 @@ está escrito aquí.
 | 31 | PRD P-09 a P-14 (panel) y cambio 29 | Panel a pantalla completa y modales anclados a su wireframe | Implementado el 24/11/2026 |
 | 32 | PRD P-01 a P-07 (páginas públicas) y cambio 18 | Columnas fluidas en las páginas públicas y ficha de prenda sin centrar | Implementado el 24/11/2026 |
 | 33 | PRD P-09, P-12 y P-11 (KPI del panel) y cambio 31 | KPI del panel idénticos a sus wireframes, con los íconos de Assets/ICONOS | Implementado el 24/11/2026 |
+| 34 | PRD RF-02 y P-02 (filtro «Categorías») y cambio 19 | «Categorías» abre la caja de despliegue de los wireframes y no el menú nativo del sistema | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -713,6 +714,47 @@ disposición apilada.
 **Consecuencias que se aceptan:** los textos que el wireframe pinta en gris sobre el fondo del panel se
 ven más oscuros que en el SVG, por la regla AA. Las posiciones horizontales crecen con el ancho del panel
 porque las columnas son fluidas (cambio 31).
+
+## 34. «Categorías» con la caja de despliegue de los wireframes (24/11/2026)
+
+**Hoy:** «Categorías» del catálogo es un `<select>` nativo transparente sobre la caja de 300 × 40 del
+wireframe CATÁLOGO. Al abrirlo aparece la lista del sistema operativo, que ningún wireframe dibuja.
+
+**Pedido del responsable (24/11/2026):** «en categoria utiliza la caja de despligue dada por los
+wireframes, no el natural del sistema, fixea eso siguendo todas las reglas establecidas».
+
+**Cambio:**
+
+- Ningún wireframe dibuja la lista de Categorías abierta. Se usa la única caja de despliegue pública que
+  sí dibujan, la de «Colecciones» del wireframe Colección Old Money (cambio 19): fondo blanco, borde de
+  4 px sin borde superior, filas de 62 px con el nombre en DM Sans de 31 px centrado y la fila activa
+  en negro con letra blanca. El desplegable negro del panel (P-10) no se usa porque es una pieza del panel.
+- La caja cerrada no cambia: 300 × 40, borde de 2 px y el triángulo de 28,58 × 15,75, que gira al abrir
+  como el de Colecciones. La lista cuelga del borde inferior de la caja y toma su ancho (300 px desde
+  `sm`, todo el ancho debajo); es la única medida que no sale del dibujo.
+- Las opciones son «Categorías» (quita el filtro) y los tipos de prenda del API, en su orden; elegir una
+  cambia `?tipo=` en la URL como antes.
+- Teclado según el patrón de combobox de solo selección de WAI-ARIA: las flechas abren la lista y
+  mueven la opción activa, Inicio y Fin van a la primera y a la última, Enter o Espacio eligen, Tab elige
+  y sigue al siguiente control, Escape cierra sin cambiar. También se cierra al tocar o enfocar fuera.
+- El cierre al tocar fuera y con Escape (`useDismiss`) y las clases de la caja y de sus filas
+  (`components/ui/dropdown.js`) son ahora piezas compartidas por el menú y el catálogo.
+
+**Medidas** (Chromium; desde lg, en px de la ventana contra SVG × 0,67):
+
+| Pieza | Esperado | Medido a 1024, 1102×587, 1440 y 1920 |
+|---|---|---|
+| Caja cerrada | 201 × 26,8 en `x = 58,96` | 201 × 26,8 en `x = 58,95` |
+| Texto «Categorías» dentro de la caja | 6 px desde la izquierda, de 7 a 18 px desde arriba (render del SVG) | 6 px, de 7 a 18 px |
+| Lista abierta | ancho de la caja (201), arriba en el borde inferior (612,33 a 1440) | 201,67 en `x = 58,63`, arriba en 612,66 |
+| Alto de fila | 41,54 (62 × 0,67) | 41,53 |
+
+A 390 px la caja y la lista miden 358 px (todo el ancho menos los márgenes) y cada fila 62 px. Sin
+desplazamiento horizontal a 390, 1024, 1102×587, 1440 y 1920. Contraste de las filas 21:1 (negro sobre
+blanco y blanco sobre negro).
+
+**Consecuencias que se aceptan:** con muchas categorías la lista pasa del borde inferior de la ventana y
+se ve desplazando la página; el wireframe no dibuja un alto máximo ni desplazamiento interno.
 
 ## Fuentes consultadas (22/11/2026)
 

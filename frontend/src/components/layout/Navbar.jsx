@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useId, useRef, useState } from 'react';
 import { Link, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router';
+import { DROPDOWN_BOX_CLASS, DROPDOWN_LINK_CLASS } from '@/components/ui/dropdown';
 import { Icon } from '@/components/ui/Icon';
 import { useSite } from '@/context/SiteContext';
 import { useCart } from '@/hooks/useCart';
+import { useDismiss } from '@/hooks/useDismiss';
 
 const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.19 };
 
@@ -65,44 +67,16 @@ function SearchForm() {
   );
 }
 
-// Wireframe Colección Old Money: caja de 223 × 248 colgada del borde del menú en x = 796, filas de 62 px
-// y la fila bajo el puntero o el foco en negro. El triángulo cerrado baja 5,25 px respecto del abierto.
-// Bajo lg la opción no posiciona la lista: se centra en el menú a todo el ancho y no se sale de la pantalla.
-const DROPDOWN_CLASS =
-  'absolute top-full left-1/2 z-40 w-[223px] -translate-x-1/2 border-4 border-ink bg-paper lg:top-[71px] lg:-left-[3.77px] lg:translate-x-0 lg:border-t-0';
-const DROPDOWN_LINK_CLASS =
-  'relative -mx-1 flex h-[62px] items-center justify-center font-sans text-[31px] leading-none hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper lg:pl-2';
+// Wireframe Colección Old Money: caja de 223 × 248 colgada del borde del menú en x = 796. El triángulo cerrado baja
+// 5,25 px respecto del abierto. Bajo lg la opción no posiciona la lista: se centra en el menú a todo el ancho y no se
+// sale de la pantalla.
+const DROPDOWN_CLASS = `${DROPDOWN_BOX_CLASS} absolute top-full left-1/2 w-[223px] -translate-x-1/2 lg:top-[71px] lg:-left-[3.77px] lg:translate-x-0 lg:border-t-0`;
 
 function useCoverCollections() {
   const { data } = useSite();
   if (!data) return [];
   const styleBySlug = new Map(data.styles.map((style) => [style.slug, style]));
   return data.site.colecciones_portada.map((card) => styleBySlug.get(card.estilo)).filter(Boolean);
-}
-
-// Cierra el desplegable al tocar o enfocar fuera de él; Escape además devuelve el foco al triángulo.
-function useDismiss(open, close, toggleRef) {
-  const containerRef = useRef(null);
-  useEffect(() => {
-    if (!open) return undefined;
-    const closeOutside = (event) => {
-      if (!containerRef.current?.contains(event.target)) close();
-    };
-    const closeOnEscape = (event) => {
-      if (event.key !== 'Escape') return;
-      close();
-      toggleRef.current?.focus();
-    };
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('focusin', closeOutside);
-    document.addEventListener('keydown', closeOnEscape);
-    return () => {
-      document.removeEventListener('pointerdown', closeOutside);
-      document.removeEventListener('focusin', closeOutside);
-      document.removeEventListener('keydown', closeOnEscape);
-    };
-  }, [open, close, toggleRef]);
-  return containerRef;
 }
 
 /**
