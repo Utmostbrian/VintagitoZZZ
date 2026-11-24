@@ -19,12 +19,12 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     expect(screen.getByRole('link', { name: 'Ver Catálogo' })).toHaveAttribute('href', '/catalogo');
   });
 
-  it('dibuja la página sobre el lienzo de 1440 px del wireframe, centrado', async () => {
+  it('desde lg la página ocupa todo el ancho, sin lienzo centrado', async () => {
     const { nosotros } = db.site.bloques;
     renderCatalogRoute({ path: '*', element: <AboutPage />, url: '/nosotros' });
 
     const page = (await screen.findByRole('heading', { level: 2, name: nosotros.llamado.titulo })).closest('.overflow-x-clip');
-    expect(page).toHaveClass('mx-auto', 'lg:max-w-canvas');
+    expect(page).toHaveClass('lg:max-w-none', 'lg:px-0');
   });
 
   it('asoma el gato detrás de la tarjeta del llamado, como en el wireframe', async () => {

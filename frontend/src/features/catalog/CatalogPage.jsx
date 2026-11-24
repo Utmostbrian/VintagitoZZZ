@@ -2,7 +2,7 @@ import { useSite } from '@/context/SiteContext';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
 import { Chip } from './Chip';
-import { CATALOG_CONTAINER } from './pageContainer';
+import { CATALOG_BOX } from './pageContainer';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
 import { useFilters } from './useFilters';
@@ -21,13 +21,13 @@ export default function CatalogPage() {
     <>
       {banner && <PageBanner variant="catalog" photo={banner} title={banner.titulo} subtitle={banner.subtitulo} />}
       {site.status === 'error' && <h1 className="sr-only">Catálogo</h1>}
-      <div className={`${CATALOG_CONTAINER} flex flex-col pt-12 pb-16 lg:pt-14 lg:pb-[76px]`}>
-        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:ml-[3px] lg:text-[50.5px]">
+      <div className={`${CATALOG_BOX} flex flex-col pt-12 pb-16 lg:pt-14 lg:pb-[76px]`}>
+        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:relative lg:wf-cx-238 lg:text-[50.5px]">
           Todo
         </h2>
-        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:mt-[21px] lg:ml-px lg:gap-x-[55px] wireframe:-mr-[17px]">
+        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:relative lg:mt-[21px] lg:block">
           {/* La caja dibuja los 300×40 del wireframe; el select la desborda 4 px arriba y abajo para dar 48 px de área táctil. */}
-          <div className="relative h-11 w-full shrink-0 border-2 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_top_11.25px] bg-no-repeat has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink sm:w-[300px] lg:h-10">
+          <div className="relative h-11 w-full shrink-0 border-2 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_top_11.25px] bg-no-repeat has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink sm:w-[300px] lg:absolute lg:top-0 lg:h-10 lg:wf-cx-238">
             <select
               aria-label="Categorías"
               value={selectedType}
@@ -43,7 +43,11 @@ export default function CatalogPage() {
             </select>
           </div>
           {site.data && (
-            <div className="flex flex-wrap gap-3 lg:-mt-[2px] lg:gap-[28px] lg:self-start" aria-label="Estilos" role="group">
+            <div
+              className="flex flex-wrap gap-3 lg:relative lg:-top-[2px] lg:w-[calc(772/1440*100%+165px)] lg:wf-cx-911.5 lg:justify-between"
+              aria-label="Estilos"
+              role="group"
+            >
               {site.data.styles.map((style) => (
                 <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)}>
                   {style.nombre}

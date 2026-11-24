@@ -140,7 +140,8 @@ describe('Navbar', () => {
 
       expect(item).not.toHaveClass('relative');
       expect(item).toHaveClass('lg:absolute');
-      expect(item.parentElement).toHaveClass('relative', 'mx-auto', 'max-w-canvas');
+      expect(item.parentElement).toHaveClass('relative');
+      expect(item.parentElement).not.toHaveClass('mx-auto');
       expect(list).toHaveClass('absolute', 'left-1/2', '-translate-x-1/2', 'lg:-left-[3.77px]', 'lg:translate-x-0');
     });
   });

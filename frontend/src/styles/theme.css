@@ -2,7 +2,7 @@
 
 /*
  * Tokens de diseño de VintagitoZZZ (TRD §2, PRD «Brief de producto y marca»).
- * Valores medidos en los wireframes de alta fidelidad del equipo UI/UX (lienzo de 1440 px).
+ * Valores medidos en los wireframes de alta fidelidad del equipo UI/UX (SVG de 1440 px de ancho).
  * Un cambio de paleta o tipografía se hace solo en este archivo.
  */
 
@@ -84,15 +84,12 @@
   /* feDropShadow del ticket del carrito: desplazamiento 10 y 4, desviación 8, negro al 25 %. */
   --shadow-receipt: 10px 4px 8px rgb(0 0 0 / 0.25);
 
-  /* Desde lg la página se dibuja al 67 % (--design-scale) y el lienzo mide el ancho real / 0,67, pero las media
-     queries leen el ancho real: un corte de lienzo es su ancho por 0,67. En lg el lienzo ya mide 1528 px, así que
-     los cortes de 1280 y 1440 px de lienzo coinciden con lg. */
+  /* Desde lg la página se dibuja al 67 % (--design-scale) y se maqueta sobre el ancho real / 0,67, pero las media
+     queries leen el ancho real: un corte de maquetación es su ancho por 0,67. En lg la maquetación ya mide 1528 px,
+     así que el corte de 1280 px (xl) coincide con lg. */
   --breakpoint-xl: 64rem;
-  --breakpoint-wireframe: 64rem;
 
-  /* Lienzo de los wireframes: desde lg las coordenadas del SVG se toman sobre esta caja centrada. */
-  --container-canvas: calc(var(--wireframe-width) * 1px);
-  /* Ancho útil del contenido público: 87 px a 1363 px en el lienzo de 1440 px. */
+  /* Ancho útil del contenido público: 87 px a 1363 px en el SVG de 1440 px. */
   --container-page: 1276px;
   --container-admin: 880px;
 
@@ -176,9 +173,9 @@
 }
 
 /*
- * Coordenadas horizontales del lienzo de 1440 px de los wireframes como fracción del ancho del
- * contenedor: a 1440 px caen en el píxel del SVG y en otros anchos de escritorio guardan la proporción.
- * Uso: lg:wf-x-416 (left), lg:wf-w-576 (width), lg:wf-ml-569 (margin-left).
+ * Coordenadas horizontales del SVG de 1440 px como fracción del ancho del contenedor. Las piezas que van de borde a
+ * borde usan wf-x (left) y wf-w (width); las demás conservan su tamaño y llevan su centro a la misma fracción con wf-cx.
+ * Uso: lg:wf-x-690, lg:wf-w-1568, lg:wf-cx-726.
  */
 :root {
   --wireframe-width: 1440;
@@ -192,8 +189,9 @@
   width: calc(--value(number) / var(--wireframe-width) * 100%);
 }
 
-@utility wf-ml-* {
-  margin-left: calc(--value(number) / var(--wireframe-width) * 100%);
+@utility wf-cx-* {
+  left: calc(--value(number) / var(--wireframe-width) * 100%);
+  translate: -50% 0;
 }
 
 /*

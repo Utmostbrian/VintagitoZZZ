@@ -10,10 +10,10 @@ const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.1
 // solo existe en Catálogo y Colecciones, cada uno con la altura y el largo que trae su pantalla. Las
 // clases after: van solo en la opción activa: en Tailwind 4 cualquier after: crea el pseudo-elemento.
 const MENU_ITEMS = {
-  home: { position: 'lg:left-[10.17%]' },
-  catalog: { position: 'lg:left-[31.06%]', underline: 'lg:after:left-[0.25px] lg:after:top-[44.5px] lg:after:w-[140px]' },
+  home: { position: 'lg:wf-cx-184.75' },
+  catalog: { position: 'lg:wf-cx-516.75', underline: 'lg:after:left-[0.25px] lg:after:top-[44.5px] lg:after:w-[140px]' },
   collections: { underline: 'lg:after:-left-[2.27px] lg:after:top-[36.5px] lg:after:w-[186.5px]' },
-  contact: { position: 'lg:left-[80.04%]' },
+  contact: { position: 'lg:wf-cx-1226' },
 };
 const itemClass = 'relative font-heading text-xl leading-none whitespace-nowrap lg:text-[36px]';
 const underlineClass =
@@ -42,7 +42,7 @@ function SearchForm() {
     <form
       role="search"
       onSubmit={submit}
-      className="relative order-last w-full lg:order-none lg:mt-10 lg:mr-[calc(110/1298.93*100%)] lg:ml-[calc(184.86/1298.93*100%)] lg:max-w-[699px] lg:flex-1"
+      className="relative order-last w-full lg:absolute lg:top-10 lg:order-none lg:w-[699px] lg:wf-cx-832.5"
     >
       <label htmlFor="site-search" className="sr-only">
         Buscar prendas
@@ -128,7 +128,7 @@ function CollectionsItem() {
   return (
     <li
       ref={itemRef}
-      className="flex items-center lg:absolute lg:top-[35px] lg:left-[55.54%] lg:block"
+      className="flex items-center lg:absolute lg:top-[35px] lg:block lg:wf-cx-890.25"
     >
       <Link
         to="/#colecciones"
@@ -172,21 +172,21 @@ export function Navbar() {
   return (
     <header>
       <div className="bg-ink text-paper">
-        <div className="mx-auto flex max-w-canvas flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 lg:h-[118px] lg:flex-nowrap lg:items-start lg:gap-0 lg:pt-0 lg:pr-[92.07px] lg:pb-0 lg:pl-[49px]">
-          <Link to="/" className="shrink-0 lg:mt-[46px]">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-4 py-4 lg:relative lg:block lg:h-[118px] lg:p-0">
+          <Link to="/" className="shrink-0 lg:absolute lg:top-[46px] lg:wf-cx-173.5">
             <img src={LOGO.src} alt="VINTAGITOZZZ" width={LOGO.width} height={LOGO.height} className="h-auto w-44 lg:w-[249.15px]" />
           </Link>
           <SearchForm />
           <Link
             to="/carrito"
-            className="relative ml-auto flex shrink-0 items-center justify-center before:absolute before:-inset-[3px] before:content-[''] lg:mt-[30px] lg:ml-0"
+            className="relative ml-auto flex shrink-0 items-center justify-center before:absolute before:-inset-[3px] before:content-[''] lg:absolute lg:top-[30px] lg:wf-cx-1320"
           >
             <Icon name="cart-header" className="h-[38px] w-[41px] lg:h-[51.93px] lg:w-[55.93px]" label={`Carrito, ${count} prendas`} />
           </Link>
         </div>
       </div>
-      <nav aria-label="Principal" className="border-b-4 border-ink bg-paper">
-        <ul className="relative mx-auto flex max-w-canvas flex-wrap items-center justify-center gap-x-5 px-4 py-2 lg:block lg:h-[106px] lg:p-0">
+      <nav aria-label="Principal" className="border-b-4 border-ink bg-paper lg:h-[110px]">
+        <ul className="relative flex flex-wrap items-center justify-center gap-x-5 px-4 py-2 lg:block lg:h-[106px] lg:p-0">
           <li>
             <Link to="/" className={menuLinkClass('home', false)}>
               Inicio

@@ -23,9 +23,9 @@ function CategoryCard({ card, type }) {
           sizes={CARD_IMAGE_SIZES}
           className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        <span className="absolute inset-0 flex flex-col items-center justify-end gap-2 bg-linear-to-b from-transparent to-scrim pb-3 text-paper lg:gap-[11px] lg:pb-[11px]">
+        <span className="absolute inset-0 flex flex-col items-center justify-end gap-2 bg-linear-to-b from-transparent to-scrim pb-3 text-paper lg:gap-[8px] lg:pb-[14px]">
           <span className="font-heading text-xl leading-none md:text-[30px]">{type.nombre}</span>
-          <span className="font-heading text-sm leading-none underline decoration-2 underline-offset-[5px] md:text-[20px]">
+          <span className="text-sm leading-none font-semibold underline decoration-2 underline-offset-[5px] md:text-[18px] lg:mr-[1.75px]">
             Ver más
           </span>
         </span>
@@ -45,13 +45,13 @@ export function CategoryGrid({ cards }) {
   const shownCards = cards.filter((card) => typeBySlug.has(card.tipo));
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col items-center px-4 pt-20 pb-16 md:pt-28 lg:mx-auto lg:max-w-canvas lg:px-0 lg:pt-[150px] lg:pb-0">
+    <section aria-labelledby={titleId} className="flex flex-col items-center px-4 pt-20 pb-16 md:pt-28 lg:px-0 lg:pt-[151px] lg:pb-0">
       <h2 id={titleId} className="font-heading text-4xl leading-none md:text-[70px]">
         Nuestras Categorías
       </h2>
       <AsyncStatus status={types.status} errorText="No pudimos cargar las categorías." />
       {types.status === 'success' && (
-        <ul className="mt-10 grid w-full max-w-page grid-cols-2 gap-4 md:gap-8 lg:mt-[47px] lg:max-w-none lg:wf-w-1243 lg:grid-cols-4 lg:gap-x-[4.8%]">
+        <ul className="mt-10 grid w-full max-w-page grid-cols-2 gap-4 md:gap-8 lg:mt-[47px] lg:relative lg:w-[calc(976/1440*100%+266px)] lg:max-w-none lg:self-start lg:wf-cx-720.5 lg:grid-cols-[repeat(4,266px)] lg:justify-between lg:gap-x-0">
           {shownCards.map((card) => (
             <CategoryCard key={card.tipo} card={card} type={typeBySlug.get(card.tipo)} />
           ))}
@@ -61,7 +61,7 @@ export function CategoryGrid({ cards }) {
         as={Link}
         to="/catalogo"
         size="lg"
-        className="mt-12 md:min-h-[72px] md:min-w-[340px] md:text-[45px] lg:mt-[47px] lg:self-start lg:wf-ml-569"
+        className="mt-12 md:min-h-[72px] md:min-w-[340px] md:text-[45px] lg:relative lg:mt-[47px] lg:self-start lg:wf-cx-739"
       >
         Ver Catálogo
       </Button>

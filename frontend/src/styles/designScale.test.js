@@ -33,13 +33,17 @@ describe('escala de diseño 0,67 desde lg', () => {
     expect(offenders.map(({ file }) => file)).toEqual([]);
   });
 
-  // Las media queries leen el ancho real y el lienzo mide el ancho real / escala: un corte de lienzo se escala, y si
-  // ese ancho ya se alcanza en lg (con 0,67 el lienzo mide 1528 px en lg) el corte coincide con lg.
-  it.each([
-    ['xl', 1280],
-    ['wireframe', 1440],
-  ])('el corte %s se activa cuando el lienzo escalado llega a %i px', (name, canvasWidth) => {
-    expect(breakpointRem(name) * 16).toBeCloseTo(Math.max(LG_BREAKPOINT_PX, canvasWidth * DESIGN_SCALE), 5);
+  // Las media queries leen el ancho real y el lienzo mide el ancho real / escala: con 0,67 el lienzo ya mide 1528 px
+  // en lg, así que el corte xl (1280 px de lienzo) coincide con lg.
+  it('el corte xl se activa junto con lg', () => {
+    expect(breakpointRem('xl') * 16).toBeCloseTo(Math.max(LG_BREAKPOINT_PX, 1280 * DESIGN_SCALE), 5);
+  });
+
+  // Pedido del responsable (23/11/2026): la página ocupa todo el ancho de la ventana, sin un lienzo de 1440 px centrado.
+  it('desde lg el contenido no se encierra en un lienzo de ancho fijo', () => {
+    expect(themeCss).not.toMatch(/--container-canvas/);
+    const offenders = sourceFiles.filter(({ source }) => /max-w-canvas/.test(source));
+    expect(offenders.map(({ file }) => file)).toEqual([]);
   });
 
   it('ningún componente usa cortes arbitrarios ni 2xl, que no compensan la escala', () => {
