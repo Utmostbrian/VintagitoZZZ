@@ -24,7 +24,7 @@ function PeriodSelect({ value, onChange }) {
       <select
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="min-h-11 appearance-none rounded-[6px] border border-field bg-paper px-4 text-[0.8rem] text-strong lg:min-h-10 lg:w-[116px] lg:px-[14px]"
+        className="min-h-11 appearance-none rounded-[6px] border border-field bg-paper px-4 text-[0.8rem] text-strong lg:min-h-10 lg:w-[116px] lg:px-[13px] lg:text-xs"
       >
         {PERIOD_DAYS.map((days) => (
           <option key={days} value={days}>

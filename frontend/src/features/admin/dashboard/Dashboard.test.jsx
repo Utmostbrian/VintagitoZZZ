@@ -66,6 +66,16 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(await within(sales).findByText('Bs 0')).toBeInTheDocument();
   });
 
+  it('rotula los KPI y el gráfico con el periodo elegido', async () => {
+    await renderDashboard();
+    await screen.findByRole('group', { name: 'Ventas totales' });
+    await userEvent.selectOptions(screen.getByLabelText('Periodo del resumen'), 'Últimos 90 días');
+    const sales = await screen.findByRole('group', { name: 'Ventas totales' });
+    expect(await within(sales).findByText('Total de los últimos 90 días')).toBeInTheDocument();
+    expect(within(kpi('Promedio por período')).getByText(/de los últimos 90 días$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Ventas semanales durante los últimos 90 días/)).toBeInTheDocument();
+  });
+
   it('presenta las ventas semanales y el inventario como texto accesible', async () => {
     await renderDashboard();
     const table = await screen.findByRole('table', { name: /Ventas por semana/ });
