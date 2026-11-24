@@ -24,4 +24,9 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
     expect(window.location.pathname).toBe(url);
   });
+
+  it.each(['/', '/catalogo', '/no-existe'])('%s muestra el aviso de cookies en la primera visita', async (url) => {
+    await renderAppAt(url);
+    expect(await screen.findByRole('region', { name: 'COOKIES DE NAVEGACIÓN' })).toBeInTheDocument();
+  });
 });
