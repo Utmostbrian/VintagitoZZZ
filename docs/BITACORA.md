@@ -256,6 +256,19 @@ para nuestra tamanño».
   6,69 px de ancho (6,7) que arranca a 10,72 px (10,72); a 390 px, sin escala, las medidas del SVG. Barra
   nativa del iframe de 0 px y sin scroll horizontal en ningún ancho. WebKit quedó sin medir: la versión de
   Playwright del repo pide un WebKit que no está instalado.
+### Animaciones suaves
+
+- Pedido del responsable: «agrega soft animations, para evitar esos cortes.» Rama `feat/animaciones-suaves`,
+  cambio 35 de `docs/CAMBIOS_PRD_TRD.md`; detalle en la sección «Movimiento» de `docs/DISENO.md`.
+- Una duración (200 ms) y una curva para todo; ventanas, desplegables y el aviso de navegación entran y
+  salen con un fundido (`usePresence`); páginas, secciones del panel y fotos diferidas entran con un fundido
+  de opacidad. Solo opacidad y desplazamiento; con `prefers-reduced-motion` no hay movimiento.
+- Las ventanas del panel que el padre monta con `{item && <Ventana />}` seguían cortándose al cerrar:
+  desaparecían en el mismo cuadro. `<Presence>` las deja montadas con su último contenido hasta terminar
+  el fundido, sin duplicar `usePresence`.
+- Medido con Playwright en Chromium a 1470 × 783 y 390 × 844 contra `dev`: posición final de modales y menú
+  de perfil sin cambios (0 px) y CLS 0. El estado en reposo no cambia; no se agregaron elementos, textos
+  ni botones.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
