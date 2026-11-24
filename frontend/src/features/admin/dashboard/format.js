@@ -8,8 +8,6 @@ export const formatCount = (value) => countFormatter.format(value);
 /** `value` en puntos porcentuales (18.5 → «18,5 %»), como lo entrega el API. */
 export const formatPercentPoints = (value) => percentFormatter.format(value / 100);
 
-export const formatShare = (part, total) => percentFormatter.format(total ? Math.round((part / total) * 100) / 100 : 0);
-
 const dayFormatter = new Intl.DateTimeFormat(env.locale, { day: '2-digit' });
 const dayMonthFormatter = new Intl.DateTimeFormat(env.locale, { day: '2-digit', month: 'short' });
 

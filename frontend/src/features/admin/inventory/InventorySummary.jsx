@@ -1,90 +1,50 @@
 import { Icon } from '@/components/ui/Icon';
 import { formatPrice } from '@/lib/money';
+import { Donut } from '../Donut';
 import { withReservedInStock } from '../stockCounts';
 
-const RADIUS = 130;
-const STROKE = 40;
-const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
-
-const percentOf = (count, total) => (total ? Math.round((count / total) * 100) : 0);
-
-/** Series del anillo del wireframe: disponibles en negro y agotados en gris. */
-const donutSeries = ({ disponibles, agotados }) => [
-  { key: 'disponibles', label: 'Disponibles', count: disponibles, color: 'text-ink', swatch: 'bg-ink' },
-  { key: 'agotados', label: 'Agotados', count: agotados, color: 'text-chart-secondary', swatch: 'bg-chart-secondary' },
-];
-
-/** Largo y desplazamiento de cada arco: cada serie empieza donde termina la anterior. */
-function donutArcs(series, total) {
-  let start = 0;
-  return series.map((item) => {
-    const length = total ? (item.count / total) * CIRCUMFERENCE : 0;
-    const arc = { ...item, length, start };
-    start += length;
-    return arc;
-  });
-}
-
-function Donut({ series, total }) {
-  return (
-    <svg viewBox="0 0 300 300" className="size-full -rotate-90" aria-hidden="true">
-      {donutArcs(series, total).map((arc) => (
-        <circle
-          key={arc.key}
-          cx="150"
-          cy="150"
-          r={RADIUS}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={STROKE}
-          strokeDasharray={`${arc.length} ${CIRCUMFERENCE - arc.length}`}
-          strokeDashoffset={-arc.start}
-          className={arc.color}
-        />
-      ))}
-    </svg>
-  );
-}
-
-// Desde lg, cada bloque va donde lo dibuja el wireframe P-10, como fracción de los 1152 px del contenido.
-const PILL_POSITIONS = ['top-[10%] right-0 lg:top-[27px] lg:left-[238px] lg:right-auto', 'top-[30%] left-0 lg:top-[78px] lg:-left-[47px]'];
+// Medidas de «04 · Inventario» sobre la caja de 282 px; desde lg cada bloque va donde lo dibuja el wireframe P-10,
+// como fracción de los 1152 px del contenido.
+const SUMMARY_DONUT = {
+  size: 282,
+  rings: [
+    { radius: 122.2, width: 37.6, stroke: 'stroke-ink', swatch: 'bg-ink' },
+    { radius: 126.3, width: 28.3, stroke: 'stroke-chart-secondary', swatch: 'bg-chart-secondary' },
+  ],
+  boxClassName: 'mx-auto aspect-square w-full max-w-[282px] lg:absolute lg:top-[17px] lg:left-[calc(129/1152*100%)] lg:w-[282px]',
+  centerClassName: 'justify-center lg:justify-start lg:pt-[93px]',
+  labelClassName: 'font-medium text-strong',
+  valueClassName: 'text-[4rem] leading-none font-semibold text-ink lg:leading-[58px]',
+  pills: {
+    className: 'h-10 w-[78px] rounded-[15.5px] border border-ink bg-paper text-xl text-ink',
+    positions: ['top-[10%] right-0 lg:top-[27px] lg:left-[238px] lg:right-auto', 'top-[30%] left-0 lg:top-[78px] lg:-left-[47px]'],
+  },
+  legend: {
+    className:
+      'mt-8 space-y-[11px] px-6 text-xs lg:absolute lg:top-[330px] lg:space-y-[13px] lg:left-[calc(111/1152*100%)] lg:mt-0 lg:w-[calc(327/1152*100%)] lg:px-0',
+    itemClassName: 'grid grid-cols-[10px_1fr_auto_4rem] items-center gap-x-[17px] text-strong lg:grid-cols-[27px_187fr_90fr_auto] lg:gap-x-0',
+    swatchClassName: 'size-2.5 rounded-[2px]',
+    valueClassName: 'last:text-right lg:last:text-left',
+    values: (segment) => [segment.value, segment.percent],
+  },
+};
 const TOTALS_COLUMNS = 'grid-cols-3 lg:grid-cols-[179fr_149fr_136fr]';
 
 /** Resumen del inventario del wireframe P-10: anillo de disponibilidad, valor y totales (RF-16). */
 export function InventorySummary({ summary: counts }) {
   const summary = withReservedInStock(counts);
-  const series = donutSeries(summary);
   return (
     <section aria-label="Resumen del inventario" className="relative grid items-center gap-10 lg:block lg:h-[429px]">
       <div className="mx-auto w-full max-w-[360px] lg:contents">
-        <div className="relative mx-auto aspect-square w-full max-w-[282px] lg:absolute lg:top-[17px] lg:left-[calc(129/1152*100%)] lg:w-[282px]">
-          <Donut series={series} total={summary.total} />
-          <div className="absolute inset-0 flex flex-col items-center justify-center lg:justify-start lg:pt-[93px]">
-            <p className="font-medium text-strong">Disponibles</p>
-            <p className="text-[4rem] leading-none font-semibold text-ink lg:leading-[58px]">{summary.disponibles}</p>
-          </div>
-          {series.map((item, index) => (
-            <span
-              key={item.key}
-              aria-hidden="true"
-              className={`absolute flex h-10 w-[78px] items-center justify-center rounded-[15.5px] border border-ink bg-paper text-xl text-ink ${PILL_POSITIONS[index]}`}
-            >
-              {percentOf(item.count, summary.total)}%
-            </span>
-          ))}
-        </div>
-        <ul className="mt-8 space-y-[11px] px-6 text-xs lg:absolute lg:top-[330px] lg:space-y-[13px] lg:left-[calc(111/1152*100%)] lg:mt-0 lg:w-[calc(327/1152*100%)] lg:px-0">
-          {series.map((item) => (
-            <li key={item.key} className="grid grid-cols-[1fr_auto_4rem] items-center gap-4 lg:grid-cols-[214fr_90fr_auto] lg:gap-0">
-              <span className="flex items-center gap-[17px] text-strong">
-                <span aria-hidden="true" className={`size-2.5 rounded-[2px] ${item.swatch}`} />
-                {item.label}
-              </span>
-              <span className="text-strong">{item.count}</span>
-              <span className="text-right text-strong lg:text-left">{percentOf(item.count, summary.total)}%</span>
-            </li>
-          ))}
-        </ul>
+        <Donut
+          design={SUMMARY_DONUT}
+          segments={[
+            { key: 'disponibles', label: 'Disponibles', value: summary.disponibles },
+            { key: 'agotados', label: 'Agotados', value: summary.agotados },
+          ]}
+          total={summary.total}
+          center={{ label: 'Disponibles', value: summary.disponibles }}
+        />
       </div>
 
       <div className="flex items-center gap-6 rounded-[20px] bg-paper px-8 py-6 lg:absolute lg:top-[18px] lg:left-[calc(625/1152*100%)] lg:h-[132px] lg:w-[calc(433/1152*100%)] lg:items-start lg:gap-0 lg:py-0 lg:pr-0 lg:pl-[33px]">

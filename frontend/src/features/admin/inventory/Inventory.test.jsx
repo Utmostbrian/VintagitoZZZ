@@ -88,9 +88,21 @@ describe('Inventario: resumen (P-10, RF-16)', () => {
     const totals = within(summary.getByLabelText('Totales'));
     expect(db.products.some((product) => effectiveStock(product) === 'reservada')).toBe(true);
     expect(summary.queryByText('Reservadas')).toBeNull();
-    expect(summary.getAllByRole('listitem').map((item) => item.firstChild.textContent)).toEqual(['Disponibles', 'Agotados']);
+    expect(summary.getAllByRole('listitem').map((item) => item.querySelector('[data-legend-name]').textContent)).toEqual(['Disponibles', 'Agotados']);
     expect(totals.getByText('Disponibles').nextSibling).toHaveTextContent(String(unsold().length));
-    expect(summary.getByText('Disponibles', { selector: 'p' }).nextSibling).toHaveTextContent(String(unsold().length));
+    expect(summary.getByText('Disponibles', { selector: 'p > span' }).nextSibling).toHaveTextContent(String(unsold().length));
+  });
+
+  it('la dona usa la lógica de Finanzas con los anillos de «04 · Inventario»: remate redondo y el gris más delgado debajo', async () => {
+    await renderInventory();
+    const region = screen.getByRole('region', { name: 'Resumen del inventario' });
+    const arcs = [...region.querySelectorAll('svg circle')];
+    expect(region.querySelector('svg')).toHaveAttribute('viewBox', '0 0 282 282');
+    expect(arcs.map((arc) => [arc.dataset.segment, arc.getAttribute('r'), arc.getAttribute('stroke-width')])).toEqual([
+      ['agotados', '126.3', '28.3'],
+      ['disponibles', '122.2', '37.6'],
+    ]);
+    arcs.forEach((arc) => expect(arc).toHaveAttribute('stroke-linecap', 'round'));
   });
 
   it('los textos grises del resumen y del encabezado cumplen contraste AA sobre el lienzo del panel', async () => {
@@ -245,10 +257,10 @@ describe('Inventario: tabla de productos', () => {
       'lg:w-[calc(127.5/1112*100%)]',
     ]);
     const summary = within(screen.getByRole('region', { name: 'Resumen del inventario' }));
-    expect(summary.getByText('Disponibles', { selector: 'p' }).parentElement.parentElement).toHaveClass('lg:left-[calc(129/1152*100%)]', 'lg:w-[282px]');
+    expect(summary.getByText('Disponibles', { selector: 'p > span' }).closest('p').parentElement).toHaveClass('lg:left-[calc(129/1152*100%)]', 'lg:w-[282px]');
     const legend = summary.getByRole('list');
     expect(legend).toHaveClass('lg:left-[calc(111/1152*100%)]', 'lg:w-[calc(327/1152*100%)]');
-    expect(legend.firstElementChild).toHaveClass('lg:grid-cols-[214fr_90fr_auto]');
+    expect(legend.firstElementChild).toHaveClass('lg:grid-cols-[27px_187fr_90fr_auto]');
     expect(summary.getByText('Valor del inventario').parentElement.parentElement).toHaveClass(
       'lg:left-[calc(625/1152*100%)]',
       'lg:w-[calc(433/1152*100%)]',
