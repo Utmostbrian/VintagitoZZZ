@@ -161,6 +161,30 @@ la izquierda del centro de su columna y la leyenda de la dona tiene un paso de 2
 Los PNG renderizados de cada wireframe están en
 `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/wireframes/` (fuera del repo, por su peso).
 
+### Fidelidad estricta del panel (23/11/2026)
+
+Medición a 1440 px contra el SVG, Δ = panel − wireframe:
+
+| Elemento | Antes | Después |
+|---|---|---|
+| Leyenda del resumen de inventario | Δy −3 / −9 | ≤ 1 |
+| Filas de la tabla de Finanzas | ±2–3 | ≤ 1 |
+| Radios de Mi página (marcas, tarjetas) | 8 px frente a 5,5–6 | 6 px |
+| Filas y «Mostrando» del selector de productos | +2 | ≤ 1 |
+| Modal «Elegir colección» (título, grilla, lista) | +1 a +3 | ≤ 1 |
+| «¿Eliminar producto?»: título | 38 px (306 × 35) | 36 px (293 × 33, igual al SVG) |
+| «¿Eliminar producto?»: texto de los botones | Δy +1,7 | 0 |
+
+Diferencias del propio wireframe (se listan, no se copian): el inventario de fondo de «Eliminar
+producto» está 9 px más arriba que en «04 · Inventario»; en ese diálogo el título está 4 px a la derecha
+del centro y los textos de los botones se desplazan −2,5 y +2 px en sentidos opuestos; en las pantallas
+de Mi página, «Rotación automática» (+9), los títulos de tarjeta (+5 a +7) y las marcas (y 316 frente a
+321 en Inicio) no coinciden entre sí; la lista «Elegir colección» tiene paso 35/35/33; el botón de
+«Ventana guardar» mide 124 en vez de 135; la leyenda de la dona alterna pasos de 28 y 30 px. La vista en
+vivo de Redes sociales queda 2,5 px arriba y los íconos de la cabecera del panel 1,1–1,4 px arriba: se
+dejan para una pasada siguiente. El campo de imagen está duplicado en `inventory/ImageUploadField.jsx` y
+`site-editor/ImageUploadField.jsx`; unificarlos queda fuera de esta corrección de medidas.
+
 ## Cómo se verifica la fidelidad con el wireframe
 
 Cada pantalla se compara contra su PNG a 1440 px antes de abrir o actualizar su PR:

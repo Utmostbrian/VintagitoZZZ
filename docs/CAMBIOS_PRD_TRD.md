@@ -327,6 +327,19 @@ contraseña), el tamaño del texto de los botones y la posición de la tarjeta. 
 sangría de las etiquetas del menú (x 58) y 5 px más abajo. Las medidas están en
 [`DISENO.md`](DISENO.md#medidas).
 
+## 29. Fidelidad estricta del panel (23/11/2026)
+
+**Cambio:** el panel se volvió a medir contra el SVG de cada pantalla y sus modales con tolerancia de
+±1 px. Se corrigieron la leyenda y los íconos del resumen de inventario (nuevo `coins-summary.svg`), las
+filas, la leyenda y la alcancía de Finanzas, el margen del contenido del panel, los radios de Mi página
+(6 px en vez de 8), las tarjetas de destacados y colecciones, el selector de productos, el modal
+«Elegir colección», «+ Añadir marca», el botón de guardar y el diálogo «¿Eliminar producto?» (título de
+36 px y texto de los botones 1,5 px más arriba). Las medidas y las diferencias del propio wireframe están
+en [`DISENO.md`](DISENO.md#medidas).
+
+**No se tocan:** los colores de texto (gris del wireframe frente a contraste AA), el paso de 18 px del
+paginador del selector de productos (queda bajo el mínimo de 24 px de WCAG 2.5.8) y los puntos 26 a 28.
+
 ## 26 a 28. Pendientes de decisión del responsable
 
 - **26. Perfil:** el menú del perfil del wireframe «01 · Inicio _ soyadmin» no dibuja «Guardar» ni
