@@ -91,7 +91,7 @@ export function AdminLayout() {
         <aside className="bg-ink lg:w-(--admin-sidebar-width) lg:shrink-0">
           <Sidebar sections={sections} onSignOut={signOut} />
         </aside>
-        <main id="contenido" className="min-w-0 flex-1 px-4 py-8 md:px-10 lg:px-0">
+        <main id="contenido" className="min-w-0 flex-1 px-4 py-8 md:px-10 lg:px-0 [&>*]:animate-fade-in">
           <Outlet />
         </main>
       </div>

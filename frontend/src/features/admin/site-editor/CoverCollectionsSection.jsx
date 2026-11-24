@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Presence } from '@/components/ui/Presence';
 import { CollectionCardModal } from './CollectionCardModal';
 import { EditorSection, TextAction } from './EditorSection';
 import { updateByKey } from './editorState';
@@ -36,15 +37,17 @@ export function CoverCollectionsSection({ covers, styles, limit, onChange }) {
           );
         })}
       </ul>
-      {editing && (
-        <CollectionCardModal
-          card={editing}
-          styles={styles}
-          usedSlugs={covers.filter((card) => card.key !== editing.key).map((card) => card.estilo)}
-          onApply={apply}
-          onClose={() => setEditing(null)}
-        />
-      )}
+      <Presence when={editing}>
+        {(editedCard) => (
+          <CollectionCardModal
+            card={editedCard}
+            styles={styles}
+            usedSlugs={covers.filter((card) => card.key !== editedCard.key).map((card) => card.estilo)}
+            onApply={apply}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </Presence>
     </EditorSection>
   );
 }

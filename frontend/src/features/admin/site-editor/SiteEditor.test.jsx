@@ -6,6 +6,7 @@ import { delay, http } from 'msw';
 import { env } from '@/lib/env';
 import { errorResponse } from '@/mocks/http';
 import { server } from '@/mocks/server';
+import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
 import { expectWireframePlacement } from '@/test/wireframeDialog';
 import SiteEditor from './SiteEditor';
 
@@ -240,6 +241,29 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
       const card = (await publicSite()).colecciones_portada.find((item) => item.estilo === 'vintage');
       expect(card.cloudinary_public_id).toMatch(/^site\/coleccion-vintage-/);
     });
+  });
+
+  it('la lista «Elegir colección» se cierra con un desvanecido y el diálogo sigue abierto', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
+    const exit = stubExitAnimation();
+    await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
+    const options = within(dialog).getByRole('group', { name: 'Colecciones' });
+    await user.click(within(options).getByRole('button', { name: 'Y2K' }));
+    expect(dialog.parentElement).not.toHaveAttribute('data-closing');
+    await expectFadesOut(options, exit);
+  });
+
+  it('el diálogo de una colección se desvanece al cerrarlo con Escape, sin cortarse', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const overlay = screen.getByRole('dialog', { name: 'Editar presentación de la colección' }).parentElement;
+    const exit = stubExitAnimation();
+    await user.keyboard('{Escape}');
+    await expectFadesOut(overlay, exit);
   });
 
   it('elige la colección de una tarjeta en la lista desplegable y la guarda', async () => {

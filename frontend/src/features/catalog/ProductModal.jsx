@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useLocation, useSearchParams } from 'react-router';
 import { StockBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Presence } from '@/components/ui/Presence';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
@@ -121,7 +122,8 @@ function ProductDialog({ productId, onClose }) {
 
 /**
  * Ficha de prenda (P-03) en ventana sobre la página actual, abierta con ?prenda=<id>
- * (RF-04, RF-25). Cerrarla quita el parámetro y deja la página como estaba.
+ * (RF-04, RF-25). Cerrarla quita el parámetro y deja la página como estaba; la ficha sigue montada mientras se
+ * desvanece. Cada apertura, también con «Atrás», monta su propia ficha, que vuelve a cargar y registrar view_item.
  */
 export function ProductModal() {
   const [params, setParams] = useSearchParams();
@@ -135,6 +137,9 @@ export function ProductModal() {
       }),
     [setParams],
   );
-  if (!productId) return null;
-  return <ProductDialog key={productId} productId={productId} onClose={close} />;
+  const { key: locationKey } = useLocation();
+  const opened = useMemo(() => (productId ? { productId, locationKey } : null), [productId, locationKey]);
+  return (
+    <Presence when={opened}>{(shown) => <ProductDialog key={shown.locationKey} productId={shown.productId} onClose={close} />}</Presence>
+  );
 }

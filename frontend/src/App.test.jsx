@@ -21,6 +21,11 @@ describe('App', () => {
     expect(container.querySelector('[aria-live]')).toBeNull();
   });
 
+  it('cada página y el fin de su carga entran con un fundido dentro del contenido', async () => {
+    await renderAppAt('/');
+    expect(await screen.findByRole('main')).toHaveClass('[&>*]:animate-fade-in');
+  });
+
   // Cambio 7: /colecciones y /dev/ui-kit ya no existen; la 404 se conserva por decisión del responsable.
   it.each(['/no-existe', '/colecciones', '/dev/ui-kit'])('%s muestra «Página no encontrada»', async (url) => {
     await renderAppAt(url);

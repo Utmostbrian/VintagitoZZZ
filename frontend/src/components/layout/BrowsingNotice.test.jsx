@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hasAnsweredCookieNotice, saveCookieDecision } from '@/lib/analytics';
 import { env } from '@/lib/env';
+import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
 import { BrowsingNotice } from './BrowsingNotice';
 
 const GA4_TEST_ID = 'G-TEST000000';
@@ -38,6 +39,16 @@ describe('BrowsingNotice (wireframe cookies)', () => {
     const region = noticeRegion();
     expect(region).toHaveClass('pointer-events-none');
     expect(within(region).getByRole('button', { name: 'Aceptar' }).closest('.pointer-events-auto')).not.toBeNull();
+  });
+
+  it('al responder, el aviso se desvanece y guarda su alto al pie hasta salir del DOM', async () => {
+    const exit = stubExitAnimation();
+    render(<BrowsingNotice />);
+    const region = noticeRegion();
+    await userEvent.click(within(region).getByRole('button', { name: 'Aceptar' }));
+    expect(document.body.style.paddingBottom).not.toBe('');
+    await expectFadesOut(region, exit);
+    expect(document.body.style.paddingBottom).toBe('');
   });
 
   it('Aceptar guarda la decisión y cierra el aviso', async () => {

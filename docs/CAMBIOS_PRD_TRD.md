@@ -41,6 +41,7 @@ está escrito aquí.
 | 32 | PRD P-01 a P-07 (páginas públicas) y cambio 18 | Columnas fluidas en las páginas públicas y ficha de prenda sin centrar | Implementado el 24/11/2026 |
 | 33 | PRD P-09, P-12 y P-11 (KPI del panel) y cambio 31 | KPI del panel idénticos a sus wireframes, con los íconos de Assets/ICONOS | Implementado el 24/11/2026 |
 | 34 | PRD RF-02 y P-02 (filtro «Categorías») y cambio 19 | «Categorías» abre la caja de despliegue de los wireframes y no el menú nativo del sistema | Implementado el 24/11/2026 |
+| 35 | RNF de usabilidad y DISENO.md «Movimiento» | Fundidos suaves al abrir y cerrar ventanas, desplegables, páginas y fotos | Implementado el 24/11/2026 |
 | 36 | PRD P-09 (vista en vivo) y cambio 23 | Barra de desplazamiento del wireframe 01 · Inicio en la vista en vivo del panel | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
@@ -756,6 +757,46 @@ blanco y blanco sobre negro).
 
 **Consecuencias que se aceptan:** con muchas categorías la lista pasa del borde inferior de la ventana y
 se ve desplazando la página; el wireframe no dibuja un alto máximo ni desplazamiento interno.
+## 35. Animaciones suaves (24/11/2026)
+
+**Hoy:** todo cambio de estado era un corte. El aviso de navegación, la ficha de prenda, los modales del
+panel, el menú de perfil y los desplegables aparecían y desaparecían en un cuadro; las páginas y las
+secciones del panel se reemplazaban de golpe; las fotos diferidas se pintaban a trozos, y enlaces y
+botones cambiaban de color sin transición. Solo el carrusel de favoritas, la franja de marcas y el zoom
+de las tarjetas de la portada tenían movimiento.
+
+**Pedido del responsable (24/11/2026):** «agrega soft animations, para evitar esos cortes.» Se mantiene
+la regla de UI literal: el estado final de cada pantalla es el del wireframe.
+
+**Cambio** (detalle en `docs/DISENO.md`, sección «Movimiento»):
+
+- Una sola duración (200 ms) y curva (ease-out) en `theme.css`. Ningún componente fija la suya, salvo el
+  carrusel de favoritas, que no se tocó.
+- Ventanas y desplegables entran y salen con un fundido común (`usePresence` + `PRESENCE_FADE_CLASS`).
+  Al cerrar quedan inertes hasta terminar el fundido; el foco vuelve al disparador al instante. Las
+  ventanas del panel que se montaban con `{item && <Ventana />}` (editar y eliminar prenda, agregar
+  prenda, colección nueva, tarjeta de colección, elegir destacada, salir sin guardar) se cortaban al
+  cerrar; ahora van dentro de `<Presence>` y se desvanecen igual que las demás.
+- Páginas y secciones del panel entran con un fundido de opacidad. Las fotos diferidas aparecen con un
+  fundido al cargar; la del primer pantallazo, sin fundido (LCP).
+- Solo se animan opacidad y desplazamiento: no hay saltos de maquetación. Con
+  `prefers-reduced-motion: reduce` no hay movimiento.
+- No se agregaron elementos, textos, botones ni dependencias.
+
+**Medido** con Playwright en Chromium a 1470 × 783 y 390 × 844, rama contra `dev` (`2aa1fe1`): la caja
+final de la ficha de prenda, editar y eliminar prenda, la tarjeta de colección y el menú de perfil queda en
+la misma posición y tamaño (diferencia 0 px), y el CLS es 0 al abrir y cerrar cada una y al responder el
+aviso de navegación.
+
+## Fuentes consultadas (22/11/2026)
+
+- [phone.email: Free OTP API](https://www.phone.email/blog/free-sms-otp-verification-api) y [precios](https://www.phone.email/pricing)
+- [Firebase: límites de Authentication](https://firebase.google.com/docs/auth/limits)
+- [Message Central: precios de verificación por SMS](https://www.messagecentral.com/es-es/product/verify-now/pricing), [D7 Networks: Bolivia](https://d7networks.com/sms/bolivia/), [Prelude: Bolivia](https://prelude.so/countries/bo)
+- [Meta: precios de la plataforma de WhatsApp Business](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing)
+- [Telegram Gateway](https://core.telegram.org/gateway)
+- [Brevo: API de correo](https://www.brevo.com/features/email-api/) y [servidor SMTP gratuito](https://www.brevo.com/free-smtp-server)
+
 ## 36. Barra de desplazamiento del wireframe en la vista en vivo (24/11/2026)
 
 **Hoy:** la vista en vivo del panel (iframe de la portada, cambio 23) muestra la barra nativa del
@@ -798,12 +839,3 @@ por encima del 3:1 que pide WCAG para componentes de interfaz.
 **Consecuencias que se aceptan:** el pulgar no tiene un alto mínimo (con la portada actual mide un cuarto
 del carril) y las flechas avanzan un paso por clic, sin repetir al mantenerlas. Dentro del iframe el
 desplazamiento táctil y con la rueda sigue siendo el nativo.
-
-## Fuentes consultadas (22/11/2026)
-
-- [phone.email: Free OTP API](https://www.phone.email/blog/free-sms-otp-verification-api) y [precios](https://www.phone.email/pricing)
-- [Firebase: límites de Authentication](https://firebase.google.com/docs/auth/limits)
-- [Message Central: precios de verificación por SMS](https://www.messagecentral.com/es-es/product/verify-now/pricing), [D7 Networks: Bolivia](https://d7networks.com/sms/bolivia/), [Prelude: Bolivia](https://prelude.so/countries/bo)
-- [Meta: precios de la plataforma de WhatsApp Business](https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing)
-- [Telegram Gateway](https://core.telegram.org/gateway)
-- [Brevo: API de correo](https://www.brevo.com/features/email-api/) y [servidor SMTP gratuito](https://www.brevo.com/free-smtp-server)

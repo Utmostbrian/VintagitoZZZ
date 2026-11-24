@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useBlocker } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { Presence } from '@/components/ui/Presence';
 import { useAsync } from '@/hooks/useAsync';
 import { getSiteAdmin } from '@/services/adminService';
 import { listFeaturedProducts, listStyles } from '@/services/productService';
@@ -121,7 +122,7 @@ function SiteEditorForm({ initial, styles }) {
         <CoverCollectionsSection covers={draft.covers} styles={styles} limit={limits.colecciones} onChange={change('covers')} />
       </div>
       <p className="mt-6.5 text-[0.625rem] text-strong">Los cambios se aplicarán al guardar.</p>
-      {blocker.state === 'blocked' && <LeaveDialog blocker={blocker} onSave={save} />}
+      <Presence when={blocker.state === 'blocked' ? blocker : null}>{(blocked) => <LeaveDialog blocker={blocked} onSave={save} />}</Presence>
     </div>
   );
 }

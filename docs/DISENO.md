@@ -101,6 +101,37 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
 > Coolvetica y Moon Get se usan con autorización para este proyecto universitario (no comercial).
 > Un uso comercial exigiría la licencia de webfont de Typodermic para Coolvetica.
 
+## Movimiento (pedido del responsable, 24/11/2026)
+
+Los wireframes dibujan el estado en reposo; el movimiento solo suaviza el paso entre dos estados que ya
+existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada pantalla no cambia.
+
+- **Un solo lugar para el tiempo y la curva.** `theme.css` fija `--default-transition-duration: 200ms`
+  y `--default-transition-timing-function: var(--ease-out)`. Toda clase `transition-*` de Tailwind y la
+  animación `animate-fade-in` los usan. Ningún componente fija su propia duración o curva (lo vigila
+  `src/styles/motion.test.js`). La excepción es el carrusel de favoritas (`FeaturedGrid`), que tiene su
+  tiempo medido propio y no se tocó.
+- **Solo opacidad y desplazamiento.** Nada anima el ancho, el alto ni la posición en el flujo: no hay
+  saltos de maquetación (CLS) por el movimiento.
+- **Enlaces y botones** suavizan el color, el fondo, el borde y la opacidad. El anillo de foco aparece al
+  instante.
+- **Ventanas y desplegables** (ficha de prenda, modales del panel, menú de perfil, colecciones del menú,
+  desplegables de Inventario y de Mi página, aviso de navegación) entran y salen con un fundido común:
+  el hook `usePresence` y la clase `PRESENCE_FADE_CLASS` de `src/hooks/usePresence.js`. Al cerrar, el
+  elemento queda montado e inerte (sin clics ni foco) hasta que termina el fundido; el foco vuelve al
+  disparador en el mismo momento del cierre. La caja de los modales sube 8 px al entrar y baja al salir.
+  Las ventanas que el padre monta solo mientras están abiertas (`{item && <Ventana />}`) se envuelven en
+  `<Presence when={item}>` (`src/components/ui/Presence.jsx`): al cerrar las deja montadas con su último
+  contenido y, por `ExitingContext`, su `Modal` se desvanece como si recibiera `open={false}`. Reabrir
+  durante la salida monta una ventana nueva, sin lo escrito antes.
+- **Páginas y secciones del panel** entran con un fundido de opacidad (`[&>*]:animate-fade-in` en el
+  `<main>`). No retrasa la interacción ni el foco (RNF-04): el contenido es operable desde el primer
+  cuadro.
+- **Fotos** aparecen con un fundido cuando terminan de cargar, sin cambiar su caja. La foto con
+  `priority` (la del primer pantallazo) se pinta sin fundido para no retrasar el LCP (RNF-02).
+- **`prefers-reduced-motion: reduce`**: toda animación y transición dura 0,01 ms, así que no hay
+  movimiento; los estados finales son los mismos.
+
 ## Recursos por pantalla
 
 [`docs/wireframes/imagenes-por-pantalla.md`](wireframes/imagenes-por-pantalla.md) lista cada imagen de

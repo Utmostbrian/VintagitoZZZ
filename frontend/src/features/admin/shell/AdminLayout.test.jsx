@@ -17,6 +17,13 @@ afterEach(endMockSession);
 
 // jsdom no calcula cajas (la medida a 1024, 1280, 1440, 1470 y 1920 px va en el PR). Desde lg cada sección ocupa
 // todo el ancho a la derecha del menú lateral, con los márgenes que dejan sus bloques en el SVG de 1440 px.
+describe('Cambio de sección del panel', () => {
+  it('la sección nueva entra con un fundido, sin mover el layout', async () => {
+    renderAdmin('/admin');
+    expect(await screen.findByRole('main')).toHaveClass('[&>*]:animate-fade-in');
+  });
+});
+
 describe('Márgenes de cada sección del panel desde lg', () => {
   it.each([
     ['/admin', ['lg:pr-[54px]', 'lg:pl-[59px]']],

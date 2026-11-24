@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
+import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
 import { endMockSession, renderAdmin } from '@/test/renderAdmin';
 
 const admin = () => db.users.find((user) => user.rol === 'admin');
@@ -22,6 +23,17 @@ async function openProfile(user) {
 }
 
 describe('Barra superior del panel', () => {
+  it('Escape cierra el menú de perfil con un desvanecido, sin cortes', async () => {
+    const exit = stubExitAnimation();
+    const user = userEvent.setup();
+    await openProfile(user);
+    const trigger = screen.getByRole('button', { name: /Administrador/ });
+    const panel = document.getElementById(trigger.getAttribute('aria-controls'));
+    await user.keyboard('{Escape}');
+    expect(trigger).toHaveFocus();
+    await expectFadesOut(panel, exit);
+  });
+
   it('edita el nombre desde el menú de perfil y lo muestra al guardar, sin aviso emergente (PATCH /api/auth/perfil)', async () => {
     const user = userEvent.setup();
     await openProfile(user);

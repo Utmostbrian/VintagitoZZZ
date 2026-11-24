@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Presence } from '@/components/ui/Presence';
 import { adminProducts } from '@/services/adminService';
 import { DeleteProductDialog } from './DeleteProductDialog';
 import { InventorySummary } from './InventorySummary';
@@ -65,18 +66,20 @@ export default function Inventory() {
             onEdit={(product) => setForm({ product })}
             onDelete={setToDelete}
           />
-          {form && (
-            <ProductForm
-              product={form.product}
-              taxonomies={taxonomies.loaded}
-              onClose={closeForm}
-              onSaved={handleSaved}
-              onCollectionCreated={taxonomies.reload}
-            />
-          )}
+          <Presence when={form}>
+            {(openForm) => (
+              <ProductForm
+                product={openForm.product}
+                taxonomies={taxonomies.loaded}
+                onClose={closeForm}
+                onSaved={handleSaved}
+                onCollectionCreated={taxonomies.reload}
+              />
+            )}
+          </Presence>
         </>
       )}
-      {toDelete && <DeleteProductDialog product={toDelete} onClose={closeDelete} onConfirm={handleDelete} />}
+      <Presence when={toDelete}>{(product) => <DeleteProductDialog product={product} onClose={closeDelete} onConfirm={handleDelete} />}</Presence>
     </div>
   );
 }

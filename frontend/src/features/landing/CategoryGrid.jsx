@@ -22,7 +22,7 @@ function CategoryCard({ card, type }) {
           width={266}
           height={342}
           sizes={CARD_IMAGE_SIZES}
-          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="size-full object-cover transition-transform group-hover:scale-105"
         />
         <span className="absolute inset-0 flex flex-col items-center justify-end gap-2 bg-linear-to-b from-transparent to-scrim pb-3 text-paper lg:gap-[8px] lg:pb-[14px]">
           <span className="font-heading text-xl leading-none md:text-[30px]">{type.nombre}</span>

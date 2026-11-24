@@ -57,7 +57,7 @@ export function StyleGrid({ cards, styles }) {
                   width={569}
                   height={688}
                   sizes={CARD_IMAGE_SIZES}
-                  className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  className="size-full object-cover transition-transform group-hover:scale-105"
                 />
                 <span aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-transparent to-scrim" />
                 <span className={`absolute bottom-4 left-4 font-heading text-2xl leading-none text-paper md:text-[35px] ${layout.label}`}>

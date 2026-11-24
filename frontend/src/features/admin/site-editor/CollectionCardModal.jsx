@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
+import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { ImageUploadField } from './ImageUploadField';
 
@@ -23,6 +24,7 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
   const labelId = useId();
   const valueId = useId();
   const current = styles.find((style) => style.slug === value);
+  const { mounted, presenceProps } = usePresence(open);
 
   const choose = (slug) => {
     onChange(slug);
@@ -54,9 +56,14 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
         </span>
         <Icon name="chevron-down" className="-mr-2 mt-1 size-3 text-strong" />
       </button>
-      {open && (
+      {mounted && (
         // Como en el wireframe, la lista arranca 8 px por encima del borde inferior del selector, que la tapa.
-        <div role="group" aria-label="Colecciones" className="absolute inset-x-0 top-full z-10 -mt-2 border border-field-border bg-receipt pt-2.75 pb-4">
+        <div
+          role="group"
+          aria-label="Colecciones"
+          {...presenceProps}
+          className={`absolute inset-x-0 top-full z-10 -mt-2 border border-field-border bg-receipt pt-2.75 pb-4 ${PRESENCE_FADE_CLASS}`}
+        >
           {styles.map((style) => (
             <button
               key={style.slug}
