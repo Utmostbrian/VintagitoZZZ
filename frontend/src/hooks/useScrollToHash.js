@@ -13,6 +13,26 @@ const decodeHash = (hash) => {
   }
 };
 
+// Gestos con los que la persona toma el control del desplazamiento.
+const USER_SCROLL_EVENTS = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+
+/**
+ * Lleva la sección a su lugar y la sigue mientras crece lo que hay encima (fotos y listas que llegan
+ * después): un desplazamiento calcula su destino al empezar y, sin seguirla, terminaría antes de ella.
+ */
+function followTarget(target, behavior) {
+  const align = () => target.scrollIntoView({ behavior });
+  const resizeObserver = new ResizeObserver(align);
+  const stop = () => {
+    resizeObserver.disconnect();
+    USER_SCROLL_EVENTS.forEach((type) => window.removeEventListener(type, stop));
+  };
+  align();
+  resizeObserver.observe(document.body);
+  USER_SCROLL_EVENTS.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+  return stop;
+}
+
 /**
  * Baja a la sección del fragmento (/#colecciones) en cada navegación. Espera a que aparezca porque
  * la página de destino se descarga aparte y el desplazamiento propio del router ya pasó. Si el enlace
@@ -29,14 +49,18 @@ export function useScrollToHash() {
       if (smooth) window.scrollTo({ top: 0, behavior });
       return undefined;
     }
-    const scrollToTarget = () => {
+    let stopFollowing;
+    const followWhenPresent = () => {
       const target = document.getElementById(id);
-      target?.scrollIntoView({ behavior });
+      if (target) stopFollowing = followTarget(target, behavior);
       return Boolean(target);
     };
-    if (scrollToTarget()) return undefined;
-    const observer = new MutationObserver(() => scrollToTarget() && observer.disconnect());
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+    if (followWhenPresent()) return stopFollowing;
+    const mutationObserver = new MutationObserver(() => followWhenPresent() && mutationObserver.disconnect());
+    mutationObserver.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mutationObserver.disconnect();
+      stopFollowing?.();
+    };
   }, [hash, key, smooth]);
 }

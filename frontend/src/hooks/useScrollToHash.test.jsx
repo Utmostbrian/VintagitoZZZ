@@ -73,6 +73,52 @@ describe('useScrollToHash', () => {
     delete window.scrollTo;
   });
 
+  describe('mientras carga lo que hay encima de la sección', () => {
+    let resizeCallbacks;
+    const growPage = () => resizeCallbacks.forEach((callback) => callback());
+    beforeEach(() => {
+      resizeCallbacks = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          constructor(callback) {
+            this.callback = callback;
+          }
+          observe() {
+            resizeCallbacks.push(this.callback);
+          }
+          disconnect() {
+            resizeCallbacks = resizeCallbacks.filter((callback) => callback !== this.callback);
+          }
+        },
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('vuelve a alinear la sección cada vez que la página crece', async () => {
+      renderAt('/#colecciones');
+      await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
+      growPage();
+      expect(scrolledTo).toEqual(['colecciones', 'colecciones']);
+    });
+
+    it('deja de seguirla en cuanto la persona desplaza la página por su cuenta', async () => {
+      renderAt('/#colecciones');
+      await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
+      window.dispatchEvent(new WheelEvent('wheel'));
+      growPage();
+      expect(scrolledTo).toEqual(['colecciones']);
+    });
+
+    it('deja de seguirla al navegar a otra página', async () => {
+      renderAt('/#colecciones');
+      await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
+      await userEvent.click(screen.getByRole('link', { name: 'Ir al catálogo' }));
+      growPage();
+      expect(scrolledTo).toEqual(['colecciones']);
+    });
+  });
+
   it('un fragmento mal codificado no rompe la página', () => {
     renderAt('/catalogo#%E0');
     expect(screen.getByText('Catálogo')).toBeInTheDocument();
