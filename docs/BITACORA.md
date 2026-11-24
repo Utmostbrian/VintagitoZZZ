@@ -203,7 +203,7 @@ Pedido del responsable: «evita centrar los modales, espacios libres. tiene que 
 wireframes», y antes «sigue al pie de la letra los wireframes manten los espacios asignados pero adaptalos
 para nuestra tamanño».
 
-- Rama `feat/publico-columnas-fluidas`, cambio 32 de `docs/CAMBIOS_PRD_TRD.md`. Las tarjetas dejan de ser
+- #31 (rama `feat/publico-columnas-fluidas`, fusionado en `dev`), cambio 32 de `docs/CAMBIOS_PRD_TRD.md`. Las tarjetas dejan de ser
   cajas fijas ubicadas con `wf-cx`. Cada rejilla toma del SVG sus columnas, márgenes y huecos, y las
   tarjetas crecen con la ventana. La ficha de prenda guarda los márgenes del SVG y no se centra.
 - Medido con Playwright a 390, 1024, 1280, 1440, 1470 y 1920 px: márgenes y huecos iguales al SVG (±1 px) y
@@ -215,6 +215,15 @@ para nuestra tamanño».
 - Se corrigió un fallo que apareció al medir: con `prefers-reduced-motion` el carrusel de favoritos rompía
   la portada al montarse, porque la transición global de 0,01 ms ya corría antes de la primera medida. Hay
   un test que lo reproduce.
+
+### KPI del panel idénticos a sus wireframes
+
+- #32 (rama `feat/kpis-wireframe`), cambio 33 de `docs/CAMBIOS_PRD_TRD.md`. Pedido del responsable: «igualmente
+  los kpis, tienen que mantener el estilo dado por los wireframes» y «tiene que ser un clon identico a los
+  wireframes. pero con las reglas establecidas». Íconos de `Assets/ICONOS` con el trazo del wireframe, sin
+  trazados en el JSX, y tipografía y divisores del SVG en Inicio, Inventario y Finanzas. Construido con TDD;
+  medido en Chromium a 1440 px (a 0,5 px o menos del SVG × 0,67) y sin scroll horizontal de 390 a 1920 px.
+  Pasó limpieza, seguridad y QA sin hallazgos.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 

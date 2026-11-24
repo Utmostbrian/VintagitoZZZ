@@ -39,6 +39,7 @@ está escrito aquí.
 | 30 | TRD §5 (analítica tras consentimiento), RNF-07 y cambio 7 | Aviso de cookies del wireframe «cookies» y GA4 solo tras «Aceptar» | Implementado el 24/11/2026 |
 | 31 | PRD P-09 a P-14 (panel) y cambio 29 | Panel a pantalla completa y modales anclados a su wireframe | Implementado el 24/11/2026 |
 | 32 | PRD P-01 a P-07 (páginas públicas) y cambio 18 | Columnas fluidas en las páginas públicas y ficha de prenda sin centrar | Implementado el 24/11/2026 |
+| 33 | PRD P-09, P-12 y P-11 (KPI del panel) y cambio 31 | KPI del panel idénticos a sus wireframes, con los íconos de Assets/ICONOS | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -666,6 +667,52 @@ perfeccion los wireframes».
 Sin desplazamiento horizontal a 390, 1024, 1280, 1440, 1470 y 1920. Con los datos de prueba los
 recomendados del carrito muestran tres prendas: quedan pocas destacadas disponibles después de excluir las
 que ya están en el carrito, y la cuarta columna queda vacía.
+
+## 33. KPI del panel idénticos a sus wireframes (24/11/2026)
+
+**Hoy:** los KPI de Finanzas dibujaban sus íconos con trazados propios en el JSX (`STROKE_ICONS`), el
+ícono del valor del inventario era una copia del trazo del wireframe y no el asset `coins.svg`, y la
+tipografía, los interlineados y los divisores de los KPI de Inicio, Inventario y Finanzas se desviaban
+del SVG.
+
+**Pedido del responsable (24/11/2026):** «igualmente los kpis, tienen que mantener el estilo dado por los
+wireframes. busca en todos los assets para reaplicalos» y «tiene que ser un clon identico a los
+wireframes. pero con las reglas establecidas». Se mantiene la decisión «Columnas fluidas» del cambio 31.
+
+**Cambio:**
+
+- Todos los íconos de los KPI salen de `Assets/ICONOS` y se pintan con `<Icon>`; no queda ningún trazado
+  en el JSX. `trending-up-kpi`, `trending-down-kpi` y `bag-kpi` son los assets con el grosor de trazo que
+  dibuja el wireframe en su caja (3,5, 3,5 y 3,2 px); `coins-summary` es ahora `coins.svg` con su trazo de
+  7 px en 81×86. Un test compara la geometría de cada variante con la de su asset y el grosor resultante
+  con el del wireframe.
+- Inicio: divisores negros de 1 px y 111 px de alto, interlineados y separaciones del SVG, y el texto
+  central corrido 9,3 px a la izquierda del eje de su columna, como en el dibujo.
+- Finanzas e Inventario: tamaños de letra, interlineados y separaciones del SVG en los KPI, el bloque
+  del valor del inventario y los totales.
+- Se conservan las reglas de contraste AA: las etiquetas y notas que el wireframe pinta en gris
+  `#777482` sobre el fondo del panel usan `text-strong` (o `text-strong/70` en las notas de Inicio),
+  porque el gris da 4,27:1 sobre ese fondo. Sobre la tarjeta blanca se usa el gris del wireframe.
+
+**Medidas** (Chromium, 1440×900, escala 0,67; en px de la ventana, contra SVG × 0,67):
+
+| Pieza | Esperado | Medido |
+|---|---|---|
+| Inicio: alto de cada KPI | 74,37 | 74,36 |
+| Inicio: líneas base de etiqueta, valor y nota | 16,2, 43,55, 64,99 | 15,7, 43,45, 64,61 |
+| Finanzas: alto de cada KPI | 54,94 | 54,94 |
+| Finanzas: líneas base | 10,72, 30,82, 44,22 | 10,67, 30,72, 44,16 |
+| Finanzas: flecha de ingresos | 32,5×21,78, arriba 14,9 | 32,48×21,77, 14,91 |
+| Inventario: tarjeta del valor | alto 88,44, monedas 54,27×57,61 | 88,44, 54,27×57,61 |
+| Inventario: líneas base de la tarjeta | 25,46, 71,89 | 25,41, 71,84 |
+| Inventario: líneas base de los totales | 13,4, 54,27 | 13,34, 54,23 |
+
+Sin scroll horizontal a 390, 1024, 1280, 1440, 1470 y 1920 px. Por debajo de lg los KPI conservan su
+disposición apilada.
+
+**Consecuencias que se aceptan:** los textos que el wireframe pinta en gris sobre el fondo del panel se
+ven más oscuros que en el SVG, por la regla AA. Las posiciones horizontales crecen con el ancho del panel
+porque las columnas son fluidas (cambio 31).
 
 ## Fuentes consultadas (22/11/2026)
 

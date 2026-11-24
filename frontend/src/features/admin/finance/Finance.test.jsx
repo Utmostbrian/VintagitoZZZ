@@ -120,6 +120,22 @@ describe('P-11 Finanzas', () => {
     expect(within(screen.getByRole('region', { name: 'Gastos por categoría' })).getByText('Total')).toHaveClass('text-strong');
   });
 
+  it('pinta los KPI con los íconos de los assets y la tipografía del wireframe, sin trazados propios', async () => {
+    render(<Finance />);
+    const list = await screen.findByRole('list', { name: 'Indicadores del período' });
+    const items = within(list).getAllByRole('listitem');
+    expect(list.querySelector('svg')).toBeNull();
+    expect(items.map((item) => item.firstElementChild.style.maskImage)).toEqual(
+      ['trending-up-kpi', 'trending-down-kpi', 'alcancia', 'bag-kpi'].map((name) => `url(/assets/icons/${name}.svg)`),
+    );
+    expect(items[0].lastElementChild).toHaveClass('pt-[5.5px]');
+    const [label, value, note] = items[0].lastElementChild.children;
+    expect(label).toHaveClass('text-[13px]', 'uppercase', 'text-strong');
+    expect(label).not.toHaveClass('font-medium');
+    expect(value).toHaveClass('mt-[5px]', 'text-[28px]', 'font-semibold', 'text-ink');
+    expect(note).toHaveClass('mt-[5.5px]', 'text-[11.25px]', 'text-ink');
+  });
+
   it('muestra solo lo que dibuja el wireframe: sin pedidos, documentos, reportes sueltos ni importación', async () => {
     render(<Finance />);
     await screen.findByRole('list', { name: 'Indicadores del período' });
