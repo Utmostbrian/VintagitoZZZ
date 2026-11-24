@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react';
 const LINE_STEP = 40;
 const ARROW = 'h-[7.5px] w-[8.66px] bg-muted';
 
+const scrollRange = (root) => root.scrollHeight - root.clientHeight;
+const scrollStoreBy = (root, delta) => root.scrollTo({ top: root.scrollTop + delta });
+
 /** Posición (0 a 1) y parte visible (0 a 1) del documento de la tienda; se recalcula al desplazarla o al crecer. */
 function useStoreScroll(storeDocument) {
   const [scroll, setScroll] = useState(null);
@@ -12,7 +15,7 @@ function useStoreScroll(storeDocument) {
     const view = storeDocument.defaultView;
     const root = storeDocument.documentElement;
     const update = () => {
-      const range = root.scrollHeight - root.clientHeight;
+      const range = scrollRange(root);
       setScroll({ position: range > 0 ? root.scrollTop / range : 0, visible: Math.min(root.clientHeight / root.scrollHeight, 1) });
     };
     update();
@@ -41,7 +44,8 @@ export function PreviewScrollbar({ storeDocument, controls }) {
   const drag = useRef(null);
   const root = storeDocument?.documentElement;
 
-  const scrollBy = (delta) => root?.scrollTo({ top: root.scrollTop + delta });
+  const scrollBy = (delta) => root && scrollStoreBy(root, delta);
+  const endDrag = () => (drag.current = null);
 
   useEffect(() => {
     const scrollbar = trackRef.current.parentElement;
@@ -50,7 +54,7 @@ export function PreviewScrollbar({ storeDocument, controls }) {
       if (!root) return;
       event.preventDefault();
       const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * LINE_STEP : event.deltaY;
-      root.scrollTo({ top: root.scrollTop + delta });
+      scrollStoreBy(root, delta);
     };
     scrollbar.addEventListener('wheel', onWheel, { passive: false });
     return () => scrollbar.removeEventListener('wheel', onWheel);
@@ -62,7 +66,7 @@ export function PreviewScrollbar({ storeDocument, controls }) {
     const moves = { ArrowDown: LINE_STEP, ArrowUp: -LINE_STEP, PageDown: page, PageUp: -page };
     if (event.key in moves) scrollBy(moves[event.key]);
     else if (event.key === 'Home') root.scrollTo({ top: 0 });
-    else if (event.key === 'End') root.scrollTo({ top: root.scrollHeight - root.clientHeight });
+    else if (event.key === 'End') root.scrollTo({ top: scrollRange(root) });
     else return;
     event.preventDefault();
   };
@@ -81,8 +85,7 @@ export function PreviewScrollbar({ storeDocument, controls }) {
   const onThumbPointerMove = (event) => {
     if (!drag.current) return;
     const travel = trackRef.current.getBoundingClientRect().height - thumbRef.current.getBoundingClientRect().height;
-    const range = root.scrollHeight - root.clientHeight;
-    root.scrollTo({ top: drag.current.startTop + ((event.clientY - drag.current.startY) / travel) * range });
+    root.scrollTo({ top: drag.current.startTop + ((event.clientY - drag.current.startY) / travel) * scrollRange(root) });
   };
 
   const showThumb = scroll && scroll.visible < 1;
@@ -108,8 +111,8 @@ export function PreviewScrollbar({ storeDocument, controls }) {
             ref={thumbRef}
             onPointerDown={onThumbPointerDown}
             onPointerMove={onThumbPointerMove}
-            onPointerUp={() => (drag.current = null)}
-            onPointerCancel={() => (drag.current = null)}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
             className="absolute inset-x-0 bg-muted"
             style={{ height: `${scroll.visible * 100}%`, top: `${(1 - scroll.visible) * scroll.position * 100}%` }}
           />
