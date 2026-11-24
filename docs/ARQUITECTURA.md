@@ -86,4 +86,5 @@ La capa de datos (`database/`: modelos, migraciones, índices y seed en Atlas) s
 - Los permisos por sección (`features/admin/shell/sections.js`) son solo de interfaz; el servidor
   los repite en cada ruta.
 - Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
-  visitante, así que no hay aviso de cookies ni GA4 (`docs/CAMBIOS_PRD_TRD.md`, cambio 7).
+  visitante. GA4 se carga solo después de «Aceptar» en el aviso de cookies y solo si el entorno define
+  `VITE_GA4_MEASUREMENT_ID` (`docs/CAMBIOS_PRD_TRD.md`, cambio 30).

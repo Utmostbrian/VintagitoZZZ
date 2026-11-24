@@ -36,6 +36,7 @@ está escrito aquí.
 | 27 | PRD RF-16 y P-10 (formulario de prenda) | Desplegable «Colección» del formulario de prenda, en el que los wireframes se contradicen | Pendiente de decisión del responsable |
 | 28 | PRD P-08 (textos de acceso) | Ortografía de «codigo», «Recuerdame» y «Olvidaste tu contraseña?» del wireframe | Pendiente de decisión del responsable |
 | 29 | PRD P-09 a P-14 (medidas del panel) | Fidelidad estricta del panel contra el SVG con tolerancia de ±1 px | Implementado el 23/11/2026 |
+| 30 | TRD §5 (analítica tras consentimiento), RNF-07 y cambio 7 | Aviso de cookies del wireframe «cookies» y GA4 solo tras «Aceptar» | Decidido el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -155,7 +156,7 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 
 | Pieza que se quita | Lo pedía | Qué queda |
 |---|---|---|
-| Aviso de cookies | TRD §5 (analítica tras consentimiento) | Sin GA4. Los eventos propios (`POST /api/eventos`) se envían sin cookies ni identificadores del dispositivo, así que no necesitan aviso. |
+| Aviso de cookies (revertido por el cambio 30) | TRD §5 (analítica tras consentimiento) | Sin GA4. Los eventos propios (`POST /api/eventos`) se envían sin cookies ni identificadores del dispositivo, así que no necesitan aviso. |
 | Panel lateral «Filtros» (talla, precio y otros) | PRD RF-05 | Los filtros del wireframe Catálogo: desplegable «Categorías» (tipo de prenda) y chips de colección. |
 | Página índice `/colecciones` | Navegación por estilo (PRD) | El enlace «Colecciones» del menú lleva a «Nuestras Colecciones» de la portada; cada colección conserva su página y, dentro de ella, el triángulo abre el desplegable del cambio 19. |
 | `/dev/ui-kit` | Herramienta interna | Se borra. |
@@ -510,6 +511,53 @@ wireframes lo dibujan a distancias distintas del borde inferior y el panel usa l
   colección de la prenda» dibuja un desplegable «Colección» con casillas. Se deja el desplegable actual.
 - **28. Ortografía:** el wireframe escribe «codigo», «Recuerdame» y «Olvidaste tu contraseña?». La
   pantalla mantiene «código», «Recuérdame» y «¿Olvidaste tu contraseña?».
+
+## 30. Aviso de cookies del wireframe «cookies» (23/11/2026)
+
+**Hoy:** el cambio 7 quitó el aviso de cookies y GA4 porque ningún wireframe los dibujaba.
+
+**Cambio (pedido del responsable, 23/11/2026):** el equipo UI entregó `Alta Fidelidad/cookies.svg` y el
+aviso vuelve tal como lo dibuja. Revierte la fila «Aviso de cookies» del cambio 7.
+
+- Aparece en la primera visita en todas las páginas públicas, incluida la 404. «Aceptar» y «Rechazar»
+  guardan la decisión en `localStorage` (`vtz-cookies-aceptadas`); si el navegador no deja guardar, el
+  aviso se cierra igual y vuelve en la próxima visita.
+- GA4 (`gtag.js`) se carga solo después de «Aceptar» y solo si el entorno define
+  `VITE_GA4_MEASUREMENT_ID`. Sin la variable, o tras «Rechazar», no se carga ningún script de terceros
+  y los eventos propios siguen como en el cambio 7.
+- Dentro de la «Vista en vivo» del panel (iframe) el aviso no se monta ni arranca GA4, para no tapar la
+  vista previa ni contar visitas del administrador.
+
+**Decisiones sobre lo que el SVG no resuelve:**
+
+- **Posición:** el wireframe dibuja la tarjeta sin la página. Va fija al pie, centrada, sin fondo
+  oscurecido ni sombra, y no bloquea la página. Mientras está abierta, el documento reserva su alto al
+  pie para que el control con foco no quede tapado (WCAG 2.4.11).
+- **Botones:** el SVG dibuja rectángulos de 227 × 51 y 226 × 51 con trazo de 2 px. Se toma la caja
+  visible con el trazo: 229 × 53 y 228 × 53, radio 22.
+- **Componente:** no usa `Modal`, que trae borde, fondo oscurecido y foco atrapado que el wireframe no
+  dibuja; los botones son `Button`.
+- **Ancho completo:** con la regla de #25 cada pieza lleva su centro a su fracción del ancho. El SVG dibuja
+  el aviso sin la página, así que su centro va a la mitad (720/1440) y el aviso conserva sus 1042 px del
+  lienzo, sin regla propia de escala.
+- **Capas:** el aviso va en `z-30`, sobre la página (hasta `z-20`) y debajo del desplegable «Colecciones»
+  (`z-40`) y de la ficha (`Modal`, `z-50`), que el visitante abre a propósito. Con `z-50` el aviso tapaba
+  la lista del desplegable a 360 × 640.
+
+**Medidas** (Chromium headless con escala 0,67, en `/`, `/catalogo`, `/colecciones/old-money` y la 404;
+iguales en las cuatro, tolerancia ±1 px):
+
+| Pieza | SVG × 0,67 | 1440 × 900 | 1920 × 1080 |
+|---|---|---|---|
+| Aviso | 698,14 × 466,32, centro en la mitad, pie de la ventana | 698,13 × 466,25, centro 720, pie 900 | 698,13 × 466,25, centro 960, pie 1080 |
+| Tarjeta | 698,14 × 345,05 a 121,27 del borde superior | 698,13 × 344,97 a 121,28 | igual |
+| Gato | 160,80, a 24,79 del borde izquierdo de la tarjeta | 160,80 a 24,78 | igual |
+| «Aceptar» | 153,43 × 35,51 en (139,36; 272,69) de la tarjeta | 153,42 × 35,50 en (139,34; 272,63) | igual |
+| «Rechazar» | 152,76 × 35,51 en (404,68; 272,69) | 152,75 × 35,50 en (404,64; 272,63) | igual |
+| Tinta del texto (título, 6 líneas, botones) | render del SVG a 0,67 | diferencia de 0 a 1 px por caja | igual |
+
+Sin desplazamiento horizontal a 360, 390, 1024, 1440 y 1920. Con el teclado el foco pasa por «Saltar al
+contenido», «Aceptar» y «Rechazar» antes del menú, con el anillo de 3 px visible y sin quedar tapado.
 
 ## Fuentes consultadas (22/11/2026)
 

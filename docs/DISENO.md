@@ -69,6 +69,7 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
   | Elegir colección de la prenda | 04 · Inventario _ Elegir colección de la prenda |
   | Añadir colección | 04 · Inventario _ Añadir colección |
   | Eliminar producto | 04 · Inventario _ Eliminar producto |
+  | Aviso de cookies | Alta Fidelidad / cookies |
 
 - Adaptación universal: desde lg, a todo el ancho y al 67 %, cada pantalla conserva las medidas y
   las posiciones relativas de su wireframe; en cualquier otro ancho,
@@ -140,6 +141,8 @@ Además:
   en el SVG de la Ventana emergente, en `x = 1204,55, y = 908,61`. Se pinta en blanco con un `<filter>`
   SVG de `feColorMatrix` propio de cada huella, no con `invert` de CSS, que Safari e iOS ignoran en un
   `<image>` dentro de un SVG.
+- `/assets/mascot/gato-asomandose.webp` es el gato del aviso de cookies (240 × 240 en `x = 37, y = 0` del
+  SVG «cookies»), que asoma 59 px sobre la tarjeta. También lo usan «Sobre nosotros» y el banner del catálogo.
 - El favicon es la cara del gato recortada sin margen: `/favicon.ico` (16, 32 y 48 px),
   `/favicon.png` (512 px) y `/apple-touch-icon.png` (180 px, fondo blanco).
 - Los íconos de interfaz que no están en `Assets/ICONOS` (buscador, carrito, flechas) se copian
@@ -166,6 +169,9 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Botón «Confirmar Compra» | CARRITO | 429 × 79,33 en `x = 890, y = 1025,53`, píldora negra, texto Coolvetica 40 |
 | Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 78, 80 y 80 px |
 | Desplegable «Colecciones» | Colección Old Money | caja de 223 × 248 en `x = 796, y = 224` con borde 4 sin borde superior; filas de 62 px; texto DM Sans 31; triángulo de 28,6 × 15,8 en `x = 992,2`, `y = 168,3` cerrado y `y = 163` abierto. Bajo lg la caja se centra en el menú y cuelga de su borde inferior |
+| Aviso de cookies | cookies | lienzo 1042 × 696 fijo al pie con su centro en la mitad del ancho (720/1440, regla de ancho completo); tarjeta blanca 1042 × 515 en `y = 181`, radio 31, sin borde ni sombra; capa `z-30`, debajo del desplegable «Colecciones» (`z-40`) y de la ficha (`z-50`) |
+| Texto del aviso | cookies | título Moon Get 24 a 68 px del borde superior de la tarjeta; cuerpo DM Sans 30 (`opsz` 14), interlínea 39, en 905 px desde `x = 90` |
+| Botones «Aceptar» y «Rechazar» | cookies | caja visible con el trazo de 2 px: 229 × 53 en `x = 208` y 228 × 53 en `x = 604`, `y = 588`, radio 22, Coolvetica 26 |
 
 Colección Old Money y Colección Streetwear dibujan la barra de otra forma: el logotipo en `x = 39,3` y el
 buscador de 703,9 px en `x = 476,4`. La barra es una sola pieza compartida y sigue a las otras siete

@@ -10,7 +10,10 @@ const renderAppAt = async (url) => {
 };
 
 describe('App', () => {
-  afterEach(() => window.history.replaceState(null, '', '/'));
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+  });
 
   it('no monta regiones de avisos flotantes que el wireframe no dibuja', async () => {
     const { container } = await renderAppAt('/');
@@ -23,5 +26,17 @@ describe('App', () => {
     await renderAppAt(url);
     expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
     expect(window.location.pathname).toBe(url);
+  });
+
+  it.each(['/', '/catalogo', '/no-existe'])('%s muestra el aviso de cookies en la primera visita', async (url) => {
+    await renderAppAt(url);
+    expect(await screen.findByRole('region', { name: 'COOKIES DE NAVEGACIÓN' })).toBeInTheDocument();
+  });
+
+  it('dentro de la vista en vivo del panel (iframe) no muestra el aviso', async () => {
+    vi.spyOn(window, 'top', 'get').mockReturnValue({});
+    await renderAppAt('/');
+    await screen.findAllByRole('link');
+    expect(screen.queryByRole('region', { name: 'COOKIES DE NAVEGACIÓN' })).toBeNull();
   });
 });

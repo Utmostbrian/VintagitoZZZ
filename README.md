@@ -59,7 +59,8 @@ Reglas de negocio que el frontend respeta y el mock reproduce:
 - El acceso al panel se bloquea 15 minutos tras 5 intentos fallidos.
 - El carrito guarda solo IDs y fechas en `localStorage`; el token de acceso vive en memoria.
 - Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
-  visitante, así que no hay aviso de cookies ni GA4 (`docs/CAMBIOS_PRD_TRD.md`, cambio 7).
+  visitante. GA4 se carga solo después de «Aceptar» en el aviso de cookies y solo si el entorno define
+  `VITE_GA4_MEASUREMENT_ID` (`docs/CAMBIOS_PRD_TRD.md`, cambio 30).
 
 ## Stack
 
@@ -109,6 +110,7 @@ entorno las define en su `.env.*.local` o en la configuración de Vercel.
 | `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_FOLDER` | Nube y carpeta del entorno (`vintagitozzz/dev`, `/staging`, `/prod`) |
 | `VITE_UPLOAD_MAX_MB`, `VITE_DOCS_MAX_MB` | Topes de subida que valida el panel antes de enviar |
 | `VITE_CURRENCY_CODE`, `VITE_LOCALE` | Moneda (ISO 4217) y formato de precios |
+| `VITE_GA4_MEASUREMENT_ID` | ID de medición de GA4; vacío no carga GA4 |
 | `VITE_MOCK_WHATSAPP_PHONE`, `VITE_MOCK_RESERVA_MINUTOS`, `VITE_MOCK_ADMIN_PASSWORD` | Solo para el mock |
 
 ## Scripts

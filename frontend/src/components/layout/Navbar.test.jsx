@@ -191,7 +191,16 @@ describe('Navbar', () => {
       renderNavbar('/colecciones/vintage');
       const list = await openDropdown(user);
 
-      expect(list.parentElement).toHaveClass('lg:wf-cx-890.25', 'lg:z-20');
+      expect(list.parentElement).toHaveClass('lg:wf-cx-890.25', 'lg:z-40');
+    });
+
+    // A 360 × 640 el aviso de cookies (z-30, fijo al pie) empieza a 185 px y tapaba las filas de la lista.
+    it('la lista se apila sobre el aviso de cookies', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+
+      expect(list).toHaveClass('z-40');
     });
   });
 
