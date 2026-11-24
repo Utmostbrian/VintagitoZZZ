@@ -99,6 +99,41 @@ describe('Navbar', () => {
       await user.click(screen.getByRole('search'));
       expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
     });
+
+    it('queda cerrado al volver a la colección, por enlace o con atrás y adelante', async () => {
+      const user = userEvent.setup();
+      const [collection] = coverCollections();
+      const router = renderNavbar(`/colecciones/${collection.slug}`);
+      await openDropdown(user);
+
+      await act(() => router.navigate('/'));
+      await act(() => router.navigate(`/colecciones/${collection.slug}`));
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+
+      await openDropdown(user);
+      await act(() => router.navigate('/'));
+      await act(() => router.navigate(-1));
+      expect(router.state.location.pathname).toBe(`/colecciones/${collection.slug}`);
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+
+      await act(() => router.navigate(1));
+      await act(() => router.navigate(-1));
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    // jsdom no calcula cajas (la medida de 320 a 1440 px va en el PR): bajo lg la opción no posiciona la lista,
+    // que se centra en el menú a todo el ancho; desde lg cuelga de la opción en la x del wireframe.
+    it('bajo lg centra la lista en el menú para que no se salga de la pantalla', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+      const item = list.parentElement;
+
+      expect(item).not.toHaveClass('relative');
+      expect(item).toHaveClass('lg:absolute');
+      expect(item.parentElement).toHaveClass('relative', 'mx-auto', 'max-w-canvas');
+      expect(list).toHaveClass('absolute', 'left-1/2', '-translate-x-1/2', 'lg:-left-[3.77px]', 'lg:translate-x-0');
+    });
   });
 
   // En Tailwind 4 una clase after: crea el pseudo-elemento aunque no sea la opción activa, y en 360 px

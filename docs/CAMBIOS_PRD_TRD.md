@@ -344,7 +344,11 @@ demasiado zoom; primero se pidió 0,85 y luego el tamaño que muestra el navegad
 - Las colecciones son las de «Nuestras Colecciones» de la portada (`colecciones_portada` visibles, en
   su orden), así que el desplegable cambia cuando el equipo cambia esa sección.
 - Se cierra al elegir una colección, al tocar o enfocar fuera de él, con Escape (el foco vuelve al
-  triángulo) y al cambiar de página.
+  triángulo) y con cada navegación, también con atrás y adelante: al volver a una colección aparece
+  cerrado.
+- Bajo lg (de 320 a 1023 px) la caja se centra en el menú, que ocupa todo el ancho, y cuelga de su
+  borde inferior; así no se sale de la pantalla ni crea desplazamiento horizontal. Desde lg queda en
+  la posición del wireframe.
 - Fuera de una colección no hay triángulo ni desplegable, como en los wireframes Home, Catálogo y
   Nosotros.
 

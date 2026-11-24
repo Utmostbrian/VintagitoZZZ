@@ -67,6 +67,7 @@ function SearchForm() {
 
 // Wireframe Colección Old Money: caja de 223 × 248 colgada del borde del menú en x = 796, filas de 62 px
 // y la fila bajo el puntero o el foco en negro. El triángulo cerrado baja 5,25 px respecto del abierto.
+// Bajo lg la opción no posiciona la lista: se centra en el menú a todo el ancho y no se sale de la pantalla.
 const DROPDOWN_CLASS =
   'absolute top-full left-1/2 z-20 w-[223px] -translate-x-1/2 border-4 border-ink bg-paper lg:top-[71px] lg:-left-[3.77px] lg:translate-x-0 lg:border-t-0';
 const DROPDOWN_LINK_CLASS =
@@ -111,11 +112,15 @@ function useDismiss(open, close, toggleRef) {
 function CollectionsItem() {
   const insideCollection = useMatch('/colecciones/:slug') !== null;
   const collections = useCoverCollections();
-  const { pathname } = useLocation();
-  // Se guarda la ruta en la que se abrió: al cambiar de página el desplegable queda cerrado.
-  const [openedAt, setOpenedAt] = useState(null);
-  const open = insideCollection && openedAt === pathname;
-  const close = useCallback(() => setOpenedAt(null), []);
+  const { key: locationKey } = useLocation();
+  const [open, setOpen] = useState(false);
+  // Cada navegación, también atrás y adelante, trae otra entrada del historial y el desplegable vuelve cerrado.
+  const [shownLocationKey, setShownLocationKey] = useState(locationKey);
+  if (shownLocationKey !== locationKey) {
+    setShownLocationKey(locationKey);
+    setOpen(false);
+  }
+  const close = useCallback(() => setOpen(false), []);
   const toggleRef = useRef(null);
   const itemRef = useDismiss(open, close, toggleRef);
   const listId = useId();
@@ -123,7 +128,7 @@ function CollectionsItem() {
   return (
     <li
       ref={itemRef}
-      className="relative flex items-center lg:absolute lg:top-[35px] lg:left-[55.54%] lg:block"
+      className="flex items-center lg:absolute lg:top-[35px] lg:left-[55.54%] lg:block"
     >
       <Link
         to="/#colecciones"
@@ -139,7 +144,7 @@ function CollectionsItem() {
           aria-label="Ver colecciones"
           aria-expanded={open}
           aria-controls={listId}
-          onClick={() => setOpenedAt(open ? null : pathname)}
+          onClick={() => setOpen(!open)}
           className={`relative flex size-11 items-center justify-center before:absolute before:-inset-x-2 before:-inset-y-[14px] before:content-[''] lg:absolute lg:left-[192.43px] lg:size-auto ${open ? 'lg:top-[10px]' : 'lg:top-[15.25px]'}`}
         >
           <Icon name="triangle-down" className={`h-[15.75px] w-[28.58px] ${open ? 'rotate-180' : ''}`} />
