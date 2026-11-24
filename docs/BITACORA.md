@@ -33,7 +33,7 @@ Los reportes completos de seguridad y QA están publicados como comentarios en c
 | Fidelidad del panel | #24 | fix/fidelidad-panel | Fusionado en `dev` (`62419bf`) |
 | Fidelidad de las páginas públicas | #25 | fix/fidelidad-publica | Fusionado en `dev` (`ba2ed68`) |
 | Aviso de cookies | #26 | feat/cookies-y-faltantes | Fusionado en `dev` (`baa4c42`) |
-| Desplegables del panel con clic o toque | #27 | fix/desplegable-panel | En curso: QA r2 sobre `ad69e2c` |
+| Desplegables del panel con clic o toque | #27 | fix/desplegable-panel | Fusionado (`dab3dd5`) |
 
 ## Vuelta 1 (22/11/2026)
 
@@ -173,7 +173,8 @@ Fusiones en `dev`, en este orden:
 | #26 | r1 | `a9af663` | Aprobado con observaciones | [7122382034](https://github.com/Utmostbrian/VintagitoZZZ/pull/26#issuecomment-7122382034) |
 | #26 | Vía corta | `daf3869` | Aprobado | [7122441903](https://github.com/Utmostbrian/VintagitoZZZ/pull/26#issuecomment-7122441903) |
 | #27 | r1 | `f805406` | Aprobado con observaciones (1 medium, 1 low) | [7123142674](https://github.com/Utmostbrian/VintagitoZZZ/pull/27#issuecomment-7123142674) |
-| #27 | r2 | `ad69e2c` | En curso | — |
+| #27 | r2 | `ad69e2c` | Aprobado con observaciones (2 medium, 1 low; en Safari el botón no cerraba su lista) | [7123409343](https://github.com/Utmostbrian/VintagitoZZZ/pull/27#issuecomment-7123409343) |
+| #27 | r3 | `91be7a7` | Aprobado (Chromium y WebKit, 4 anchos y toque) | [7123807666](https://github.com/Utmostbrian/VintagitoZZZ/pull/27#issuecomment-7123807666) |
 
 La revisión de seguridad de la fase 3 quedó sin hallazgos en #24 (`234c74d`) y en #25 (`37d661a`).
 
@@ -183,7 +184,7 @@ Playwright headless contra el servidor de Vite con el mock, a 390, 1024, 1440 y 
 
 - Flujos: aviso de cookies, 404, portada, catálogo, carrito y panel. Todos pasaron en los cuatro anchos salvo un paso del panel.
 - En las 144 páginas auditadas no hubo scroll horizontal, botones de pausa ni `pageerror`.
-- F1 (high): los desplegables «Categoría» y «Colección» del formulario de prenda, y el filtro de Inventario, no elegían la opción al hacer clic o tocar su texto; solo funcionaban con teclado. Se corrige en #27 (`fix/desplegable-panel`), que está en QA r2.
+- F1 (high): los desplegables «Categoría» y «Colección» del formulario de prenda, y el filtro de Inventario, no elegían la opción al hacer clic o tocar su texto; solo funcionaban con teclado. Se corrigió en #27, fusionado como `dab3dd5`: la lista toma el foco al pulsarla, Escape con el foco en la lista cierra solo la lista y el botón retiene el foco al presionarlo también en Safari.
 - O1: el login sin sesión registra un 401 de `/api/auth/refresh`. Es la comprobación de sesión esperada y no rompe nada.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
@@ -211,9 +212,8 @@ Pendientes del área:
 - Assets de los gatos en mayor resolución: el gato con los brazos arriba (original de 1081 px) y el gato acostado (500 px) quedan por debajo del doble de su tamaño dibujado.
 - `ImageUploadField` está duplicado en `features/admin/inventory/` y `features/admin/site-editor/`; hay que unificarlo.
 - «Subir imágenes» del modal «Añadir producto» mide 4–5 px menos de ancho que en el SVG; el centro coincide.
-- Probar en WebKit: el QA E2E y el de #27 corrieron solo en Chromium.
+- Probar en WebKit todo el sitio: el QA E2E final corrió solo en Chromium; el QA r3 de #27 sí cubrió el panel en WebKit 2272. Falta Safari real e iPhone.
 - Configurar el ID real de GA4 (`VITE_GA4_MEASUREMENT_ID`); hoy solo se probó con un ID falso.
-- #27 (desplegables del panel): terminar QA r2 y fusionar.
 - La rama `develop` no tiene commits propios (la reemplazó `dev`, cambio 4); falta borrarla con el visto bueno del responsable.
 - Staging en Vercel: no existe proyecto; requiere que el responsable inicie sesión con `vercel login`.
 - Producción (`main`) sigue sin tocarse: no está autorizada por el responsable.
