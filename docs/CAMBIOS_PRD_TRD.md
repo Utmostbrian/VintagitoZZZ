@@ -21,6 +21,7 @@ está escrito aquí.
 | 12 | TRD §3 (índices de `products`) | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado en `database/` |
 | 13 | TRD §8 (entornos) y PRD §6 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
 | 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 Reporte implementado en el mock; `monto`, `categoria` e índice de gastos en `database/` |
+| 30 | TRD §5 (analítica tras consentimiento), RNF-07 y cambio 7 | Aviso de cookies del wireframe «cookies» y GA4 solo tras «Aceptar» | Decidido el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -139,7 +140,7 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 
 | Pieza que se quita | Lo pedía | Qué queda |
 |---|---|---|
-| Aviso de cookies | TRD §5 (analítica tras consentimiento) | Sin GA4. Los eventos propios (`POST /api/eventos`) se envían sin cookies ni identificadores del dispositivo, así que no necesitan aviso. |
+| Aviso de cookies (revertido por el cambio 30) | TRD §5 (analítica tras consentimiento) | Sin GA4. Los eventos propios (`POST /api/eventos`) se envían sin cookies ni identificadores del dispositivo, así que no necesitan aviso. |
 | Panel lateral «Filtros» (talla, precio y otros) | PRD RF-05 | Los filtros del wireframe Catálogo: desplegable «Categorías» (tipo de prenda) y chips de colección. |
 | Página índice `/colecciones` | Navegación por estilo (PRD) | El enlace «Colecciones» del menú lleva a «Nuestras Colecciones» de la portada; cada colección conserva su página. |
 | `/dev/ui-kit` | Herramienta interna | Se borra. |
@@ -257,6 +258,30 @@ no están dibujadas en el wireframe, así que el panel no las construye (ver cam
 un gasto) y `categoria`, y la migración `20261123190000-indice-gastos-de-documentos` crea el índice
 parcial `expenses_by_date` (`{ fecha_documento: 1 }` con `monto > 0`) para sumar los gastos de un
 período sin recorrer la colección ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
+
+## 30. Aviso de cookies del wireframe «cookies» (23/11/2026)
+
+**Hoy:** el cambio 7 quitó el aviso de cookies y GA4 porque ningún wireframe los dibujaba.
+
+**Cambio (pedido del responsable, 23/11/2026):** el equipo UI entregó `Alta Fidelidad/cookies.svg` y el
+aviso vuelve tal como lo dibuja. Revierte la fila «Aviso de cookies» del cambio 7.
+
+- Aparece en la primera visita en todas las páginas públicas, incluida la 404. «Aceptar» y «Rechazar»
+  guardan la decisión en `localStorage` (`vtz-cookies-aceptadas`); si el navegador no deja guardar, el
+  aviso se cierra igual y vuelve en la próxima visita.
+- GA4 (`gtag.js`) se carga solo después de «Aceptar» y solo si el entorno define
+  `VITE_GA4_MEASUREMENT_ID`. Sin la variable, o tras «Rechazar», no se carga ningún script de terceros
+  y los eventos propios siguen como en el cambio 7.
+
+**Decisiones sobre lo que el SVG no resuelve:**
+
+- **Posición:** el wireframe dibuja la tarjeta sin la página. Va fija al pie, centrada, sin fondo
+  oscurecido ni sombra, y no bloquea la página. Mientras está abierta, el documento reserva su alto al
+  pie para que el control con foco no quede tapado (WCAG 2.4.11).
+- **Botones:** el SVG dibuja rectángulos de 227 × 51 y 226 × 51 con trazo de 2 px. Se toma la caja
+  visible con el trazo: 229 × 53 y 228 × 53, radio 22.
+- **Componente:** no usa `Modal`, que trae borde, fondo oscurecido y foco atrapado que el wireframe no
+  dibuja; los botones son `Button`.
 
 ## Fuentes consultadas (22/11/2026)
 

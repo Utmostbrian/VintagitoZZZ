@@ -35,6 +35,7 @@ desplazamiento horizontal desde 360 px (RNF-03).
   | Elegir colección de la prenda | 04 · Inventario _ Elegir colección de la prenda |
   | Añadir colección | 04 · Inventario _ Añadir colección |
   | Eliminar producto | 04 · Inventario _ Eliminar producto |
+  | Aviso de cookies | Alta Fidelidad / cookies |
 
 - Adaptación universal: a 1440 px cada pantalla es idéntica a su wireframe; en cualquier otro ancho,
   del celular de 360 px a monitores grandes, se reacomodan las mismas piezas con los mismos colores,
@@ -101,6 +102,8 @@ Además:
   en el SVG de la Ventana emergente, en `x = 1204,55, y = 908,61`. Se pinta en blanco con un `<filter>`
   SVG de `feColorMatrix` propio de cada huella, no con `invert` de CSS, que Safari e iOS ignoran en un
   `<image>` dentro de un SVG.
+- `/assets/mascot/gato-asomandose.webp` es el gato del aviso de cookies (240 × 240 en `x = 37, y = 0` del
+  SVG «cookies»), que asoma 59 px sobre la tarjeta. También lo usan «Sobre nosotros» y el banner del catálogo.
 - El favicon es la cara del gato recortada sin margen: `/favicon.ico` (16, 32 y 48 px),
   `/favicon.png` (512 px) y `/apple-touch-icon.png` (180 px, fondo blanco).
 - Los íconos de interfaz que no están en `Assets/ICONOS` (buscador, carrito, flechas) se copian
@@ -125,6 +128,9 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Ticket «Resumen del pedido» | CARRITO | 537 × 1051,79 en `x = 832, y = 462,53`, dientes de 46,07 px, `#e4e4e4`, sombra 10/4 con desviación 8 al 25 % |
 | Botón «Confirmar Compra» | CARRITO | 429 × 79,33 en `x = 890, y = 1025,53`, píldora negra, texto Coolvetica 40 |
 | Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 79 px |
+| Aviso de cookies | cookies | lienzo 1042 × 696 fijo al pie y centrado; tarjeta blanca 1042 × 515 en `y = 181`, radio 31, sin borde ni sombra |
+| Texto del aviso | cookies | título Moon Get 24 a 68 px del borde superior de la tarjeta; cuerpo DM Sans 30 (`opsz` 14), interlínea 39, en 905 px desde `x = 90` |
+| Botones «Aceptar» y «Rechazar» | cookies | caja visible con el trazo de 2 px: 229 × 53 en `x = 208` y 228 × 53 en `x = 604`, `y = 588`, radio 22, Coolvetica 26 |
 
 En CARRITO, las filas 2 y 3 no repiten las medidas de la fila 1 (la foto de la fila 2 baja 6 px y se corre
 8 px a la derecha, el separador de la fila 3 está 8 px a la derecha). La lista usa las medidas de la fila 1
