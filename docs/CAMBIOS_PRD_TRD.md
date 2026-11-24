@@ -867,8 +867,12 @@ después del salto. «Contacto» y «Contáctanos» son anclas nativas que salta
   el desplazamiento suave del navegador (`behavior: 'smooth'`, sin duración propia). Las páginas (Inicio,
   Catálogo, Acerca de) suben a `scrollY` 0 y las secciones (`#colecciones`, `#contacto`) llegan a su borde
   superior, también cuando el destino es la página en la que ya se está. Los perfiles sociales no cambian.
-- Mientras carga lo que hay encima de la sección, el desplazamiento la sigue hasta que la persona desplaza
-  por su cuenta (rueda, toque, tecla o clic). Esto también corrige los 411 px de «Colecciones» sin animación.
+- Al llegar desde otra página, el desplazamiento sigue la sección mientras carga lo que hay encima, hasta
+  que la persona desplaza por su cuenta (rueda, toque, tecla o clic) o navega. En la misma página no la
+  sigue, porque lo de encima ya cargó; en el catálogo, seguir el pie encadenaría el scroll infinito. Así se
+  corrigen también los 347 px de «Colecciones» en `dev`.
+- El foco pasa al destino (`<main>` o la sección) sin desplazar, para que el siguiente Tab siga desde ahí y
+  no vuelva al pie. Si el foco ya está dentro del destino («Contacto» desde el pie), no se mueve.
 - Con `prefers-reduced-motion` el salto es instantáneo. Las demás opciones del menú, Atrás y Adelante no
   se animan: no se usa `scroll-behavior: smooth` global.
 - «Contacto» y «Contáctanos» del pie pasan de ancla nativa a enlace del router con la misma dirección y
@@ -905,7 +909,7 @@ saliendo del final de la página, contra `dev` (`c068659`). Se muestreó `scroll
 llega al final y el pie no alcanza el borde superior. Con el enlace a la vista quedan 40 a 110 px por
 recorrer, así que la animación es corta. Si la persona arrastra la barra de desplazamiento mientras la
 portada todavía crece, la sección la vuelve a alinear: arrastrar la barra no siempre emite un evento
-de puntero.
+de puntero. Con teclado, el destino enfocado muestra el anillo de foco del sitio.
 
 ## 38. Foto del banner de cada colección (24/11/2026)
 

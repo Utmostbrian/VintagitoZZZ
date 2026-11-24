@@ -131,8 +131,9 @@ existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada
   `priority` (la del primer pantallazo) se pinta sin fundido para no retrasar el LCP (RNF-02).
 - **Desplazamiento a un destino** (cambio 37): los enlaces de «Navegación» y «Nosotros» del pie y
   «Colecciones» del menú llevan con el desplazamiento suave del navegador (`behavior: 'smooth'`, sin
-  duración propia) al inicio de la página o al borde superior de la sección, también en la misma página;
-  la sección se sigue mientras carga lo de encima, hasta que la persona desplaza por su cuenta. Las demás
+  duración propia) al inicio de la página o al borde superior de la sección, también en la misma página.
+  Viniendo de otra página, la sección se sigue mientras carga lo de encima, hasta que la persona desplaza
+  por su cuenta, y el foco pasa al destino sin desplazar. Las demás
   navegaciones, Atrás y Adelante no se animan; con `prefers-reduced-motion` el salto es instantáneo.
 - **`prefers-reduced-motion: reduce`**: toda animación y transición dura 0,01 ms, así que no hay
   movimiento; los estados finales son los mismos.

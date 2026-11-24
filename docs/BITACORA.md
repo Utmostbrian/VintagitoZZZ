@@ -320,6 +320,10 @@ para nuestra tamanño».
   no solo dentro de una coleccion, pero igual al hacerle click me tiene que llevar a su seccion establecida
   en el home». El triángulo y la lista de colecciones del menú también están en el inicio, sin subrayado,
   y «Colecciones» llega a su sección con el mismo desplazamiento animado.
+- QA (#40): se corrigieron dos fallos que encontraron las revisiones. Seguir la sección en la misma página
+  podía encadenar el scroll infinito del catálogo al ir a «Contacto»; ahora solo se sigue al llegar desde
+  otra página. Además, con teclado el foco quedaba en el pie y el siguiente Tab bajaba de nuevo; ahora pasa
+  al destino.
 - Construido con TDD. Medido con Playwright en Chromium y WebKit: cada enlace del pie pasa por valores
   intermedios de `scrollY` y termina en 0 o en su sección (0 px). Con `reducedMotion` va en un salto, y con
   1,5 s de retraso en la descarga «Acerca de» también termina en 0. El desplegable del inicio queda a 0 px
