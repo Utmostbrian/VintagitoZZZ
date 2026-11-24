@@ -178,10 +178,16 @@ describe('P-11 Finanzas', () => {
     const report = await getReport('finanzas', { desde: '2026-10-24', hasta: '2026-11-22' });
     render(<Finance />);
     const donut = await screen.findByRole('region', { name: 'Gastos por categoría' });
-    const arcs = donut.querySelectorAll('svg [data-category]');
+    const arcs = donut.querySelectorAll('svg [data-segment]');
     expect(arcs).toHaveLength(report.gastos_por_categoria.length);
-    expect(arcs[arcs.length - 1]).toHaveAttribute('data-category', report.gastos_por_categoria[0].categoria);
+    expect(arcs[arcs.length - 1]).toHaveAttribute('data-segment', report.gastos_por_categoria[0].categoria);
     expect(arcs[arcs.length - 1]).toHaveClass('stroke-ink');
+    // Radio y trazo de cada anillo medidos en «05 · Finanzas», del primer tramo al tercero.
+    expect([...arcs].reverse().map((arc) => [arc.getAttribute('r'), arc.getAttribute('stroke-width')])).toEqual([
+      ['111.4', '32'],
+      ['111', '25.5'],
+      ['113.4', '18'],
+    ]);
     const names = within(donut).getAllByRole('listitem').map((item) => item.querySelector('[data-legend-name]'));
     expect(names.map((name) => name.textContent)).toEqual(report.gastos_por_categoria.map(({ categoria }) => categoria));
     names.forEach((name) => expect(name).toHaveClass('text-strong'));

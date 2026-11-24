@@ -90,6 +90,19 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(screen.getByText('35 productos en total')).toBeInTheDocument();
   });
 
+  it('la dona usa la lógica de Finanzas con los anillos de «01 · Inicio»: remate redondo y el gris más delgado debajo', async () => {
+    await renderDashboard();
+    const region = await screen.findByRole('region', { name: 'Distribución del inventario' });
+    const arcs = [...region.querySelectorAll('svg circle')];
+    expect(arcs.map((arc) => [arc.dataset.segment, arc.getAttribute('r'), arc.getAttribute('stroke-width')])).toEqual([
+      ['agotados', '78', '18.5'],
+      ['disponibles', '75', '25'],
+    ]);
+    arcs.forEach((arc) => expect(arc).toHaveAttribute('stroke-linecap', 'round'));
+    expect(within(region).getByText('Disponibles', { selector: 'p > span' }).nextElementSibling).toHaveTextContent(/^22$/);
+    expect(within(region).queryByText(/Reservad/)).toBeNull();
+  });
+
   it('desde lg el gráfico de ventas y la dona reparten el ancho en la proporción 729 : 310 del wireframe', async () => {
     await renderDashboard();
     const inventory = await screen.findByRole('list', { name: 'Distribución del inventario' });
