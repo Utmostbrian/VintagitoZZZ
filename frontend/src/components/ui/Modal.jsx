@@ -38,9 +38,9 @@ function PawCloseButton({ onClose, className }) {
  * cierra con Escape o la huella y devuelve el foco al control que la abrió (RNF-04). El wireframe no
  * tiene título visible, así que `title` solo nombra el diálogo para lectores de pantalla. En el
  * wireframe la tarjeta queda 3,5 px a la derecha del centro (x = 184 en 1440 px).
- * Las ventanas del panel se centran con `lg:wf-dialog-cx-N` en su `frame` y las que no dibujan la huella usan
- * `hideClose`. Todas traen sus medidas en `classNames`: `frame` y `box` reemplazan el ancho y el marco de la tarjeta
- * y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las variables `--paw-top` y `--paw-right`.
+ * Las ventanas del panel se anclan a su rect del SVG con `WIREFRAME_DIALOG_FRAME` en su `frame` y las que no
+ * dibujan la huella usan `hideClose`. Todas traen sus medidas en `classNames`: `frame` y `box` reemplazan el ancho
+ * y el marco de la tarjeta y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las variables `--paw-top` y `--paw-right`.
  */
 export function Modal({ open, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);

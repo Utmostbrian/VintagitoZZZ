@@ -606,9 +606,9 @@ unitario, no por la medición en el navegador.
 
 **Consecuencias que se aceptan:** en ventanas anchas los modales cortos, como «¿Eliminar producto?», se
 ven más anchos que en el SVG y sus botones quedan más separados, porque los bordes izquierdo y derecho
-siguen al dibujo. Las utilidades `wf-column-*` y `wf-dialog-cx-*` de `theme.css` y el valor por defecto
-`lg:wf-dialog-cx-723.5` de `Modal` quedan sin uso en el panel; se retiran junto con esos archivos, que
-no son parte de este cambio.
+siguen al dibujo. La utilidad `wf-column-*` de `theme.css` quedó sin uso y se retiró. `wf-dialog-cx-*` y
+el valor por defecto `lg:wf-dialog-cx-723.5` de `Modal` siguen porque los usa la ventana emergente de la
+tienda, que no es parte de este cambio.
 
 ## Fuentes consultadas (22/11/2026)
 

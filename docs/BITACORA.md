@@ -219,7 +219,7 @@ Pendientes del área:
 ## Pendientes generales
 
 - Decisiones del responsable: botón «Guardar» y campo «Contraseña actual» del perfil (cambio 26), desplegable «Colección» del formulario de prenda (cambio 27), ortografía del wireframe (cambio 28) y contrato de `kpis` con 6 o 3 indicadores (cambio 20).
-- Retirar `wf-column-*` y `wf-dialog-cx-*` de `theme.css` y el valor por defecto `lg:wf-dialog-cx-723.5` de `Modal`, que el panel ya no usa desde el cambio 31.
+- Retirar `wf-dialog-cx-*` de `theme.css` y el valor por defecto `lg:wf-dialog-cx-723.5` de `Modal` cuando la ventana emergente de la tienda deje de usarlos; `wf-column-*` ya se retiró en el cambio 31.
 - Fidelidad pendiente: la dona de Inventario todavía muestra «Reservadas», que el wireframe no dibuja (cambio 21).
 - Assets de los gatos en mayor resolución: el gato con los brazos arriba (original de 1081 px) y el gato acostado (500 px) quedan por debajo del doble de su tamaño dibujado.
 - `ImageUploadField` está duplicado en `features/admin/inventory/` y `features/admin/site-editor/`; hay que unificarlo.
