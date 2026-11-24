@@ -38,7 +38,7 @@ export function QuickActions({ onProductAdded }) {
 
   return (
     <nav aria-label="Accesos rápidos">
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-[41px]">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-[41px]">
         <QuickLink action={editPage} />
         <li>
           <button type="button" onClick={() => setAdding(true)} className={`${ACTION_CLASS} ${ADD_PLACEMENT}`}>
