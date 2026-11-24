@@ -34,8 +34,7 @@ export default function Finance() {
   const overview = useAsync(() => getReport('finanzas', range), [range]);
 
   return (
-    // AdminLayout deja 56 px a cada lado; el wireframe 05 pone el contenido a 32 px del menú y del borde.
-    <div className="flex flex-col lg:-mx-6">
+    <div className="flex flex-col lg:wf-column-832/1152">
       <header className="mb-[53px] flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="mt-1.5 font-heading text-4xl text-ink">Finanzas</h1>

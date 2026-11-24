@@ -72,7 +72,7 @@ export default function Dashboard() {
   const firstName = user.nombre.split(/\s+/)[0];
 
   return (
-    <div className="space-y-14 lg:ml-[3px] lg:-mr-[2px] lg:space-y-[50px]">
+    <div className="space-y-14 lg:wf-column-834.5/1103 lg:space-y-[50px]">
       <div className="space-y-6 lg:space-y-[33px]">
         <h1 className="px-2 font-heading text-[2.1rem] leading-tight">¡Hola, {firstName}!</h1>
         <LivePreview />

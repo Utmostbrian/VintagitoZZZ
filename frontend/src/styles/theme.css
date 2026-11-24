@@ -195,6 +195,23 @@
 }
 
 /*
+ * Columna de una sección del panel: ancho del SVG (el modificador) y centro en la misma fracción del lienzo completo,
+ * que incluye el menú lateral. Va con margen y no con translate: un transform haría que los Modal de posición fija
+ * de la sección se midan contra la columna. Uso: lg:wf-column-832/1152.
+ */
+:root {
+  --admin-sidebar-width: 224px;
+}
+
+@utility wf-column-* {
+  width: calc(--modifier(number) * 1px);
+  margin-left: calc(
+    --value(number) / var(--wireframe-width) * (100% + var(--admin-sidebar-width)) - var(--admin-sidebar-width) -
+      --modifier(number) * 0.5px
+  );
+}
+
+/*
  * Recortes de las tarjetas del carrusel de favoritos, copiados de los trazos del SVG Home y llevados al
  * origen de cada caja: la central es un rectángulo de radio 17 y las laterales trapecios en perspectiva.
  * Los cinco trazos tienen los mismos comandos para que el cambio de posición se pueda animar.

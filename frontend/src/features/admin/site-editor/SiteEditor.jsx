@@ -94,8 +94,7 @@ function SiteEditorForm({ initial, styles }) {
   };
 
   return (
-    // El wireframe deja 32 px entre el menú lateral y el contenido; el <main> compartido del panel deja 56.
-    <div className="lg:-mx-6">
+    <div className="lg:wf-column-832/1152">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="pt-1.5">
           <h1 className="font-heading text-4xl">Mi página</h1>
