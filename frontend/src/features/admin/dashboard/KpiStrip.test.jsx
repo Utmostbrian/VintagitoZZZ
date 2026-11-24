@@ -39,7 +39,6 @@ describe('KpiStrip', () => {
       expect(value).toHaveClass('mt-[15px]', 'text-[29px]', 'leading-none', 'font-semibold', 'text-strong', 'group-first:text-ink');
       expect(note).toHaveClass('mt-[17.5px]', 'text-[11.2px]', 'leading-none', 'text-strong/70');
     });
-    // El wireframe corre el texto de la columna central 9,3 px a la izquierda de su eje.
     expect(groups[1]).toHaveClass('lg:pr-[34.6px]');
   });
 });
