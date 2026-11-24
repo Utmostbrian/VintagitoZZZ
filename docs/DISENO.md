@@ -144,7 +144,7 @@ de ±1 px en cada caja salvo los desvíos anotados en el reporte de fidelidad de
 |---|---|---|
 | Barra superior y menú lateral | todas las del panel | negro, barra de 1216 × 88 desde `x = 224`, menú de 224 px de ancho |
 | Ítem activo del menú | todas las del panel | 229 × 42 en `x = -1`, fondo `#f7f7fa`, borde blanco de 2; etiqueta en `x = 58` |
-| «Cerrar sesión» | todas las del panel | texto en `x = 58,6, y = 981,4` (Coolvetica, mayúsculas) |
+| «Cerrar sesión» | todas las del panel | texto en `x = 58,6` (Coolvetica, mayúsculas), 46,7 px sobre el borde inferior de la ventana (`lg:pb-[30px]`), como en «05 · Finanzas» y «02 · Mi página» |
 | Tarjeta de acceso | 0 · Inicio de sesión | 502 × 653 en `x = 471, y = 70`, radio 30; campos de 415 × 47 radio 10; botón 215 × 46 radio 9 con borde blanco de 2 |
 | Cabecera «Vista en vivo» | 01 · Inicio y 06 · Redes sociales | 1103 × 64 en `x = 283`, fondo `#f7f7fa`, borde negro de 2; íconos de 17,5 px en `#777482` |
 | Recuadro de la vista en vivo | 01 · Inicio | 1103 × 560 con borde de 2 y radio 16; la tienda ocupa el ancho interior |
@@ -177,13 +177,23 @@ Medición a 1440 px contra el SVG, Δ = panel − wireframe:
 | Vista en vivo de Redes sociales (títulos, mascotas, tarjetas y sus textos) | Δy −2,5 (tarjetas), −1,8 («Ven y siguenos en») | −0,5 (tarjetas), entre −0,8 y +0,5 en el resto |
 | Íconos «Actualizar» y «Abrir» de la cabecera «Vista en vivo» (Inicio y Redes) | Δy −1,1 en el centro, −1,3 en el borde superior | Δy −0,1 en el centro, −0,3 en el borde superior |
 | Modal «Añadir producto» abierto desde Inicio | Δy +38 | sin cambio: inconsistencia del wireframe |
+| Subtítulo «Imagen de tarjeta (página principal)» del modal de colección | 24 px semibold: borde derecho +25, Δy +1 | 22 px bold con `opsz` 14: borde derecho −1, Δy 0 |
+| Etiqueta «Nombre de visualización» del modal de colección | 23 px: Δx +2, borde derecho +8 | 22,5 px: Δx 0, borde derecho 0, Δy +1 |
+| «Subir imágenes» del modal «Añadir producto» | Δy −2 (borde inferior) | Δy 0 (borde inferior), +1 (borde superior) |
 
 Diferencias del propio wireframe (se listan, no se copian): el inventario de fondo de «Eliminar
 producto» está 9 px más arriba que en «04 · Inventario»; en ese diálogo el título está 4 px a la derecha
 del centro y los textos de los botones se desplazan −2,5 y +2 px en sentidos opuestos; en las pantallas
 de Mi página, «Rotación automática» (+9), los títulos de tarjeta (+5 a +7) y las marcas (y 316 frente a
 321 en Inicio) no coinciden entre sí; la lista «Elegir colección» tiene paso 35/35/33; el botón de
-«Ventana guardar» mide 124 en vez de 135; la leyenda de la dona alterna pasos de 28 y 30 px.
+«Ventana guardar» mide 124 en vez de 135; la leyenda de la dona alterna pasos de 28 y 30 px; en
+«04 · Inventario» la cifra de «Agotados» está 3 px a la izquierda del centro de su etiqueta, mientras que
+las de «Total productos» y «Disponibles» van centradas (el panel centra las tres). «Cerrar sesión» no está a la misma distancia del borde inferior del lienzo en todos los
+wireframes: 48,7 px en «06 · Redes sociales», 46,7 en «05 · Finanzas» y «02 · Mi página», 45,7 en
+«04 · Inventario» y 40,7 en «01 · Inicio»; en x está en 58,6 salvo en «02 · Mi página» (64,2) y
+«01 · Inicio» (63,2). Ningún margen único deja las cinco pantallas dentro de ±1 px: el panel usa 46,7
+(la distancia de la mayoría) y 58,6, así que a 1440 px queda Δy +2 en Redes, −1 en Inventario y −6 en
+Inicio.
 «01 · Inicio _ Añadir producto» dibuja el modal en `y = 434` (borde exterior) sobre un lienzo de 1644 px,
 centrado en el lienzo entero; «04 · Inventario_ Añadir_editar_producto» dibuja el mismo modal en
 `y = 208` sobre 1120 px, centrado bajo la barra superior. El modal es fijo y se centra en la ventana,

@@ -38,7 +38,7 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
 
   return (
     <div className="relative">
-      <p id={labelId} className="text-xl font-semibold sm:pl-1.5 sm:text-[23px]">
+      <p id={labelId} className="text-xl font-semibold sm:pl-1 sm:text-[22.5px]">
         Nombre de visualización
       </p>
       <button
@@ -111,7 +111,7 @@ export function CollectionCardModal({ card, styles, usedSlugs, onApply, onClose 
     >
       <form onSubmit={apply} noValidate className="px-6 pb-13.5 sm:pr-9 sm:pl-7.5">
         <p className="mt-2 text-lg sm:mt-1">Personaliza la imagen y el nombre de esta colección</p>
-        <h3 className="mt-6 text-xl font-semibold sm:mt-6.5 sm:text-2xl">Imagen de tarjeta (página principal)</h3>
+        <h3 className="mt-6 text-xl font-semibold sm:mt-5.5 sm:text-[22px]/9 sm:font-bold sm:[font-variation-settings:'opsz'_14]">Imagen de tarjeta (página principal)</h3>
         <div className="mt-6 grid gap-6 sm:mt-5.75 sm:grid-cols-[420fr_402fr] sm:gap-7.25">
           <ImageUploadField file={upload} source={card.cloudinary_public_id} alt={altText} onSelect={setUpload} className="h-38.75 rounded-[15.4px]" />
           <div className="sm:-mt-2">

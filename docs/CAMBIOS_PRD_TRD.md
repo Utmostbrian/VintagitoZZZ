@@ -30,6 +30,7 @@ está escrito aquí.
 | 26 | PRD (perfil del administrador) y TRD §4 (`PATCH /api/auth/perfil`) | Botón «Guardar» y campo «Contraseña actual» del menú del perfil, que el wireframe no dibuja | Pendiente de decisión del responsable |
 | 27 | PRD RF-16 y P-10 (formulario de prenda) | Desplegable «Colección» del formulario de prenda, en el que los wireframes se contradicen | Pendiente de decisión del responsable |
 | 28 | PRD P-08 (textos de acceso) | Ortografía de «codigo», «Recuerdame» y «Olvidaste tu contraseña?» del wireframe | Pendiente de decisión del responsable |
+| 29 | PRD P-09 a P-14 (medidas del panel) | Fidelidad estricta del panel contra el SVG con tolerancia de ±1 px | Implementado el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -337,14 +338,17 @@ filas, la leyenda y la alcancía de Finanzas, el margen del contenido del panel,
 36 px y texto de los botones 1,5 px más arriba). En una segunda pasada se bajaron 2 px el contenido de
 la vista en vivo de Redes sociales (con el título de Instagram y los textos de las publicaciones de
 TikTok reajustados dentro de la tarjeta) y 1 px los íconos «Actualizar» y «Abrir» de la cabecera
-«Vista en vivo». Las medidas y las diferencias del propio wireframe están en
+«Vista en vivo». En una tercera pasada, el subtítulo del modal de colección pasó a 22 px en negrita,
+la etiqueta «Nombre de visualización» a 22,5 px alineada al selector, y «Subir imágenes» del modal
+«Añadir producto» bajó 2 px. Las medidas y las diferencias del propio wireframe están en
 [`DISENO.md`](DISENO.md#medidas).
 
 **No se tocan:** los colores de texto (gris del wireframe frente a contraste AA), el paso de 18 px del
 paginador del selector de productos (queda bajo el mínimo de 24 px de WCAG 2.5.8), los puntos 26 a 28 y
 la posición del modal «Añadir producto» abierto desde Inicio: el wireframe lo dibuja 38 px más abajo
 porque lo centra en el lienzo de 1644 px, mientras que el modal es fijo y queda en el mismo lugar de la
-ventana desde Inicio y desde Inventario.
+ventana desde Inicio y desde Inventario. Tampoco se iguala «Cerrar sesión» pantalla por pantalla: los
+wireframes lo dibujan a distancias distintas del borde inferior y el panel usa la de la mayoría.
 
 ## 26 a 28. Pendientes de decisión del responsable
 

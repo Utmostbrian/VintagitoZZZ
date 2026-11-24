@@ -6,7 +6,7 @@ import { ACCEPTED_IMAGE_TYPES } from '@/lib/imageUpload';
  * Recuadro de foto con la franja «Subir imágenes» de los wireframes. Todo el recuadro es la
  * etiqueta del input, así se abre con clic, Enter o Espacio sobre el input enfocado.
  */
-export function ImageUploadField({ label, source, alt, multiple = false, busy, onFiles, className = '', captionClassName = 'pr-1 pb-5 text-2xl font-medium' }) {
+export function ImageUploadField({ label, source, alt, multiple = false, busy, onFiles, className = '', captionClassName = 'pr-1 pb-[18px] text-2xl font-medium' }) {
   const inputId = useId();
   return (
     <div className={`relative overflow-hidden bg-field ${className}`}>
