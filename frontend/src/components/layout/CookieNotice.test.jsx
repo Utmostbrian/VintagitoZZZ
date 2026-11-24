@@ -33,6 +33,13 @@ describe('CookieNotice (wireframe cookies)', () => {
     expect(within(region).getAllByRole('button').map((button) => button.textContent)).toEqual(['Aceptar', 'Rechazar']);
   });
 
+  it('solo la tarjeta recibe clics: la franja del gato deja pasar los de la página', () => {
+    render(<CookieNotice />);
+    const region = noticeRegion();
+    expect(region).toHaveClass('pointer-events-none');
+    expect(within(region).getByRole('button', { name: 'Aceptar' }).closest('.pointer-events-auto')).not.toBeNull();
+  });
+
   it('Aceptar guarda la decisión y cierra el aviso', async () => {
     render(<CookieNotice />);
     await userEvent.click(screen.getByRole('button', { name: 'Aceptar' }));

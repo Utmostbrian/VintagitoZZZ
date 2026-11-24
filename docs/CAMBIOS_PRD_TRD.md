@@ -525,6 +525,8 @@ aviso vuelve tal como lo dibuja. Revierte la fila «Aviso de cookies» del cambi
 - GA4 (`gtag.js`) se carga solo después de «Aceptar» y solo si el entorno define
   `VITE_GA4_MEASUREMENT_ID`. Sin la variable, o tras «Rechazar», no se carga ningún script de terceros
   y los eventos propios siguen como en el cambio 7.
+- Dentro de la «Vista en vivo» del panel (iframe) el aviso no se monta ni arranca GA4, para no tapar la
+  vista previa ni contar visitas del administrador.
 
 **Decisiones sobre lo que el SVG no resuelve:**
 

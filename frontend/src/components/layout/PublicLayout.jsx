@@ -6,6 +6,8 @@ import { CookieNotice } from './CookieNotice';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
 
+const isLivePreview = () => window.self !== window.top;
+
 export function PublicLayout() {
   useScrollToHash();
   return (
@@ -13,7 +15,7 @@ export function PublicLayout() {
       <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-3">
         Saltar al contenido
       </a>
-      <CookieNotice />
+      {!isLivePreview() && <CookieNotice />}
       <Navbar />
       <main id="contenido">
         <Outlet />

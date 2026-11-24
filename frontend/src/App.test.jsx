@@ -29,4 +29,11 @@ describe('App', () => {
     await renderAppAt(url);
     expect(await screen.findByRole('region', { name: 'COOKIES DE NAVEGACIÓN' })).toBeInTheDocument();
   });
+
+  it('dentro de la vista en vivo del panel (iframe) no muestra el aviso', async () => {
+    vi.spyOn(window, 'top', 'get').mockReturnValue({});
+    await renderAppAt('/');
+    await screen.findAllByRole('link');
+    expect(screen.queryByRole('region', { name: 'COOKIES DE NAVEGACIÓN' })).toBeNull();
+  });
 });
