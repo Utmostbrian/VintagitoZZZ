@@ -37,7 +37,6 @@ function ModalWithOpener() {
 }
 
 describe('Modal', () => {
-
   it('cierra con la huella de la esquina, que lleva la pata del equipo UI (wireframe Ventana emergente)', async () => {
     const { onClose, dialog } = renderModal();
     const close = within(dialog).getByRole('button', { name: 'Cerrar' });
