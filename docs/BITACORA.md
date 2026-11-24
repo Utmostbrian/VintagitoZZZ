@@ -4,7 +4,7 @@ Registro de cada vuelta del flujo (entendimiento, construcción, limpieza, ciber
 
 Los reportes completos de seguridad y QA están publicados como comentarios en cada PR.
 
-## Estado al 24/11/2026, 01:45
+## Estado al 24/11/2026, 02:19
 
 | Unidad | PR | Rama | Estado |
 |---|---|---|---|
@@ -33,7 +33,7 @@ Los reportes completos de seguridad y QA están publicados como comentarios en c
 | Fidelidad del panel | #24 | fix/fidelidad-panel | Fusionado en `dev` (`62419bf`) |
 | Fidelidad de las páginas públicas | #25 | fix/fidelidad-publica | Fusionado en `dev` (`ba2ed68`) |
 | Aviso de cookies | #26 | feat/cookies-y-faltantes | Fusionado en `dev` (`baa4c42`) |
-| Desplegables del panel con clic o toque | #27 | fix/desplegable-panel | Fusionado (`dab3dd5`) |
+| Desplegables del panel con clic o toque | #27 | fix/desplegable-panel | Fusionado en `dev` (`dab3dd5`) |
 
 ## Vuelta 1 (22/11/2026)
 
@@ -133,7 +133,7 @@ Sobre `dev` en `d2f03d1`, con #14, #2, #7, #8 y #10 ya fusionados:
 
 Higiene de git: la coautoría de un asistente sigue en diez commits de `dev`. La protección contra force push impide reescribir `dev`; en su lugar, el job `atribucion` del CI y un hook `commit-msg` local evitan commits nuevos con esa coautoría.
 
-## Vuelta 6 (23/11/2026, 18:30, a 24/11/2026, 01:45)
+## Vuelta 6 (23/11/2026, 18:30, a 24/11/2026, 02:19)
 
 Fusiones en `dev`, en este orden:
 
@@ -144,6 +144,7 @@ Fusiones en `dev`, en este orden:
 | #24 | Fidelidad del panel | `62419bf` |
 | #25 | Fidelidad de las páginas públicas | `ba2ed68` |
 | #26 | Aviso de cookies | `baa4c42` |
+| #27 | Desplegables del panel con clic o toque | `dab3dd5` |
 
 - #24, fidelidad del panel: cambios 20 a 29 de `docs/CAMBIOS_PRD_TRD.md`. Pasó QA en cinco vueltas (r1 a r5) y una vía corta en `ae8d9cd`, que cerró los dos hallazgos low de r5. Quedan registradas como inconsistencias del propio wireframe, sin corregir: «Cerrar sesión», que los wireframes dibujan a distancias distintas del borde inferior según la pantalla (el panel usa 46,7 px, la de la mayoría), y el modal «Añadir producto» abierto desde Inicio (Δy +38, porque el wireframe lo centra en el lienzo de 1644 px).
 - #25, fidelidad de las páginas públicas: cambios 15 a 19. Pasó QA en r1 a r6 y una vía corta en `512e7d0`, que cerró los dos low de r6.
@@ -208,7 +209,8 @@ Pendientes del área:
 
 ## Pendientes generales
 
-- Decisiones del responsable: botón «Guardar» y campo «Contraseña actual» del perfil (cambio 26), desplegable «Colección» del formulario de prenda (cambio 27), ortografía del wireframe (cambio 28), contrato de `kpis` con 6 o 3 indicadores (cambio 20) y «Reservadas» en la dona de Inventario (cambio 21).
+- Decisiones del responsable: botón «Guardar» y campo «Contraseña actual» del perfil (cambio 26), desplegable «Colección» del formulario de prenda (cambio 27), ortografía del wireframe (cambio 28), contrato de `kpis` con 6 o 3 indicadores (cambio 20).
+- Fidelidad pendiente: la dona de Inventario todavía muestra «Reservadas», que el wireframe no dibuja (cambio 21).
 - Assets de los gatos en mayor resolución: el gato con los brazos arriba (original de 1081 px) y el gato acostado (500 px) quedan por debajo del doble de su tamaño dibujado.
 - `ImageUploadField` está duplicado en `features/admin/inventory/` y `features/admin/site-editor/`; hay que unificarlo.
 - «Subir imágenes» del modal «Añadir producto» mide 4–5 px menos de ancho que en el SVG; el centro coincide.
