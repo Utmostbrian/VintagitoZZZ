@@ -1,11 +1,14 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { NotFound } from './NotFound';
+
+const renderNotFound = () => render(<NotFound />, { wrapper: MemoryRouter });
 
 // Wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA» (1440 × 900), con las tildes del criterio del punto 28.
 describe('NotFound', () => {
   it('muestra los textos del wireframe con «ERROR 404» como único título', () => {
-    render(<NotFound />);
+    renderNotFound();
 
     expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'ERROR 404' })).toBeInTheDocument();
@@ -13,15 +16,18 @@ describe('NotFound', () => {
     expect(screen.getByText('Lamentamos el inconveniente, inténtelo de nuevo más tarde')).toBeInTheDocument();
   });
 
-  it('no tiene botón ni enlace: el wireframe no los dibuja', () => {
-    render(<NotFound />);
+  it('el único control es el enlace «Volver al inicio» a la tienda, con la caja del SVG (234 × 60, radio 20)', () => {
+    renderNotFound();
 
+    const back = screen.getByRole('link', { name: 'Volver al inicio' });
+    expect(screen.getAllByRole('link')).toEqual([back]);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link')).not.toBeInTheDocument();
+    expect(back).toHaveAttribute('href', '/');
+    expect(back).toHaveClass('h-[60px]', 'w-[234px]', 'rounded-[20px]!', 'text-[30px]!', 'font-bold', 'lg:mt-[66.6px]');
   });
 
   it('el gato de error es decorativo y desde lg ocupa la caja del SVG (552 × 552 en x = 30, y = 139)', () => {
-    const { container } = render(<NotFound />);
+    const { container } = renderNotFound();
 
     const cat = container.querySelector('img');
     expect(cat).toHaveAttribute('src', '/assets/mascot/error.webp');

@@ -420,6 +420,18 @@ para nuestra tamanño».
   lista y, al inicio de cada vuelta, el relleno izquierdo quedaba vacío. Ahora se repiten las copias necesarias
   para cubrir el ancho medido, cada copia arranca una posición a la izquierda y los logos cargan sin `lazy`.
 
+### Botón «Volver al inicio» en la 404
+
+- Pedido del responsable: «en error 404, lee el nuevo asset que tiene, incluye un boton para volver y
+  redimensiona como te mande en la imagen». Rama `fix/404-boton-y-gato`, cambio 41 de
+  `docs/CAMBIOS_PRD_TRD.md`. Fix rápido sin QA ni Playwright, a pedido del responsable.
+- El wireframe actualizado (24/11/2026, 14:08) suma el botón negro «Volver al inicio» de 234 × 60 en
+  `x = 587, y = 578` con radio 20. Es un enlace a la tienda con `Button`, en DM Sans Bold 30, dentro de la
+  columna de los textos.
+- El gato incrustado (2250 × 2250) es el mismo `Assets/MASCOTA/img_error.png` (MD5 75e1c7a1…), y su
+  conversión da el `error.webp` actual píxel a píxel: no cambia ningún archivo de imagen.
+- Gato y textos siguen en las mismas coordenadas del SVG; solo se agregó el botón.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.

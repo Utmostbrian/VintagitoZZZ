@@ -1,10 +1,13 @@
 import { useLayoutEffect } from 'react';
-import { useOutletContext } from 'react-router';
+import { Link, useOutletContext } from 'react-router';
+import { Button } from '../ui/Button';
 
 /**
  * 404 del wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA» (1440 × 900): pantalla blanca sin barra ni pie,
- * el gato de error a la izquierda y los textos a la derecha, sin botón (cambio 41). Las alturas lg salen de
- * las líneas base del SVG (282, 390, 450 y 507,55) con el ascendente y el descendente de cada fuente.
+ * el gato de error a la izquierda y los textos con el botón «Volver al inicio» a la derecha (cambio 41). Las
+ * alturas lg salen de las líneas base del SVG (282, 390, 450 y 507,55) con el ascendente y el descendente de
+ * cada fuente; el botón (234 × 60 en x = 587, y = 578) va en la columna de los textos para quedar alineado
+ * con ellos a cualquier ancho.
  */
 export function NotFound() {
   const { setChromeHidden } = useOutletContext() ?? {};
@@ -34,6 +37,14 @@ export function NotFound() {
         <p className="mt-4 text-base font-light lg:mt-[25.9px] lg:text-2xl lg:leading-none">
           Lamentamos el inconveniente, inténtelo de nuevo más tarde
         </p>
+        {/* 66,6 = y 578 del botón − el borde inferior de «Lamentamos…» (511,4); ml-px = x 587 − 586 del bloque. */}
+        <Button
+          as={Link}
+          to="/"
+          className="mt-8 h-[60px] w-[234px] rounded-[20px]! px-0! font-sans! text-[30px]! font-bold lg:mt-[66.6px] lg:ml-px"
+        >
+          Volver al inicio
+        </Button>
       </div>
     </section>
   );

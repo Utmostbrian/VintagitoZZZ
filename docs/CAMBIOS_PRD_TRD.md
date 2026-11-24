@@ -46,7 +46,7 @@ está escrito aquí.
 | 37 | PRD RF-28 (pie) y P-01 (menú «Colecciones») y cambio 35 | Los enlaces del pie y «Colecciones» del menú llevan a su destino con desplazamiento animado; el desplegable de colecciones también se abre en el inicio | Implementado el 24/11/2026 |
 | 38 | TRD §3 (`collections.portada`) y PRD P-02 por estilo | La portada de la colección es la foto del banner de su página y puede ser un recurso de `/assets/` | Implementado el 24/11/2026 |
 | 40 | PRD P-08 a P-14 (acceso y panel), cambios 18 y 31 | Panel y pantallas de acceso escalados al ancho de la ventana sobre el lienzo de su SVG, en lugar de 0,67 con columnas fluidas | Implementado el 24/11/2026 |
-| 41 | Excepción del cambio 7 (página 404) | La 404 sigue el wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA»: sin barra ni pie y sin botón «Volver al inicio» | Implementado el 24/11/2026 |
+| 41 | Excepción del cambio 7 (página 404) | La 404 sigue el wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA»: sin barra ni pie, con el botón «Volver al inicio» del wireframe | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -1038,20 +1038,26 @@ wirefrmaes, solucionalo» y «usalo al pie de las letra, como llevamos haciendo�
   URL. Se dibuja sola: sin barra superior, sin pie y sin el enlace «Saltar al contenido», que no tiene nada
   que saltar. `PublicLayout` los oculta mientras `NotFound` está montada (contexto del `Outlet`) y los
   devuelve al salir de ella.
-- Deja de tener botón y enlaces: el wireframe no los dibuja. Se vuelve con el botón «Atrás» del navegador
-  o escribiendo otra dirección.
+- Un solo control: el botón «Volver al inicio», enlace a la tienda (`/`). Lo agregó el wireframe actualizado
+  el 24/11/2026; la primera versión de esta 404 no lo tenía.
 - Textos del wireframe: «ERROR 404» (único `h1`), «¡Ups! / Parece que la página no funciona» y «Lamentamos
   el inconveniente, inténtelo de nuevo más tarde». El SVG escribe «pagina», «intentelo» y «mas»; se
   aplican las tildes con el mismo criterio del punto 28, que mantiene la ortografía correcta en pantalla.
-- El gato es `mascot/error.webp`, que ya es el `img_error.png` incrustado en el SVG (mismo MD5 que
-  `Assets/MASCOTA/img_error.png`), sin recorte ni giro. No se importa nada nuevo.
+- El gato es `mascot/error.webp`. La imagen de 2250 × 2250 incrustada en el wireframe actualizado sigue
+  siendo byte a byte `Assets/MASCOTA/img_error.png` (MD5 `75e1c7a1159e8d32e034a3909fe7e0e5`), y convertida
+  como el resto de mascotas (1200 px, WebP 90, sin metadatos) da el mismo `error.webp` píxel a píxel (RMSE 0),
+  sin recorte ni giro. No se importa nada nuevo.
 - El aviso de cookies sigue apareciendo en la primera visita, como en el resto de páginas públicas
   (cambio 30).
 
 **Medidas del SVG:** gato de 552 × 552 en `x = 30, y = 139`; textos desde `x = 586`; «ERROR 404» en
 Coolvetica 70 con línea base en 282; «¡Ups!» y «Parece que…» en Coolvetica 50 con interlínea 60 y líneas
 base en 390 y 450; «Lamentamos…» en DM Sans Light (300) 24 con línea base en 507,55; todo en `ink`
-(#000) sobre `paper`. Desde lg el gato lleva su centro a 306/1440 del ancho y el bloque de textos (672 px,
+(#000) sobre `paper`. Botón de 234 × 60 en `x = 587, y = 578`, radio 20, fondo `ink` y «Volver al inicio» en
+`paper`, DM Sans Bold (700) 30, centrado (el texto del SVG viene en trazos: altura de mayúscula 21 y ancho de
+tinta 205,7, que corresponden a DM Sans 700 a 30). El botón va dentro del bloque de textos, 1 px a la derecha
+de su borde y 66,6 px bajo la caja de «Lamentamos…», para quedar alineado con ellos a cualquier ancho; reutiliza
+`Button` y el anillo de foco global. Desde lg el gato lleva su centro a 306/1440 del ancho y el bloque de textos (672 px,
 de 586 a 1258) a 922/1440, con la escala 0,67. Bajo lg, una columna centrada: gato, título y textos.
 
 **Medición** (Playwright, tinta de cada pieza frente al SVG llevado a la misma fracción del ancho × 0,67):
@@ -1075,4 +1081,7 @@ Chromium). Sin desplazamiento horizontal a 360, 390, 1024,
 - «Lamentamos…» mide 1,5 px más de ancho en Chromium y 3 px en WebKit: el DM Sans variable a peso 300 es
   un 0,4 % más ancho que la fuente con que se exportó el SVG. Se deja el peso 300 (Light) y no un peso
   intermedio que imite el ancho.
-- Sin botón, quien llega a la 404 no tiene un enlace para volver a la tienda.
+- Desde lg el botón mide 60 px de maqueta, 40,2 px en pantalla por la escala 0,67 de toda la tienda, como el
+  resto de botones públicos; bajo lg mide 60 px.
+- La tabla de medición es la de la primera versión; el botón se agregó como fix rápido, sin medición con
+  Playwright.
