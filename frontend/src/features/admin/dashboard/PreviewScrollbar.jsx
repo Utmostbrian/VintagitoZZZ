@@ -5,9 +5,12 @@ const LINE_STEP = 40;
 const ARROW = 'h-[7.5px] w-[8.66px] bg-muted';
 
 const scrollRange = (root) => root.scrollHeight - root.clientHeight;
-const scrollStoreBy = (root, delta) => root.scrollTo({ top: root.scrollTop + delta });
+// Un modal de la tienda bloquea su desplazamiento con overflow hidden en <body> (Modal.jsx); como la nativa, la barra lo respeta.
+const isScrollLocked = (root) => root.ownerDocument.defaultView.getComputedStyle(root.ownerDocument.body).overflow === 'hidden';
+const scrollStoreTo = (root, top) => !isScrollLocked(root) && root.scrollTo({ top });
+const scrollStoreBy = (root, delta) => scrollStoreTo(root, root.scrollTop + delta);
 
-/** Posición (0 a 1) y parte visible (0 a 1) del documento de la tienda; se recalcula al desplazarla o al crecer. */
+/** Posición (0 a 1), parte visible (0 a 1) y bloqueo del documento de la tienda; se recalcula al desplazarla, al crecer o al bloquearla. */
 function useStoreScroll(storeDocument) {
   const [scroll, setScroll] = useState(null);
   useEffect(() => {
@@ -16,16 +19,23 @@ function useStoreScroll(storeDocument) {
     const root = storeDocument.documentElement;
     const update = () => {
       const range = scrollRange(root);
-      setScroll({ position: range > 0 ? root.scrollTop / range : 0, visible: Math.min(root.clientHeight / root.scrollHeight, 1) });
+      setScroll({
+        position: range > 0 ? root.scrollTop / range : 0,
+        visible: Math.min(root.clientHeight / root.scrollHeight, 1),
+        locked: isScrollLocked(root),
+      });
     };
     update();
     // La portada carga imágenes después del load y el documento crece sin desplazarse.
     const observer = new view.ResizeObserver(update);
     observer.observe(root);
+    const lockObserver = new view.MutationObserver(update);
+    lockObserver.observe(storeDocument.body, { attributes: true, attributeFilter: ['style', 'class'] });
     view.addEventListener('scroll', update);
     view.addEventListener('resize', update);
     return () => {
       observer.disconnect();
+      lockObserver.disconnect();
       view.removeEventListener('scroll', update);
       view.removeEventListener('resize', update);
     };
@@ -65,8 +75,8 @@ export function PreviewScrollbar({ storeDocument, controls }) {
     const page = root.clientHeight;
     const moves = { ArrowDown: LINE_STEP, ArrowUp: -LINE_STEP, PageDown: page, PageUp: -page };
     if (event.key in moves) scrollBy(moves[event.key]);
-    else if (event.key === 'Home') root.scrollTo({ top: 0 });
-    else if (event.key === 'End') root.scrollTo({ top: scrollRange(root) });
+    else if (event.key === 'Home') scrollStoreTo(root, 0);
+    else if (event.key === 'End') scrollStoreTo(root, scrollRange(root));
     else return;
     event.preventDefault();
   };
@@ -85,10 +95,10 @@ export function PreviewScrollbar({ storeDocument, controls }) {
   const onThumbPointerMove = (event) => {
     if (!drag.current) return;
     const travel = trackRef.current.getBoundingClientRect().height - thumbRef.current.getBoundingClientRect().height;
-    root.scrollTo({ top: drag.current.startTop + ((event.clientY - drag.current.startY) / travel) * scrollRange(root) });
+    scrollStoreTo(root, drag.current.startTop + ((event.clientY - drag.current.startY) / travel) * scrollRange(root));
   };
 
-  const showThumb = scroll && scroll.visible < 1;
+  const showThumb = scroll && !scroll.locked && scroll.visible < 1;
   return (
     <div
       role="scrollbar"

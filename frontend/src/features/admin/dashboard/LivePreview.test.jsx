@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LivePreview } from './LivePreview';
 
@@ -54,6 +54,7 @@ function loadStore() {
   const store = frame.contentDocument;
   // jsdom no carga la tienda: el documento del iframe llega vacío y el test le pone su <html>.
   const root = store.documentElement ?? store.appendChild(store.createElement('html'));
+  const body = store.body ?? root.appendChild(store.createElement('body'));
   storeGrew = undefined;
   view.ResizeObserver = class {
     constructor(callback) {
@@ -75,7 +76,7 @@ function loadStore() {
   fireEvent.load(frame);
   const scrollbar = screen.getByRole('scrollbar', { name: 'Desplazamiento de la vista en vivo' });
   const [arrowUp, track, arrowDown] = scrollbar.children;
-  return { frame, view, root, scrollbar, arrowUp, track, arrowDown, thumb: track.firstElementChild };
+  return { frame, view, root, body, scrollbar, arrowUp, track, arrowDown, thumb: track.firstElementChild };
 }
 
 function stubRect(element, top, height) {
@@ -176,4 +177,26 @@ describe('LivePreview: barra de desplazamiento del wireframe 01 · Inicio', () =
     expect(thumb.style.height).toBe('50%');
   });
 
+  it('con un modal abierto en la tienda (desplazamiento bloqueado) la barra no la mueve y oculta el pulgar', async () => {
+    const { root, body, scrollbar, arrowUp, track, arrowDown, thumb } = loadStore();
+    stubRect(track, 0, 400);
+    stubRect(thumb, 0, 100);
+    thumb.setPointerCapture = () => {};
+
+    body.style.overflow = 'hidden';
+    fireEvent.wheel(scrollbar, { deltaY: 120 });
+    fireEvent.keyDown(scrollbar, { key: 'PageDown' });
+    fireEvent.keyDown(scrollbar, { key: 'End' });
+    fireEvent.pointerDown(arrowDown);
+    fireEvent.pointerDown(track, { clientY: 300 });
+    fireEvent.pointerDown(thumb, { clientY: 10, pointerId: 1 });
+    fireEvent.pointerMove(thumb, { clientY: 40, pointerId: 1 });
+    expect(root.scrollTop).toBe(0);
+
+    await waitFor(() => expect(track.firstElementChild).toBeNull());
+    root.scrollTop = 750;
+    fireEvent.keyDown(scrollbar, { key: 'Home' });
+    fireEvent.pointerDown(arrowUp);
+    expect(root.scrollTop).toBe(750);
+  });
 });
