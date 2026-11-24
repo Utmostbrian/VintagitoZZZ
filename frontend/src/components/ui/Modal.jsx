@@ -38,9 +38,9 @@ function PawCloseButton({ onClose, className }) {
  * cierra con Escape o la huella y devuelve el foco al control que la abrió (RNF-04). El wireframe no
  * tiene título visible, así que `title` solo nombra el diálogo para lectores de pantalla. En el
  * wireframe la tarjeta queda 3,5 px a la derecha del centro (x = 184 en 1440 px).
- * Las ventanas del panel que no dibujan la huella usan `hideClose` y traen sus medidas en `classNames`:
- * `frame` y `box` reemplazan el ancho y el marco de la tarjeta, `title` muestra el título con su estilo
- * y `backdrop` se suma al fondo. Un `frame` puede mover la huella con las variables `--paw-top` y `--paw-right`.
+ * Las ventanas del panel se centran con `lg:wf-dialog-cx-N` en su `frame` y las que no dibujan la huella usan
+ * `hideClose`. Todas traen sus medidas en `classNames`: `frame` y `box` reemplazan el ancho y el marco de la tarjeta
+ * y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las variables `--paw-top` y `--paw-right`.
  */
 export function Modal({ open, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);
@@ -78,17 +78,17 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
 
   if (!open) return null;
   return (
-    <div className={`fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 ${classNames.backdrop ?? ''}`}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 lg:px-0">
       <button type="button" aria-label="Cerrar" tabIndex={-1} className="absolute inset-0 cursor-default" onClick={onClose} />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative w-full ${classNames.frame ?? 'max-w-[1079px] lg:translate-x-[3.5px]'}`}
+        className={`relative w-full ${classNames.frame ?? 'max-w-[1079px] lg:wf-dialog-cx-723.5'}`}
       >
         <div
-          className={`flex max-h-[92dvh] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? 'sm:max-h-[calc(100dvh-128px)] sm:rounded-(--radius-modal)'}`}
+          className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? 'sm:max-h-[calc(var(--viewport-height)-128px)] sm:rounded-(--radius-modal)'}`}
         >
           {!hideClose && (
             <PawCloseButton onClose={onClose} className="sm:absolute sm:top-[var(--paw-top,-80.05px)] sm:right-[var(--paw-right,-60.22px)] sm:m-0 sm:w-[168.14px]" />

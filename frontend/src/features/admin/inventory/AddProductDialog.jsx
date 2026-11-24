@@ -3,7 +3,7 @@ import { TaxonomiesRetryAlert } from './RetryAlert';
 import { useTaxonomies } from './useTaxonomies';
 
 // Posición del diálogo en el wireframe 01 · Añadir producto: el mismo formulario, centrado sobre Inicio.
-const HOME_FRAME = `sm:max-w-[849px] xl:translate-x-[91.5px] ${FORM_PAW}`;
+const HOME_FRAME = `sm:max-w-[849px] lg:wf-dialog-cx-811.5 ${FORM_PAW}`;
 
 /** Alta de prenda abierta desde los accesos rápidos de Inicio (RF-16), sin salir de la página. */
 export function AddProductDialog({ onClose, onSaved }) {

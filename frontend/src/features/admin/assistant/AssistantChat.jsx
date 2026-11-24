@@ -86,7 +86,7 @@ export default function AssistantChat() {
   }
 
   return (
-    <div className="text-ink lg:-mr-7 lg:-ml-5">
+    <div className="text-ink lg:wf-column-836/1152">
       <h1 className="pt-2 font-heading text-4xl leading-none">Chat IA</h1>
       <p className="mt-2 text-sm text-strong">Un asistente para gestionar mejor tu tienda.</p>
 

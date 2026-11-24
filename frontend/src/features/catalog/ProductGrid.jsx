@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { CARD_FRAME } from './pageContainer';
 import { ProductCard } from './ProductCard';
 
-// Columnas de 261 px (CATÁLOGO) o 257 px (Colección) y huecos medidos sobre los 1276 px útiles del
-// wireframe; en pantallas más angostas el hueco se reduce en la misma proporción.
+// Cuatro columnas del ancho de la tarjeta repartidas en el marco: el hueco crece con la ventana.
 const GRID_VARIANTS = {
-  catalog: 'lg:grid-cols-[repeat(4,minmax(0,261px))] lg:gap-x-[calc(77/1276*100%)]',
-  collection: 'lg:grid-cols-[repeat(4,minmax(0,257px))] lg:gap-x-[calc(81/1276*100%)] lg:pl-[2px]',
+  catalog: `${CARD_FRAME.catalog} lg:grid-cols-[repeat(4,263px)] lg:justify-between`,
+  collection: `${CARD_FRAME.collection} lg:grid-cols-[repeat(4,259px)] lg:justify-between`,
 };
 
 /** Pide la página siguiente cuando el final de la grilla entra en pantalla (RF-05: scroll infinito). */
@@ -49,7 +49,7 @@ export function ProductGrid({ pages, listName, variant, search }) {
 
   return (
     <>
-      <ul className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:gap-y-[77px] ${GRID_VARIANTS[variant]}`}>
+      <ul className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:gap-y-[75px] ${GRID_VARIANTS[variant]}`}>
         {pages.items.map((product, index) => (
           <li key={product._id}>
             <ProductCard product={product} listName={listName} position={index + 1} variant={variant} />

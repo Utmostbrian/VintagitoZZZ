@@ -21,6 +21,11 @@ está escrito aquí.
 | 12 | TRD §3 (índices de `products`) | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado en `database/` |
 | 13 | TRD §8 (entornos) y PRD §6 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
 | 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 Reporte implementado en el mock; `monto`, `categoria` e índice de gastos en `database/` |
+| 15 | PRD P-01 (portada) y cambio 3 | Los carruseles no llevan botón de pausa ni de reproducir | Implementado el 23/11/2026 |
+| 16 | PRD (carrito) y barra superior pública | El ícono del carrito no muestra el número de prendas | Implementado el 23/11/2026 |
+| 17 | PRD P-01 (portada) y cambio 3 | «Algunos de Nuestros Favoritos» cambia cada 2,5 s con transición de cartas | Implementado el 23/11/2026 |
+| 18 | PRD RNF-03 (adaptación a pantallas) y regla de medidas de `DISENO.md` | Escala 0,67 desde lg (reemplaza la 0,85 del mismo día) | Implementado el 23/11/2026 |
+| 19 | PRD (navegación por estilo) y cambio 7 | Desplegable de «Colecciones» dentro de una colección | Implementado el 23/11/2026 |
 | 20 | PRD RF-27, P-09 y criterio de aceptación de KPI | Inicio pasa de 6 a 3 indicadores, sin variación frente al período anterior | Implementado el 23/11/2026 |
 | 21 | PRD RF-27 y P-09 (dona de inventario) | La dona muestra solo Disponibles y Agotados; las reservadas cuentan como disponibles | Implementado el 23/11/2026 |
 | 22 | PRD P-09 (gráfico de ventas) | Puntos y leyenda del gráfico con la huella `pata.webp` | Implementado el 23/11/2026 |
@@ -87,8 +92,9 @@ de marcas como un listado, sin movimiento.
 
 - **Favoritos:** carrusel en abanico como en el wireframe Home, que avanza solo y vuelve a la
   primera prenda después de la última. Tocar una tarjeta lateral la trae al centro; la central abre
-  la ficha. Se detiene con el puntero o el foco dentro y tiene un botón de pausa y reanudar
-  (WCAG 2.2.2). Con «reducir movimiento» arranca en pausa.
+  la ficha. Cambia cada 2,5 s con una transición de cartas (cambio 17). Se detiene con el puntero o
+  el foco dentro; no lleva botón de pausa porque el wireframe no lo dibuja (cambio 15). Con «reducir
+  movimiento» no avanza solo ni anima el cambio.
 - **Marcas:** franja inclinada que se desplaza en loop continuo, se detiene bajo el puntero y
   queda quieta con «reducir movimiento».
 
@@ -151,12 +157,12 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 |---|---|---|
 | Aviso de cookies | TRD §5 (analítica tras consentimiento) | Sin GA4. Los eventos propios (`POST /api/eventos`) se envían sin cookies ni identificadores del dispositivo, así que no necesitan aviso. |
 | Panel lateral «Filtros» (talla, precio y otros) | PRD RF-05 | Los filtros del wireframe Catálogo: desplegable «Categorías» (tipo de prenda) y chips de colección. |
-| Página índice `/colecciones` | Navegación por estilo (PRD) | El enlace «Colecciones» del menú lleva a «Nuestras Colecciones» de la portada; cada colección conserva su página. |
+| Página índice `/colecciones` | Navegación por estilo (PRD) | El enlace «Colecciones» del menú lleva a «Nuestras Colecciones» de la portada; cada colección conserva su página y, dentro de ella, el triángulo abre el desplegable del cambio 19. |
 | `/dev/ui-kit` | Herramienta interna | Se borra. |
 | Menú desplegable móvil del sitio y del panel | RNF-03 | Los mismos elementos del wireframe se reacomodan en el ancho del celular, sin piezas nuevas. |
-| Avisos flotantes (toasts) | Sin requisito | La confirmación es la que dibuja el wireframe (por ejemplo «Ventana guardar» en Mi página o el contador del carrito). |
+| Avisos flotantes (toasts) | Sin requisito | La confirmación es la que dibuja el wireframe (por ejemplo «Ventana guardar» en Mi página o la prenda que aparece en el carrito). |
 | Esqueletos de carga y bloques de error con ilustración | TRD §7 (arranque en frío) | Una línea de texto con la tipografía del wireframe mientras carga o si falla. |
-| Aviso visible de prenda que dejó de estar disponible y de prenda agregada desde «Prendas que te pueden interesar» | PRD RF-08 y RF-11 («la pantalla nombra la prenda perdida»), RNF-04 | La prenda sale de la lista y el contador cambia; el texto del aviso se anuncia al lector de pantalla (`role="status"`). |
+| Aviso visible de prenda que dejó de estar disponible y de prenda agregada desde «Prendas que te pueden interesar» | PRD RF-08 y RF-11 («la pantalla nombra la prenda perdida»), RNF-04 | La prenda sale de la lista; el texto del aviso se anuncia al lector de pantalla (`role="status"`). |
 | Botón para agregar una red y edición de publicaciones (agregar, ocultar, reordenar y vincular prendas) en Redes sociales | PRD RF-28, TRD `SocialService.vincular` y `/api/admin/social/publicaciones` | Los dos campos del wireframe P-13 con «Editar» y «Quitar», «Guardar cambios» y la «Vista en vivo» con las publicaciones que guarda el job de Instagram. |
 | Periodo, tabla de datos, lista aparte de consultas disponibles y enlace «Ver reporte» bajo la respuesta del Chat IA | PRD RF-24 («periodo y enlace al reporte»), TRD §4.4 | La burbuja «Asistente» lleva solo texto: la cifra va en el texto y las consultas sugeridas, como líneas del mismo texto. La lista de conversaciones nombra la sección del reporte junto a la hora. |
 | Enlace «Ver reportes» en el aviso de asistente no disponible | RNF-09 | Una línea de texto que remite a los reportes; el campo de mensaje sigue activo. |
@@ -268,6 +274,142 @@ un gasto) y `categoria`, y la migración `20261123190000-indice-gastos-de-docume
 parcial `expenses_by_date` (`{ fecha_documento: 1 }` con `monto > 0`) para sumar los gastos de un
 período sin recorrer la colección ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md)).
 
+## 15. Carruseles sin botón de pausa
+
+**Hoy:** el cambio 3 agregó un botón «Pausar»/«Reanudar» en los dos carruseles de la portada para cumplir
+WCAG 2.2.2.
+
+**Decisión del responsable (23/11/2026):** el wireframe Home no dibuja ese botón, así que se quita
+(cambio 7). Los carruseles se detienen solos:
+
+- **Favoritos:** con el puntero o el foco dentro; sigue al salir.
+- **Marcas:** con el puntero encima. No se detiene con el teclado porque no tiene nada enfocable y
+  agregarle un punto de tabulación sería otra pieza que el wireframe no dibuja.
+- Con «reducir movimiento» del sistema ninguno de los dos se mueve.
+
+Se borran `PlaybackToggle.jsx` y `/assets/icons/pause.svg`. Un test falla si vuelve a aparecer en la
+portada un botón con nombre «Pausar» o «Reanudar».
+
+## 16. Ícono del carrito sin número
+
+**Hoy:** la barra superior mostraba sobre el ícono del carrito un círculo con la cantidad de prendas.
+
+**Decisión del responsable (23/11/2026):** el wireframe solo dibuja el ícono, así que el número se
+quita. La cantidad sigue en el nombre accesible del enlace («Carrito, 2 prendas») para el lector de
+pantalla.
+
+## 17. Favoritos cada 2,5 s con transición de cartas
+
+**Hoy:** «Algunos de Nuestros Favoritos» avanzaba cada 4 s y las tarjetas se movían animando su
+posición y su tamaño.
+
+**Pedido del responsable (23/11/2026):** más rápido y con una transición más suave, como cartas.
+
+- Avanza cada 2,5 s (`FEATURED_AUTOPLAY_MS`).
+- La prenda que sale se desliza y pasa detrás con un giro de 5° y escala 0,96; la que entra sube
+  desde atrás a su lugar. Dura 600 ms (`FEATURED_TRANSITION_MS`) con la curva
+  `cubic-bezier(0.22, 1, 0.36, 1)` (`FEATURED_EASING`).
+- Cada carta se mueve con `transform` (o aparece con `opacity` si salta más de un lugar), también bajo
+  lg. El recorte de la foto (`clip-path`) pasa al de su nueva caja con una transición CSS de la misma
+  duración y curva.
+- En reposo las cinco cajas, recortes, sombras y desenfoques son los del wireframe Home: el giro y la
+  escala existen solo durante el cambio.
+- Con «reducir movimiento» no avanza solo y el cambio de carta no se anima.
+- Si un cambio llega a mitad de otro, la carta arranca desde donde se ve en ese momento (caja medida con
+  `currentCSSZoom`, ya escalada), sin saltar al final de la animación anterior.
+- La foto de la carta que entra o sale del centro es el mismo nodo en los dos lugares, así su recorte
+  transiciona en vez de remontarse con el recorte final.
+- Las cartas quedan en el DOM en el orden de las prendas y cada una se ubica por su lugar: si React
+  moviera un nodo, el navegador cortaría la transición del recorte y la carta saltaría. Por eso el
+  tabulador recorre las cartas en el orden de las prendas (desde la primera, sin importar cuál esté al
+  centro) y no de izquierda a derecha.
+- El puntero encima y el foco dentro pausan el avance cada uno por su lado: sacar el puntero no lo
+  reanuda mientras el foco siga dentro, ni al revés.
+- Al cambiar el tamaño de la ventana se vuelven a medir las cartas, así el cambio siguiente arranca
+  desde donde se ven y no desde las cajas del ancho anterior.
+- No agrega controles visibles.
+
+## 18. Escala 0,67 desde lg
+
+**Hoy:** a 1440 px cada pantalla medía exactamente lo mismo que su wireframe.
+
+**Pedido del responsable (23/11/2026):** en un MacBook de unos 1470 px lógicos la página se ve con
+demasiado zoom; primero se pidió 0,85 y luego el tamaño que muestra el navegador con el zoom al 67 %.
+
+23/11/2026: escala 0,67 (equivalente al zoom de 67 % del navegador) pedida por el responsable; reemplaza la
+0,85 del mismo día.
+
+- Desde lg (1024 px) todo se dibuja al 67 % con `zoom` sobre `html`. El valor vive en un solo token,
+  `--design-scale` de `theme.css`.
+- Decisión: debajo de lg la escala queda en 1, por los objetivos táctiles de 44 px.
+- `100dvh` se achica junto con la página, así que el alto de la ventana se toma de
+  `--viewport-height` (`100dvh` dividido por la escala). Ningún componente usa `dvh` ni `vh` directo.
+- El lienzo mide el ancho real / 0,67 (2194 px en una ventana de 1470).
+- 23/11/2026, pedido del responsable: la página ocupa todo el ancho, sin una caja de 1440 px
+  centrada. Cada pieza conserva su tamaño del SVG y lleva su centro a la misma fracción del ancho
+  que en el wireframe (`wf-cx-N`: centro en N/1440 del ancho). Los grupos que se tapan se mueven
+  juntos y las filas de tarjetas reparten el hueco entre ellas (`justify-between`).
+- En CARRITO la tarjeta «Producto», el ticket, «MI CARRITO», su subtítulo y el título de las
+  recomendadas van cada uno a su centro del SVG; la fila de recomendadas es una fila de tarjetas fijas.
+- Las grillas de prendas de CATÁLOGO y de las colecciones comparten un marco (`CARD_FRAME`) que va
+  del centro de la primera columna (217,5) al de la última (1232,5). La tarjeta mide 263 × 287 en
+  CATÁLOGO y 259 × 287 en las colecciones: el SVG dibuja 261 y 257 con un trazo de 2 px centrado, y
+  el borde de CSS va por dentro.
+- El corte `xl` coincide con lg, porque las media queries leen el ancho real de la ventana y 1280 px
+  de lienzo por 0,67 caen bajo 1024 px. El corte `wireframe` ya no se usa y se quitó.
+- La tolerancia de las medidas es ±1 px contra el SVG × 0,67 ([`DISENO.md`](DISENO.md)).
+- El navegador redondea los bordes escalados a píxeles enteros. Por eso lo que queda bajo varios
+  bordes se corre hasta 1,5 px reales; el detalle está en `DISENO.md`.
+
+**Diferencias que quedan con el wireframe** (medidas a 1440 × 900 y 1920 × 1080; vienen del propio
+SVG, no del código):
+
+- Las columnas de prendas del SVG están separadas 337, 339 y 339 px; el marco reparte la diferencia
+  y ninguna tarjeta se corre más de 1 px, pero lo que va dentro de la tarjeta suma ese píxel.
+- En CATÁLOGO el chip «Vintage» está 2 px más abajo que los otros (y = 875 frente a 873).
+- En «Colección Deportivos» las filas de y = 1180 están corridas 5 px respecto de las demás.
+- Las columnas del pie de «Nosotros» no coinciden con las del pie de Home.
+- En Home el pie difiere ±1,7 px entre bloques, los usuarios de redes están separados 2,7 px de más y
+  hay textos con erratas («Acerca de vintagitozz», «Contactanos») que el sitio no copia.
+- Los textos de las prendas, precios, estados y usuarios de redes del SVG son de ejemplo; el sitio
+  muestra los de los datos, así que su ancho no coincide.
+- Colección Old Money y Colección Streetwear dibujan el logotipo en x = 39,3 y el buscador de 703,9 px
+  en x = 476,4; las otras siete pantallas públicas, en x = 49 y x = 483 con 699 px. La barra es una
+  sola y sigue a esas siete: en las dos colecciones el logotipo queda 9,6 px a la derecha (12,8 a 1920)
+  y el buscador se corre 5,8 px y mide 3,3 px menos (7,2 a 1920).
+- En CARRITO las recomendadas están separadas 78, 80 y 80 px; la fila reparte el hueco por igual y la
+  segunda tarjeta queda 1,3 px a la derecha a 1440 (1,8 a 1920).
+
+## 19. Desplegable de «Colecciones»
+
+**Hoy:** dentro de una colección «Colecciones» va subrayado con un triángulo que no hace nada.
+
+**Pedido del responsable (23/11/2026):** el desplegable se construye tal como lo dibuja el wireframe
+«Colección Old Money».
+
+- El triángulo es un botón («Ver colecciones»): cerrado apunta hacia abajo y abierto, hacia arriba.
+- La caja mide 223 × 248 px, cuelga del borde inferior del menú y tapa ese borde entre sus lados.
+  Cada fila mide 62 px y lleva el nombre en DM Sans de 31 px, centrado.
+- La fila bajo el puntero o con el foco va en negro con letra blanca, como la fila «Vintage» del
+  wireframe.
+- Las colecciones son las de «Nuestras Colecciones» de la portada (`colecciones_portada` visibles, en
+  su orden), así que el desplegable cambia cuando el equipo cambia esa sección.
+- Se cierra al elegir una colección, al tocar o enfocar fuera de él, con Escape (el foco vuelve al
+  triángulo) y con cada navegación, también con atrás y adelante: al volver a una colección aparece
+  cerrado.
+- Bajo lg (de 320 a 1023 px) la caja se centra en el menú, que ocupa todo el ancho, y cuelga de su
+  borde inferior; así no se sale de la pantalla ni crea desplazamiento horizontal. Desde lg queda en
+  la posición del wireframe.
+- Fuera de una colección no hay triángulo ni desplegable, como en los wireframes Home, Catálogo y
+  Nosotros.
+- Sin colecciones que listar (mientras carga el contenido del sitio, si su carga falla o si la portada
+  no tiene colecciones) tampoco se dibuja el triángulo: el wireframe no tiene un panel vacío.
+
+**Diferencias que quedan con el wireframe:** el wireframe ordena Deportivos, Streetwear, Old Money y
+Vintage, un orden que no coincide con el de los datos; la página sigue el orden de
+`colecciones_portada` para no fijar nombres en el código. El texto «Colecciones» del wireframe se
+corre 4 px a la izquierda al abrirse; acá no se mueve.
+
 ## 20. Inicio con 3 indicadores (23/11/2026)
 
 **Hoy:** RF-27 pide seis KPI en el dashboard (ventas, ganancia, pedidos pendientes, prendas disponibles,
@@ -317,8 +459,9 @@ con las medidas del wireframe: 64 px de alto con el borde, fondo `#f7f7fa`, íco
 **Cambio:** «Editar mi página», «Añadir producto», «Consultar finanzas» y «Gestionar redes» usan los
 trazados del wireframe 01, con su caja y el grosor de trazo que dibuja (`layout-action`, `plus-action`,
 `bar-chart-action`, `share-action` en `frontend/public/assets/icons/`). Los íconos del menú lateral no
-cambian. Los cuatro accesos van en una fila desde 1280 px; entre 1024 y 1279 px van en dos columnas,
-porque en cuatro el texto se salía del botón. Cada botón deja 16 px de margen interior a la derecha, de modo que el texto nunca toca el borde; a 1440 px las posiciones no cambian. Se borra `plus.svg`, que quedó sin uso.
+cambian. Los cuatro accesos van en una fila desde lg (1024 px de ventana, donde `xl` coincide con lg), en
+dos columnas desde sm (640 px) y en una sola columna por debajo; dentro de la columna de 1103 px de Inicio miden lo mismo con cualquier ancho
+de ventana. Cada botón deja 16 px de margen interior a la derecha, de modo que el texto nunca toca el borde; a 1440 px las posiciones no cambian. Se borra `plus.svg`, que quedó sin uso.
 
 ## 25. Medidas de acceso y de la barra lateral (23/11/2026)
 
@@ -331,7 +474,15 @@ sangría de las etiquetas del menú (x 58) y 7 px más abajo. Las medidas están
 ## 29. Fidelidad estricta del panel (23/11/2026)
 
 **Cambio:** el panel se volvió a medir contra el SVG de cada pantalla y sus modales con tolerancia de
-±1 px. Se corrigieron la leyenda y los íconos del resumen de inventario (nuevo `coins-summary.svg`), las
+±1 px. Desde lg el contenido de cada sección es una columna con el ancho de su SVG y el centro en la
+misma fracción del lienzo que en el wireframe (`wf-column-*`), en vez de estirarse con la ventana; a
+1440 y 1920 px los contenedores quedan dentro de ±1 px y a 1024 px no hay scroll horizontal. Los
+desvíos que no se ajustan sin inventar layout están en [`DISENO.md`](DISENO.md#panel-super-admin).
+Los siete modales del panel llevan su centro a la misma fracción del ancho de la ventana que en su SVG
+(`wf-dialog-cx-*`), con el corrimiento medido sobre el ancho de la ventana y no en px fijos; a 1440 y
+1920 px quedan dentro de ±0,1 px en x, ancho y alto, y a 1024 y 390 px no hay scroll horizontal. Los
+textos de carga y de error de Mi página van dentro de la columna. Se corrigieron la leyenda y los íconos
+del resumen de inventario (nuevo `coins-summary.svg`), las
 filas, la leyenda y la alcancía de Finanzas, el margen del contenido del panel, los radios de Mi página
 (6 px en vez de 8), las tarjetas de destacados y colecciones, el selector de productos, el modal
 «Elegir colección», «+ Añadir marca», el botón de guardar y el diálogo «¿Eliminar producto?» (título de

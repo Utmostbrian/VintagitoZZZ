@@ -220,6 +220,22 @@ describe('Inventario: tabla de productos', () => {
     expect(db.products).toContain(target);
   });
 
+  // Centro de cada ventana en su SVG: «04 · Inventario _ Eliminar producto», «_ Añadir_editar_producto» y «_ Añadir colección».
+  it('desde lg cada diálogo de Inventario lleva su centro a la fracción de la ventana que le da su SVG', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    await user.click(table.getByRole('button', { name: `Eliminar ${target.titulo}` }));
+    expect(screen.getByRole('dialog', { name: '¿Eliminar producto?' })).toHaveClass('lg:wf-dialog-cx-831.5');
+    await user.keyboard('{Escape}');
+
+    const form = await openAddForm(user);
+    expect(screen.getByRole('dialog', { name: 'Añadir prenda' })).toHaveClass('lg:wf-dialog-cx-818.5');
+    await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
+    expect(screen.getByRole('dialog', { name: 'Editar presentación de la colección' })).toHaveClass('lg:wf-dialog-cx-819.5');
+  });
+
   it('tras borrar una prenda el foco pasa al título «Productos» en vez de perderse en la página', async () => {
     const user = userEvent.setup();
     const ordered = new Set(db.orders.flatMap((order) => order.items.map((item) => item.product_id)));

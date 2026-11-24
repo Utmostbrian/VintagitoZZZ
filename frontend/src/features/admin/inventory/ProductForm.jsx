@@ -17,7 +17,7 @@ const NEW_PRODUCT_PUBLICATION = 'publicada';
 // Huella del formulario en sus wireframes: PATA.png de 219.338 px girada 24.9954° sobre la esquina del diálogo.
 export const FORM_PAW = '[--paw-top:-82.05px] [--paw-right:-73.22px]';
 // Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
-const INVENTORY_FRAME = `sm:max-w-[849px] xl:translate-x-[98.5px] xl:-translate-y-[2px] ${FORM_PAW}`;
+const INVENTORY_FRAME = `sm:max-w-[849px] lg:wf-dialog-cx-818.5 xl:-translate-y-[2px] ${FORM_PAW}`;
 
 const toNumberOrNull = (value) => (value === '' ? null : Number(value));
 

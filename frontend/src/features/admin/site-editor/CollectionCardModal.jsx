@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
-import { EDITOR_BACKDROP, dialogBox } from './editorDialog';
+import { dialogBox } from './editorDialog';
 import { ImageUploadField } from './ImageUploadField';
 
 const FIELD_CLASS = 'h-11 w-full rounded-[9.5px] border border-field-border bg-receipt px-4 lg:pointer-fine:h-10';
@@ -103,8 +103,7 @@ export function CollectionCardModal({ card, styles, usedSlugs, onApply, onClose 
       title="Editar presentación de la colección"
       hideClose
       classNames={{
-        backdrop: EDITOR_BACKDROP,
-        frame: 'max-w-[923px] lg:-translate-x-[3.5px] lg:-translate-y-[10.5px]',
+        frame: 'max-w-[923px] lg:wf-dialog-cx-828.5 lg:-translate-y-[10.5px]',
         box: dialogBox('sm:rounded-[28.5px]'),
         title: 'px-6 pt-6 sm:pt-6.5 text-3xl leading-none font-bold sm:pl-7.5 sm:text-[31px]',
       }}

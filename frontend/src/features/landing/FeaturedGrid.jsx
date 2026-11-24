@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
@@ -6,36 +6,45 @@ import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { listFeaturedProducts } from '@/services/productService';
-import { carouselSlots } from './carouselSlots';
-import { PlaybackToggle } from './PlaybackToggle';
+import { carouselSlots, isParked, VISIBLE_REACH } from './carouselSlots';
 
 const FEATURED_LIST = 'destacados';
 
 /** Tiempo que cada favorito queda al centro antes de que el carrusel avance solo. */
-export const FEATURED_AUTOPLAY_MS = 4000;
+export const FEATURED_AUTOPLAY_MS = 2500;
+export const FEATURED_TRANSITION_MS = 600;
+export const FEATURED_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const CARD_TILT_DEG = 5;
+export const CARD_DIP_SCALE = 0.96;
 
 // Bajo lg: tarjeta central con una vecina asomando a cada lado. Desde lg: las cinco cajas, recortes, sombras y
-// desenfoques del SVG Home (tarjeta central de 266×342 en x=593); las extremas se ocultan bajo lg para que el
+// desenfoques del SVG Home (tarjeta central de 266×342 centrada en x=726); las extremas se ocultan bajo lg para que el
 // teclado no enfoque nada fuera de la pantalla (WCAG 2.4.11).
 const SLOT_CLASSES = {
-  [-2]: 'z-8 max-lg:hidden lg:-left-[calc(123/1440*100%)] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-far-left)]',
-  [-1]: 'z-9 -translate-x-[118%] lg:wf-x-282 lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-near-left)]',
-  0: 'z-10 lg:wf-x-593 lg:top-0 lg:w-[266px] lg:h-[342px] lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] *:lg:[clip-path:var(--clip-favorite-center)]',
-  1: 'z-9 translate-x-[118%] lg:wf-x-896 lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-near-right)]',
-  2: 'z-8 max-lg:hidden lg:wf-x-1207 lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-far-right)]',
+  [-2]: 'z-8 max-lg:hidden lg:wf-cx-57 lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-left)]',
+  [-1]: 'z-9 -translate-x-[118%] lg:wf-cx-415 lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-left)]',
+  0: 'z-10 lg:wf-cx-726 lg:top-0 lg:w-[266px] lg:h-[342px] lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:[--card-clip:var(--clip-favorite-center)]',
+  1: 'z-9 translate-x-[118%] lg:wf-cx-1029 lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-right)]',
+  2: 'z-8 max-lg:hidden lg:wf-cx-1387 lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-right)]',
 };
 
-const SLOT_BASE_CLASS =
-  'absolute inset-0 transition-[translate,left,top,width,height,filter] duration-500 motion-reduce:transition-none lg:inset-auto lg:translate-x-0 *:block *:size-full *:overflow-hidden *:rounded-(--radius-card) *:transition-[clip-path] *:duration-500 *:lg:rounded-none';
+const SLOT_BASE_CLASS = 'absolute inset-0 lg:inset-auto';
+const PARKED_CLASS = 'pointer-events-none opacity-0';
+const CARD_CONTROL_CLASS = 'absolute inset-0';
+const FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
+const fadeOutInPlace = (transform) => [
+  { transform, opacity: 1 },
+  { transform, opacity: 0 },
+];
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 function FeaturedImage({ product }) {
   return (
-    <span>
+    <span className="block size-full overflow-hidden rounded-(--radius-card) transition-[clip-path] duration-(--card-ms) ease-(--card-ease) lg:rounded-none lg:[clip-path:var(--card-clip)]">
       <ResponsiveImage
         source={product.imagenes[0]}
-        alt={product.titulo}
+        alt=""
         width={360}
         height={548}
         sizes="(min-width: 1024px) 360px, 266px"
@@ -45,40 +54,134 @@ function FeaturedImage({ product }) {
   );
 }
 
-function useAutoplay(count, setActive) {
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
-  const [interrupted, setInterrupted] = useState(false);
+// getBoundingClientRect cuenta el translate que ubica las cartas bajo lg; se mide respecto del carril para que el
+// scroll no cuente y se divide por el zoom de la escala, que el transform vuelve a aplicar.
+function layoutBox(element) {
+  const card = element.getBoundingClientRect();
+  const track = element.parentElement.getBoundingClientRect();
+  const zoom = element.currentCSSZoom ?? 1;
+  return {
+    x: (card.left - track.left + card.width / 2) / zoom,
+    y: (card.top - track.top + card.height / 2) / zoom,
+    width: card.width,
+    height: card.height,
+  };
+}
+
+// Caja que se veía cuando el cambio interrumpe otro: el transform en curso ya se mide sobre la caja nueva, así que su
+// desplazamiento y su escala se trasladan a la caja de reposo anterior.
+function visualBox(restBefore, live, rest) {
+  return {
+    x: restBefore.x + live.x - rest.x,
+    y: restBefore.y + live.y - rest.y,
+    width: (restBefore.width * live.width) / rest.width,
+    height: (restBefore.height * live.height) / rest.height,
+  };
+}
+
+// FLIP: cada carta arranca dibujada en su caja anterior y vuelve a la del wireframe solo con transform, así el
+// giro y la escala existen durante el cambio y en reposo no queda ninguna transformación. La que se estaciona se
+// desvanece quieta donde estaba; la que llega de estacionada o salta más de un lugar aparece con un fundido.
+function cardKeyframes(before, after, offset) {
+  const measured = before.box.width > 0 && after.width > 0;
+  const dx = before.box.x - after.x;
+  const dy = before.box.y - after.y;
+  const scaleX = before.box.width / after.width;
+  const scaleY = before.box.height / after.height;
+  const start = `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`;
+  if (isParked(offset)) return isParked(before.offset) || !measured ? null : fadeOutInPlace(start);
+  if (isParked(before.offset) || Math.abs(offset - before.offset) > 1 || !measured) return FADE_IN;
+  const tilt = offset === 0 ? 0 : Math.sign(offset - before.offset) * CARD_TILT_DEG;
+  const dip = (scale) => ((scale + 1) / 2) * CARD_DIP_SCALE;
+  const halfway = `translate(${dx / 2}px, ${dy / 2}px) rotate(${tilt}deg) scale(${dip(scaleX)}, ${dip(scaleY)})`;
+  return [{ transform: start }, { transform: halfway, offset: 0.5 }, { transform: 'none' }];
+}
+
+function useCardTransitions(slots, reducedMotion) {
+  const cards = useRef(new Map());
+  const previous = useRef(new Map());
+
+  useLayoutEffect(() => {
+    const current = new Map();
+    for (const { id, offset } of slots) {
+      const element = cards.current.get(id);
+      if (!element) continue;
+      const before = previous.current.get(id);
+      const moved = before !== undefined && before.offset !== offset;
+      const running = element.getAnimations?.() ?? [];
+      const live = moved && running.length ? layoutBox(element) : undefined;
+      if (moved) running.forEach((animation) => animation.cancel());
+      // A mitad de un cambio la caja medida trae el transform de la animación: vale la de reposo ya guardada.
+      const box = element.getAnimations?.().length ? before.box : layoutBox(element);
+      if (moved && !reducedMotion) {
+        const origin = live ? visualBox(before.box, live, box) : before.box;
+        const keyframes = cardKeyframes({ offset: before.offset, box: origin }, box, offset);
+        if (keyframes) element.animate?.(keyframes, { duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING });
+      }
+      current.set(id, { box, offset });
+    }
+    previous.current = current;
+  });
+
+  // Las posiciones son fracciones del ancho y un cambio de tamaño no provoca render: sin medir de nuevo, el cambio
+  // siguiente arrancaría desde las cajas del ancho anterior. Un cambio de alto solo (la barra de direcciones del
+  // móvil) no mueve ninguna caja y no corta la animación en curso.
+  useEffect(() => {
+    let measuredWidth = window.innerWidth;
+    const remeasure = () => {
+      if (window.innerWidth === measuredWidth) return;
+      measuredWidth = window.innerWidth;
+      for (const [id, saved] of previous.current) {
+        const element = cards.current.get(id);
+        if (!element) continue;
+        element.getAnimations?.().forEach((animation) => animation.finish());
+        saved.box = layoutBox(element);
+      }
+    };
+    window.addEventListener('resize', remeasure);
+    return () => window.removeEventListener('resize', remeasure);
+  }, []);
+
+  return (id) => (element) => {
+    if (element) cards.current.set(id, element);
+    else cards.current.delete(id);
+  };
+}
+
+function useAutoplay(count, setActive, reducedMotion) {
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const interrupted = hovered || focused;
 
   useEffect(() => {
-    if (!playing || interrupted || count < 2) return undefined;
+    if (reducedMotion || interrupted || count < 2) return undefined;
     const timer = setInterval(() => setActive((current) => (current + 1) % count), FEATURED_AUTOPLAY_MS);
     return () => clearInterval(timer);
-  }, [playing, interrupted, count, setActive]);
+  }, [reducedMotion, interrupted, count, setActive]);
 
   // El patrón de carrusel de WAI-ARIA detiene la rotación mientras el puntero o el foco están dentro.
   const interruptionHandlers = {
-    onMouseEnter: () => setInterrupted(true),
-    onMouseLeave: () => setInterrupted(false),
-    onFocus: () => setInterrupted(true),
+    onMouseEnter: () => setHovered(true),
+    onMouseLeave: () => setHovered(false),
+    onFocus: () => setFocused(true),
     onBlur: (event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setInterrupted(false);
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
     },
   };
-  const toggle = () => {
-    setPlaying((current) => !current);
-    setInterrupted(false);
-  };
-  return { playing, toggle, interruptionHandlers };
+  return interruptionHandlers;
 }
 
 function FeaturedCarousel({ products }) {
   const location = useLocation();
   const [active, setActive] = useState(0);
-  const { playing, toggle, interruptionHandlers } = useAutoplay(products.length, setActive);
+  const [reducedMotion] = useState(prefersReducedMotion);
+  const interruptionHandlers = useAutoplay(products.length, setActive, reducedMotion);
+  const slots = carouselSlots(products.length, active).map((slot) => ({ ...slot, id: products[slot.index]._id }));
+  const registerCard = useCardTransitions(slots, reducedMotion);
   const centerLinkRef = useRef(null);
   const focusCenterOnMove = useRef(false);
 
-  // La tarjeta lateral activada se desmonta al pasar al centro como enlace; el foco la sigue (WCAG 2.4.3).
+  // El botón de la tarjeta lateral activada se desmonta al pasar al centro como enlace; el foco lo sigue (WCAG 2.4.3).
   useEffect(() => {
     if (!focusCenterOnMove.current) return;
     focusCenterOnMove.current = false;
@@ -91,43 +194,40 @@ function FeaturedCarousel({ products }) {
   };
 
   return (
-    <div {...interruptionHandlers} className="relative w-full">
+    <div
+      {...interruptionHandlers}
+      style={{ '--card-ms': `${FEATURED_TRANSITION_MS}ms`, '--card-ease': FEATURED_EASING }}
+      className="relative w-full"
+    >
       <div className="relative mx-auto mt-10 h-[262px] w-[200px] md:h-[342px] md:w-[266px] lg:mt-[28px] lg:h-[342px] lg:w-full">
-        {carouselSlots(products.length, active).map(({ index, offset }) => {
+        {slots.map(({ index, offset, id }) => {
           const product = products[index];
-          const slotClass = `${SLOT_BASE_CLASS} ${SLOT_CLASSES[offset]}`;
-          return offset === 0 ? (
-            <Link
-              key={product._id}
-              ref={centerLinkRef}
-              to={productHref(location, product._id)}
-              aria-current
-              onClick={() => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: FEATURED_LIST, posicion: index })}
-              className={slotClass}
-            >
+          const parked = isParked(offset);
+          const slotClass = parked ? `${SLOT_CLASSES[Math.sign(offset) * VISIBLE_REACH]} ${PARKED_CLASS}` : SLOT_CLASSES[offset];
+          return (
+            <div key={id} ref={registerCard(id)} inert={parked} className={`${SLOT_BASE_CLASS} ${slotClass}`}>
               <FeaturedImage product={product} />
-            </Link>
-          ) : (
-            <button
-              key={product._id}
-              type="button"
-              aria-label={`Ver ${product.titulo}`}
-              onClick={() => bringToCenter(index)}
-              className={`${slotClass} cursor-pointer`}
-            >
-              <FeaturedImage product={product} />
-            </button>
+              {offset === 0 ? (
+                <Link
+                  ref={centerLinkRef}
+                  to={productHref(location, product._id)}
+                  aria-current
+                  aria-label={product.titulo}
+                  onClick={() => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: FEATURED_LIST, posicion: index })}
+                  className={CARD_CONTROL_CLASS}
+                />
+              ) : (
+                <button
+                  type="button"
+                  aria-label={`Ver ${product.titulo}`}
+                  onClick={() => bringToCenter(index)}
+                  className={`${CARD_CONTROL_CLASS} cursor-pointer`}
+                />
+              )}
+            </div>
           );
         })}
       </div>
-      {products.length > 1 && (
-        <PlaybackToggle
-          playing={playing}
-          onToggle={toggle}
-          target="carrusel"
-          className="mx-auto mt-8 lg:absolute lg:top-[397px] lg:mt-0 lg:wf-x-704"
-        />
-      )}
     </div>
   );
 }
@@ -143,7 +243,7 @@ export function FeaturedGrid() {
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col items-center py-16 text-center lg:pt-[57px] lg:pb-0">
-      <h2 id={titleId} className="flex flex-col items-center font-heading leading-none lg:self-start lg:wf-ml-522">
+      <h2 id={titleId} className="flex flex-col items-center font-heading leading-none lg:relative lg:self-start lg:wf-cx-739">
         <span className="text-2xl md:text-[50px]">Algunos de Nuestros</span>
         <span className="text-4xl md:text-[70px] lg:mt-[8px]">Favoritos</span>
       </h2>

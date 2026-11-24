@@ -1,16 +1,15 @@
-// Orden de llenado: primero la tarjeta central y luego las vecinas, para no repetir prendas si hay pocas.
-const SLOT_OFFSETS = [0, 1, -1, 2, -2];
+export const VISIBLE_REACH = 2;
 
-/** Posiciones visibles del carrusel de favoritos: la prenda activa al centro y hasta dos a cada lado. */
+/**
+ * Lugar de cada favorito: la prenda activa al centro y el resto a su distancia más corta dando la vuelta. Las que
+ * quedan a más de dos lugares se estacionan ocultas, así entran y salen con un fundido en vez de aparecer de golpe.
+ * Van en el orden de las prendas: si React moviera una carta en el DOM, el navegador cortaría la transición de su recorte.
+ */
 export function carouselSlots(count, active) {
-  if (count === 0) return [];
-  const slots = [];
-  const used = new Set();
-  for (const offset of SLOT_OFFSETS) {
-    const index = (((active + offset) % count) + count) % count;
-    if (used.has(index)) continue;
-    used.add(index);
-    slots.push({ index, offset });
-  }
-  return slots.sort((a, b) => a.offset - b.offset);
+  return Array.from({ length: count }, (_, index) => {
+    const ahead = (index - active + count) % count;
+    return { index, offset: ahead <= count / 2 ? ahead : ahead - count };
+  });
 }
+
+export const isParked = (offset) => Math.abs(offset) > VISIBLE_REACH;

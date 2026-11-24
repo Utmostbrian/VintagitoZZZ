@@ -5,7 +5,7 @@ import { STOCK_LABELS } from '@/components/ui/stockLabels';
 import { useAsync } from '@/hooks/useAsync';
 import { formatPrice } from '@/lib/money';
 import { listGarmentTypes, listProducts, listStyles } from '@/services/productService';
-import { EDITOR_BACKDROP, dialogBox } from './editorDialog';
+import { dialogBox } from './editorDialog';
 import { PAGE_GAP, visiblePages } from './visiblePages';
 
 const PAGE_SIZE = 6;
@@ -123,8 +123,7 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
       hideClose
       className="relative"
       classNames={{
-        backdrop: EDITOR_BACKDROP,
-        frame: 'max-w-[1015px] lg:-translate-x-[12.5px] lg:-translate-y-[22px]',
+        frame: 'max-w-[1015px] lg:wf-dialog-cx-819.5 lg:-translate-y-[22px]',
         box: dialogBox('sm:rounded-[13.5px]'),
         title: 'px-4 pt-5 text-lg leading-none font-bold sm:pl-4.25',
       }}

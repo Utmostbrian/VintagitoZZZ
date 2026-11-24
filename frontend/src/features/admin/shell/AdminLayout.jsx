@@ -18,7 +18,7 @@ function Sidebar({ sections, onSignOut }) {
   return (
     <nav
       aria-label="Panel"
-      className="flex items-center overflow-x-auto bg-ink text-paper lg:sticky lg:top-[88px] lg:h-[calc(100dvh-88px)] lg:flex-col lg:items-stretch lg:justify-between lg:overflow-visible lg:pt-[63px] lg:pb-[30px]"
+      className="flex items-center overflow-x-auto bg-ink text-paper lg:sticky lg:top-[88px] lg:h-[calc(var(--viewport-height)-88px)] lg:flex-col lg:items-stretch lg:justify-between lg:overflow-visible lg:pt-[63px] lg:pb-[30px]"
     >
       <ul className="flex lg:block lg:space-y-2.5">
         {sections.map((section) => (
@@ -72,9 +72,9 @@ export function AdminLayout() {
   const sections = sectionsForRole(user.rol);
 
   return (
-    <div className="min-h-dvh bg-canvas text-strong">
+    <div className="min-h-(--viewport-height) bg-canvas text-strong">
       <header className="sticky top-0 z-30 flex flex-wrap items-center bg-ink pr-6 text-paper lg:h-[88px] lg:flex-nowrap lg:pr-[34px]">
-        <div className="w-[224px] shrink-0 self-start py-4 pl-6 lg:pt-[33px] lg:pb-0">
+        <div className="w-(--admin-sidebar-width) shrink-0 self-start py-4 pl-6 lg:pt-[33px] lg:pb-0">
           <p className="font-display text-[1.25rem] leading-none">VINTAGITOZZZ</p>
           <p className="mt-[9px] text-[0.62rem] font-semibold uppercase">Panel administrativo</p>
         </div>
@@ -88,10 +88,10 @@ export function AdminLayout() {
         </div>
       </header>
       <div className="flex flex-col lg:flex-row">
-        <aside className="bg-ink lg:w-[224px] lg:shrink-0">
+        <aside className="bg-ink lg:w-(--admin-sidebar-width) lg:shrink-0">
           <Sidebar sections={sections} onSignOut={signOut} />
         </aside>
-        <main id="contenido" className="min-w-0 flex-1 px-4 py-8 md:px-10 lg:px-14">
+        <main id="contenido" className="min-w-0 flex-1 px-4 py-8 md:px-10 lg:px-0">
           <Outlet />
         </main>
       </div>

@@ -116,7 +116,7 @@ Sobre `dev` en `d2f03d1`, con #14, #2, #7, #8 y #10 ya fusionados:
 | No agregar botones de pausa en los carruseles | Se borran `PlaybackToggle` y sus usos. Un test impide que vuelva un botón «Pausar» o «Reanudar». El carrusel se detiene solo con el puntero encima o con foco, y no se mueve con `prefers-reduced-motion`. |
 | Respetar assets y tamaños del wireframe | Auditoría con medición automática del SVG contra `getBoundingClientRect` en las pantallas públicas y del panel. Las desviaciones confirmadas se corrigen en `fix/fidelidad-publica` y `fix/fidelidad-panel`. |
 | Menos zoom | Escala global 0,85 desde 1024 px, definida en una sola variable (`--design-scale`). Debajo de 1024 px se mantiene en 1 para no bajar los objetivos táctiles de 44 px. |
-| «Algunos de Nuestros Favoritos» más rápido y con transición de cartas | El cambio de prenda pasa de 4 s a 2,5 s. La transición de unos 600 ms anima solo `transform` y `opacity`. En reposo las medidas siguen siendo las del wireframe. |
+| «Algunos de Nuestros Favoritos» más rápido y con transición de cartas | El cambio de prenda pasa de 4 s a 2,5 s. La transición de unos 600 ms anima `transform` y `opacity` en la carta y `clip-path` en el recorte de la foto. En reposo las medidas siguen siendo las del wireframe. |
 | Aviso de cookies del wireframe `cookies.svg` | Vuelve el aviso, que el cambio 7 había quitado. GA4 se carga solo después de «Aceptar» y solo si existe `VITE_GA4_MEASUREMENT_ID`. |
 
 ### Decisiones pendientes del responsable
