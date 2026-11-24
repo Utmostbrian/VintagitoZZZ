@@ -50,11 +50,13 @@ describe('PublicLayout', () => {
     const router = renderLayout('/no-existe');
     expect(await screen.findByRole('heading', { name: 'ERROR 404' })).toBeInTheDocument();
     expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Saltar al contenido' })).not.toBeInTheDocument();
 
     await act(() => router.navigate('/'));
 
     expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toBeInTheDocument();
   });
 });

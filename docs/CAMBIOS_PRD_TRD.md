@@ -34,7 +34,7 @@ está escrito aquí.
 | 25 | PRD P-08 (acceso al panel) y barra lateral de P-09 a P-14 | Medidas del wireframe en las cuatro pantallas de acceso y en «Cerrar sesión» | Implementado el 23/11/2026 |
 | 26 | PRD (perfil del administrador) y TRD §4 (`PATCH /api/auth/perfil`) | Botón «Guardar» y campo «Contraseña actual» del menú del perfil, que el wireframe no dibuja | Pendiente de decisión del responsable |
 | 27 | PRD RF-16 y P-10 (formulario de prenda) | Desplegable «Colección» del formulario de prenda, en el que los wireframes se contradicen | Pendiente de decisión del responsable |
-| 28 | PRD P-08 (textos de acceso) | Ortografía de «codigo», «Recuerdame» y «Olvidaste tu contraseña?» del wireframe | Pendiente de decisión del responsable |
+| 28 | PRD P-08 (textos de acceso) y 404 (cambio 41) | Ortografía de «codigo», «Recuerdame» y «Olvidaste tu contraseña?» del wireframe, y de «pagina», «intentelo» y «mas» en la 404 | Pendiente de decisión del responsable |
 | 29 | PRD P-09 a P-14 (medidas del panel) | Fidelidad estricta del panel contra el SVG con tolerancia de ±1 px | Implementado el 23/11/2026 |
 | 30 | TRD §5 (analítica tras consentimiento), RNF-07 y cambio 7 | Aviso de cookies del wireframe «cookies» y GA4 solo tras «Aceptar» | Implementado el 24/11/2026 |
 | 31 | PRD P-09 a P-14 (panel) y cambio 29 | Panel a pantalla completa y modales anclados a su wireframe | Implementado el 24/11/2026 |
@@ -518,7 +518,9 @@ wireframes lo dibujan a distancias distintas del borde inferior y el panel usa l
 - **27. Colección de la prenda:** «Añadir_editar producto» dibuja «Categoría» en ese lugar y «Elegir
   colección de la prenda» dibuja un desplegable «Colección» con casillas. Se deja el desplegable actual.
 - **28. Ortografía:** el wireframe escribe «codigo», «Recuerdame» y «Olvidaste tu contraseña?». La
-  pantalla mantiene «código», «Recuérdame» y «¿Olvidaste tu contraseña?».
+  pantalla mantiene «código», «Recuérdame» y «¿Olvidaste tu contraseña?». El mismo criterio vale para
+  la 404 (cambio 41): el wireframe escribe «pagina», «intentelo» y «mas», y la pantalla, «página»,
+  «inténtelo» y «más». Si se decide la ortografía del wireframe, cambian las dos pantallas.
 
 ## 30. Aviso de cookies del wireframe «cookies» (23/11/2026)
 

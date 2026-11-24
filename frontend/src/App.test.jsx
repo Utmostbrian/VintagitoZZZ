@@ -35,6 +35,7 @@ describe('App', () => {
       expect(await screen.findByRole('heading', { level: 1, name: 'ERROR 404' })).toBeInTheDocument();
       expect(screen.queryByRole('banner')).not.toBeInTheDocument();
       expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: 'Saltar al contenido' })).not.toBeInTheDocument();
       expect(window.location.pathname).toBe(url);
     },
   );
