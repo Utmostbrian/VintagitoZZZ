@@ -20,4 +20,12 @@ describe('KpiStrip', () => {
     expect(best.getByText('Bs 300')).toBeInTheDocument();
     expect(best.getByText(/· 75\s?% del total$/)).toBeInTheDocument();
   });
+
+  it('un período sin ventas muestra 0 % del total, nunca NaN', () => {
+    render(<KpiStrip weeks={weeksWith([0, 0, 0])} total={0} periodLabel="los últimos 21 días" />);
+    const best = screen.getByRole('group', { name: 'Mejor período' });
+
+    expect(within(best).getByText(/· 0\s?% del total$/)).toBeInTheDocument();
+    expect(best).not.toHaveTextContent('NaN');
+  });
 });
