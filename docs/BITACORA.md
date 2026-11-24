@@ -419,6 +419,12 @@ para nuestra tamanño».
 - La franja quedaba en blanco a ratos: con dos copias, la franja escalada en pantallas anchas es más ancha que la
   lista y, al inicio de cada vuelta, el relleno izquierdo quedaba vacío. Ahora se repiten las copias necesarias
   para cubrir el ancho medido, cada copia arranca una posición a la izquierda y los logos cargan sin `lazy`.
+- El trazo se cortaba al cambiar la prenda central: la transición CSS del recorte empezaba con la forma anterior
+  sobre la caja nueva, que la cortaba en sus bordes. Ahora el recorte se anima junto con la FLIP, con la forma
+  anterior llevada a la caja nueva (`scalePath`), y nunca sobresale.
+- «No tiene que detenerse, solamente cuando el cursor esté encima»: la rotación ya no queda pausada por el foco que
+  deja un clic. Sigue pausándose con el foco de teclado, porque la rotación desmontaría el enlace enfocado
+  (WCAG 2.2.2).
 
 ### Botón «Volver al inicio» en la 404
 

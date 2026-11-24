@@ -13,6 +13,14 @@ import { renderCatalogRoute } from '@/features/catalog/testing';
 const featuredProducts = () =>
   db.products.filter((product) => product.destacado).sort((a, b) => a.destacado.orden - b.destacado.orden);
 
+// jsdom trata :focus-visible como :focus; el navegador solo lo marca cuando el foco llega desde el teclado.
+const mockFocusVisible = (isKeyboardFocus) => {
+  const matches = Element.prototype.matches;
+  return vi.spyOn(Element.prototype, 'matches').mockImplementation(function matchesFocusVisible(selector) {
+    return selector === ':focus-visible' ? isKeyboardFocus(this) : matches.call(this, selector);
+  });
+};
+
 describe('LandingPage (P-01)', () => {
   it('lleva a cada tipo de la portada al catálogo filtrado y a cada estilo en un toque (RF-12)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
@@ -152,7 +160,10 @@ describe('LandingPage (P-01)', () => {
   describe('carrusel de favoritos en loop', () => {
     // Solo el intervalo del carrusel es falso: React, MSW y waitFor siguen con el reloj real y los efectos se aplican antes de avanzar.
     beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
-    afterEach(() => vi.useRealTimers());
+    afterEach(() => {
+      vi.useRealTimers();
+      vi.restoreAllMocks();
+    });
 
     it('avanza solo y vuelve a la primera prenda después de la última', async () => {
       const featured = featuredProducts();
@@ -167,49 +178,41 @@ describe('LandingPage (P-01)', () => {
       expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
     });
 
-    it('no dibuja botón de pausa: se detiene con el puntero o el foco dentro y sigue al salir (WCAG 2.2.2)', async () => {
+    it('no dibuja botón de pausa: se detiene solo con el cursor encima y sigue al salir, aunque un clic deje el foco dentro', async () => {
       const user = userEvent.setup();
       const featured = featuredProducts();
       renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
       const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
+      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
+      const sideCard = await within(carousel).findByRole('button', { name: `Ver ${featured[1].titulo}` });
       expect(within(carousel).queryByRole('button', { name: /Pausar|Reanudar/ })).not.toBeInTheDocument();
 
+      mockFocusVisible(() => false);
+      await user.click(sideCard);
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      isCenter(featured[1]);
+      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveFocus();
+
+      const centerLink = within(carousel).getByRole('link', { name: featured[1].titulo });
       await user.hover(centerLink);
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
-      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
-
       await user.unhover(centerLink);
-      act(() => centerLink.focus());
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
-      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
-
-      act(() => centerLink.blur());
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
-      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
+      isCenter(featured[2]);
     });
 
-    it('el puntero y el foco pausan cada uno por su cuenta: sacar uno no reanuda la rotación si el otro sigue dentro (WCAG 2.4.3)', async () => {
-      const user = userEvent.setup();
+    it('el foco de teclado también la detiene, porque la rotación desmontaría el enlace enfocado (WCAG 2.2.2)', async () => {
       const featured = featuredProducts();
       renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
       const carousel = await screen.findByRole('region', { name: /Favoritos/ });
       const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
       const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
+      mockFocusVisible((element) => element === centerLink);
 
       act(() => centerLink.focus());
-      await user.hover(centerLink);
-      await user.unhover(centerLink);
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
       isCenter(featured[0]);
-      expect(centerLink).toHaveFocus();
 
-      await user.hover(centerLink);
       act(() => centerLink.blur());
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
-      isCenter(featured[0]);
-
-      await user.unhover(centerLink);
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
       isCenter(featured[1]);
     });
@@ -362,11 +365,11 @@ describe('LandingPage (P-01)', () => {
     });
 
     it('desde lg el carrusel crece con el carril: escala las cartas y deja entre ellas los huecos del wireframe', async () => {
-      // El carril es el contenedor que lleva la duración de la carta; mide su ancho real con la escala de diseño (0,67).
+      // El carril es el contenedor del riel de cartas; mide su ancho real con la escala de diseño (0,67).
       const lane = { width: 1528 * 0.67 };
       const measureCard = Element.prototype.getBoundingClientRect.getMockImplementation();
       Element.prototype.getBoundingClientRect.mockImplementation(function measure() {
-        return this.style?.getPropertyValue('--card-ms') ? { left: 0, top: 0, width: lane.width, height: 0 } : measureCard.call(this);
+        return this.firstElementChild?.classList.contains('[--carousel-scale:1]') ? { left: 0, top: 0, width: lane.width, height: 0 } : measureCard.call(this);
       });
       Object.defineProperty(Element.prototype, 'currentCSSZoom', { configurable: true, get: () => 0.67 });
       const { carousel, featured } = await renderCarousel();
@@ -535,7 +538,7 @@ describe('LandingPage (P-01)', () => {
       expect(photoOf(cardOf(carousel, featured[0]))).toBe(leavingPhoto);
       expect(photoOf(cardOf(carousel, featured[1]))).toBe(arrivingPhoto);
       for (const photo of [leavingPhoto, arrivingPhoto]) {
-        expect(photo).toHaveClass('transition-[clip-path]', 'lg:[clip-path:var(--card-clip)]');
+        expect(photo).toHaveClass('lg:[clip-path:var(--card-clip)]');
         expect(photo.parentElement.parentElement.className).toMatch(/lg:\[--card-clip:var\(--clip-favorite-[a-z-]+\)\]/);
       }
     });

@@ -8,6 +8,7 @@ import { EVENT_NAMES, track } from '@/lib/analytics';
 import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
 import { carouselSlots, isParked, VISIBLE_REACH } from './carouselSlots';
+import { scalePath } from './scalePath';
 
 const FEATURED_LIST = 'destacados';
 
@@ -72,7 +73,7 @@ const IMAGE_STROKE_CLASS =
 function FeaturedImage({ product }) {
   return (
     <span className={IMAGE_STROKE_CLASS}>
-      <span className="block size-full overflow-hidden rounded-(--radius-card) transition-[clip-path] duration-(--card-ms) ease-(--card-ease) lg:rounded-none lg:[clip-path:var(--card-clip)]">
+      <span data-card-clip className="block size-full overflow-hidden rounded-(--radius-card) lg:rounded-none lg:[clip-path:var(--card-clip)]">
         <ResponsiveImage
           source={product.imagenes[0]}
           alt=""
@@ -129,6 +130,18 @@ function cardKeyframes(before, after, offset) {
   return [{ transform: start }, { transform: halfway, offset: 0.5 }, { transform: 'none' }];
 }
 
+const CARD_TIMING = { duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING };
+const clipOf = (card) => card.querySelector('[data-card-clip]');
+
+// El recorte anterior se lleva a la caja nueva con la escala inversa de la FLIP: así nunca sobresale de la caja y el
+// trazo que lo sigue no se corta a mitad del cambio.
+function animateClip(clip, fromPath, fromBox, toBox) {
+  const toPath = getComputedStyle(clip).clipPath;
+  if (!fromPath?.startsWith('path(') || !toPath.startsWith('path(') || fromPath === toPath) return;
+  const startPath = scalePath(fromPath, toBox.width / fromBox.width, toBox.height / fromBox.height);
+  clip.animate?.([{ clipPath: startPath }, { clipPath: toPath }], CARD_TIMING);
+}
+
 function useCardTransitions(slots, reducedMotion) {
   const cards = useRef(new Map());
   const previous = useRef(new Map());
@@ -142,16 +155,19 @@ function useCardTransitions(slots, reducedMotion) {
       const moved = before !== undefined && before.offset !== offset;
       const running = element.getAnimations?.() ?? [];
       const live = moved && running.length ? layoutBox(element) : undefined;
-      if (moved) running.forEach((animation) => animation.cancel());
+      const clip = clipOf(element);
+      if (moved) [...running, ...(clip.getAnimations?.() ?? [])].forEach((animation) => animation.cancel());
       // A mitad de un cambio la caja medida trae el transform de la animación: vale la de reposo ya guardada. En la
       // primera medida no hay caja guardada y la animación que corre es solo una transición CSS, sin transform.
       const box = before && element.getAnimations?.().length ? before.box : layoutBox(element);
+      const clipPath = before && clip.getAnimations?.().length ? before.clipPath : getComputedStyle(clip).clipPath;
       if (moved && !reducedMotion) {
         const origin = live ? visualBox(before.box, live, box) : before.box;
         const keyframes = cardKeyframes({ offset: before.offset, box: origin }, box, offset);
-        if (keyframes) element.animate?.(keyframes, { duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING });
+        if (keyframes) element.animate?.(keyframes, CARD_TIMING);
+        if (keyframes?.length === 3) animateClip(clip, before.clipPath, origin, box);
       }
-      current.set(id, { box, offset });
+      current.set(id, { box, offset, clipPath });
     }
     previous.current = current;
   });
@@ -168,7 +184,7 @@ function useCardTransitions(slots, reducedMotion) {
       for (const [id, saved] of previous.current) {
         const element = cards.current.get(id);
         if (!element) continue;
-        element.getAnimations?.().forEach((animation) => animation.finish());
+        [...(element.getAnimations?.() ?? []), ...(clipOf(element).getAnimations?.() ?? [])].forEach((animation) => animation.finish());
         saved.box = layoutBox(element);
       }
     };
@@ -193,11 +209,12 @@ function useAutoplay(count, setActive, reducedMotion) {
     return () => clearInterval(timer);
   }, [reducedMotion, interrupted, count, setActive]);
 
-  // El patrón de carrusel de WAI-ARIA detiene la rotación mientras el puntero o el foco están dentro.
+  // Se detiene solo con el cursor encima (pedido del responsable, 24/11/2026) o con foco de teclado, que la rotación
+  // perdería al desmontar el enlace central (WCAG 2.2.2). El foco que deja un clic no la detiene.
   const interruptionHandlers = {
     onMouseEnter: () => setHovered(true),
     onMouseLeave: () => setHovered(false),
-    onFocus: () => setFocused(true),
+    onFocus: (event) => setFocused(event.target.matches(':focus-visible')),
     onBlur: (event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
     },
@@ -233,7 +250,6 @@ function FeaturedCarousel({ products }) {
   return (
     <div
       {...interruptionHandlers}
-      style={{ '--card-ms': `${FEATURED_TRANSITION_MS}ms`, '--card-ease': FEATURED_EASING }}
       className="relative w-full"
     >
       <div
