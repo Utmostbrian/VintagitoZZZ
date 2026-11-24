@@ -1,13 +1,34 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
-import { SiteProvider } from '@/context/SiteContext';
+import { SiteProvider, useSite } from '@/context/SiteContext';
+import { db } from '@/mocks/db';
+import { server } from '@/mocks/server';
 import { Navbar } from './Navbar';
 
+// Deja ver cuándo terminó de cargar el contenido del sitio, del que salen las colecciones del desplegable.
+function SiteStatus() {
+  return <output>{useSite().status}</output>;
+}
+
 const renderNavbar = (url) => {
-  const router = createMemoryRouter([{ path: '*', element: <Navbar /> }], { initialEntries: [url] });
+  const router = createMemoryRouter(
+    [
+      {
+        path: '*',
+        element: (
+          <>
+            <SiteStatus />
+            <Navbar />
+          </>
+        ),
+      },
+    ],
+    { initialEntries: [url] },
+  );
   render(
     <CartProvider>
       <SiteProvider>
@@ -25,20 +46,153 @@ describe('Navbar', () => {
     expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
   });
 
-  // Cambio 7: el wireframe Colección dibuja el triángulo cerrado y nunca la lista abierta.
-  it.each(['/catalogo', '/colecciones/vintage'])('en %s no hay desplegable de colecciones', async (url) => {
-    renderNavbar(url);
-    const link = within(menu()).getByRole('link', { name: 'Colecciones' });
-    expect(link).toHaveAttribute('href', '/#colecciones');
+  it('en el catálogo no hay desplegable de colecciones: su wireframe no dibuja el triángulo', () => {
+    renderNavbar('/catalogo');
     expect(within(menu()).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
   });
 
-  it('dentro de una colección «Colecciones» va subrayado con el triángulo del wireframe', () => {
+  it('dentro de una colección «Colecciones» va subrayado con el triángulo cerrado del wireframe', async () => {
     renderNavbar('/colecciones/vintage');
     const link = within(menu()).getByRole('link', { name: 'Colecciones' });
     expect(link).toHaveAttribute('aria-current', 'page');
-    expect(link.querySelector('[style*="triangle-down"]')).not.toBeNull();
+    expect(link).toHaveAttribute('href', '/#colecciones');
+    const toggle = await within(menu()).findByRole('button', { name: 'Ver colecciones' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(toggle.querySelector('[style*="triangle-down"]')).not.toHaveClass('rotate-180');
+    expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+  });
+
+  describe('desplegable de colecciones (wireframe Colección Old Money)', () => {
+    const coverCollections = () =>
+      db.site.colecciones_portada
+        .filter((card) => card.visible)
+        .sort((a, b) => a.orden - b.orden)
+        .map((card) => db.styles.find((style) => style.slug === card.estilo));
+
+    const openDropdown = async (user) => {
+      await user.click(await within(menu()).findByRole('button', { name: 'Ver colecciones' }));
+      return within(menu()).findByRole('list', { name: 'Colecciones' });
+    };
+
+    it('mientras carga el contenido del sitio no dibuja el triángulo: no tendría colecciones que abrir', async () => {
+      renderNavbar('/colecciones/vintage');
+      expect(within(menu()).queryByRole('button', { name: 'Ver colecciones' })).not.toBeInTheDocument();
+      expect(await within(menu()).findByRole('button', { name: 'Ver colecciones' })).toHaveAttribute('aria-expanded', 'false');
+    });
+
+    it.each([
+      ['si la carga del contenido del sitio falla', 'error', () => server.use(http.get('*/api/sitio', () => HttpResponse.json({}, { status: 503 })))],
+      ['sin colecciones de portada', 'success', () => (db.site.colecciones_portada = [])],
+    ])('%s no dibuja el triángulo ni abre una lista vacía', async (_, siteStatus, arrange) => {
+      arrange();
+      renderNavbar('/colecciones/vintage');
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(siteStatus));
+
+      expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('aria-current', 'page');
+      expect(within(menu()).queryByRole('button', { name: 'Ver colecciones' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    it('el triángulo abierto apunta hacia arriba y lista las colecciones de «Nuestras Colecciones»', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+
+      const toggle = within(menu()).getByRole('button', { name: 'Ver colecciones' });
+      expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      expect(toggle.querySelector('[style*="triangle-down"]')).toHaveClass('rotate-180');
+      const links = within(list).getAllByRole('link');
+      expect(links.map((link) => link.textContent)).toEqual(coverCollections().map((style) => style.nombre));
+      expect(links.map((link) => link.getAttribute('href'))).toEqual(
+        coverCollections().map((style) => `/colecciones/${style.slug}`),
+      );
+    });
+
+    it('Escape cierra el desplegable y devuelve el foco al triángulo', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      await openDropdown(user);
+
+      await user.keyboard('{Escape}');
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+      expect(within(menu()).getByRole('button', { name: 'Ver colecciones' })).toHaveFocus();
+    });
+
+    it('elegir una colección la abre y cierra el desplegable', async () => {
+      const user = userEvent.setup();
+      const router = renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+      const [target] = coverCollections();
+
+      await user.click(within(list).getByRole('link', { name: target.nombre }));
+      expect(router.state.location.pathname).toBe(`/colecciones/${target.slug}`);
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    it('se cierra al hacer clic fuera del menú', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      await openDropdown(user);
+
+      await user.click(screen.getByRole('search'));
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    it('se cierra cuando el foco sale del menú sin tocar la pantalla', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      await openDropdown(user);
+
+      act(() => screen.getByRole('searchbox', { name: 'Buscar prendas' }).focus());
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    it('queda cerrado al volver a la colección, por enlace o con atrás y adelante', async () => {
+      const user = userEvent.setup();
+      const [collection] = coverCollections();
+      const router = renderNavbar(`/colecciones/${collection.slug}`);
+      await openDropdown(user);
+
+      await act(() => router.navigate('/'));
+      await act(() => router.navigate(`/colecciones/${collection.slug}`));
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+
+      await openDropdown(user);
+      await act(() => router.navigate('/'));
+      await act(() => router.navigate(-1));
+      expect(router.state.location.pathname).toBe(`/colecciones/${collection.slug}`);
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+
+      await act(() => router.navigate(1));
+      await act(() => router.navigate(-1));
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    // jsdom no calcula cajas (la medida de 320 a 1440 px va en el PR): bajo lg la opción no posiciona la lista,
+    // que se centra en el menú a todo el ancho; desde lg cuelga de la opción en la x del wireframe.
+    it('bajo lg centra la lista en el menú para que no se salga de la pantalla', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+      const item = list.parentElement;
+
+      expect(item).not.toHaveClass('relative');
+      expect(item).toHaveClass('lg:absolute');
+      expect(item.parentElement).toHaveClass('relative');
+      expect(item.parentElement).not.toHaveClass('mx-auto');
+      expect(list).toHaveClass('absolute', 'left-1/2', '-translate-x-1/2', 'lg:-left-[3.77px]', 'lg:translate-x-0');
+    });
+
+    // Desde lg el translate de la opción crea un contexto de apilamiento que encierra el z-index de la lista; sin
+    // z-index propio la opción se pinta debajo del banner de la colección, que viene después en el DOM.
+    it('desde lg la opción se apila sobre el banner de la colección para que la lista se vea y se pueda pulsar', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+
+      expect(list.parentElement).toHaveClass('lg:wf-cx-890.25', 'lg:z-20');
+    });
   });
 
   // En Tailwind 4 una clase after: crea el pseudo-elemento aunque no sea la opción activa, y en 360 px
@@ -56,6 +210,15 @@ describe('Navbar', () => {
     const cart = screen.getByRole('link', { name: /Carrito/ });
     expect(cart).toHaveClass('relative', 'before:absolute', 'before:-inset-[3px]', "before:content-['']");
     expect(cart.firstElementChild).toHaveClass('h-[38px]', 'w-[41px]');
+  });
+
+  it('el carrito no dibuja el número de prendas: el wireframe solo tiene el ícono', () => {
+    localStorage.setItem('vtz-carrito', JSON.stringify([{ id: 'prd-1', addedAt: new Date().toISOString() }]));
+    renderNavbar('/');
+    const cart = screen.getByRole('link', { name: 'Carrito, 1 prendas' });
+    expect(cart.textContent).toBe('');
+    expect(cart.children).toHaveLength(1);
+    localStorage.clear();
   });
 
   it('busca prendas en el catálogo desde la barra superior (RF-03)', async () => {

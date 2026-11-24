@@ -6,7 +6,7 @@ import { ImageUploadField } from './ImageUploadField';
 import { uploadImages } from './uploadImages';
 
 // Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
-const COLLECTION_FRAME = 'sm:max-w-[923px] xl:translate-x-[99.5px] xl:-translate-y-[40px] [--radius-modal:30px]';
+const COLLECTION_FRAME = 'sm:max-w-[923px] lg:wf-dialog-cx-819.5 xl:-translate-y-[40px] [--radius-modal:30px]';
 const FIELD_CLASS = 'min-h-11 w-full rounded-[9.5px] border border-line bg-receipt px-4 text-base lg:min-h-[39px]';
 const ACTION_CLASS = 'w-[138px] rounded-[12px]! lg:pointer-fine:h-[42px] lg:pointer-fine:min-h-0 px-0 font-sans! text-2xl! font-semibold';
 
@@ -63,11 +63,12 @@ export function CollectionModal({ styles, onClose, onSaved }) {
             busy={status.busy}
             onFiles={handleCover}
             className="aspect-[420/155] rounded-[15.37px]"
+            captionClassName="pb-[7px] text-xl"
           />
           <div className="flex flex-col gap-2">
-            <label className="text-[1.375rem] leading-none font-medium">
-              Nombre de visualización
-              <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-[9px] ${FIELD_CLASS}`} />
+            <label className="text-[1.375rem] leading-none font-medium md:-mt-0.5">
+              <span className="md:pl-[3px]">Nombre de visualización</span>
+              <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-[9px] md:mt-[11px] ${FIELD_CLASS}`} />
             </label>
             {status.error && (
               <p role="alert" className="font-semibold">

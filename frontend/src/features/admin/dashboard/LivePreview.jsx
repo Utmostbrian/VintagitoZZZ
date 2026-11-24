@@ -1,30 +1,37 @@
-import { useState } from 'react';
-import { Icon } from '@/components/ui/Icon';
+import { useEffect, useRef, useState } from 'react';
+import { PreviewHeader } from './PreviewHeader';
 
 const STORE_HOME = '/';
+// El wireframe muestra la tienda de escritorio (1440 px) reducida al recuadro; en pantallas angostas se ve a su ancho natural.
+const STORE_DESKTOP_WIDTH = 1440;
+const MIN_SCALED_WIDTH = 768;
+
+function useScaledFrame() {
+  const boxRef = useRef(null);
+  const [box, setBox] = useState(null);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setBox(entry.contentRect));
+    observer.observe(boxRef.current);
+    return () => observer.disconnect();
+  }, []);
+  if (!box || box.width < MIN_SCALED_WIDTH) return { boxRef, frameStyle: undefined };
+  const scale = box.width / STORE_DESKTOP_WIDTH;
+  return {
+    boxRef,
+    frameStyle: { width: STORE_DESKTOP_WIDTH, height: box.height / scale, transform: `scale(${scale})`, transformOrigin: '0 0' },
+  };
+}
 
 /** «Vista en vivo»: la tienda pública dentro del panel; «Actualizar» vuelve a montar el iframe. */
 export function LivePreview() {
   const [version, setVersion] = useState(0);
+  const { boxRef, frameStyle } = useScaledFrame();
   return (
     <section aria-label="Vista en vivo" className="overflow-hidden rounded-card border-2 border-ink bg-paper">
-      <div className="flex min-h-[60px] flex-wrap items-center gap-x-4 md:gap-x-6 border-b-2 border-ink px-4 md:px-8">
-        <h2 className="mr-auto font-heading text-base md:text-xl">Vista en vivo</h2>
-        <button
-          type="button"
-          onClick={() => setVersion((value) => value + 1)}
-          className="flex min-h-11 items-center gap-1 font-heading text-base md:text-xl hover:underline"
-        >
-          <Icon name="refresh" className="size-5" />
-          Actualizar
-        </button>
-        <a href={STORE_HOME} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center gap-1 font-heading text-base md:text-xl hover:underline md:ml-24">
-          <Icon name="external-link" className="size-5" />
-          Abrir
-          <span className="sr-only">(se abre en otra pestaña)</span>
-        </a>
+      <PreviewHeader onRefresh={() => setVersion((value) => value + 1)} href={STORE_HOME} />
+      <div ref={boxRef} className="h-[420px] overflow-hidden lg:h-[556px]">
+        <iframe key={version} src={STORE_HOME} title="Vista en vivo de la tienda" style={frameStyle} className="block size-full" />
       </div>
-      <iframe key={version} src={STORE_HOME} title="Vista en vivo de la tienda" className="block h-[420px] w-full lg:h-[556px]" />
     </section>
   );
 }

@@ -7,7 +7,7 @@ import { getSiteAdmin } from '@/services/adminService';
 import { listFeaturedProducts, listStyles } from '@/services/productService';
 import { BrandCarouselSection } from './BrandCarouselSection';
 import { CoverCollectionsSection } from './CoverCollectionsSection';
-import { EDITOR_BACKDROP, dialogBox } from './editorDialog';
+import { dialogBox } from './editorDialog';
 import { duplicateBrandName, missingBrandName, saveDraft, toDraft } from './editorState';
 import { FeaturedProductsSection } from './FeaturedProductsSection';
 
@@ -22,6 +22,7 @@ function useUnsavedChangesWarning(dirty) {
   return blocker;
 }
 
+const EDITOR_COLUMN = 'lg:wf-column-832/1152';
 const LEAVE_BUTTON_CLASS = 'min-h-12.25 w-40.25 rounded-xl! font-sans text-[1.6rem]! font-bold';
 
 function LeaveDialog({ blocker, onSave }) {
@@ -35,8 +36,7 @@ function LeaveDialog({ blocker, onSave }) {
       title="¿Estás seguro de salir?"
       hideClose
       classNames={{
-        backdrop: EDITOR_BACKDROP,
-        frame: 'max-w-[491px] lg:-translate-x-[5.5px] lg:-translate-y-[43px]',
+        frame: 'max-w-[491px] lg:wf-dialog-cx-826.5 lg:-translate-y-[43px]',
         box: dialogBox('sm:rounded-[28.5px]'),
         title: 'px-6 pt-5 text-4xl leading-none font-bold sm:px-10',
       }}
@@ -94,8 +94,7 @@ function SiteEditorForm({ initial, styles }) {
   };
 
   return (
-    // El wireframe deja 32 px entre el menú lateral y el contenido; el <main> compartido del panel deja 56.
-    <div className="lg:-mx-6">
+    <div className={EDITOR_COLUMN}>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="pt-1.5">
           <h1 className="font-heading text-4xl">Mi página</h1>
@@ -105,7 +104,7 @@ function SiteEditorForm({ initial, styles }) {
           <Button
             onClick={save}
             size="sm"
-            className="mt-1.5 rounded-(--radius-panel)! px-1! font-sans font-semibold lg:pointer-fine:min-h-9.5 lg:pointer-fine:w-33.75"
+            className="mt-1.5 rounded-md! px-1! font-sans font-semibold lg:pointer-fine:min-h-9.5 lg:pointer-fine:w-33.75"
           >
             Guardar cambios
           </Button>
@@ -133,7 +132,7 @@ const loadEditor = () => Promise.all([getSiteAdmin(), listFeaturedProducts(), li
 export default function SiteEditor() {
   const { status, data } = useAsync(loadEditor, []);
 
-  if (status === 'loading') return <p className="text-strong">Cargando Mi página…</p>;
-  if (status === 'error') return <p role="alert">No pudimos cargar el contenido de la portada.</p>;
+  if (status === 'loading') return <p className={`text-strong ${EDITOR_COLUMN}`}>Cargando Mi página…</p>;
+  if (status === 'error') return <p role="alert" className={EDITOR_COLUMN}>No pudimos cargar el contenido de la portada.</p>;
   return <SiteEditorForm initial={{ site: data[0], featured: data[1] }} styles={data[2]} />;
 }

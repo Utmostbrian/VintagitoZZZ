@@ -38,10 +38,10 @@ function CartItem({ item, onRemove }) {
 }
 
 /** Tarjeta «Producto» del wireframe CARRITO: foto, título, precio y botón para quitar (RF-07). Sin prendas, una línea lo dice. */
-export function CartItemList({ items, onRemove }) {
+export function CartItemList({ items, onRemove, className }) {
   const headingId = useId();
   return (
-    <section aria-labelledby={headingId} className={CART_PANEL_CLASS}>
+    <section aria-labelledby={headingId} className={`${CART_PANEL_CLASS} ${className}`}>
       <h2 id={headingId} className={CART_PANEL_HEADING_CLASS}>
         Producto
       </h2>

@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
-import { EDITOR_BACKDROP, dialogBox } from './editorDialog';
+import { dialogBox } from './editorDialog';
 import { ImageUploadField } from './ImageUploadField';
 
 const FIELD_CLASS = 'h-11 w-full rounded-[9.5px] border border-field-border bg-receipt px-4 lg:pointer-fine:h-10';
@@ -38,7 +38,7 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
 
   return (
     <div className="relative">
-      <p id={labelId} className="text-xl font-semibold sm:pl-1.5 sm:text-[23px]">
+      <p id={labelId} className="text-xl font-semibold sm:pl-1 sm:text-[22.5px]/[32.2px]">
         Nombre de visualización
       </p>
       <button
@@ -47,16 +47,16 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
         aria-labelledby={`${labelId} ${valueId}`}
         onClick={() => setOpen(!open)}
         onKeyDown={closeList}
-        className={`relative z-20 mt-2 flex items-center justify-between ${FIELD_CLASS}`}
+        className={`relative z-20 mt-1.5 flex items-center justify-between ${FIELD_CLASS}`}
       >
         <span id={valueId} className="text-2xl font-semibold">
           {current?.nombre}
         </span>
-        <Icon name="chevron-down" className="-mr-2 size-3 text-strong" />
+        <Icon name="chevron-down" className="-mr-2 mt-1 size-3 text-strong" />
       </button>
       {open && (
-        // Como en el wireframe, la lista arranca 9 px por encima del borde inferior del selector, que la tapa.
-        <div role="group" aria-label="Colecciones" className="absolute inset-x-0 top-full z-10 -mt-2.25 border border-field-border bg-receipt pt-2.5 pb-4">
+        // Como en el wireframe, la lista arranca 8 px por encima del borde inferior del selector, que la tapa.
+        <div role="group" aria-label="Colecciones" className="absolute inset-x-0 top-full z-10 -mt-2 border border-field-border bg-receipt pt-2.75 pb-4">
           {styles.map((style) => (
             <button
               key={style.slug}
@@ -65,9 +65,9 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
               disabled={usedSlugs.includes(style.slug)}
               onClick={() => choose(style.slug)}
               onKeyDown={closeList}
-              className="flex min-h-11 w-full items-center gap-2.5 px-4 text-left text-2xl font-semibold disabled:text-line lg:pointer-fine:min-h-8.5"
+              className="flex min-h-11 w-full items-center gap-2.5 px-3.75 text-left text-2xl font-semibold disabled:text-line lg:pointer-fine:min-h-8.5"
             >
-              <span aria-hidden="true" className={`size-3.25 border border-ink ${style.slug === value ? 'bg-ink' : ''}`} />
+              <span aria-hidden="true" className={`mt-0.5 size-3.5 border border-ink ${style.slug === value ? 'bg-ink' : ''}`} />
               {style.nombre}
             </button>
           ))}
@@ -103,18 +103,17 @@ export function CollectionCardModal({ card, styles, usedSlugs, onApply, onClose 
       title="Editar presentación de la colección"
       hideClose
       classNames={{
-        backdrop: EDITOR_BACKDROP,
-        frame: 'max-w-[923px] lg:-translate-x-[3.5px] lg:-translate-y-[10.5px]',
+        frame: 'max-w-[923px] lg:wf-dialog-cx-828.5 lg:-translate-y-[10.5px]',
         box: dialogBox('sm:rounded-[28.5px]'),
         title: 'px-6 pt-6 sm:pt-6.5 text-3xl leading-none font-bold sm:pl-7.5 sm:text-[31px]',
       }}
     >
-      <form onSubmit={apply} noValidate className="px-6 pb-13.25 sm:pr-9 sm:pl-7.5">
-        <p className="mt-2 sm:mt-1.5 text-lg">Personaliza la imagen y el nombre de esta colección</p>
-        <h3 className="mt-6 text-xl font-semibold sm:text-2xl">Imagen de tarjeta (página principal)</h3>
-        <div className="mt-6 grid gap-6 sm:grid-cols-[420fr_402fr] sm:gap-7.25">
+      <form onSubmit={apply} noValidate className="px-6 pb-13.5 sm:pr-9 sm:pl-7.5">
+        <p className="mt-2 text-lg sm:mt-1">Personaliza la imagen y el nombre de esta colección</p>
+        <h3 className="mt-6 text-xl font-semibold sm:mt-5.5 sm:text-[22px]/9 sm:font-bold sm:[font-variation-settings:'opsz'_14]">Imagen de tarjeta (página principal)</h3>
+        <div className="mt-6 grid gap-6 sm:mt-5.75 sm:grid-cols-[420fr_402fr] sm:gap-7.25">
           <ImageUploadField file={upload} source={card.cloudinary_public_id} alt={altText} onSelect={setUpload} className="h-38.75 rounded-[15.4px]" />
-          <div className="sm:-mt-2.25">
+          <div className="sm:-mt-2">
             <CollectionPicker styles={styles} value={styleSlug} usedSlugs={usedSlugs} onChange={setStyleSlug} />
             {upload && (
               <div className="mt-4">

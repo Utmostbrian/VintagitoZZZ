@@ -64,7 +64,7 @@ function SocialForm({ initial }) {
 export default function SocialEditor() {
   const { status, data, error } = useAsync(adminSocialProfiles.list, []);
   return (
-    <div className="text-ink lg:-mx-6">
+    <div className="text-ink lg:wf-column-832/1152">
       <h1 className="pt-2 font-heading text-4xl leading-none">Redes sociales</h1>
       <p className="mt-4 text-sm text-strong">Administra los enlaces que verán tus clientes en la tienda.</p>
 

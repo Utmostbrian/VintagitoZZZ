@@ -23,6 +23,9 @@ BRANDS_OUT="$PUBLIC_DIR/assets/brands"
 FONTS_OUT="$PUBLIC_DIR/fonts"
 # Coolvetica y Moon Get: fuentes de display del diseño, uso autorizado solo para este proyecto universitario.
 LICENSED_FONTS_OUT="$PUBLIC_DIR/fonts/licensed"
+# Lado mayor de las imágenes rasterizadas: el doble del gato más grande que dibuja un wireframe (576 px en la
+# portada), para que se vea nítido en pantallas de densidad 2. Las imágenes más chicas no se agrandan.
+MAX_IMAGE_SIDE=1200
 
 mkdir -p "$ICONS_OUT" "$MASCOT_OUT" "$BRANDS_OUT" "$FONTS_OUT" "$LICENSED_FONTS_OUT"
 
@@ -48,9 +51,9 @@ import_mascot() {
       magick "$image" -alpha set -fuzz 8% -fill none \
         -draw "color 0,0 floodfill" -draw "color %[fx:w-1],0 floodfill" \
         -draw "color 0,%[fx:h-1] floodfill" -draw "color %[fx:w-1],%[fx:h-1] floodfill" \
-        -resize 800x800 -quality 90 "$MASCOT_OUT/$name.webp"
+        -resize "${MAX_IMAGE_SIDE}x${MAX_IMAGE_SIDE}>" -quality 90 "$MASCOT_OUT/$name.webp"
     else
-      magick "$image" -resize 800x800 -quality 90 "$MASCOT_OUT/$name.webp"
+      magick "$image" -resize "${MAX_IMAGE_SIDE}x${MAX_IMAGE_SIDE}>" -quality 90 "$MASCOT_OUT/$name.webp"
     fi
   done
 }
@@ -84,7 +87,7 @@ import_wireframe_images() {
   (cd "$workdir" && find assets -name '*.png') | while read -r image; do
     local target="$PUBLIC_DIR/${image%.png}.webp"
     mkdir -p "$(dirname "$target")"
-    magick "$workdir/$image" -resize '800x800>' -quality 90 "$target"
+    magick "$workdir/$image" -resize "${MAX_IMAGE_SIDE}x${MAX_IMAGE_SIDE}>" -quality 90 "$target"
   done
 }
 

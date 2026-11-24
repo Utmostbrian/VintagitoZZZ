@@ -11,16 +11,18 @@ import { SelectButton } from './SelectButton';
 
 const MONTHS_SHOWN = 12;
 
+const AMOUNT_CELL_TOP = 'pt-2.5 group-first:pt-1 group-last:pt-[13px]';
+
 /**
  * Columnas de la tabla del wireframe. Las cabeceras y los valores arrancan en la x del dibujo, que los
  * alinea a la izquierda y no reparte las columnas de forma pareja; la última se queda con el resto.
  */
 const COLUMNS = [
-  { label: 'Fecha', width: 'w-[300px]', headInset: 'pl-[63px]', cellInset: 'pl-[36px]' },
-  { label: 'Ingresos', width: 'w-[140px]', headInset: 'pl-[31px]', cellInset: 'pl-[35px]' },
-  { label: 'Gastos', width: 'w-[140px]', headInset: 'pl-[27px]', cellInset: 'pl-[26px]' },
-  { label: 'Ganancias', width: 'w-[140px]', headInset: 'pl-[13px]', cellInset: 'pl-[22px]' },
-  { label: 'Pedidos', width: 'w-[109px]', headInset: 'pl-[17px]', cellInset: 'pl-[34px]' },
+  { label: 'Fecha', width: 'w-[300px]', headInset: 'pl-[63px]', cellInset: 'pt-2 pl-[36px] group-first:pt-2.5 group-last:pt-[11px]' },
+  { label: 'Ingresos', width: 'w-[140px]', headInset: 'pl-[31px]', cellInset: `${AMOUNT_CELL_TOP} pl-[35px]` },
+  { label: 'Gastos', width: 'w-[140px]', headInset: 'pl-[27px]', cellInset: `${AMOUNT_CELL_TOP} pl-[26px]` },
+  { label: 'Ganancias', width: 'w-[140px]', headInset: 'pl-[13px]', cellInset: `${AMOUNT_CELL_TOP} pl-[22px]` },
+  { label: 'Pedidos', width: 'w-[109px]', headInset: 'pl-[17px]', cellInset: `${AMOUNT_CELL_TOP} pl-[34px]` },
 ];
 
 const loadThirds = (month) =>
@@ -68,7 +70,7 @@ function ThirdsTable({ month, thirds, onExportCsv, onExportPdf }) {
             return (
               <tr key={third.range.desde} className="group">
                 {values.map((value, index) => (
-                  <td key={COLUMNS[index].label} className={`border-b border-field pt-1.5 pb-[9px] group-first:pt-2.5 group-last:border-0 group-last:pt-[9px] ${COLUMNS[index].cellInset}`}>
+                  <td key={COLUMNS[index].label} className={`border-b border-field pb-[9px] group-last:border-0 ${COLUMNS[index].cellInset}`}>
                     {value}
                   </td>
                 ))}

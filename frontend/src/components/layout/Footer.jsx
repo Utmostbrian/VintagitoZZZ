@@ -7,6 +7,8 @@ const listSpacing = 'mt-3 space-y-2 lg:space-y-[7px]';
 const listClass = `${listSpacing} lg:mt-[12px]`;
 // En el wireframe los íconos sociales empiezan 3 px más arriba que el texto de las otras columnas.
 const socialListClass = `${listSpacing} lg:mt-[9px]`;
+// Desde lg cada columna mide lo que su grupo del SVG Home y su centro cae en la misma fracción del ancho.
+const columnClass = 'lg:absolute lg:top-[58px] lg:whitespace-nowrap';
 
 /** Pie negro con navegación, nosotros y perfiles sociales editables (RF-28). */
 export function Footer() {
@@ -14,8 +16,8 @@ export function Footer() {
   const profiles = data?.site.perfiles ?? [];
   return (
     <footer id="contacto" className="bg-ink text-paper">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-14 sm:grid-cols-2 lg:h-[365px] lg:grid-cols-[minmax(0,284px)_minmax(0,286.6px)_minmax(0,393.86px)_238px] lg:gap-0 lg:pt-[58px] lg:pr-0 lg:pb-0 lg:pl-[120.55px]">
-        <nav aria-labelledby="footer-nav">
+      <div className="grid gap-10 px-6 py-14 sm:grid-cols-2 lg:relative lg:block lg:h-[365px] lg:p-0">
+        <nav aria-labelledby="footer-nav" className={`${columnClass} lg:w-[130px] lg:wf-cx-186`}>
           <h2 id="footer-nav" className={headingClass}>
             Navegación
           </h2>
@@ -26,7 +28,7 @@ export function Footer() {
             <li><a href="#contacto" className={linkClass}>Contacto</a></li>
           </ul>
         </nav>
-        <nav aria-labelledby="footer-about">
+        <nav aria-labelledby="footer-about" className={`${columnClass} lg:w-[197.25px] lg:wf-cx-503.25`}>
           <h2 id="footer-about" className={headingClass}>
             Nosotros
           </h2>
@@ -35,7 +37,7 @@ export function Footer() {
             <li><a href="#contacto" className={linkClass}>Contáctanos</a></li>
           </ul>
         </nav>
-        <section aria-labelledby="footer-social">
+        <section aria-labelledby="footer-social" className={`${columnClass} lg:w-[181px] lg:wf-cx-781.5`}>
           <h2 id="footer-social" className={headingClass}>
             Síguenos
           </h2>
@@ -53,7 +55,7 @@ export function Footer() {
           </ul>
         </section>
         {/* El wireframe recorta el logotipo a 238 × 219 desde una imagen de 360 px desplazada (−62, −68). */}
-        <div className="relative hidden h-[219px] w-[238px] overflow-hidden lg:mt-[9px] lg:block">
+        <div className="relative hidden h-[219px] w-[238px] overflow-hidden lg:absolute lg:top-[69px] lg:block lg:wf-cx-1204">
           <img src="/assets/mascot/logo2.webp" alt="" width="360" height="360" loading="lazy" className="absolute top-[-68px] left-[-62px] w-[360px] max-w-none" />
         </div>
       </div>

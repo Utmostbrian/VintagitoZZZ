@@ -3,8 +3,8 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 
 // Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
-const DELETE_FRAME = 'sm:max-w-[491px] xl:translate-x-[111.5px] xl:-translate-y-[29.5px] [--radius-modal:30px]';
-const ACTION_CLASS = 'h-[49px] w-[161px] rounded-[15px]! px-0 font-sans! text-[1.75rem] font-semibold';
+const DELETE_FRAME = 'sm:max-w-[491px] lg:wf-dialog-cx-831.5 xl:-translate-y-[29.5px] [--radius-modal:30px]';
+const ACTION_CLASS = 'h-[49px] w-[161px] rounded-[15px]! px-0 pb-0.5 font-sans! text-[1.75rem] font-semibold';
 
 /** Confirmación «¿Eliminar producto?» del wireframe P-10. Si `onConfirm` falla, muestra el motivo y deja reintentar. */
 export function DeleteProductDialog({ product, onClose, onConfirm }) {
@@ -30,11 +30,11 @@ export function DeleteProductDialog({ product, onClose, onConfirm }) {
 
   return (
     <Modal open onClose={onClose} title="¿Eliminar producto?" hideClose classNames={{ frame: DELETE_FRAME }}>
-      <div className="px-6 pt-6 pb-8 text-center sm:px-[41px] sm:pt-[18px] sm:pb-[27px]">
-        <p aria-hidden="true" className="font-heading text-4xl leading-none sm:text-[38px]">
+      <div className="px-6 pt-6 pb-8 text-center sm:px-[41px] sm:pt-[18px] sm:pb-[28px]">
+        <p aria-hidden="true" className="font-heading text-4xl leading-none">
           ¿Eliminar producto?
         </p>
-        <p className="mx-auto mt-4 max-w-[410px] text-2xl leading-[31px] sm:mt-[17px]">
+        <p className="mx-auto mt-4 max-w-[410px] text-2xl leading-[31px] sm:mt-[18px]">
           Esta acción es permanente. Una vez eliminado, no podrás restaurarlo.
         </p>
         {error && (
@@ -46,7 +46,7 @@ export function DeleteProductDialog({ product, onClose, onConfirm }) {
           <Button disabled={busy} onClick={handleConfirm} className={ACTION_CLASS}>
             Eliminar
           </Button>
-          <Button ref={cancelRef} variant="outline" onClick={onClose} className={`${ACTION_CLASS} border-2`}>
+          <Button ref={cancelRef} variant="outline" onClick={onClose} className={ACTION_CLASS}>
             Cancelar
           </Button>
         </div>

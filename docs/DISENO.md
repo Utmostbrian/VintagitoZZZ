@@ -10,6 +10,40 @@ Los wireframes están en el lienzo de **1440 px** (solo versión escritorio). La
 construye con el mismo componente y los puntos de quiebre de Tailwind (`sm`, `md`, `lg`), sin
 desplazamiento horizontal desde 360 px (RNF-03).
 
+## Escala 0,67 desde lg (pedido del responsable, 23/11/2026)
+
+23/11/2026: escala 0,67 (equivalente al zoom de 67 % del navegador) pedida por el responsable; reemplaza la
+0,85 del mismo día.
+
+Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` lleva
+`zoom: var(--design-scale)` y `--design-scale` vale 0,67 desde lg y 1 debajo (`theme.css`).
+
+- Decisión: debajo de lg la escala queda en 1, por los objetivos táctiles de 44 px.
+- Las medidas del código siguen siendo las del SVG; la escala se aplica una sola vez sobre `html`.
+- El alto de la ventana se usa siempre como `var(--viewport-height)` y nunca con `dvh` o `vh`
+  directos: `100dvh` también queda al 67 % y `--viewport-height` (`100dvh` / escala) lo compensa.
+- El lienzo mide el ancho real / 0,67 (1528 px en una ventana de 1024, 2149 en una de 1440, 2194 en
+  una de 1470).
+- Ancho completo (pedido del responsable, 23/11/2026): no hay caja de 1440 px centrada. Cada pieza
+  conserva su tamaño del SVG y lleva su centro a la misma fracción del ancho que en el wireframe:
+  `wf-cx-N` (en `theme.css`) pone el centro en N/1440 del ancho; N va en múltiplos de 0,25 y la pieza
+  necesita un `left` estático de 0. Los fondos a sangre usan `wf-x`/`wf-w`; las piezas anidadas
+  conservan su distancia al padre y los grupos que se tapan se mueven juntos.
+- Filas de tarjetas fijas: un contenedor `wf-cx` de ancho `calc(separación/1440 × 100% + ancho de
+  tarjeta)` con `justify-between`, así el hueco crece con la ventana.
+- Grilla de prendas de CATÁLOGO y de las colecciones (`CARD_FRAME` en `pageContainer.js`): marco con
+  centro en 724,25 que va del centro 217,5 al 1232,5. Tarjetas de 263 × 287 (CATÁLOGO) y 259 × 287
+  (colecciones): el SVG dibuja el rect con un trazo de 2 px centrado y el borde de CSS va por dentro.
+- Las media queries leen el ancho real de la ventana. Un corte de lienzo es su ancho × 0,67, con lg
+  como piso: `xl` (lienzo de 1280 px) coincide con lg (64rem), porque en lg el lienzo ya mide 1528 px.
+  No se usan cortes arbitrarios (`min-[…]:`) ni `2xl`, porque no compensan la escala.
+- Medición: ventanas de 1440 × 900 y 1920 × 1080; la caja del SVG se lleva a la misma fracción del
+  ancho (centro, borde o interior según la pieza) × 0,67, tolerancia ±1 px.
+- Límite conocido: el navegador redondea el grosor de los bordes a píxeles enteros del lienzo escalado
+  (con cualquier densidad de pantalla). Cada borde que se apila en vertical corre lo que sigue hacia
+  arriba, y en las secciones bajas de la portada y de «Nosotros» la diferencia acumulada llega a unos
+  1,5 px reales.
+
 ## Regla obligatoria (decisión del responsable, 23/11/2026)
 
 - Solo existen las pantallas, ventanas emergentes y desplegables que están en los wireframes. No se
@@ -37,7 +71,8 @@ desplazamiento horizontal desde 360 px (RNF-03).
   | Eliminar producto | 04 · Inventario _ Eliminar producto |
   | Aviso de cookies | Alta Fidelidad / cookies |
 
-- Adaptación universal: a 1440 px cada pantalla es idéntica a su wireframe; en cualquier otro ancho,
+- Adaptación universal: desde lg, a todo el ancho y al 67 %, cada pantalla conserva las medidas y
+  las posiciones relativas de su wireframe; en cualquier otro ancho,
   del celular de 360 px a monitores grandes, se reacomodan las mismas piezas con los mismos colores,
   tipografías, bordes, radios y recursos, sin agregar piezas ni cambiar el estilo.
 
@@ -93,6 +128,10 @@ Además:
   del SVG Home, con el recorte de su pattern y el giro que se aparta del de la franja (−2,684°). La
   franja los dibuja a la mitad (`srcset … 2x`), separados 29 px (el promedio del SVG). Un logo subido
   desde Mi página, sin esa geometría, queda dentro de la caja común de 122×65 px.
+- Las imágenes rasterizadas de `/assets/mascot/`, `/assets/icons/` y `/assets/social/` se importan con
+  un lado mayor de hasta 1200 px, el doble del gato más grande que dibuja un wireframe (576 px en la
+  portada). Dos quedan bajo el doble por su original: `gato-brazos-arriba.webp` (1081 px para 765
+  dibujados) y `gato-acostado.webp` (500 px incrustados en el wireframe para 516 dibujados).
 - `/assets/mascot/pata.webp` es el botón de cerrar de las ventanas emergentes y aparece en seis
   pantallas del panel.
 - `/assets/mascot/fokin-x.svg` (`Assets/MASCOTA/fokin_x.svg`) es la X a mano sobre esa pata. Los cinco
@@ -112,13 +151,14 @@ Además:
 ## Medidas
 
 Cada pantalla se mide en su propio SVG; no se suponen medidas comunes entre pantallas. Ejemplo: la
-tarjeta de prenda mide 261 × 111 px de bloque inferior en `x = 87, 424, 763` en «CATÁLOGO» y 257 × 111 px
+tarjeta de prenda se dibuja con 261 × 111 px de bloque inferior en `x = 87, 424, 763` en «CATÁLOGO» y 257 × 111 px
 en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verificados:
 
 | Elemento | Wireframe | Valor del SVG |
 |---|---|---|
 | Barra superior | todas las públicas | `rect` negro de 1440 × 114 |
-| Buscador | todas las públicas | 699 × 42 en `x = 483, y = 40`, radio 21 |
+| Logotipo de la barra | siete de las nueve públicas (no Colección Old Money ni Colección Streetwear) | `x = 49` |
+| Buscador | siete de las nueve públicas (no Colección Old Money ni Colección Streetwear) | 699 × 42 en `x = 483, y = 40`, radio 21 |
 | Tarjeta de la ficha | Ventana emergente | 1076 × 989 en `x = 185,5, y = 916,551`, radio 52,5, borde 3 |
 | Chips de colección | Ventana emergente | 163 × 38, radio 19, borde 2, separados 193 px |
 | Botón «Llevar al Carrito» | Ventana emergente | 336 × 77, radio 12, negro |
@@ -127,10 +167,22 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Fila de prenda | CARRITO | foto 195 × 193 con borde 2, 38,5 px bajo el separador y 47,5 px sobre el siguiente; ícono `basura.webp` de 29 × 35 |
 | Ticket «Resumen del pedido» | CARRITO | 537 × 1051,79 en `x = 832, y = 462,53`, dientes de 46,07 px, `#e4e4e4`, sombra 10/4 con desviación 8 al 25 % |
 | Botón «Confirmar Compra» | CARRITO | 429 × 79,33 en `x = 890, y = 1025,53`, píldora negra, texto Coolvetica 40 |
-| Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 79 px |
+| Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 78, 80 y 80 px |
+| Desplegable «Colecciones» | Colección Old Money | caja de 223 × 248 en `x = 796, y = 224` con borde 4 sin borde superior; filas de 62 px; texto DM Sans 31; triángulo de 28,6 × 15,8 en `x = 992,2`, `y = 168,3` cerrado y `y = 163` abierto. Bajo lg la caja se centra en el menú y cuelga de su borde inferior |
 | Aviso de cookies | cookies | lienzo 1042 × 696 fijo al pie y centrado; tarjeta blanca 1042 × 515 en `y = 181`, radio 31, sin borde ni sombra |
 | Texto del aviso | cookies | título Moon Get 24 a 68 px del borde superior de la tarjeta; cuerpo DM Sans 30 (`opsz` 14), interlínea 39, en 905 px desde `x = 90` |
 | Botones «Aceptar» y «Rechazar» | cookies | caja visible con el trazo de 2 px: 229 × 53 en `x = 208` y 228 × 53 en `x = 604`, `y = 588`, radio 22, Coolvetica 26 |
+
+Colección Old Money y Colección Streetwear dibujan la barra de otra forma: el logotipo en `x = 39,3` y el
+buscador de 703,9 px en `x = 476,4`. La barra es una sola pieza compartida y sigue a las otras siete
+pantallas, así que en esas dos el logotipo queda 9,6 px a la derecha de su wireframe a 1440 (12,8 a 1920)
+y el buscador se corre 5,8 px y mide 3,3 px menos (7,2 px a 1920).
+
+Desde lg, en CARRITO la tarjeta «Producto» (centro 427,5), el ticket (centro 1100,5), «MI CARRITO»
+(centro 251), su subtítulo (centro 306,25) y el título de las recomendadas (centro 306,75) conservan su
+ancho y van cada uno a su fracción del ancho; el botón «Confirmar Compra» conserva su distancia al ticket.
+La fila de recomendadas es una fila de tarjetas fijas (centro 727, de 219,5 a 1234,5) con huecos iguales:
+como el SVG las separa 78, 80 y 80 px, la segunda tarjeta queda 1,3 px a la derecha a 1440 (1,8 a 1920).
 
 En CARRITO, las filas 2 y 3 no repiten las medidas de la fila 1 (la foto de la fila 2 baja 6 px y se corre
 8 px a la derecha, el separador de la fila 3 está 8 px a la derecha). La lista usa las medidas de la fila 1
@@ -141,20 +193,112 @@ El texto en DM Sans de los wireframes usa el tamaño óptico 14 (la fuente está
 variable lo ajusta solo al tamaño de letra y a 24 px queda 2,3 px más angosta, por eso el subtítulo del
 carrito fija `font-variation-settings: 'opsz' 14`.
 
+### Panel (SUPER ADMIN)
+
+Medidas del SVG a 1440 px antes de la escala 0,67, que desde lg se aplica igual que en la tienda pública.
+El menú lateral (224 px) y la barra superior van pegados a su borde. Desde lg el contenido de cada
+sección no se estira con la ventana: es una columna con el ancho de su SVG y el centro en la misma
+fracción del lienzo completo (menú incluido) que en el wireframe, con `wf-column-centro/ancho` de
+`theme.css`: 834,5/1103 en Inicio, 836/1152 en Chat IA y 832/1152 en Mi página, Inventario, Finanzas y
+Redes sociales. La columna se coloca con margen y no con `translate`, porque un transform haría que los
+modales fijos de la sección se midieran contra ella. Las piezas de dentro conservan su distancia a la
+columna × 0,67. Los estados de carga y de error de cada sección van dentro de su columna.
+
+Cada modal del panel lleva su centro a la misma fracción del ancho de la ventana que en su SVG, con
+`lg:wf-dialog-cx-N` de `theme.css` en su `frame`: 811,5 en «01 · Inicio _ Añadir producto», 818,5 en
+«Añadir/editar producto», 831,5 en «Eliminar producto» y 819,5 en «Añadir colección» de Inventario;
+828,5 en la colección, 819,5 en los productos destacados y 826,5 en «Ventana guardar» de Mi página. El
+corrimiento se mide en % del fondo, que desde lg no tiene padding lateral, así que crece con la ventana
+como las columnas; un corrimiento en px quedaba fijo mientras el lienzo crece (2149 px a 1440, 2866 a
+1920) y dejaba los modales entre 30 y 74 px a la izquierda. A 1440, 1920 y 1024 px los siete quedan
+dentro de ±0,1 px en x, ancho y alto, sin scroll horizontal; por debajo de sm siguen a todo el ancho.
+
+Medición: ventanas de 1440 × 900 y 1920 × 1080. Los paneles de Mi página, Inventario y Finanzas, la
+columna del chat, la «Vista en vivo» de Inicio y las tarjetas y campos de Redes sociales quedan dentro de
+±1 px en x y en ancho, y a 1024 px no hay scroll horizontal. La columna se mide como grupo (la caja de
+todo lo que el SVG dibuja a la derecha del menú y bajo la barra), porque Inicio, Inventario y Redes
+sociales no dibujan su fondo. Quedan fuera, sin inventar layout: las fotos de las tarjetas de colección
+de «02 · Mi página _ Inicio», que el SVG dibuja de 297 a 351 px de ancho, más anchas que su tarjeta de
+164 px y pisándose entre sí (x 201, 432, 603 y 832), mientras que la pantalla recorta cada foto a su
+tarjeta (164 × 0,67 = 109,9 px, dentro de ±1 px); el ancho de las cifras y textos de los
+indicadores, la dona y el gráfico, que dependen de los datos; y la vista previa en vivo, que ocupa todo el
+ancho interior (cambio 23 de `CAMBIOS_PRD_TRD.md`).
+
+| Elemento | Wireframe | Valor del SVG |
+|---|---|---|
+| Barra superior y menú lateral | todas las del panel | negro, barra de 1216 × 88 desde `x = 224`, menú de 224 px de ancho |
+| Ítem activo del menú | todas las del panel | 229 × 42 en `x = -1`, fondo `#f7f7fa`, borde blanco de 2; etiqueta en `x = 58` |
+| «Cerrar sesión» | todas las del panel | texto en `x = 58,6` (Coolvetica, mayúsculas), 46,7 px sobre el borde inferior de la ventana (`lg:pb-[30px]`), como en «05 · Finanzas» y «02 · Mi página» |
+| Tarjeta de acceso | 0 · Inicio de sesión | 502 × 653 en `x = 471, y = 70`, radio 30; campos de 415 × 47 radio 10; botón 215 × 46 radio 9 con borde blanco de 2 |
+| Cabecera «Vista en vivo» | 01 · Inicio y 06 · Redes sociales | 1103 × 64 en `x = 283`, fondo `#f7f7fa`, borde negro de 2; íconos de 17,5 px en `#777482` |
+| Recuadro de la vista en vivo | 01 · Inicio | 1103 × 560 con borde de 2 y radio 16; la tienda ocupa el ancho interior |
+| Selector de período | 01 · Inicio | 115 × 39, radio 5,5, borde `#e5e3eb`, sin flecha; texto de 12 px a 13 px del borde interior, entra completo «Últimos 90 días» |
+| Franja de indicadores | 01 · Inicio | tres columnas de 341, 352 y 335 px separadas por líneas negras de 1 px |
+| Gráfico de ventas | 01 · Inicio | 728 × 244; huella de 32 px girada 25° en cada semana; subtítulo de 12 px «Ventas semanales durante … · En bolivianos (Bs)» en `x = 307` |
+| Dona de inventario | 01 · Inicio | caja de 200 px, radio 76,5, trazo 24; porcentajes en píldoras de 47 × 24 en `(1296, 1199)` y `(1131, 1218)` |
+| Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512`; cuatro columnas desde lg (1024 px de ventana; `xl` coincide con lg) dentro de la columna de 1103 px, así que miden lo mismo con cualquier ancho; 16 px de margen interior a la derecha |
+
+En 01 · Inicio, los accesos rápidos se separan 42, 42 y 39 px, el texto del indicador central está 9 px a
+la izquierda del centro de su columna y la leyenda de la dona tiene un paso de 27 px en los textos y de
+29 px en los cuadros. El panel usa separaciones iguales y textos centrados; la diferencia máxima es 2 px.
+
 Los PNG renderizados de cada wireframe están en
 `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/wireframes/` (fuera del repo, por su peso).
 
+### Fidelidad estricta del panel (23/11/2026)
+
+Medición a 1440 px contra el SVG, Δ = panel − wireframe:
+
+| Elemento | Antes | Después |
+|---|---|---|
+| Leyenda del resumen de inventario | Δy −3 / −9 | ≤ 1 |
+| Filas de la tabla de Finanzas | ±2–3 | ≤ 1 |
+| Radios de Mi página (marcas, tarjetas) | 8 px frente a 5,5–6 | 6 px |
+| Filas y «Mostrando» del selector de productos | +2 | ≤ 1 |
+| Modal «Elegir colección» (título, grilla, lista) | +1 a +3 | ≤ 1 |
+| «¿Eliminar producto?»: título | 38 px (306 × 35) | 36 px (293 × 33, igual al SVG) |
+| «¿Eliminar producto?»: texto de los botones | Δy +1,7 | 0 |
+| Vista en vivo de Redes sociales (títulos, mascotas, tarjetas y sus textos) | Δy −2,5 (tarjetas), −1,8 («Ven y siguenos en») | −0,5 (tarjetas), entre −0,8 y +0,5 en el resto |
+| Íconos «Actualizar» y «Abrir» de la cabecera «Vista en vivo» (Inicio y Redes) | Δy −1,1 en el centro, −1,3 en el borde superior | Δy −0,1 en el centro, −0,3 en el borde superior |
+| Modal «Añadir producto» abierto desde Inicio | Δy +38 | sin cambio: inconsistencia del wireframe |
+| Subtítulo «Imagen de tarjeta (página principal)» del modal de colección | 24 px semibold: borde derecho +25, Δy +1 | 22 px bold con `opsz` 14: borde derecho −1, Δy 0 |
+| Etiqueta «Nombre de visualización» del modal de colección | 23 px: Δx +2, borde derecho +8 | 22,5 px: Δx 0, borde derecho 0, Δy +1 |
+| «Subir imágenes» del modal «Añadir producto» | Δy −2 (borde inferior) | Δy 0 (borde inferior), +1 (borde superior) |
+
+Diferencias del propio wireframe (se listan, no se copian): el inventario de fondo de «Eliminar
+producto» está 9 px más arriba que en «04 · Inventario»; en ese diálogo el título está 4 px a la derecha
+del centro y los textos de los botones se desplazan −2,5 y +2 px en sentidos opuestos; en las pantallas
+de Mi página, «Rotación automática» (+9), los títulos de tarjeta (+5 a +7) y las marcas (y 316 frente a
+321 en Inicio) no coinciden entre sí; la lista «Elegir colección» tiene paso 35/35/33; el botón de
+«Ventana guardar» mide 124 en vez de 135; la leyenda de la dona alterna pasos de 28 y 30 px; en
+«04 · Inventario» la cifra de «Agotados» está 3 px a la izquierda del centro de su etiqueta, mientras que
+las de «Total productos» y «Disponibles» van centradas (el panel centra las tres). «Cerrar sesión» no está a la misma distancia del borde inferior del lienzo en todos los
+wireframes: 48,7 px en «06 · Redes sociales», 46,7 en «05 · Finanzas» y «02 · Mi página», 45,7 en
+«04 · Inventario» y 40,7 en «01 · Inicio»; en x está en 58,6 salvo en «02 · Mi página» (64,2) y
+«01 · Inicio» (63,2). Ningún margen único deja las cinco pantallas dentro de ±1 px: el panel usa 46,7
+(la distancia de la mayoría) y 58,6, así que a 1440 px queda Δy +2 en Redes, −1 en Inventario y −6 en
+Inicio.
+«01 · Inicio _ Añadir producto» dibuja el modal en `y = 434` (borde exterior) sobre un lienzo de 1644 px,
+centrado en el lienzo entero; «04 · Inventario_ Añadir_editar_producto» dibuja el mismo modal en
+`y = 208` sobre 1120 px, centrado bajo la barra superior. El modal es fijo y se centra en la ventana,
+así que no depende de la página que lo abre ni del scroll: a 1440 × 900 queda en `y = 104` desde
+Inicio, con la página en 0 o desplazada 226 px, y en `y = 102` desde Inventario. Los +38 px solo
+aparecen al medir con una ventana de 1644 px de alto: el wireframe de Inicio dibuja el modal 226 px más
+abajo que el de Inventario, como si la ventana estuviera desplazada, así que el código no se cambia. El campo de imagen está duplicado en `inventory/ImageUploadField.jsx` y
+`site-editor/ImageUploadField.jsx`; unificarlos queda fuera de esta corrección de medidas.
+
 ## Cómo se verifica la fidelidad con el wireframe
 
-Cada pantalla se compara contra su PNG a 1440 px antes de abrir o actualizar su PR:
+Cada pantalla se compara contra su wireframe antes de abrir o actualizar su PR:
 
 1. Las medidas, posiciones, rotaciones y recortes se leen del SVG de la pantalla (copia sin imágenes
    con `scripts/wireframes/strip-svg.py`), no se estiman sobre el PNG.
-2. Captura de página completa con Playwright (navegador Brave en modo headless) a 1440 px de ancho,
-   con el mock y las fotos de `vintagitozzz/dev`.
+2. Captura de página completa con Playwright (navegador Brave en modo headless) en una ventana de
+   1440 × 900 y 1920 × 1080 (ancho completo, escala 0,67), con el mock y las fotos de `vintagitozzz/dev`.
 3. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
    posición, tamaño y alineación. Las fotos y los textos de negocio pueden cambiar; la estructura no.
 4. Tabla de medidas en el PR: para cada bloque (barra, menú, banner, títulos, tarjetas, botones,
-   mascota) la caja del SVG frente a `getBoundingClientRect()` de la pantalla construida. Solo se
-   admite el redondeo a píxel del navegador (±1 px); cualquier otra diferencia se corrige.
+   mascota) la caja del SVG llevada a la misma fracción del ancho × 0,67, frente a
+   `getBoundingClientRect()` de la pantalla construida en esas dos ventanas. Solo se admite el redondeo a píxel del navegador (±1 px); cualquier otra
+   diferencia se corrige.
 5. Captura a 360 px para comprobar que la versión móvil no tenga desplazamiento horizontal (RNF-03).

@@ -1,22 +1,23 @@
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
-import { CATALOG_BOX } from './pageContainer';
+import { CARD_FRAME, CATALOG_BOX } from './pageContainer';
 
-// Medidas del lienzo de 1440 de los wireframes; los recortes del gato son los de la caja del SVG.
+// Medidas del SVG de 1440 px de los wireframes; los recortes del gato son los de la caja del SVG. El banner de
+// CATÁLOGO va de borde a borde; el de Colección ocupa el marco de la grilla de prendas.
 const VARIANTS = {
   catalog: {
     mascotSrc: '/assets/mascot/gato-asomandose.webp',
     frame: 'mt-10 h-[220px] border-y-4 border-ink sm:h-[320px] lg:mt-[74px] lg:h-[445px]',
     photo: 'blur-[3.5px]',
-    text: `${CATALOG_BOX} lg:pt-[139.5px] lg:pl-[29px]`,
-    title: 'text-5xl sm:text-7xl lg:text-[100px]',
-    subtitle: 'text-xl sm:text-3xl lg:-mt-[3px] lg:ml-[43px] lg:text-[45px]',
+    text: `${CATALOG_BOX} lg:pt-[139.5px]`,
+    title: 'text-5xl sm:text-7xl lg:relative lg:mt-[2px] lg:w-fit lg:wf-cx-388.25 lg:text-[100px]',
+    subtitle: 'text-xl sm:text-3xl lg:relative lg:-mt-[5px] lg:w-fit lg:wf-cx-333.5 lg:text-[45px]',
     mascotBox:
-      'left-[59.17%] top-[19.8%] w-[29.99%] lg:left-[min(calc(50%+132px),calc(100%-431.82px))] lg:top-[88px] lg:w-[431.82px] aspect-[431.82/367.83] overflow-hidden',
+      'left-[59.17%] top-[19.8%] w-[29.99%] lg:top-[88px] lg:wf-cx-1068 lg:w-[431.82px] aspect-[431.82/367.83] overflow-hidden',
     mascot: 'absolute top-[-19.2%] left-[-10.9%] w-[117.82%] max-w-none',
   },
   collection: {
     mascotSrc: '/assets/mascot/gato-brazos-arriba.webp',
-    frame: 'mt-10 h-[220px] overflow-hidden border-4 border-ink shadow-float sm:h-[320px] lg:mt-[69px] lg:h-[446px]',
+    frame: `mt-10 h-[220px] overflow-hidden border-4 border-ink shadow-float sm:h-[320px] lg:mt-[69px] lg:h-[446px] ${CARD_FRAME.collection}`,
     photo: 'blur-[5px]',
     text: 'px-5 sm:px-8 lg:pt-[199px] lg:pl-[35px]',
     title: 'text-4xl drop-shadow-[0_4px_4px_rgb(0_0_0/0.3)] sm:text-6xl lg:text-[90px]',

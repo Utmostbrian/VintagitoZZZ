@@ -5,7 +5,7 @@ import { STOCK_LABELS } from '@/components/ui/stockLabels';
 import { useAsync } from '@/hooks/useAsync';
 import { formatPrice } from '@/lib/money';
 import { listGarmentTypes, listProducts, listStyles } from '@/services/productService';
-import { EDITOR_BACKDROP, dialogBox } from './editorDialog';
+import { dialogBox } from './editorDialog';
 import { PAGE_GAP, visiblePages } from './visiblePages';
 
 const PAGE_SIZE = 6;
@@ -52,7 +52,7 @@ function usePagedProducts(search, page) {
 function ProductRow({ product, names, selected, onSelect }) {
   return (
     // El wireframe pega el nombre arriba de la fila y deja el resto de las celdas 1 px bajo el centro.
-    <tr className="h-12 border-b border-field [&>td+td]:pt-0.5">
+    <tr className="h-12 border-b border-field [&>td+td]:pt-0.5 [&>td+td]:text-xs">
       <td className="pt-1 pr-4 pl-7 align-top">
         <p className="truncate">{product.titulo}</p>
         <p className="mt-0.5 text-[0.625rem] text-line">{product.sku}</p>
@@ -61,7 +61,7 @@ function ProductRow({ product, names, selected, onSelect }) {
       <td className="pr-4">{names.collections.get(product.coleccion_id)}</td>
       <td className="pr-4 whitespace-nowrap">{formatPrice(product.precio)}</td>
       <td className="text-center">
-        <span className="inline-flex h-6.25 w-20 items-center justify-center rounded-[5px] bg-canvas text-xs">{STOCK_LABELS[product.estado_stock]}</span>
+        <span className="inline-flex h-6.25 w-20 items-center justify-center rounded-[5px] bg-canvas pt-0.5">{STOCK_LABELS[product.estado_stock]}</span>
       </td>
       <td className="text-center">
         {/* Un producto ya destacado se ve relleno, como la fila elegida del wireframe, y no se repite. */}
@@ -69,7 +69,7 @@ function ProductRow({ product, names, selected, onSelect }) {
           type="button"
           disabled={selected}
           onClick={() => onSelect(product)}
-          className="min-h-11 w-20 rounded-[4.5px] border border-ink text-xs hover:bg-ink hover:text-paper disabled:bg-ink disabled:text-paper lg:pointer-fine:min-h-6.25"
+          className="min-h-11 w-20 rounded-[4.5px] border border-ink pt-0.5 hover:bg-ink hover:text-paper disabled:bg-ink disabled:text-paper lg:pointer-fine:min-h-6.25"
         >
           Seleccionar
         </button>
@@ -123,8 +123,7 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
       hideClose
       className="relative"
       classNames={{
-        backdrop: EDITOR_BACKDROP,
-        frame: 'max-w-[1015px] lg:-translate-x-[12.5px] lg:-translate-y-[22px]',
+        frame: 'max-w-[1015px] lg:wf-dialog-cx-819.5 lg:-translate-y-[22px]',
         box: dialogBox('sm:rounded-[13.5px]'),
         title: 'px-4 pt-5 text-lg leading-none font-bold sm:pl-4.25',
       }}
@@ -175,7 +174,7 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
 
         {data?.total > 0 && (
           <div className="mt-2.75 flex flex-wrap items-center justify-between gap-3 text-[0.6875rem] text-muted">
-            <p>{`Mostrando ${firstShown}–${lastShown} de ${data.total} productos`}</p>
+            <p className="mt-1.5">{`Mostrando ${firstShown}–${lastShown} de ${data.total} productos`}</p>
             <Pager page={page} pageCount={Math.ceil(data.total / PAGE_SIZE)} onChange={setPage} />
           </div>
         )}
