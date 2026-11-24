@@ -225,6 +225,15 @@ para nuestra tamanño».
   medido en Chromium a 1440 px (a 0,5 px o menos del SVG × 0,67) y sin scroll horizontal de 390 a 1920 px.
   Pasó limpieza, seguridad y QA sin hallazgos.
 
+### Gato del banner de Colección
+
+- Pedido del responsable: «las colleciones no muestran correctamente el gato, tiene que seguir los wireframes».
+  Con las columnas fluidas el banner se estira pero su alto sigue fijo, y el gato se medía en porcentaje del
+  ancho: a 1102 px medía 1,99 veces el alto del banner y a 1920, 3,64 (en el SVG, 1,71). Desde lg el gato
+  guarda la caja del SVG (548 × 442) y lleva su centro a la misma fracción con `wf-cx`. Medido con
+  Playwright a 1024, 1102, 1440 y 1920 px: 1,711 veces el alto, borde superior al 2,5 % y centro al 72,1 %,
+  sin scroll horizontal.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.
