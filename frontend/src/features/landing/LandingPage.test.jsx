@@ -158,6 +158,31 @@ describe('LandingPage (P-01)', () => {
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
       expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
     });
+
+    it('el puntero y el foco pausan cada uno por su cuenta: sacar uno no reanuda la rotación si el otro sigue dentro (WCAG 2.4.3)', async () => {
+      const user = userEvent.setup();
+      const featured = featuredProducts();
+      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+      const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
+      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
+
+      act(() => centerLink.focus());
+      await user.hover(centerLink);
+      await user.unhover(centerLink);
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      isCenter(featured[0]);
+      expect(centerLink).toHaveFocus();
+
+      await user.hover(centerLink);
+      act(() => centerLink.blur());
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      isCenter(featured[0]);
+
+      await user.unhover(centerLink);
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      isCenter(featured[1]);
+    });
   });
 
   describe('transición de cartas del carrusel', () => {
@@ -174,16 +199,19 @@ describe('LandingPage (P-01)', () => {
 
     // Desplazamiento de la página entre dos medidas y animaciones en curso: una carta animada se mide 40 px a la
     // derecha, 10 px abajo y 1,2 veces más grande, como la deja el transform a mitad de camino.
+    // viewport.stretch achica o agranda las cajas como lo hace un cambio de tamaño de la ventana.
     const scroll = { left: 0, top: 0 };
+    const viewport = { stretch: 1 };
     const running = new Map();
     const LIVE_PULL = { x: 40, y: 10, scale: 1.2 };
 
     beforeEach(() => {
       scroll.left = 0;
       scroll.top = 0;
+      viewport.stretch = 1;
       running.clear();
       vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function measure() {
-        const [left, top, width, height] = wireframeBox(this);
+        const [left, top, width, height] = wireframeBox(this).map((value) => value * viewport.stretch);
         const pull = running.has(this) ? LIVE_PULL : { x: 0, y: 0, scale: 1 };
         return {
           left: left + width / 2 + pull.x - (width * pull.scale) / 2 + scroll.left,
@@ -316,6 +344,19 @@ describe('LandingPage (P-01)', () => {
       expect(keyframesOf(animate, incomingCard)[0].transform).toMatch(/^translate\(303px, -7px\) /);
     });
 
+    it('vuelve a medir las cartas cuando cambia el tamaño de la ventana, así el cambio siguiente no arranca de las cajas viejas', async () => {
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      const { carousel, featured } = await renderCarousel();
+      const incomingCard = cardOf(carousel, featured[1]);
+      viewport.stretch = 0.5;
+
+      fireEvent(window, new Event('resize'));
+      fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+
+      expect(keyframesOf(animate, incomingCard)[0].transform).toMatch(/^translate\(151.5px, -3.5px\) /);
+    });
+
     it('mientras una carta se anima guarda su caja de reposo y no la que deforma el transform', async () => {
       const user = userEvent.setup();
       const animate = runAnimations();
@@ -341,9 +382,24 @@ describe('LandingPage (P-01)', () => {
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }));
 
       expect(firstAnimation.cancel).toHaveBeenCalled();
-      const [scaleX] = scaleOf(keyframesOf(animate, card)[0].transform);
+      const [scaleX, scaleY] = scaleOf(keyframesOf(animate, card)[0].transform);
       expect(keyframesOf(animate, card)[0].transform).toMatch(/^translate\(343px, 3px\) /);
       expect(scaleX).toBeCloseTo(LIVE_PULL.scale);
+      const [nearHeight, centerHeight] = ['lg:wf-cx-1029', 'lg:wf-cx-726'].map((slotClass) => WIREFRAME_BOXES[slotClass][3]);
+      expect(scaleY).toBeCloseTo((nearHeight * LIVE_PULL.scale) / centerHeight);
+    });
+
+    it('las cartas no cambian de lugar en el DOM al avanzar ni al retroceder: mover un nodo corta la transición de su recorte', async () => {
+      const user = userEvent.setup();
+      const { carousel, featured } = await renderCarousel();
+      const track = cardOf(carousel, featured[0]).parentElement;
+      const initialOrder = [...track.children];
+      const keepsOrder = () => expect([...track.children].every((card, position) => card === initialOrder[position])).toBe(true);
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+      keepsOrder();
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[0].titulo}` }));
+      keepsOrder();
     });
 
     it('la foto de una carta que entra o sale del centro es el mismo nodo, así su recorte transiciona', async () => {
@@ -384,6 +440,23 @@ describe('LandingPage (P-01)', () => {
         { transform: leftInPlace, opacity: 1 },
         { transform: leftInPlace, opacity: 0 },
       ]);
+    });
+
+    it('con siete favoritos la carta que pasa de un lado oculto al otro no se anima', async () => {
+      const user = userEvent.setup();
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      const seventh = db.products.find((product) => product.estado_publicacion === 'publicada' && !product.destacado);
+      seventh.destacado = { ...featuredProducts()[0].destacado, orden: featuredProducts().length + 1 };
+      const { carousel, featured } = await renderCarousel();
+      expect(featured).toHaveLength(7);
+      const crossing = cardOf(carousel, featured[4]);
+      expect(crossing).toHaveAttribute('inert');
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+
+      expect(crossing).toHaveAttribute('inert');
+      expect(keyframesOf(animate, crossing)).toBeUndefined();
     });
 
     it('con movimiento reducido no rota sola ni anima el cambio de carta', async () => {

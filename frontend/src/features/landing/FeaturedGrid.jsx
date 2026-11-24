@@ -123,6 +123,21 @@ function useCardTransitions(slots, reducedMotion) {
     previous.current = current;
   });
 
+  // Las posiciones son fracciones del ancho y un cambio de tamaño no provoca render: sin medir de nuevo, el cambio
+  // siguiente arrancaría desde las cajas del ancho anterior.
+  useEffect(() => {
+    const remeasure = () => {
+      for (const [id, saved] of previous.current) {
+        const element = cards.current.get(id);
+        if (!element) continue;
+        element.getAnimations?.().forEach((animation) => animation.finish());
+        saved.box = layoutBox(element);
+      }
+    };
+    window.addEventListener('resize', remeasure);
+    return () => window.removeEventListener('resize', remeasure);
+  }, []);
+
   return (id) => (element) => {
     if (element) cards.current.set(id, element);
     else cards.current.delete(id);
@@ -130,7 +145,9 @@ function useCardTransitions(slots, reducedMotion) {
 }
 
 function useAutoplay(count, setActive, reducedMotion) {
-  const [interrupted, setInterrupted] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const interrupted = hovered || focused;
 
   useEffect(() => {
     if (reducedMotion || interrupted || count < 2) return undefined;
@@ -140,11 +157,11 @@ function useAutoplay(count, setActive, reducedMotion) {
 
   // El patrón de carrusel de WAI-ARIA detiene la rotación mientras el puntero o el foco están dentro.
   const interruptionHandlers = {
-    onMouseEnter: () => setInterrupted(true),
-    onMouseLeave: () => setInterrupted(false),
-    onFocus: () => setInterrupted(true),
+    onMouseEnter: () => setHovered(true),
+    onMouseLeave: () => setHovered(false),
+    onFocus: () => setFocused(true),
     onBlur: (event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setInterrupted(false);
+      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
     },
   };
   return interruptionHandlers;
