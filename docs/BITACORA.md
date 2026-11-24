@@ -329,6 +329,42 @@ para nuestra tamanño».
   1,5 s de retraso en la descarga «Acerca de» también termina en 0. El desplegable del inicio queda a 0 px
   del de Old Money a 390 y 1440 px, sin desplazamiento horizontal.
 
+### Donas del superadmin con un solo diseño
+
+- Pedido del responsable: «en super admin todos los kpis tiene que manejar el mismo estilo redondo de los
+  parametros medidos, que todos compartan la misma funcion de diseño» y «que la dona use la misma logica de
+  diseno»; referencia: el centro de la dona de Finanzas. Rama `fix/donas-un-diseno`.
+- Había tres donas distintas: `InventoryDonut` (Inicio), un `Donut` interno de `InventorySummary`
+  (Inventario) y `ExpenseDonut` (Finanzas). Ahora las tres usan `features/admin/Donut.jsx`, con la lógica de
+  Finanzas, y cada pantalla le pasa las medidas de su SVG; se borraron las dos implementaciones propias,
+  `formatShare` y `percentOf`.
+- Diferencias de lógica entre pantallas, unificadas hacia Finanzas:
+  - Remate de los arcos: Inicio e Inventario los cortaban rectos; los tres wireframes los dibujan
+    redondos, y ahora los tres son redondos con el primer tramo encima.
+  - Anillo de cada tramo: Inicio e Inventario dibujaban el gris con el radio y el trazo del negro; los
+    wireframes lo dibujan más delgado (18,44 frente a 25,2 en Inicio, 28,29 frente a 37,94 en Inventario),
+    como Finanzas. Cada tramo toma el anillo de su posición.
+  - Centro: Inicio lo ocultaba al lector de pantalla e Inventario usaba dos párrafos; ahora los tres usan el
+    párrafo de Finanzas con la etiqueta y la cifra, legible por el lector de pantalla.
+  - Leyenda: el cuadro de color pasa a ser su propia celda, como en Finanzas. Inicio conserva «36 · 72%»
+    en una cifra e Inventario la cifra y el porcentaje en columnas, porque así los dibuja cada wireframe.
+  - Porcentaje: Inicio usaba `Intl` y los otros dos `Math.round`; queda el redondeo a entero de Finanzas.
+  - Tramo en cero: no dibuja arco ni píldora y sigue en la leyenda. Inventario dibujaba la píldora «0%» y,
+    con remate redondo, un tramo en cero dejaría un punto.
+  - Orden de los tramos: el de los datos (Disponibles y Agotados; en Finanzas, de mayor a menor según el API).
+    Con los datos del wireframe los tres coinciden.
+- Medidas: radio y trazo medios de cada arco en el render del SVG, medidos desde el centro del anillo negro.
+  Los arcos del wireframe no tienen grosor constante: el negro de Finanzas va de 31,25 a 36,75. El gris de
+  Finanzas tiene su propio centro, 4 px más arriba. Cambian el anillo negro de Inicio (76,5/24 a 75/25: el
+  borde interior quedaba a +1,35 px del SVG × 0,67) y el gris de Finanzas (109,4/26 a 111/25,5: el borde
+  interior quedaba a −1,29 px). Detalle en `docs/DISENO.md`.
+- Medido con Playwright en Chromium y WebKit a 1440 y 390 px contra `dev` y contra el SVG × 0,67: bordes
+  de cada anillo, píldoras, filas de la leyenda y, en Inicio e Inventario, textos del centro a ±1 px.
+  Caja, centro y píldoras sin cambios (0 px). Sin scroll horizontal a 390. La columna de cifras de la leyenda de Inventario se corre −3,9 px a
+  1440 al separar el cuadro de color, y queda 1,7 px de la fracción del SVG (antes, 5,6).
+- Queda como estaba la diferencia propia del centro de Finanzas, que es la referencia: entre «Total» y la
+  cifra hay 1,7 px más que en el SVG × 0,67.
+- La dona de Inventario ya no mostraba «Reservadas» (cambio 21); se quita ese pendiente de la lista.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
@@ -353,7 +389,6 @@ Pendientes del área:
 
 - Decisiones del responsable: botón «Guardar» y campo «Contraseña actual» del perfil (cambio 26), desplegable «Colección» del formulario de prenda (cambio 27), ortografía del wireframe (cambio 28) y contrato de `kpis` con 6 o 3 indicadores (cambio 20).
 - Retirar `wf-dialog-cx-*` de `theme.css` y el valor por defecto `lg:wf-dialog-cx-723.5` de `Modal` cuando la ventana emergente de la tienda deje de usarlos; `wf-column-*` ya se retiró en el cambio 31.
-- Fidelidad pendiente: la dona de Inventario todavía muestra «Reservadas», que el wireframe no dibuja (cambio 21).
 - Assets de los gatos en mayor resolución: el gato con los brazos arriba (original de 1081 px) y el gato acostado (500 px) quedan por debajo del doble de su tamaño dibujado.
 - `ImageUploadField` está duplicado en `features/admin/inventory/` y `features/admin/site-editor/`; hay que unificarlo.
 - «Subir imágenes» del modal «Añadir producto» mide 4–5 px menos de ancho que en el SVG; el centro coincide.

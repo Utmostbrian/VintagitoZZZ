@@ -278,8 +278,19 @@ ocupa todo el ancho interior (cambio 23 de `CAMBIOS_PRD_TRD.md`).
 | Selector de período | 01 · Inicio | 115 × 39, radio 5,5, borde `#e5e3eb`, sin flecha; texto de 12 px a 13 px del borde interior, entra completo «Últimos 90 días» |
 | Franja de indicadores | 01 · Inicio | tres columnas de 341, 352 y 335 px separadas por líneas negras de 1 px |
 | Gráfico de ventas | 01 · Inicio | 728 × 244; huella de 32 px girada 25° en cada semana; subtítulo de 12 px «Ventas semanales durante … · En bolivianos (Bs)» en `x = 307` |
-| Dona de inventario | 01 · Inicio | caja de 200 px, radio 76,5, trazo 24; porcentajes en píldoras de 47 × 24 en `(1296, 1199)` y `(1131, 1218)` |
+| Dona de inventario | 01 · Inicio | caja de 200 px; anillo negro de radio 75 y trazo 25, anillo `#b8b8b8` de radio 78 y trazo 18,5; porcentajes en píldoras de 47 × 24 en `(1296, 1199)` y `(1131, 1218)` |
+| Dona de inventario | 04 · Inventario | caja de 282 px; anillo negro de radio 122,2 y trazo 37,6, anillo `#7d7d7d` de radio 126,3 y trazo 28,3; píldoras de 78 × 40 |
+| Dona de gastos | 05 · Finanzas | caja de 256 px; anillos de radio 111,4, 111 y 113,4 con trazos de 32, 25,5 y 18 |
 | Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512`; cuatro columnas desde lg (1024 px de ventana; `xl` coincide con lg) dentro de la columna de 1103 px, así que miden lo mismo con cualquier ancho; 16 px de margen interior a la derecha |
+
+Las tres donas del panel comparten un solo diseño, el de «05 · Finanzas» (pedido del responsable, 24/11/2026):
+`features/admin/Donut.jsx`. Los tramos arrancan a las 12 y avanzan en sentido horario; cada tramo va en su
+propio anillo (radio, trazo y color de su posición), con remate redondo, y el primero se dibuja encima. Un
+tramo en cero no dibuja arco ni píldora y sigue en la leyenda. El centro es un párrafo con la etiqueta y la
+cifra; la leyenda lleva el cuadro de color, el nombre y las cifras de cada tramo, y el porcentaje se redondea
+a entero. Cada pantalla pasa sus medidas del SVG. Los radios y trazos son la media de cada arco medida desde
+el centro del anillo negro: los arcos del wireframe no tienen grosor constante (el negro de Finanzas va de 31,25
+a 36,75) y el gris de Finanzas tiene su centro 4 px más arriba que el negro.
 
 En 01 · Inicio, los accesos rápidos se separan 42, 42 y 39 px, el texto del indicador central está 9 px a
 la izquierda del centro de su columna y la leyenda de la dona tiene un paso de 27 px en los textos y de
