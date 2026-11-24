@@ -236,6 +236,7 @@ ocupa todo el ancho interior (cambio 23 de `CAMBIOS_PRD_TRD.md`).
 | Tarjeta de acceso | 0 · Inicio de sesión | 502 × 653 en `x = 471, y = 70`, radio 30; campos de 415 × 47 radio 10; botón 215 × 46 radio 9 con borde blanco de 2 |
 | Cabecera «Vista en vivo» | 01 · Inicio y 06 · Redes sociales | 1103 × 64 en `x = 283`, fondo `#f7f7fa`, borde negro de 2; íconos de 17,5 px en `#777482` |
 | Recuadro de la vista en vivo | 01 · Inicio | 1103 × 560 con borde de 2 y radio 16; la tienda ocupa el ancho interior |
+| Barra de desplazamiento de la vista en vivo | 01 · Inicio | franja de 18 de ancho a la derecha de la tienda, fondo `#f7f7fa`, sin carril; flechas de 8,66 × 7,5 en `#777482`, la de arriba a 4 del borde superior y la de abajo a 6 del borde inferior; pulgar de 10 de ancho en `#777482` con 4 libres a cada lado, que recorre desde 16 bajo el borde superior hasta 4,5 sobre la flecha de abajo. La dibuja el panel (`PreviewScrollbar`) y la tienda oculta la suya solo dentro del iframe (cambio 36) |
 | Selector de período | 01 · Inicio | 115 × 39, radio 5,5, borde `#e5e3eb`, sin flecha; texto de 12 px a 13 px del borde interior, entra completo «Últimos 90 días» |
 | Franja de indicadores | 01 · Inicio | tres columnas de 341, 352 y 335 px separadas por líneas negras de 1 px |
 | Gráfico de ventas | 01 · Inicio | 728 × 244; huella de 32 px girada 25° en cada semana; subtítulo de 12 px «Ventas semanales durante … · En bolivianos (Bs)» en `x = 307` |

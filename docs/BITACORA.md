@@ -244,6 +244,18 @@ para nuestra tamanño».
 - Construido con TDD. Medido con Playwright a 390, 1024, 1102×587, 1440 y 1920 px: caja cerrada a 0,01 px
   del SVG × 0,67, filas de 41,53 px (41,54 esperado), lista a 0,33 px del borde de la caja y sin scroll
   horizontal.
+### Barra de desplazamiento de la vista en vivo
+
+- Pedido del responsable: «en vista en vivo del superadmin,tienes que usar la barra de deslizamiento que nos
+  da los wirefames». Rama `fix/scroll-vista-en-vivo`, cambio 36 de `docs/CAMBIOS_PRD_TRD.md`. La tienda
+  dentro del iframe oculta su barra nativa y el panel dibuja al lado la del wireframe 01 · Inicio, que
+  mueve el documento de la tienda con la rueda, el pulgar, un clic en el carril, las flechas y el teclado.
+  Abierta directamente, la tienda conserva la barra del navegador.
+- Medido con Playwright en Chromium a 390, 1024, 1102×587, 1440 y 1920 px: franja de 12,05 px (SVG × 0,67:
+  12,06), flecha superior a 2,67 px del borde (2,68), flechas de 5,8 × 5,02 (5,80 × 5,025), pulgar de
+  6,69 px de ancho (6,7) que arranca a 10,72 px (10,72); a 390 px, sin escala, las medidas del SVG. Barra
+  nativa del iframe de 0 px y sin scroll horizontal en ningún ancho. WebKit quedó sin medir: la versión de
+  Playwright del repo pide un WebKit que no está instalado.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 

@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { PreviewHeader } from './PreviewHeader';
+import { PreviewScrollbar } from './PreviewScrollbar';
 
 const STORE_HOME = '/';
 // El wireframe muestra la tienda de escritorio (1440 px) reducida al recuadro; en pantallas angostas se ve a su ancho natural.
@@ -25,12 +26,30 @@ function useScaledFrame() {
 /** «Vista en vivo»: la tienda pública dentro del panel; «Actualizar» vuelve a montar el iframe. */
 export function LivePreview() {
   const [version, setVersion] = useState(0);
+  const [storeDocument, setStoreDocument] = useState(null);
+  const frameId = useId();
   const { boxRef, frameStyle } = useScaledFrame();
+  const refresh = () => {
+    // El documento del iframe desmontado queda sin ventana (defaultView null): la barra lo suelta hasta el load del nuevo.
+    setStoreDocument(null);
+    setVersion((value) => value + 1);
+  };
   return (
     <section aria-label="Vista en vivo" className="overflow-hidden rounded-card border-2 border-ink bg-paper">
-      <PreviewHeader onRefresh={() => setVersion((value) => value + 1)} href={STORE_HOME} />
-      <div ref={boxRef} className="h-[420px] overflow-hidden lg:h-[556px]">
-        <iframe key={version} src={STORE_HOME} title="Vista en vivo de la tienda" style={frameStyle} className="block size-full" />
+      <PreviewHeader onRefresh={refresh} href={STORE_HOME} />
+      <div className="flex h-[420px] lg:h-[556px]">
+        <div ref={boxRef} className="min-w-0 flex-1 overflow-hidden">
+          <iframe
+            key={version}
+            id={frameId}
+            src={STORE_HOME}
+            title="Vista en vivo de la tienda"
+            style={frameStyle}
+            onLoad={(event) => setStoreDocument(event.currentTarget.contentDocument)}
+            className="block size-full"
+          />
+        </div>
+        <PreviewScrollbar storeDocument={storeDocument} controls={frameId} />
       </div>
     </section>
   );
