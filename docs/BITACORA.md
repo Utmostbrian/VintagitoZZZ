@@ -34,6 +34,7 @@ Los reportes completos de seguridad y QA están publicados como comentarios en c
 | Fidelidad de las páginas públicas | #25 | fix/fidelidad-publica | Fusionado en `dev` (`ba2ed68`) |
 | Aviso de cookies | #26 | feat/cookies-y-faltantes | Fusionado en `dev` (`baa4c42`) |
 | Desplegables del panel con clic o toque | #27 | fix/desplegable-panel | Fusionado en `dev` (`dab3dd5`) |
+| Panel a pantalla completa | #30 | feat/panel-pantalla-completa | Borrador a `dev` |
 
 ## Vuelta 1 (22/11/2026)
 
@@ -190,7 +191,7 @@ Playwright headless contra el servidor de Vite con el mock, a 390, 1024, 1440 y 
 
 ## Vuelta 7 (24/11/2026)
 
-- Panel a pantalla completa (rama `feat/panel-pantalla-completa`, PR en borrador a `dev`): cambio 31 de
+- Panel a pantalla completa (#30, rama `feat/panel-pantalla-completa`, en borrador a `dev`): cambio 31 de
   `docs/CAMBIOS_PRD_TRD.md`. Pedido del responsable: «que abarque toda la pantalla pero tiene que tener
   la misma jerarquia que los wireframes» y «evita centrar los modales, espacios libres»; decisión
   «Columnas fluidas». Construido con TDD; medido en Chromium a 390, 1024, 1280, 1440, 1470 y 1920 px
