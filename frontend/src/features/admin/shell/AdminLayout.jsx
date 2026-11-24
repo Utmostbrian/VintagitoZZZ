@@ -72,7 +72,7 @@ export function AdminLayout() {
   const sections = sectionsForRole(user.rol);
 
   return (
-    <div className="min-h-(--viewport-height) bg-canvas text-strong">
+    <div data-admin-panel className="min-h-(--viewport-height) bg-canvas text-strong">
       <header className="sticky top-0 z-30 flex flex-wrap items-center bg-ink pr-6 text-paper lg:h-[88px] lg:flex-nowrap lg:pr-[34px]">
         <div className="w-(--admin-sidebar-width) shrink-0 self-start py-4 pl-6 lg:pt-[33px] lg:pb-0">
           <p className="font-display text-[1.25rem] leading-none">VINTAGITOZZZ</p>

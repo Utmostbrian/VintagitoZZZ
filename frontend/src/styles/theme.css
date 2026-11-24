@@ -126,6 +126,17 @@
     }
   }
 
+  /* Cambio 40: desde lg el panel y sus pantallas de acceso se dibujan sobre el lienzo de 1440 px de su SVG escalado al
+     ancho de la ventana, así bloques y separaciones crecen juntos. Sin división de longitudes en zoom (Firefox) quedan
+     en 0,67 con columnas fluidas. */
+  @supports (zoom: calc(100vw / 1px)) {
+    :root:has([data-admin-panel]) {
+      @variant lg {
+        --design-scale: calc(min(100vw, var(--admin-panel-max-width)) / (var(--wireframe-width) * 1px));
+      }
+    }
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     zoom: var(--design-scale);
@@ -222,6 +233,8 @@
 
 :root {
   --admin-sidebar-width: 224px;
+  /* Tope de la escala del panel: más allá de una ventana QHD el ancho sobrante va a las columnas fluidas (cambio 40). */
+  --admin-panel-max-width: 2560px;
 }
 
 /*

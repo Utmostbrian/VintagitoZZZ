@@ -19,7 +19,7 @@ function Brand({ isPageHeading, subtitle }) {
  */
 export function AuthLayout({ title, titleWeight = 'font-semibold', subtitle, children }) {
   return (
-    <div className="flex min-h-(--viewport-height) flex-col bg-paper text-ink">
+    <div data-admin-panel className="flex min-h-(--viewport-height) flex-col bg-paper text-ink">
       <main className="flex justify-center px-4 pt-6 md:pt-[70px]">
         <div className="flex w-full max-w-[502px] flex-col overflow-hidden rounded-[30px] bg-ink lg:translate-x-0.5">
           <Brand isPageHeading={!title} subtitle={subtitle} />
@@ -39,12 +39,12 @@ export function AuthLayout({ title, titleWeight = 'font-semibold', subtitle, chi
 }
 
 /** Botón negro de las pantallas de recuperación («Enviar código», «Verificar», «Cambiar contraseña»). */
-export function RecoveryButton({ pending, pendingLabel, labelSize = 'text-lg', children }) {
+export function RecoveryButton({ pending, pendingLabel, labelSize = 'text-lg', minWidth = 'min-w-[141px]', children }) {
   return (
     <button
       type="submit"
       disabled={pending}
-      className={`min-h-11 min-w-[141px] rounded-[10px] bg-ink px-[11px] ${labelSize} font-semibold text-paper hover:bg-strong disabled:opacity-60`}
+      className={`min-h-11 ${minWidth} rounded-[10px] bg-ink px-[11px] ${labelSize} font-semibold text-paper hover:bg-strong disabled:opacity-60`}
     >
       {pending ? pendingLabel : children}
     </button>

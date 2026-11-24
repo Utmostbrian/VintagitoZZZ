@@ -52,7 +52,7 @@ export default function ChangePasswordPage() {
         <PasswordInput label="Nueva contraseña" value={password} onChange={setPassword} />
         <PasswordInput label="Confirmar contraseña" value={confirmation} onChange={setConfirmation} />
         <FormAlert message={error} className="-my-[13.5px]" />
-        <RecoveryButton pending={pending} pendingLabel="Guardando…">
+        <RecoveryButton pending={pending} pendingLabel="Guardando…" minWidth="min-w-[200px]">
           Cambiar contraseña
         </RecoveryButton>
       </form>

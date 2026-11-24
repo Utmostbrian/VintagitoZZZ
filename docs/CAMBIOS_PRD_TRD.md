@@ -45,6 +45,7 @@ está escrito aquí.
 | 36 | PRD P-09 (vista en vivo) y cambio 23 | Barra de desplazamiento del wireframe 01 · Inicio en la vista en vivo del panel | Implementado el 24/11/2026 |
 | 37 | PRD RF-28 (pie) y P-01 (menú «Colecciones») y cambio 35 | Los enlaces del pie y «Colecciones» del menú llevan a su destino con desplazamiento animado; el desplegable de colecciones también se abre en el inicio | Implementado el 24/11/2026 |
 | 38 | TRD §3 (`collections.portada`) y PRD P-02 por estilo | La portada de la colección es la foto del banner de su página y puede ser un recurso de `/assets/` | Implementado el 24/11/2026 |
+| 40 | PRD P-08 a P-14 (acceso y panel), cambios 18 y 31 | Panel y pantallas de acceso escalados al ancho de la ventana sobre el lienzo de su SVG, en lugar de 0,67 con columnas fluidas | Implementado el 24/11/2026 |
 | 41 | Excepción del cambio 7 (página 404) | La 404 sigue el wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA»: sin barra ni pie y sin botón «Volver al inicio» | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
@@ -945,6 +946,82 @@ del wireframe estira la foto de Streetwear un 25 % en alto y aplasta las de Depo
 el archivo lo reproduce para que el banner se vea como el SVG. Desde lg el marco del banner crece a lo ancho
 con alto fijo (cambio 32), así que el encuadre del SVG coincide cerca de 1024 px y a 1440 se ve una franja
 más angosta de la misma foto. Bajo lg el título va al pie del banner para guardar 3:1 sobre fotos claras.
+
+## 40. Panel y acceso escalados sobre el lienzo de su wireframe (24/11/2026)
+
+**Hoy:** desde lg el panel se dibuja al 67 % (cambio 18) y sus columnas son fluidas (cambio 31). El lienzo
+mide el ancho real / 0,67 (2194 px en una ventana de 1470), así que el panel reparte 1970 px donde su SVG
+dibuja 1216. Las columnas crecen 1,6 veces y lo que va dentro con tamaño fijo (textos y cifras de los KPI,
+donas, selectores, botones) se queda igual: los huecos crecen. Las pantallas de acceso miden SVG × 0,67
+(tarjeta de 336 px) en medio de la ventana.
+
+**Pedido del responsable (24/11/2026):** «igualmente las dimensiones del admin se ven muy alejadas,
+soluciona todo el manejo de dimensiones en el ui» y «igualmente la seccion de login del superadmin no tiene
+las dimesiones correctas, revisa los wireframes y reaplicalo correctamente en el codigo usando las reglas
+que ya te di previamente». Reemplaza la forma de repartir el ancho del cambio 31 («Columnas fluidas»); el
+resto del cambio 31 (pantalla completa, modales anclados a su rect) sigue vigente.
+
+**Causa medida** (Chromium, px de la ventana a 1470; SVG × 0,67 entre paréntesis): el título del resumen
+de Inicio queda a 854 px del selector de período (349), la dona de Inventario a 361 px de su tarjeta
+«Valor del inventario» (143) y la dona de gastos a 125 px del borde de su columna (40). Las columnas miden
+1,7 veces su ancho del SVG × 0,67 (KPI central de Inicio: 409 px frente a 236), mientras los textos, las
+alturas y los huecos fijos quedan en × 0,67. No es una pantalla: es la regla. Con el
+panel a 0,67 y a todo el ancho, el SVG × 0,67 mide 965 px y la ventana 1470; los 505 px que sobran solo se
+pueden estirar (huecos que crecen) o dejar libres (lo que retiró el cambio 31).
+
+**Cambio:**
+
+- Desde lg el panel (P-09 a P-14, con sus modales) y las cuatro pantallas de acceso (P-08) se dibujan sobre
+  un lienzo del ancho de su SVG (1440 px) escalado al ancho de la ventana: `--design-scale` vale
+  ancho de la ventana / 1440. Bloques, huecos, textos y alturas crecen con el mismo factor, así que cada
+  pantalla es su wireframe ajustado al ancho de la ventana.
+- Una sola regla en `theme.css` (`:root:has([data-admin-panel])`); las raíces de `AdminLayout` y
+  `AuthLayout` llevan `data-admin-panel`. No se tocó ninguna pantalla por separado.
+- Tope: ventana de 2560 px (`--admin-panel-max-width`, escala 1,78). Más ancho, el lienzo crece y las
+  columnas fluidas del cambio 31 reparten el resto.
+- La tienda pública no cambia: 0,67 desde lg. Bajo lg la escala sigue en 1.
+- Un navegador sin división de longitudes en `zoom` (Firefox hoy) queda en 0,67 con columnas fluidas
+  (`@supports`).
+- «Cambiar contraseña» toma los 200 px de ancho de su SVG; su texto solo llegaba a 199 y, escalado, la
+  diferencia crecía hasta 2 px a 1920.
+- No se agregó ni se quitó ningún elemento.
+
+**Medidas** (Playwright, Chromium y WebKit, alto 900; px de la ventana; antes → después, esperado
+SVG × ancho / 1440; tabla completa en `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/dimensiones-panel/tablas.md`):
+
+| Pieza (SVG) | 1280 | 1440 | 1470 | 1920 | 2560 |
+|---|---|---|---|---|---|
+| Inicio: título del resumen → selector (521) | 664 → 463 (463) | 824 → 521 (521) | 854 → 532 (532) | 1304 → 694 (695) | 1944 → 926 (926) |
+| Inicio: columna KPI central (352) | 344 → 313 (313) | 399 → 352 (352) | 409 → 359 (359) | 563 → 469 (469) | 782 → 626 (626) |
+| Inicio: hueco entre accesos rápidos (41) | 27,5 → 36,4 (36,4) | 27,5 → 41,0 (41,0) | 27,5 → 41,8 (41,9) | 27,5 → 54,7 (54,7) | 27,5 → 72,9 (72,9) |
+| Inventario: dona → «Valor del inventario» (214) | 279 → 190 (190) | 348 → 214 (214) | 361 → 219 (219) | 555 → 285 (285) | 830 → 381 (380) |
+| Finanzas: columna de gastos → dona (60) | 93 → 53 (53) | 120 → 60 (60) | 125 → 61 (61) | 201 → 80 (80) | 308 → 107 (107) |
+| Chat IA: burbuja (590) | 572 → 524 (524) | 662 → 590 (590) | 679 → 602 (602) | 932 → 787 (787) | 1291 → 1049 (1049) |
+| Acceso: tarjeta, ancho (502) | 336 → 446 (446) | 336 → 502 (502) | 336 → 513 (513) | 336 → 669 (669) | — |
+| Acceso: tarjeta, borde izq. (471) | 473 → 419 (419) | 553 → 471 (471) | 568 → 481 (481) | 793 → 628 (628) | — |
+
+A 1440 px las 60 medidas (41 del panel y 19 del acceso) quedan a ±1 px en los dos motores. En otros anchos se
+pasan el alto de la tarjeta de redes (1,2 px a 1280 y 1,8 a 2560, depende del texto), el campo del chat a 2560
+(1,6) y cuatro medidas del acceso a 1920 (1,2 a 1,3 px, del píxel que ya sobraba a 1440). Sin scroll horizontal
+en ningún ancho; a 390 px nada cambia. Los modales de 780 px entran completos en 1470 × 783 (arriba 24,5,
+abajo 758,5) y desplazan 61 px por dentro. La tienda pública sigue en 0,67.
+
+**Consecuencias que se aceptan:**
+
+- A 1440 px el panel y el acceso miden SVG × 1, no SVG × 0,67. Con 0,67, a todo el ancho y con las
+  proporciones del SVG a la vez no hay solución (ver «Causa medida»). Las pantallas de acceso ya medían
+  SVG × 0,67 a ±1 px antes de este cambio (tarjeta 336,3 px, campos 278,1, botón 145,4) y el responsable
+  las marcó como incorrectas.
+- En la ventana del responsable (1470 × 783) todo se ve 1,52 veces más grande que con 0,67 y las
+  pantallas del panel necesitan desplazamiento vertical. Los modales más altos que la ventana entran
+  completos y desplazan su contenido por dentro.
+- Si se prefiere un tamaño menor, la única forma de conservar las proporciones es no ocupar todo el ancho.
+- Pendiente de decisión del responsable: como la escala sigue al ancho de la ventana en px CSS, el zoom del
+  navegador no agranda el panel ni el acceso mientras el ancho CSS quede sobre lg. Medido: a 1920 px la
+  tarjeta de acceso mide 669 px al 100, 125, 150 y 175 %, y recién al 200 % pasa a la maquetación móvil
+  (1004 px, × 1,5); a 1470 px el salto llega al 150 % (× 1,47) y al 200 % el texto mide × 1,96. La tienda,
+  con 0,67 fijo, sí crece con cada paso. No hay forma en CSS de separar el zoom del navegador del ancho de la
+  ventana; detectarlo con JavaScript (`outerWidth / innerWidth`) falla con paneles laterales del navegador.
 
 ## 41. Pantalla 404 del wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA» (24/11/2026)
 

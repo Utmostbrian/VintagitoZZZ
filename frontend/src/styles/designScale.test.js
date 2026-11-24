@@ -50,4 +50,19 @@ describe('escala de diseño 0,67 desde lg', () => {
     const offenders = sourceFiles.filter(({ source }) => /\b(min|max)-\[[\d.]+(rem|px)\]:|\b2xl:/.test(source));
     expect(offenders.map(({ file }) => file)).toEqual([]);
   });
+
+  // Cambio 40 (24/11/2026): el panel no estira sus columnas; su lienzo mide lo que el SVG y la escala sigue a la ventana.
+  it('desde lg el panel escala con el ancho de la ventana sobre el lienzo del wireframe, con tope', () => {
+    const css = compact(themeCss);
+    expect(css).toMatch(
+      /@supports \(zoom: calc\(100vw \/ 1px\)\) \{ :root:has\(\[data-admin-panel\]\) \{ @variant lg \{ --design-scale: calc\(min\(100vw, var\(--admin-panel-max-width\)\) \/ \(var\(--wireframe-width\) \* 1px\)\); \} \} \}/,
+    );
+    expect(css).toMatch(/--wireframe-width: 1440;/);
+    expect(css).toMatch(/--admin-panel-max-width: 2560px;/);
+  });
+
+  it('solo el panel y sus pantallas de acceso llevan la marca que activa su escala', () => {
+    const marked = sourceFiles.filter(({ source }) => /data-admin-panel/.test(source)).map(({ file }) => file);
+    expect(marked.sort()).toEqual([path.join('features', 'admin', 'auth', 'AuthLayout.jsx'), path.join('features', 'admin', 'shell', 'AdminLayout.jsx')]);
+  });
 });

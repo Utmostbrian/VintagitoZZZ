@@ -56,3 +56,10 @@ describe('Fila de huellas del pie (wireframes «Inicio de sesión»)', () => {
     expect(container.querySelector('img[src="/assets/mascot/logoprincipal.webp"][width="64"]')).toBeNull();
   });
 });
+
+describe('Escala de las pantallas de acceso', () => {
+  it('la pantalla de acceso escala como el panel, sobre el lienzo de su wireframe (cambio 40)', () => {
+    const { container } = render(<AuthLayout subtitle="Panel de administración" />);
+    expect(container.firstElementChild).toHaveAttribute('data-admin-panel');
+  });
+});

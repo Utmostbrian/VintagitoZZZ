@@ -90,6 +90,20 @@ describe('Recuperación de contraseña (P-08)', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Las contraseñas no coinciden.'));
   });
 
+  // El SVG dibuja «Cambiar contraseña» de 200 px y los otros dos botones de 141; el texto solo llega a 199.
+  it('«Cambiar contraseña» toma los 200 px de ancho de su SVG', async () => {
+    renderAdmin('/admin/recuperar/nueva-clave', { state: { resetToken: 'token-sintetico' } });
+    expect(await screen.findByRole('button', { name: 'Cambiar contraseña' })).toHaveClass('min-w-[200px]');
+  });
+
+  it.each([
+    ['Enviar código', '/admin/recuperar', undefined],
+    ['Verificar', '/admin/recuperar/codigo', { email: ADMIN_EMAIL }],
+  ])('«%s» conserva los 141 px de su SVG', async (name, path, state) => {
+    renderAdmin(path, { state });
+    expect(await screen.findByRole('button', { name })).toHaveClass('min-w-[141px]');
+  });
+
   it('sin pasar por el paso anterior vuelve a «Olvidaste tu contraseña»', async () => {
     renderAdmin('/admin/recuperar/codigo');
     expect(await screen.findByRole('heading', { name: 'Olvidaste tu contraseña' })).toBeInTheDocument();
