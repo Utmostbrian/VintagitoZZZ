@@ -305,6 +305,10 @@ posición y su tamaño.
 - En reposo las cinco cajas, recortes, sombras y desenfoques son los del wireframe Home: el giro y la
   escala existen solo durante el cambio.
 - Con «reducir movimiento» no avanza solo y el cambio de carta no se anima.
+- Si un cambio llega a mitad de otro, la carta arranca desde donde se ve en ese momento (caja medida con
+  `currentCSSZoom`, ya escalada), sin saltar al final de la animación anterior.
+- La foto de la carta que entra o sale del centro es el mismo nodo en los dos lugares, así su recorte
+  transiciona en vez de remontarse con el recorte final.
 - No agrega controles visibles.
 
 ## 18. Escala 0,67 desde lg
@@ -322,14 +326,33 @@ demasiado zoom; primero se pidió 0,85 y luego el tamaño que muestra el navegad
 - Decisión: debajo de lg la escala queda en 1, por los objetivos táctiles de 44 px.
 - `100dvh` se achica junto con la página, así que el alto de la ventana se toma de
   `--viewport-height` (`100dvh` dividido por la escala). Ningún componente usa `dvh` ni `vh` directo.
-- El lienzo mide el ancho real / 0,67 (2194 px en una ventana de 1470). Los bloques con coordenadas
-  del wireframe se dibujan sobre una caja de 1440 px centrada (`max-w-canvas`); los fondos a sangre
-  siguen a todo el ancho. El carrito, el pie y la barra superior usan el mismo token.
-- Los cortes `xl` y `wireframe` coinciden con lg, porque las media queries leen el ancho real de la
-  ventana y 1280 o 1440 px de lienzo por 0,67 caen bajo 1024 px.
+- El lienzo mide el ancho real / 0,67 (2194 px en una ventana de 1470).
+- 23/11/2026, pedido del responsable: la página ocupa todo el ancho, sin una caja de 1440 px
+  centrada. Cada pieza conserva su tamaño del SVG y lleva su centro a la misma fracción del ancho
+  que en el wireframe (`wf-cx-N`: centro en N/1440 del ancho). Los grupos que se tapan se mueven
+  juntos y las filas de tarjetas reparten el hueco entre ellas (`justify-between`).
+- Las grillas de prendas de CATÁLOGO y de las colecciones comparten un marco (`CARD_FRAME`) que va
+  del centro de la primera columna (217,5) al de la última (1232,5). La tarjeta mide 263 × 287 en
+  CATÁLOGO y 259 × 287 en las colecciones: el SVG dibuja 261 y 257 con un trazo de 2 px centrado, y
+  el borde de CSS va por dentro.
+- El corte `xl` coincide con lg, porque las media queries leen el ancho real de la ventana y 1280 px
+  de lienzo por 0,67 caen bajo 1024 px. El corte `wireframe` ya no se usa y se quitó.
 - La tolerancia de las medidas es ±1 px contra el SVG × 0,67 ([`DISENO.md`](DISENO.md)).
 - El navegador redondea los bordes escalados a píxeles enteros. Por eso lo que queda bajo varios
   bordes se corre hasta 1,5 px reales; el detalle está en `DISENO.md`.
+
+**Diferencias que quedan con el wireframe** (medidas a 1440 × 900 y 1920 × 1080; vienen del propio
+SVG, no del código):
+
+- Las columnas de prendas del SVG están separadas 337, 339 y 339 px; el marco reparte la diferencia
+  y ninguna tarjeta se corre más de 1 px, pero lo que va dentro de la tarjeta suma ese píxel.
+- En CATÁLOGO el chip «Vintage» está 2 px más abajo que los otros (y = 875 frente a 873).
+- En «Colección Deportivos» las filas de y = 1180 están corridas 5 px respecto de las demás.
+- Las columnas del pie de «Nosotros» no coinciden con las del pie de Home.
+- En Home el pie difiere ±1,7 px entre bloques, los usuarios de redes están separados 2,7 px de más y
+  hay textos con erratas («Acerca de vintagitozz», «Contactanos») que el sitio no copia.
+- Los textos de las prendas, precios, estados y usuarios de redes del SVG son de ejemplo; el sitio
+  muestra los de los datos, así que su ancho no coincide.
 
 ## 19. Desplegable de «Colecciones»
 

@@ -23,15 +23,22 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
 - El alto de la ventana se usa siempre como `var(--viewport-height)` y nunca con `dvh` o `vh`
   directos: `100dvh` también queda al 67 % y `--viewport-height` (`100dvh` / escala) lo compensa.
 - El lienzo mide el ancho real / 0,67 (1528 px en una ventana de 1024, 2149 en una de 1440, 2194 en
-  una de 1470). Cada bloque que se posiciona con coordenadas del wireframe se dibuja sobre una caja de
-  1440 px centrada (`max-w-canvas`, de `--wireframe-width`); los fondos a sangre (foto de portada,
-  franja de marcas, barra superior y pie) ocupan todo el ancho.
+  una de 1470).
+- Ancho completo (pedido del responsable, 23/11/2026): no hay caja de 1440 px centrada. Cada pieza
+  conserva su tamaño del SVG y lleva su centro a la misma fracción del ancho que en el wireframe:
+  `wf-cx-N` (en `theme.css`) pone el centro en N/1440 del ancho; N va en múltiplos de 0,25 y la pieza
+  necesita un `left` estático de 0. Los fondos a sangre usan `wf-x`/`wf-w`; las piezas anidadas
+  conservan su distancia al padre y los grupos que se tapan se mueven juntos.
+- Filas de tarjetas fijas: un contenedor `wf-cx` de ancho `calc(separación/1440 × 100% + ancho de
+  tarjeta)` con `justify-between`, así el hueco crece con la ventana.
+- Grilla de prendas de CATÁLOGO y de las colecciones (`CARD_FRAME` en `pageContainer.js`): marco con
+  centro en 724,25 que va del centro 217,5 al 1232,5. Tarjetas de 263 × 287 (CATÁLOGO) y 259 × 287
+  (colecciones): el SVG dibuja el rect con un trazo de 2 px centrado y el borde de CSS va por dentro.
 - Las media queries leen el ancho real de la ventana. Un corte de lienzo es su ancho × 0,67, con lg
-  como piso: `xl` (lienzo de 1280 px) y `wireframe` (lienzo de 1440 px) coinciden con lg (64rem),
-  porque en lg el lienzo ya mide 1528 px. No se usan cortes arbitrarios (`min-[…]:`) ni `2xl`, porque
-  no compensan la escala.
-- Medición: ventana de 1024 px, caja del SVG × 0,67 desplazada por el margen del lienzo centrado
-  (((1024 / 0,67) − 1440) / 2 × 0,67 ≈ 29 px reales), tolerancia ±1 px.
+  como piso: `xl` (lienzo de 1280 px) coincide con lg (64rem), porque en lg el lienzo ya mide 1528 px.
+  No se usan cortes arbitrarios (`min-[…]:`) ni `2xl`, porque no compensan la escala.
+- Medición: ventanas de 1440 × 900 y 1920 × 1080; la caja del SVG se lleva a la misma fracción del
+  ancho (centro, borde o interior según la pieza) × 0,67, tolerancia ±1 px.
 - Límite conocido: el navegador redondea el grosor de los bordes a píxeles enteros del lienzo escalado
   (con cualquier densidad de pantalla). Cada borde que se apila en vertical corre lo que sigue hacia
   arriba, y en las secciones bajas de la portada y de «Nosotros» la diferencia acumulada llega a unos
@@ -63,8 +70,8 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
   | Añadir colección | 04 · Inventario _ Añadir colección |
   | Eliminar producto | 04 · Inventario _ Eliminar producto |
 
-- Adaptación universal: sobre el lienzo de 1440 px (centrado desde lg, al 67 %) cada pantalla es
-  idéntica a su wireframe; en cualquier otro ancho,
+- Adaptación universal: desde lg, a todo el ancho y al 67 %, cada pantalla conserva las medidas y
+  las posiciones relativas de su wireframe; en cualquier otro ancho,
   del celular de 360 px a monitores grandes, se reacomodan las mismas piezas con los mismos colores,
   tipografías, bordes, radios y recursos, sin agregar piezas ni cambiar el estilo.
 
@@ -141,7 +148,7 @@ Además:
 ## Medidas
 
 Cada pantalla se mide en su propio SVG; no se suponen medidas comunes entre pantallas. Ejemplo: la
-tarjeta de prenda mide 261 × 111 px de bloque inferior en `x = 87, 424, 763` en «CATÁLOGO» y 257 × 111 px
+tarjeta de prenda se dibuja con 261 × 111 px de bloque inferior en `x = 87, 424, 763` en «CATÁLOGO» y 257 × 111 px
 en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verificados:
 
 | Elemento | Wireframe | Valor del SVG |
@@ -178,11 +185,11 @@ Cada pantalla se compara contra su wireframe antes de abrir o actualizar su PR:
 1. Las medidas, posiciones, rotaciones y recortes se leen del SVG de la pantalla (copia sin imágenes
    con `scripts/wireframes/strip-svg.py`), no se estiman sobre el PNG.
 2. Captura de página completa con Playwright (navegador Brave en modo headless) en una ventana de
-   1024 px (lienzo de 1440 px centrado, escala 0,67), con el mock y las fotos de `vintagitozzz/dev`.
+   1440 × 900 y 1920 × 1080 (ancho completo, escala 0,67), con el mock y las fotos de `vintagitozzz/dev`.
 3. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
    posición, tamaño y alineación. Las fotos y los textos de negocio pueden cambiar; la estructura no.
 4. Tabla de medidas en el PR: para cada bloque (barra, menú, banner, títulos, tarjetas, botones,
-   mascota) la caja del SVG × 0,67, desplazada por el margen del lienzo centrado, frente a
-   `getBoundingClientRect()` de la pantalla construida en una ventana de 1024 px. Solo se admite el redondeo a píxel del navegador (±1 px); cualquier otra
+   mascota) la caja del SVG llevada a la misma fracción del ancho × 0,67, frente a
+   `getBoundingClientRect()` de la pantalla construida en esas dos ventanas. Solo se admite el redondeo a píxel del navegador (±1 px); cualquier otra
    diferencia se corrige.
 5. Captura a 360 px para comprobar que la versión móvil no tenga desplazamiento horizontal (RNF-03).
