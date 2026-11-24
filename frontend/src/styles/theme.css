@@ -95,9 +95,13 @@
   /* Franja de marcas de la portada: desplazamiento continuo (se detiene con prefers-reduced-motion). */
   --animate-marquee: marquee 24s linear infinite;
 
+  /* Cada copia arranca una posición a la izquierda: la primera cubre el relleno inicial durante todo el ciclo. */
   @keyframes marquee {
-    to {
+    from {
       transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(-200%);
     }
   }
 

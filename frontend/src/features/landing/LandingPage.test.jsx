@@ -536,7 +536,7 @@ describe('LandingPage (P-01)', () => {
       expect(photoOf(cardOf(carousel, featured[1]))).toBe(arrivingPhoto);
       for (const photo of [leavingPhoto, arrivingPhoto]) {
         expect(photo).toHaveClass('transition-[clip-path]', 'lg:[clip-path:var(--card-clip)]');
-        expect(photo.parentElement.className).toMatch(/lg:\[--card-clip:var\(--clip-favorite-[a-z-]+\)\]/);
+        expect(photo.parentElement.parentElement.className).toMatch(/lg:\[--card-clip:var\(--clip-favorite-[a-z-]+\)\]/);
       }
     });
 

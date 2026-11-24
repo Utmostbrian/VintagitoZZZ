@@ -416,6 +416,9 @@ para nuestra tamanño».
   más velocidad en el carrusel de marcas bajo la portada. Las fotos llevan un contorno de tinta de 3 px que
   sigue el recorte de cada tarjeta (central y laterales en perspectiva); la franja pasa de 40 s a 24 s por vuelta.
   Fix rápido sin QA ni Playwright, a pedido del responsable.
+- La franja quedaba en blanco a ratos: con dos copias, la franja escalada en pantallas anchas es más ancha que la
+  lista y, al inicio de cada vuelta, el relleno izquierdo quedaba vacío. Ahora se repiten las copias necesarias
+  para cubrir el ancho medido, cada copia arranca una posición a la izquierda y los logos cargan sin `lazy`.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
