@@ -299,7 +299,9 @@ posición y su tamaño.
 - La prenda que sale se desliza y pasa detrás con un giro de 5° y escala 0,96; la que entra sube
   desde atrás a su lugar. Dura 600 ms (`FEATURED_TRANSITION_MS`) con la curva
   `cubic-bezier(0.22, 1, 0.36, 1)` (`FEATURED_EASING`).
-- Solo se animan `transform` y `opacity`, que el navegador resuelve en la GPU.
+- Cada carta se mueve con `transform` (o aparece con `opacity` si salta más de un lugar), también bajo
+  lg. El recorte de la foto (`clip-path`) pasa al de su nueva caja con una transición CSS de la misma
+  duración y curva.
 - En reposo las cinco cajas, recortes, sombras y desenfoques son los del wireframe Home: el giro y la
   escala existen solo durante el cambio.
 - Con «reducir movimiento» no avanza solo y el cambio de carta no se anima.
