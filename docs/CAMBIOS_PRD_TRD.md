@@ -41,6 +41,7 @@ está escrito aquí.
 | 32 | PRD P-01 a P-07 (páginas públicas) y cambio 18 | Columnas fluidas en las páginas públicas y ficha de prenda sin centrar | Implementado el 24/11/2026 |
 | 33 | PRD P-09, P-12 y P-11 (KPI del panel) y cambio 31 | KPI del panel idénticos a sus wireframes, con los íconos de Assets/ICONOS | Implementado el 24/11/2026 |
 | 34 | PRD RF-02 y P-02 (filtro «Categorías») y cambio 19 | «Categorías» abre la caja de despliegue de los wireframes y no el menú nativo del sistema | Implementado el 24/11/2026 |
+| 36 | PRD P-09 (vista en vivo) y cambio 23 | Barra de desplazamiento del wireframe 01 · Inicio en la vista en vivo del panel | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -755,6 +756,48 @@ blanco y blanco sobre negro).
 
 **Consecuencias que se aceptan:** con muchas categorías la lista pasa del borde inferior de la ventana y
 se ve desplazando la página; el wireframe no dibuja un alto máximo ni desplazamiento interno.
+## 36. Barra de desplazamiento del wireframe en la vista en vivo (24/11/2026)
+
+**Hoy:** la vista en vivo del panel (iframe de la portada, cambio 23) muestra la barra nativa del
+navegador dentro del iframe, escalada con la tienda y con el aspecto de cada sistema. El wireframe
+01 · Inicio dibuja otra: una franja a la derecha de la tienda, al tamaño del panel, con flechas y pulgar
+grises y sin carril.
+
+**Pedido del responsable (24/11/2026):** «en vista en vivo del superadmin,tienes que usar la barra de
+deslizamiento que nos da los wirefames».
+
+**Cambio:**
+
+- `PreviewScrollbar` dibuja la barra del wireframe fuera del iframe, a la derecha de la tienda, y mueve el
+  documento de la tienda (mismo origen) con la rueda, arrastrando el pulgar, con un clic en el carril
+  (una página), con las flechas (40 px, el paso de la flecha nativa) y con el teclado (flechas, Re Pág,
+  Av Pág, Inicio y Fin). Sigue el desplazamiento propio de la tienda y su crecimiento al cargar imágenes.
+  Tiene `role="scrollbar"` con `aria-controls` apuntando al iframe y su valor en porcentaje.
+- La tienda marca `html[data-live-preview]` solo cuando se abre dentro de la vista en vivo
+  (`isLivePreview`) y `theme.css` oculta su barra nativa solo en ese caso. Abierta directamente conserva
+  la barra del navegador.
+- No alcanzaba con CSS: Firefox no dibuja flechas con `scrollbar-color` y la barra del iframe se escala
+  con la tienda, mientras que el wireframe la dibuja al tamaño del panel.
+
+**Medidas** (Chromium; en px de la ventana, contra SVG × 0,67 desde lg):
+
+| Pieza | Esperado | Medido a 1024, 1102×587, 1440 y 1920 |
+|---|---|---|
+| Ancho de la franja | 12,06 | 12,05 |
+| Flecha superior: distancia al borde | 2,68 | 2,67 |
+| Flechas | 5,80 × 5,025 | 5,8 × 5,02 |
+| Pulgar: ancho y libres a cada lado | 6,7 y 2,68 | 6,69, 2,67 y 2,69 |
+| Pulgar: inicio bajo el borde superior | 10,72 | 10,72 |
+| Pulgar: fin del recorrido sobre la flecha inferior | 3,02 | 3,00 |
+| Flecha inferior: distancia al borde inferior | 4,02 | 4,03 |
+
+A 390 px, sin escala, las medidas son las del SVG (18, 4, 8,66 × 7,5, 10, 16, 4,5 y 6). La barra nativa del
+iframe mide 0 px y no hay scroll horizontal en ningún ancho. El gris `#777482` sobre `#f7f7fa` da 4,26:1,
+por encima del 3:1 que pide WCAG para componentes de interfaz.
+
+**Consecuencias que se aceptan:** el pulgar no tiene un alto mínimo (con la portada actual mide un cuarto
+del carril) y las flechas avanzan un paso por clic, sin repetir al mantenerlas. Dentro del iframe el
+desplazamiento táctil y con la rueda sigue siendo el nativo.
 
 ## Fuentes consultadas (22/11/2026)
 
