@@ -22,7 +22,7 @@ export function PublicLayout() {
       </a>
       {!isLivePreview() && <BrowsingNotice />}
       <Navbar />
-      <main id="contenido">
+      <main id="contenido" className="[&>*]:animate-fade-in">
         <Outlet />
       </main>
       <Footer />

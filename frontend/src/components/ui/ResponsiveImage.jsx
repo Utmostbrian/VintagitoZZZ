@@ -1,10 +1,15 @@
+import { useState } from 'react';
 import { imageSrcSet, imageUrl } from '@/utils/cloudinary';
 
 /**
  * Imagen de Cloudinary con srcset, ancho y alto declarados (RNF-02, CLS) y carga diferida
- * salvo que sea la del primer pantallazo (`priority`).
+ * salvo que sea la del primer pantallazo (`priority`). Las diferidas aparecen con un fundido al terminar de
+ * descargar en vez de pintarse a trozos; la del primer pantallazo se pinta sin esperar para no retrasar el LCP.
  */
 export function ResponsiveImage({ source, alt, width, height, sizes = '100vw', priority = false, className = '' }) {
+  const [settled, setSettled] = useState(false);
+  const reveal = () => setSettled(true);
+  const fadeClass = priority ? '' : settled ? 'animate-fade-in' : 'opacity-0';
   return (
     <img
       src={imageUrl(source, { width })}
@@ -16,7 +21,9 @@ export function ResponsiveImage({ source, alt, width, height, sizes = '100vw', p
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : undefined}
       decoding="async"
-      className={className}
+      onLoad={reveal}
+      onError={reveal}
+      className={`${className} ${fadeClass}`}
     />
   );
 }
