@@ -431,6 +431,9 @@ para nuestra tamanño».
 - El gato incrustado (2250 × 2250) es el mismo `Assets/MASCOTA/img_error.png` (MD5 75e1c7a1…), y su
   conversión da el `error.webp` actual píxel a píxel: no cambia ningún archivo de imagen.
 - Gato y textos siguen en las mismas coordenadas del SVG; solo se agregó el botón.
+- Segundo pedido: «aumenta las dimensiones, como te pase en la captura, solo en esa pantalla». Desde lg la 404
+  deja el 67 % y usa la escala del panel (ancho de la ventana / 1440, tope 2560): el lienzo de 1440 × 900 ocupa
+  todo el ancho, como en la captura. Las demás pantallas públicas siguen al 67 %.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 

@@ -19,7 +19,7 @@ export function NotFound() {
   }, [setChromeHidden]);
 
   return (
-    <section className="relative flex min-h-(--viewport-height) flex-col items-center justify-center gap-6 px-4 py-12 text-center lg:block lg:h-[900px] lg:p-0 lg:text-left">
+    <section data-not-found className="relative flex min-h-(--viewport-height) flex-col items-center justify-center gap-6 px-4 py-12 text-center lg:block lg:h-[900px] lg:p-0 lg:text-left">
       <img
         src="/assets/mascot/error.webp"
         alt=""
