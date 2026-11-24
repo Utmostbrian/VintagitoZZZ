@@ -154,7 +154,8 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Elemento | Wireframe | Valor del SVG |
 |---|---|---|
 | Barra superior | todas las públicas | `rect` negro de 1440 × 114 |
-| Buscador | todas las públicas | 699 × 42 en `x = 483, y = 40`, radio 21 |
+| Logotipo de la barra | siete de las nueve públicas (no Colección Old Money ni Colección Streetwear) | `x = 49` |
+| Buscador | siete de las nueve públicas (no Colección Old Money ni Colección Streetwear) | 699 × 42 en `x = 483, y = 40`, radio 21 |
 | Tarjeta de la ficha | Ventana emergente | 1076 × 989 en `x = 185,5, y = 916,551`, radio 52,5, borde 3 |
 | Chips de colección | Ventana emergente | 163 × 38, radio 19, borde 2, separados 193 px |
 | Botón «Llevar al Carrito» | Ventana emergente | 336 × 77, radio 12, negro |
@@ -163,8 +164,19 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Fila de prenda | CARRITO | foto 195 × 193 con borde 2, 38,5 px bajo el separador y 47,5 px sobre el siguiente; ícono `basura.webp` de 29 × 35 |
 | Ticket «Resumen del pedido» | CARRITO | 537 × 1051,79 en `x = 832, y = 462,53`, dientes de 46,07 px, `#e4e4e4`, sombra 10/4 con desviación 8 al 25 % |
 | Botón «Confirmar Compra» | CARRITO | 429 × 79,33 en `x = 890, y = 1025,53`, píldora negra, texto Coolvetica 40 |
-| Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 79 px |
+| Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 78, 80 y 80 px |
 | Desplegable «Colecciones» | Colección Old Money | caja de 223 × 248 en `x = 796, y = 224` con borde 4 sin borde superior; filas de 62 px; texto DM Sans 31; triángulo de 28,6 × 15,8 en `x = 992,2`, `y = 168,3` cerrado y `y = 163` abierto. Bajo lg la caja se centra en el menú y cuelga de su borde inferior |
+
+Colección Old Money y Colección Streetwear dibujan la barra de otra forma: el logotipo en `x = 39,3` y el
+buscador de 703,9 px en `x = 476,4`. La barra es una sola pieza compartida y sigue a las otras siete
+pantallas, así que en esas dos el logotipo queda 9,6 px a la derecha de su wireframe a 1440 (12,8 a 1920)
+y el buscador se corre 5,8 px y mide 3,3 px menos (7,2 px a 1920).
+
+Desde lg, en CARRITO la tarjeta «Producto» (centro 427,5), el ticket (centro 1100,5), «MI CARRITO»
+(centro 251), su subtítulo (centro 306,25) y el título de las recomendadas (centro 306,75) conservan su
+ancho y van cada uno a su fracción del ancho; el botón «Confirmar Compra» conserva su distancia al ticket.
+La fila de recomendadas es una fila de tarjetas fijas (centro 727, de 219,5 a 1234,5) con huecos iguales:
+como el SVG las separa 78, 80 y 80 px, la segunda tarjeta queda 1,3 px a la derecha a 1440 (1,8 a 1920).
 
 En CARRITO, las filas 2 y 3 no repiten las medidas de la fila 1 (la foto de la fila 2 baja 6 px y se corre
 8 px a la derecha, el separador de la fila 3 está 8 px a la derecha). La lista usa las medidas de la fila 1

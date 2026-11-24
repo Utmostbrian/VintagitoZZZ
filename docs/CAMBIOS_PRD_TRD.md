@@ -309,6 +309,14 @@ posición y su tamaño.
   `currentCSSZoom`, ya escalada), sin saltar al final de la animación anterior.
 - La foto de la carta que entra o sale del centro es el mismo nodo en los dos lugares, así su recorte
   transiciona en vez de remontarse con el recorte final.
+- Las cartas quedan en el DOM en el orden de las prendas y cada una se ubica por su lugar: si React
+  moviera un nodo, el navegador cortaría la transición del recorte y la carta saltaría. Por eso el
+  tabulador recorre las cartas en el orden de las prendas (desde la primera, sin importar cuál esté al
+  centro) y no de izquierda a derecha.
+- El puntero encima y el foco dentro pausan el avance cada uno por su lado: sacar el puntero no lo
+  reanuda mientras el foco siga dentro, ni al revés.
+- Al cambiar el tamaño de la ventana se vuelven a medir las cartas, así el cambio siguiente arranca
+  desde donde se ven y no desde las cajas del ancho anterior.
 - No agrega controles visibles.
 
 ## 18. Escala 0,67 desde lg
@@ -331,6 +339,8 @@ demasiado zoom; primero se pidió 0,85 y luego el tamaño que muestra el navegad
   centrada. Cada pieza conserva su tamaño del SVG y lleva su centro a la misma fracción del ancho
   que en el wireframe (`wf-cx-N`: centro en N/1440 del ancho). Los grupos que se tapan se mueven
   juntos y las filas de tarjetas reparten el hueco entre ellas (`justify-between`).
+- En CARRITO la tarjeta «Producto», el ticket, «MI CARRITO», su subtítulo y el título de las
+  recomendadas van cada uno a su centro del SVG; la fila de recomendadas es una fila de tarjetas fijas.
 - Las grillas de prendas de CATÁLOGO y de las colecciones comparten un marco (`CARD_FRAME`) que va
   del centro de la primera columna (217,5) al de la última (1232,5). La tarjeta mide 263 × 287 en
   CATÁLOGO y 259 × 287 en las colecciones: el SVG dibuja 261 y 257 con un trazo de 2 px centrado, y
@@ -353,6 +363,12 @@ SVG, no del código):
   hay textos con erratas («Acerca de vintagitozz», «Contactanos») que el sitio no copia.
 - Los textos de las prendas, precios, estados y usuarios de redes del SVG son de ejemplo; el sitio
   muestra los de los datos, así que su ancho no coincide.
+- Colección Old Money y Colección Streetwear dibujan el logotipo en x = 39,3 y el buscador de 703,9 px
+  en x = 476,4; las otras siete pantallas públicas, en x = 49 y x = 483 con 699 px. La barra es una
+  sola y sigue a esas siete: en las dos colecciones el logotipo queda 9,6 px a la derecha (12,8 a 1920)
+  y el buscador se corre 5,8 px y mide 3,3 px menos (7,2 a 1920).
+- En CARRITO las recomendadas están separadas 78, 80 y 80 px; la fila reparte el hueco por igual y la
+  segunda tarjeta queda 1,3 px a la derecha a 1440 (1,8 a 1920).
 
 ## 19. Desplegable de «Colecciones»
 
@@ -376,6 +392,8 @@ SVG, no del código):
   la posición del wireframe.
 - Fuera de una colección no hay triángulo ni desplegable, como en los wireframes Home, Catálogo y
   Nosotros.
+- Sin colecciones que listar (mientras carga el contenido del sitio, si su carga falla o si la portada
+  no tiene colecciones) tampoco se dibuja el triángulo: el wireframe no tiene un panel vacío.
 
 **Diferencias que quedan con el wireframe:** el wireframe ordena Deportivos, Streetwear, Old Money y
 Vintage, un orden que no coincide con el de los datos; la página sigue el orden de
