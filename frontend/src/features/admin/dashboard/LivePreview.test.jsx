@@ -44,6 +44,7 @@ describe('LivePreview (wireframe 01 · Inicio)', () => {
 
 const STORE = { clientHeight: 500, scrollHeight: 2000 };
 const LINE_STEP = 40;
+let storeGrew;
 
 /** Monta la vista en vivo con una tienda de 2000 px de alto vista por una ventana de 500 px y simula su carga. */
 function loadStore() {
@@ -53,13 +54,20 @@ function loadStore() {
   const store = frame.contentDocument;
   // jsdom no carga la tienda: el documento del iframe llega vacío y el test le pone su <html>.
   const root = store.documentElement ?? store.appendChild(store.createElement('html'));
+  storeGrew = undefined;
   view.ResizeObserver = class {
-    observe() {}
+    constructor(callback) {
+      this.callback = callback;
+    }
+    // Solo hay aviso de crecimiento si la barra observa el documento de la tienda.
+    observe(target) {
+      if (target === root) storeGrew = this.callback;
+    }
     disconnect() {}
   };
   Object.defineProperties(root, {
     clientHeight: { value: STORE.clientHeight },
-    scrollHeight: { value: STORE.scrollHeight },
+    scrollHeight: { value: STORE.scrollHeight, writable: true },
     scrollTop: { value: 0, writable: true },
     // jsdom no desplaza: scrollTo solo guarda la posición pedida.
     scrollTo: { value: ({ top }) => (root.scrollTop = top) },
@@ -149,4 +157,23 @@ describe('LivePreview: barra de desplazamiento del wireframe 01 · Inicio', () =
 
     expect(root.scrollTop).toBe(120);
   });
+
+  it('el pulgar se ajusta cuando el documento de la tienda crece al cargar imágenes', () => {
+    const { root, thumb } = loadStore();
+
+    root.scrollHeight = 4000;
+    act(() => storeGrew());
+
+    expect(thumb.style.height).toBe('12.5%');
+  });
+
+  it('el pulgar se ajusta cuando la ventana de la tienda cambia de tamaño', () => {
+    const { view, root, thumb } = loadStore();
+
+    root.scrollHeight = 1000;
+    fireEvent(view, new view.Event('resize'));
+
+    expect(thumb.style.height).toBe('50%');
+  });
+
 });
