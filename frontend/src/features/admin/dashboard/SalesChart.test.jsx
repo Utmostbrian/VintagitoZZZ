@@ -40,4 +40,10 @@ describe('SalesChart', () => {
     expect(legend).toHaveAttribute('alt', '');
     expect(legend.parentElement).toHaveTextContent('Ventas');
   });
+
+  it('el subtítulo dice el periodo y la moneda configurada (wireframe 01)', () => {
+    const { getByText } = render(<SalesChart weeks={weeksOf(13)} total={0} periodLabel="los últimos 90 días" />);
+
+    expect(getByText('Ventas semanales durante los últimos 90 días · En bolivianos (Bs)')).toBeInTheDocument();
+  });
 });

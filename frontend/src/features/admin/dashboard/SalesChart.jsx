@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { formatPrice } from '@/lib/money';
+import { currencyPluralName, currencySymbol, formatPrice } from '@/lib/money';
 import { formatWeekAxis, formatWeekLong } from './format';
 
 const HEIGHT = 244;
@@ -125,7 +125,9 @@ export function SalesChart({ weeks, total, periodLabel }) {
           <h3 id={titleId} className="text-[0.95rem] font-medium text-strong">
             Actividad de la tienda
           </h3>
-          <p className="mt-1 text-xs text-strong/70 lg:mt-0">Ventas semanales durante {periodLabel}</p>
+          <p className="mt-1 text-xs text-strong/70 lg:mt-0">
+            Ventas semanales durante {periodLabel} · En {currencyPluralName} ({currencySymbol})
+          </p>
         </div>
         <p className="flex items-center text-xs text-strong lg:mt-[11px]">
           <img src={PAW_MARKER} alt="" width={PAW_SIZE} height={PAW_SIZE} className="size-8 rotate-[25deg]" />
