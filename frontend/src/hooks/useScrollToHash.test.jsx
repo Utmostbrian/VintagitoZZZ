@@ -1,9 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useEffect, useState } from 'react';
 import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { useScrollToHash } from './useScrollToHash';
+import { SMOOTH_SCROLL_STATE, useScrollToHash } from './useScrollToHash';
 
 function Layout() {
   useScrollToHash();
@@ -11,6 +11,12 @@ function Layout() {
     <>
       <Link to="/#colecciones">Colecciones</Link>
       <Link to="/catalogo">Ir al catálogo</Link>
+      <Link to="/#colecciones" state={SMOOTH_SCROLL_STATE}>
+        Colecciones animado
+      </Link>
+      <Link to="/nosotros#equipo" state={SMOOTH_SCROLL_STATE}>
+        Equipo animado
+      </Link>
       <Outlet />
     </>
   );
@@ -26,15 +32,23 @@ function LateSection() {
   return ready ? <section id="colecciones">Nuestras Colecciones</section> : <p>Cargando…</p>;
 }
 
-const renderAt = (url) =>
-  render(
-    <RouterProvider
-      router={createMemoryRouter(
-        [{ element: <Layout />, children: [{ index: true, element: <LateSection /> }, { path: 'catalogo', element: <p>Catálogo</p> }] }],
-        { initialEntries: [url] },
-      )}
-    />,
+const renderAt = (url) => {
+  const router = createMemoryRouter(
+    [
+      {
+        element: <Layout />,
+        children: [
+          { index: true, element: <LateSection /> },
+          { path: 'catalogo', element: <p>Catálogo</p> },
+          { path: 'nosotros', element: <section id="equipo">Equipo</section> },
+        ],
+      },
+    ],
+    { initialEntries: [url] },
   );
+  render(<RouterProvider router={router} />);
+  return router;
+};
 
 describe('useScrollToHash', () => {
   let scrolledTo;
@@ -95,25 +109,53 @@ describe('useScrollToHash', () => {
     });
     afterEach(() => vi.unstubAllGlobals());
 
-    it('vuelve a alinear la sección cada vez que la página crece', async () => {
-      renderAt('/#colecciones');
-      await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
+    const arriveFrom = async (url, linkName, sectionId) => {
+      const router = renderAt(url);
+      await userEvent.click(screen.getByRole('link', { name: linkName }));
+      await vi.waitFor(() => expect(scrolledTo).toEqual([sectionId]));
+      return router;
+    };
+
+    it.each([
+      ['la sección aparece después de la navegación', 'Colecciones animado', 'colecciones'],
+      ['la sección ya está al navegar', 'Equipo animado', 'equipo'],
+    ])('al llegar desde otra página la sigue cada vez que la página crece (%s)', async (_, linkName, sectionId) => {
+      await arriveFrom('/catalogo', linkName, sectionId);
       growPage();
-      expect(scrolledTo).toEqual(['colecciones', 'colecciones']);
+      expect(scrolledTo).toEqual([sectionId, sectionId]);
     });
 
-    it('deja de seguirla en cuanto la persona desplaza la página por su cuenta', async () => {
-      renderAt('/#colecciones');
-      await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
-      window.dispatchEvent(new WheelEvent('wheel'));
+    it.each([
+      ['wheel', () => new WheelEvent('wheel')],
+      ['touchstart', () => new Event('touchstart')],
+      ['keydown', () => new KeyboardEvent('keydown', { key: 'ArrowDown' })],
+      ['pointerdown', () => new Event('pointerdown')],
+    ])('deja de seguirla en cuanto la persona toma el control (%s)', async (_, createEvent) => {
+      await arriveFrom('/catalogo', 'Colecciones animado', 'colecciones');
+      window.dispatchEvent(createEvent());
       growPage();
       expect(scrolledTo).toEqual(['colecciones']);
     });
 
-    it('deja de seguirla al navegar a otra página', async () => {
-      renderAt('/#colecciones');
-      await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
-      await userEvent.click(screen.getByRole('link', { name: 'Ir al catálogo' }));
+    it.each([
+      ['la sección apareció después', 'Colecciones animado', 'colecciones'],
+      ['la sección ya estaba', 'Equipo animado', 'equipo'],
+    ])('deja de seguirla al navegar sin ningún gesto, con Atrás del navegador (%s)', async (_, linkName, sectionId) => {
+      const router = await arriveFrom('/catalogo', linkName, sectionId);
+      await act(() => router.navigate(-1));
+      expect(screen.getByText('Catálogo')).toBeInTheDocument();
+      growPage();
+      expect(scrolledTo).toEqual([sectionId]);
+    });
+
+    it('en la misma página no la sigue: lo de encima ya cargó, y en el catálogo encadenaría el scroll infinito', async () => {
+      await arriveFrom('/nosotros', 'Equipo animado', 'equipo');
+      growPage();
+      expect(scrolledTo).toEqual(['equipo']);
+    });
+
+    it('una navegación sin animación (barra superior, Atrás) no la sigue', async () => {
+      await arriveFrom('/catalogo', 'Colecciones', 'colecciones');
       growPage();
       expect(scrolledTo).toEqual(['colecciones']);
     });

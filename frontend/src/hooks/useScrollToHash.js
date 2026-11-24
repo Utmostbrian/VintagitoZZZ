@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigationType } from 'react-router';
 import { prefersReducedMotion } from '@/lib/motion';
 
@@ -39,10 +39,14 @@ function followTarget(target, behavior) {
  * pidió `SMOOTH_SCROLL_STATE`, se anima y, sin fragmento, sube al inicio de la página.
  */
 export function useScrollToHash() {
-  const { hash, key, state } = useLocation();
+  const { pathname, hash, key, state } = useLocation();
   // Atrás y Adelante (POP) traen el estado de la entrada, pero no deben repetir la animación del enlace.
   const smooth = useNavigationType() !== 'POP' && state?.smoothScroll === true;
+  const previousPathname = useRef(pathname);
   useEffect(() => {
+    // Solo una página recién abierta crece encima de la sección; en la misma página seguirla encadenaría el scroll infinito.
+    const follow = smooth && previousPathname.current !== pathname;
+    previousPathname.current = pathname;
     const behavior = smooth && !prefersReducedMotion() ? 'smooth' : 'auto';
     const id = decodeHash(hash);
     if (!id) {
@@ -50,17 +54,19 @@ export function useScrollToHash() {
       return undefined;
     }
     let stopFollowing;
-    const followWhenPresent = () => {
+    const reachTarget = () => {
       const target = document.getElementById(id);
-      if (target) stopFollowing = followTarget(target, behavior);
-      return Boolean(target);
+      if (!target) return false;
+      if (follow) stopFollowing = followTarget(target, behavior);
+      else target.scrollIntoView({ behavior });
+      return true;
     };
-    if (followWhenPresent()) return stopFollowing;
-    const mutationObserver = new MutationObserver(() => followWhenPresent() && mutationObserver.disconnect());
+    if (reachTarget()) return stopFollowing;
+    const mutationObserver = new MutationObserver(() => reachTarget() && mutationObserver.disconnect());
     mutationObserver.observe(document.body, { childList: true, subtree: true });
     return () => {
       mutationObserver.disconnect();
       stopFollowing?.();
     };
-  }, [hash, key, smooth]);
+  }, [pathname, hash, key, smooth]);
 }

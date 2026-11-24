@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, MemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -126,9 +126,10 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
   it('Atrás y Adelante no repiten la animación del enlace', async () => {
     const router = renderSite('/catalogo');
     await userEvent.click(footerLink('Inicio'));
-    await router.navigate(-1);
-    await router.navigate(1);
-    expect(router.state.location.pathname).toBe('/');
+    await act(() => router.navigate(-1));
+    expect(screen.getByText('Catálogo', { selector: 'p' })).toBeInTheDocument();
+    await act(() => router.navigate(1));
+    expect(screen.getByText('Nuestras Colecciones')).toBeInTheDocument();
     expect(window.scrollTo).toHaveBeenCalledTimes(1);
   });
 });
