@@ -283,6 +283,22 @@ para nuestra tamanño».
   «Old Money» salía en dos líneas desde 1024 px; después, los 20 casos quedan en una línea dentro de la
   píldora.
 
+### Foto del banner de cada colección
+
+- Pedido del responsable: «fijate bien que las imagenes del hero de colecciones sean las que estan en los
+  wireframes, por ejemplo en old money no es el correcto para nada». Rama `fix/hero-colecciones`, cambio 38
+  de `docs/CAMBIOS_PRD_TRD.md`.
+- Las cuatro estaban mal: el banner usaba la foto de prenda de la tarjeta de la portada
+  (`nike_sudadera_morada1`, `adidas_nfl_solera1`, `liquid_blue_90s1` y `polo_ralph_lauren_big_logo_azul1`)
+  y los wireframes dibujan otras fotos: cuatro sudaderas en Streetwear, tres sudaderas Nike en Deportivos,
+  camisetas Oakley en Vintage y camisas a cuadros en Old Money.
+- La foto sale ahora de la `portada` de la colección (`seed/catalog.json` y la migración
+  `20261124120000-portadas-de-colecciones`), con el recorte del pattern de cada SVG importado por
+  `scripts/assets/collection-banners.py`. El gato no cambia.
+- Comparado con el banner del SVG dibujado con `rsvg-convert` (foto, desenfoque de 5 px y caja): RMSE de
+  0,4 % a 1 % en las cuatro, contra 36 % entre dos colecciones distintas. Capturas con Playwright a 390,
+  1024 y 1440 px.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.

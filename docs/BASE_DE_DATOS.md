@@ -119,6 +119,7 @@ $env:DB_ENV_FILE='.env.staging'; npm run db:migrate  # PowerShell
 | `20261123120000-crear-colecciones-e-indices` | Las 16 colecciones y sus índices |
 | `20261123120100-cargar-estilos-colecciones-y-tipos` | Estilos, colecciones y tipos de `seed/catalog.json` (cambio 6) |
 | `20261123190000-indice-gastos-de-documentos` | Índice `expenses_by_date` para los gastos del reporte de Finanzas (cambio 14) |
+| `20261124120000-portadas-de-colecciones` | Portada de cada colección con la foto del banner de su wireframe, solo donde está vacía (cambio 38) |
 
 **Estado en Atlas (23/11/2026, 15:00):** las tres migraciones están aplicadas en `vintagitozzz_dev` y
 `vintagitozzz_staging` (`npm run db:migrate:status`), y `npm run db:indexes:check` pasa las 13

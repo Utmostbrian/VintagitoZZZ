@@ -43,6 +43,7 @@ está escrito aquí.
 | 34 | PRD RF-02 y P-02 (filtro «Categorías») y cambio 19 | «Categorías» abre la caja de despliegue de los wireframes y no el menú nativo del sistema | Implementado el 24/11/2026 |
 | 35 | RNF de usabilidad y DISENO.md «Movimiento» | Fundidos suaves al abrir y cerrar ventanas, desplegables, páginas y fotos | Implementado el 24/11/2026 |
 | 36 | PRD P-09 (vista en vivo) y cambio 23 | Barra de desplazamiento del wireframe 01 · Inicio en la vista en vivo del panel | Implementado el 24/11/2026 |
+| 38 | TRD §3 (`collections.portada`) y PRD P-02 por estilo | La portada de la colección es la foto del banner de su página y puede ser un recurso de `/assets/` | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -839,3 +840,31 @@ por encima del 3:1 que pide WCAG para componentes de interfaz.
 **Consecuencias que se aceptan:** el pulgar no tiene un alto mínimo (con la portada actual mide un cuarto
 del carril) y las flechas avanzan un paso por clic, sin repetir al mantenerlas. Dentro del iframe el
 desplazamiento táctil y con la rueda sigue siendo el nativo.
+
+## 38. Foto del banner de cada colección (24/11/2026)
+
+**Hoy:** el TRD §3 define `collections.portada` como public_id de Cloudinary, opcional, y no dice dónde se
+muestra. La página de cada colección tomaba la foto de su banner de la tarjeta de «Nuestras Colecciones»
+de la portada (`colecciones_portada`), que es una foto de prenda distinta de la que dibujan los wireframes
+«Colección …».
+
+**Pedido del responsable (24/11/2026):** «fijate bien que las imagenes del hero de colecciones sean las que
+estan en los wireframes, por ejemplo en old money no es el correcto para nada».
+
+**Cambio:**
+
+- El banner de `/colecciones/:slug` muestra la `portada` de la colección del estilo. Es el dato que edita
+  el diálogo «Añadir colección» del panel, cuyo wireframe muestra la misma foto y el mismo recorte que el
+  banner de Colección Vintage. Un estilo sin colección con portada deja el banner sin foto, como antes.
+- `portada` acepta, además del public_id, una ruta de `/assets/` del equipo UI, como ya hace
+  `site_content.marcas` (cambio 11). Las cuatro fotos de los wireframes solo existen incrustadas en los
+  SVG, así que `scripts/assets/collection-banners.py` las importa a `/assets/collections/<estilo>.webp`
+  con el recorte de su pattern, la proporción de su caja y sin metadatos.
+- `seed/catalog.json` trae la portada de Streetwear, Deportivos, Vintage y Old Money. La migración
+  `20261124120000-portadas-de-colecciones` la carga en las bases que ya tenían las colecciones, solo donde
+  la portada está vacía, para no pisar la que el panel haya cambiado.
+
+**Consecuencias que se aceptan:** las fotos incrustadas miden 736 px de ancho y el banner las dibuja
+hasta 1328 px de pantalla a 1440; el desenfoque de 5 px del wireframe disimula la diferencia. El pattern
+del wireframe estira la foto de Streetwear un 25 % en alto y aplasta las de Deportivos y Vintage un 6 %;
+el archivo lo reproduce para que el banner se vea como el SVG.
