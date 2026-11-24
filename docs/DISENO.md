@@ -24,16 +24,18 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
   directos: `100dvh` también queda al 67 % y `--viewport-height` (`100dvh` / escala) lo compensa.
 - El lienzo mide el ancho real / 0,67 (1528 px en una ventana de 1024, 2149 en una de 1440, 2194 en
   una de 1470).
-- Ancho completo (pedido del responsable, 23/11/2026): no hay caja de 1440 px centrada. Cada pieza
-  conserva su tamaño del SVG y lleva su centro a la misma fracción del ancho que en el wireframe:
-  `wf-cx-N` (en `theme.css`) pone el centro en N/1440 del ancho; N va en múltiplos de 0,25 y la pieza
-  necesita un `left` estático de 0. Los fondos a sangre usan `wf-x`/`wf-w`; las piezas anidadas
-  conservan su distancia al padre y los grupos que se tapan se mueven juntos.
-- Filas de tarjetas fijas: un contenedor `wf-cx` de ancho `calc(separación/1440 × 100% + ancho de
-  tarjeta)` con `justify-between`, así el hueco crece con la ventana.
-- Grilla de prendas de CATÁLOGO y de las colecciones (`CARD_FRAME` en `pageContainer.js`): marco con
-  centro en 724,25 que va del centro 217,5 al 1232,5. Tarjetas de 263 × 287 (CATÁLOGO) y 259 × 287
-  (colecciones): el SVG dibuja el rect con un trazo de 2 px centrado y el borde de CSS va por dentro.
+- Ancho completo (pedido del responsable, 23/11/2026): no hay caja de 1440 px centrada. Títulos, botones
+  y mascotas conservan su tamaño del SVG y llevan su centro a la misma fracción del ancho que en el
+  wireframe: `wf-cx-N` (en `theme.css`) pone el centro en N/1440 del ancho; N va en múltiplos de 0,25 y la
+  pieza necesita un `left` estático de 0. Los fondos a sangre y el buscador del menú usan `wf-x`/`wf-w`;
+  las piezas anidadas conservan su distancia al padre y los grupos que se tapan se mueven juntos.
+- Columnas fluidas (cambio 32, 24/11/2026): cada rejilla de tarjetas toma del SVG su número de columnas,
+  sus márgenes izquierdo y derecho y su hueco en px de maquetación; las columnas (`grid-cols-4` o `Nfr`
+  con los anchos del SVG) reparten el resto, así las tarjetas crecen con la ventana y no quedan franjas
+  libres. Catálogo y colecciones toman su marco de `CARD_FRAME` (`pageContainer.js`).
+- Ventanas: la ficha de prenda guarda los 184 y 177 px del SVG a cada lado y arriba los 104 px que dejan
+  ver la huella; sus fotos conservan el alto del SVG. Las del panel se anclan con `WIREFRAME_DIALOG_FRAME`.
+  Ninguna se centra en la pantalla; el aviso de cookies es una tarjeta suelta y va centrado abajo.
 - Las media queries leen el ancho real de la ventana. Un corte de lienzo es su ancho × 0,67, con lg
   como piso: `xl` (lienzo de 1280 px) coincide con lg (64rem), porque en lg el lienzo ya mide 1528 px.
   No se usan cortes arbitrarios (`min-[…]:`) ni `2xl`, porque no compensan la escala.
