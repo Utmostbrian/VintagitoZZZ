@@ -410,6 +410,13 @@ para nuestra tamanño».
 - «Cambiar contraseña» medía 199 px por su texto; ahora toma los 200 px del SVG (`minWidth` de
   `RecoveryButton`), porque con la escala la diferencia llegaba a 2 px a 1920.
 
+### Trazo de los Favoritos y franja de marcas más rápida
+
+- Pedido del responsable: trazo de 3 px en todas las imágenes de prendas de «Algunos de Nuestros Favoritos» y
+  más velocidad en el carrusel de marcas bajo la portada. Las fotos llevan un contorno de tinta de 3 px que
+  sigue el recorte de cada tarjeta (central y laterales en perspectiva); la franja pasa de 40 s a 24 s por vuelta.
+  Fix rápido sin QA ni Playwright, a pedido del responsable.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.

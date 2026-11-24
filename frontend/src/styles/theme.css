@@ -93,7 +93,7 @@
   --container-page: 1276px;
 
   /* Franja de marcas de la portada: desplazamiento continuo (se detiene con prefers-reduced-motion). */
-  --animate-marquee: marquee 40s linear infinite;
+  --animate-marquee: marquee 24s linear infinite;
 
   @keyframes marquee {
     to {

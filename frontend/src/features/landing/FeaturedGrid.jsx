@@ -65,17 +65,23 @@ function useCarouselScale() {
   return trackRef;
 }
 
+// El trazo va en un contenedor aparte: un borde o un filtro en la caja recortada quedaría cortado por el clip-path.
+const IMAGE_STROKE_CLASS =
+  'block size-full [filter:drop-shadow(3px_0_0_var(--color-ink))_drop-shadow(-3px_0_0_var(--color-ink))_drop-shadow(0_3px_0_var(--color-ink))_drop-shadow(0_-3px_0_var(--color-ink))]';
+
 function FeaturedImage({ product }) {
   return (
-    <span className="block size-full overflow-hidden rounded-(--radius-card) transition-[clip-path] duration-(--card-ms) ease-(--card-ease) lg:rounded-none lg:[clip-path:var(--card-clip)]">
-      <ResponsiveImage
-        source={product.imagenes[0]}
-        alt=""
-        width={360}
-        height={548}
-        sizes="(min-width: 1024px) 28vw, 266px"
-        className="size-full object-cover"
-      />
+    <span className={IMAGE_STROKE_CLASS}>
+      <span className="block size-full overflow-hidden rounded-(--radius-card) transition-[clip-path] duration-(--card-ms) ease-(--card-ease) lg:rounded-none lg:[clip-path:var(--card-clip)]">
+        <ResponsiveImage
+          source={product.imagenes[0]}
+          alt=""
+          width={360}
+          height={548}
+          sizes="(min-width: 1024px) 28vw, 266px"
+          className="size-full object-cover"
+        />
+      </span>
     </span>
   );
 }
