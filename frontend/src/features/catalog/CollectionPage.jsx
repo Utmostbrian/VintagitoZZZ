@@ -1,12 +1,11 @@
 import { useParams } from 'react-router';
 import { NotFound } from '@/components/layout/NotFound';
 import { useSite } from '@/context/SiteContext';
-import { collectionCover } from './collectionCover';
 import { CATALOG_BOX } from './pageContainer';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
 
-/** P-02 por estilo (/colecciones/:slug, wireframes «Colección …»): banner «Colección <Estilo>» y sus prendas (RF-01). */
+/** P-02 por estilo (/colecciones/:slug, wireframes «Colección …»): banner «Colección <Estilo>» con la portada de su colección y sus prendas (RF-01). */
 export default function CollectionPage() {
   const { slug } = useParams();
   const site = useSite();
@@ -22,13 +21,13 @@ export default function CollectionPage() {
 
   const style = site.data.styles.find((item) => item.slug === slug);
   if (!style) return <NotFound />;
-  const cover = collectionCover(site.data, slug);
+  const banner = style.colecciones.find((collection) => collection.portada);
 
   return (
     <div className={`${CATALOG_BOX} flex flex-col gap-12 pb-16 lg:gap-[74px] lg:pb-[92px]`}>
       <PageBanner
         variant="collection"
-        photo={cover && { cloudinary_public_id: cover.cloudinary_public_id, texto_alternativo: '' }}
+        photo={banner && { cloudinary_public_id: banner.portada, texto_alternativo: '' }}
         title="Colección"
         titleDetail={style.nombre}
       />
