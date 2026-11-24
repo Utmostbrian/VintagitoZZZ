@@ -101,4 +101,10 @@ describe('CookieNotice (wireframe cookies)', () => {
     expect(document.documentElement.style.scrollPaddingBottom).toBe('');
     expect(document.body.style.paddingBottom).toBe('');
   });
+
+  // Orden de capas: página (hasta z-20) < aviso (z-30) < desplegable de Colecciones (z-40) < ficha (Modal, z-50).
+  it('queda debajo del desplegable de Colecciones y de la ficha, que el visitante abrió a propósito', () => {
+    render(<CookieNotice />);
+    expect(noticeRegion()).toHaveClass('z-30');
+  });
 });

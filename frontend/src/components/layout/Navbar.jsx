@@ -69,7 +69,7 @@ function SearchForm() {
 // y la fila bajo el puntero o el foco en negro. El triángulo cerrado baja 5,25 px respecto del abierto.
 // Bajo lg la opción no posiciona la lista: se centra en el menú a todo el ancho y no se sale de la pantalla.
 const DROPDOWN_CLASS =
-  'absolute top-full left-1/2 z-20 w-[223px] -translate-x-1/2 border-4 border-ink bg-paper lg:top-[71px] lg:-left-[3.77px] lg:translate-x-0 lg:border-t-0';
+  'absolute top-full left-1/2 z-40 w-[223px] -translate-x-1/2 border-4 border-ink bg-paper lg:top-[71px] lg:-left-[3.77px] lg:translate-x-0 lg:border-t-0';
 const DROPDOWN_LINK_CLASS =
   'relative -mx-1 flex h-[62px] items-center justify-center font-sans text-[31px] leading-none hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper lg:pl-2';
 
@@ -130,7 +130,7 @@ function CollectionsItem() {
   return (
     <li
       ref={itemRef}
-      className="flex items-center lg:absolute lg:top-[35px] lg:z-20 lg:block lg:wf-cx-890.25"
+      className="flex items-center lg:absolute lg:top-[35px] lg:z-40 lg:block lg:wf-cx-890.25"
     >
       <Link
         to="/#colecciones"

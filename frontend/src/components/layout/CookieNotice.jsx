@@ -50,7 +50,7 @@ export function CookieNotice() {
     <section
       ref={noticeRef}
       aria-labelledby={titleId}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-[1042px] flex-col"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[1042px] flex-col"
     >
       <img
         src="/assets/mascot/gato-asomandose.webp"
