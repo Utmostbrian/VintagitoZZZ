@@ -198,12 +198,13 @@ describe('LandingPage (P-01)', () => {
       Object.entries(WIREFRAME_BOXES).find(([slotClass]) => element.classList.contains(slotClass))?.[1] ?? [0, 0, 0, 0];
 
     // Desplazamiento de la página entre dos medidas y animaciones en curso: una carta animada se mide 40 px a la
-    // derecha, 10 px abajo y 1,2 veces más grande, como la deja el transform a mitad de camino.
-    // viewport.stretch achica o agranda las cajas como lo hace un cambio de tamaño de la ventana.
+    // derecha, 10 px abajo, 1,2 veces más ancha y 0,9 veces más baja, como la deja el transform a mitad de camino.
+    // viewport.stretch achica o agranda las cajas como lo hace un cambio de ancho de la ventana.
     const scroll = { left: 0, top: 0 };
     const viewport = { stretch: 1 };
     const running = new Map();
-    const LIVE_PULL = { x: 40, y: 10, scale: 1.2 };
+    const LIVE_PULL = { x: 40, y: 10, scaleX: 1.2, scaleY: 0.9 };
+    const windowSize = { width: window.innerWidth, height: window.innerHeight };
 
     beforeEach(() => {
       scroll.left = 0;
@@ -212,17 +213,18 @@ describe('LandingPage (P-01)', () => {
       running.clear();
       vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function measure() {
         const [left, top, width, height] = wireframeBox(this).map((value) => value * viewport.stretch);
-        const pull = running.has(this) ? LIVE_PULL : { x: 0, y: 0, scale: 1 };
+        const pull = running.has(this) ? LIVE_PULL : { x: 0, y: 0, scaleX: 1, scaleY: 1 };
         return {
-          left: left + width / 2 + pull.x - (width * pull.scale) / 2 + scroll.left,
-          top: top + height / 2 + pull.y - (height * pull.scale) / 2 + scroll.top,
-          width: width * pull.scale,
-          height: height * pull.scale,
+          left: left + width / 2 + pull.x - (width * pull.scaleX) / 2 + scroll.left,
+          top: top + height / 2 + pull.y - (height * pull.scaleY) / 2 + scroll.top,
+          width: width * pull.scaleX,
+          height: height * pull.scaleY,
         };
       });
     });
 
     afterEach(() => {
+      Object.assign(window, { innerWidth: windowSize.width, innerHeight: windowSize.height });
       vi.restoreAllMocks();
       vi.useRealTimers();
       delete Element.prototype.animate;
@@ -233,7 +235,7 @@ describe('LandingPage (P-01)', () => {
 
     const runAnimations = () => {
       const animate = vi.fn(function animate() {
-        const animation = { cancel: vi.fn(() => running.delete(this)) };
+        const animation = { cancel: vi.fn(() => running.delete(this)), finish: vi.fn(() => running.delete(this)) };
         running.set(this, animation);
         return animation;
       });
@@ -242,6 +244,11 @@ describe('LandingPage (P-01)', () => {
         return running.has(this) ? [running.get(this)] : [];
       };
       return animate;
+    };
+
+    const resizeWindow = ({ width = window.innerWidth, height = window.innerHeight }) => {
+      Object.assign(window, { innerWidth: width, innerHeight: height });
+      fireEvent(window, new Event('resize'));
     };
 
     const cardOf = (carousel, product) =>
@@ -351,10 +358,41 @@ describe('LandingPage (P-01)', () => {
       const incomingCard = cardOf(carousel, featured[1]);
       viewport.stretch = 0.5;
 
-      fireEvent(window, new Event('resize'));
+      resizeWindow({ width: windowSize.width / 2 });
       fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
       expect(keyframesOf(animate, incomingCard)[0].transform).toMatch(/^translate\(151.5px, -3.5px\) /);
+    });
+
+    it('si el ancho cambia a mitad de un cambio termina la animación y el siguiente arranca de la caja de reposo nueva', async () => {
+      const user = userEvent.setup();
+      const animate = runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const card = cardOf(carousel, featured[2]);
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+      const firstAnimation = running.get(card);
+      viewport.stretch = 0.5;
+
+      resizeWindow({ width: windowSize.width / 2 });
+      fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }));
+
+      expect(firstAnimation.finish).toHaveBeenCalled();
+      expect(keyframesOf(animate, card)[0].transform).toMatch(/^translate\(151.5px, -3.5px\) /);
+    });
+
+    // En el móvil la barra de direcciones cambia solo el alto al hacer scroll; las cajas dependen solo del ancho.
+    it('un cambio de alto solo no corta la animación en curso', async () => {
+      const user = userEvent.setup();
+      runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const card = cardOf(carousel, featured[2]);
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+      const animation = running.get(card);
+
+      resizeWindow({ height: windowSize.height - 80 });
+
+      expect(animation.finish).not.toHaveBeenCalled();
+      expect(running.get(card)).toBe(animation);
     });
 
     it('mientras una carta se anima guarda su caja de reposo y no la que deforma el transform', async () => {
@@ -384,9 +422,9 @@ describe('LandingPage (P-01)', () => {
       expect(firstAnimation.cancel).toHaveBeenCalled();
       const [scaleX, scaleY] = scaleOf(keyframesOf(animate, card)[0].transform);
       expect(keyframesOf(animate, card)[0].transform).toMatch(/^translate\(343px, 3px\) /);
-      expect(scaleX).toBeCloseTo(LIVE_PULL.scale);
+      expect(scaleX).toBeCloseTo(LIVE_PULL.scaleX);
       const [nearHeight, centerHeight] = ['lg:wf-cx-1029', 'lg:wf-cx-726'].map((slotClass) => WIREFRAME_BOXES[slotClass][3]);
-      expect(scaleY).toBeCloseTo((nearHeight * LIVE_PULL.scale) / centerHeight);
+      expect(scaleY).toBeCloseTo((nearHeight * LIVE_PULL.scaleY) / centerHeight);
     });
 
     it('las cartas no cambian de lugar en el DOM al avanzar ni al retroceder: mover un nodo corta la transición de su recorte', async () => {
