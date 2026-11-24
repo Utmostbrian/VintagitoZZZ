@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { SiteProvider, useSite } from '@/context/SiteContext';
+import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
@@ -45,6 +46,12 @@ describe('Navbar', () => {
   it('«Colecciones» lleva a la sección de colecciones del inicio (cambio 7)', () => {
     renderNavbar('/catalogo');
     expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
+  });
+
+  it.each(['/catalogo', '/'])('desde %s «Colecciones» pide llegar a la sección con desplazamiento animado (cambio 37)', async (url) => {
+    const router = renderNavbar(url);
+    await userEvent.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
+    expect(router.state.location).toMatchObject({ pathname: '/', hash: '#colecciones', state: SMOOTH_SCROLL_STATE });
   });
 
   it('en el catálogo no hay desplegable de colecciones: su wireframe no dibuja el triángulo', () => {
@@ -93,6 +100,30 @@ describe('Navbar', () => {
       expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('aria-current', 'page');
       expect(within(menu()).queryByRole('button', { name: 'Ver colecciones' })).not.toBeInTheDocument();
       expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    it('en el inicio también abre la lista, sin subrayar «Colecciones» (pedido del responsable, cambio 37)', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/');
+      const list = await openDropdown(user);
+
+      const link = within(menu()).getByRole('link', { name: 'Colecciones' });
+      expect(link).not.toHaveAttribute('aria-current');
+      expect(link.className).not.toMatch(/after:/);
+      expect(within(list).getAllByRole('link').map((item) => item.textContent)).toEqual(
+        coverCollections().map((style) => style.nombre),
+      );
+    });
+
+    it('en el inicio, tocar «Colecciones» con la lista abierta lleva a la sección y cierra la lista', async () => {
+      const user = userEvent.setup();
+      const router = renderNavbar('/');
+      await openDropdown(user);
+
+      await user.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
+      expect(router.state.location).toMatchObject({ pathname: '/', hash: '#colecciones', state: SMOOTH_SCROLL_STATE });
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+      expect(within(menu()).getByRole('button', { name: 'Ver colecciones' })).toHaveAttribute('aria-expanded', 'false');
     });
 
     it('el triángulo abierto apunta hacia arriba y lista las colecciones de «Nuestras Colecciones»', async () => {

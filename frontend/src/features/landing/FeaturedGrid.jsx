@@ -5,6 +5,7 @@ import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
+import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
 import { carouselSlots, isParked, VISIBLE_REACH } from './carouselSlots';
 
@@ -63,8 +64,6 @@ function useCarouselScale() {
 
   return trackRef;
 }
-
-const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 function FeaturedImage({ product }) {
   return (

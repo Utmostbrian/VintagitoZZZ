@@ -6,6 +6,7 @@ import { useSite } from '@/context/SiteContext';
 import { useCart } from '@/hooks/useCart';
 import { useDismiss } from '@/hooks/useDismiss';
 import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
+import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 
 const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.19 };
 
@@ -81,14 +82,16 @@ function useCoverCollections() {
 }
 
 /**
- * «Colecciones» lleva a la sección del inicio. Dentro de una colección va subrayado y su triángulo abre la lista de
- * «Nuestras Colecciones», como en el wireframe Colección Old Money. Sin colecciones que listar (cargando, con error o
- * sin portada) el triángulo no se dibuja: el wireframe no tiene un panel vacío.
+ * «Colecciones» lleva con desplazamiento animado a la sección del inicio. Dentro de una colección va subrayado y su
+ * triángulo abre la lista de «Nuestras Colecciones», como en el wireframe Colección Old Money; el triángulo también está
+ * en el inicio, sin subrayado, por pedido del responsable (cambio 37). Sin colecciones que listar (cargando, con error
+ * o sin portada) el triángulo no se dibuja: el wireframe no tiene un panel vacío.
  */
 function CollectionsItem() {
   const insideCollection = useMatch('/colecciones/:slug') !== null;
   const collections = useCoverCollections();
-  const showsDropdown = insideCollection && collections.length > 0;
+  const onHome = useMatch('/') !== null;
+  const showsDropdown = (insideCollection || onHome) && collections.length > 0;
   const { key: locationKey } = useLocation();
   const [open, setOpen] = useState(false);
   // Cada navegación, también atrás y adelante, trae otra entrada del historial y el desplegable vuelve cerrado.
@@ -110,6 +113,7 @@ function CollectionsItem() {
     >
       <Link
         to="/#colecciones"
+        state={SMOOTH_SCROLL_STATE}
         aria-current={insideCollection ? 'page' : undefined}
         className={`${itemClass} ${insideCollection ? `${underlineClass} ${MENU_ITEMS.collections.underline}` : ''} inline-flex min-h-11 items-center lg:block lg:min-h-0`}
       >

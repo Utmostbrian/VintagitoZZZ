@@ -302,6 +302,34 @@ para nuestra tamanño».
   Bajo lg el título pasa al pie del banner, sobre la parte oscura del degradado: 14,8:1 de mediana y 11,9:1
   en el percentil 10 a 390 px. Desde lg no cambia nada (captura idéntica píxel a píxel a 1440).
 
+### Desplazamiento animado desde el pie
+
+- Pedidos del responsable: «cada que se toque un boton de navegacion en el footer se tiene que generar una
+  animacion de scrolleo automatico que lleve al usuario a ese sitio», «y que lo lleve al inicio, que no lo
+  mantenga abajo del footer» e «igualmente al ir a acerca de nosotros, se tiene que volver al inicio».
+  Rama `feat/footer-scroll-suave`, cambio 37 de `docs/CAMBIOS_PRD_TRD.md`.
+- Causa: nada movía el desplazamiento al cambiar de página, así que desde el pie la página nueva quedaba
+  abajo (en `dev`, «Inicio» desde el catálogo en `scrollY` 2607 y «Acerca de» en 2189, su final).
+- Los enlaces del pie piden un desplazamiento suave con un estado de navegación que lee
+  `useScrollToHash`: las páginas suben a 0 y las secciones llegan a su borde. Atrás, Adelante y el resto
+  del menú no cambian; con `prefers-reduced-motion` el salto es instantáneo.
+- Al medir apareció otro fallo: «Colecciones» se detenía antes de la sección porque las fotos y listas de
+  encima cargan después y la empujan (411 px sin animación, 688 px con ella). Ahora la sección se sigue
+  hasta que la persona desplaza por su cuenta; hay un test que lo cubre.
+- Pedido del responsable: «al estar en home, igualmente tiene que desplegarse el selector de colecciones,
+  no solo dentro de una coleccion, pero igual al hacerle click me tiene que llevar a su seccion establecida
+  en el home». El triángulo y la lista de colecciones del menú también están en el inicio, sin subrayado,
+  y «Colecciones» llega a su sección con el mismo desplazamiento animado.
+- QA (#40): se corrigieron dos fallos que encontraron las revisiones. Seguir la sección en la misma página
+  podía encadenar el scroll infinito del catálogo al ir a «Contacto»; ahora solo se sigue al llegar desde
+  otra página. Además, con teclado el foco quedaba en el pie y el siguiente Tab bajaba de nuevo; ahora pasa
+  al destino.
+- Construido con TDD. Medido con Playwright en Chromium y WebKit: cada enlace del pie pasa por valores
+  intermedios de `scrollY` y termina en 0 o en su sección (0 px). Con `reducedMotion` va en un salto, y con
+  1,5 s de retraso en la descarga «Acerca de» también termina en 0. El desplegable del inicio queda a 0 px
+  del de Old Money a 390 y 1440 px, sin desplazamiento horizontal.
+
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.
