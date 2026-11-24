@@ -15,5 +15,8 @@
   con su caja original: cart-header, cart-card, search-header, triangle-down.
 - Trazados copiados del wireframe 01 · Inicio (accesos rápidos), con su caja original y el
   grosor de trazo que dibuja: layout-action, plus-action, bar-chart-action, share-action.
-- Trazado copiado del wireframe 04 · Inventario (valor del inventario), con su caja original y
-  su trazo de 7 px: coins-summary.
+- Variantes de iconos de `Assets/ICONOS` con la misma geometría y el grosor de trazo que dibujan
+  los wireframes en su caja, recortadas a su trazado para que la caja del dibujo sea la del icono:
+  trending-up-kpi y trending-down-kpi (trazo de 3,5 px en 48,5×32,5, wireframe 05 · Finanzas),
+  bag-kpi (3,2 px en 50×59,2, wireframe 05 · Finanzas) y coins-summary (`coins.svg` con 7 px en 81×86,
+  wireframe 04 · Inventario).

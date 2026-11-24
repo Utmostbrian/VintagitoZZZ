@@ -216,6 +216,15 @@ para nuestra tamanño».
   la portada al montarse, porque la transición global de 0,01 ms ya corría antes de la primera medida. Hay
   un test que lo reproduce.
 
+### KPI del panel idénticos a sus wireframes
+
+- Rama `feat/kpis-wireframe`, cambio 33 de `docs/CAMBIOS_PRD_TRD.md`. Pedido del responsable: «igualmente
+  los kpis, tienen que mantener el estilo dado por los wireframes» y «tiene que ser un clon identico a los
+  wireframes. pero con las reglas establecidas». Íconos de `Assets/ICONOS` con el trazo del wireframe, sin
+  trazados en el JSX, y tipografía y divisores del SVG en Inicio, Inventario y Finanzas. Construido con TDD;
+  medido en Chromium a 1440 px (a 0,5 px o menos del SVG × 0,67) y sin scroll horizontal de 390 a 1920 px.
+  Falta pasar limpieza, seguridad y QA.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.
