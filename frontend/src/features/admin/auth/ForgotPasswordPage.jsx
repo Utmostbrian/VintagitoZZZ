@@ -15,11 +15,11 @@ export default function ForgotPasswordPage() {
   });
 
   return (
-    <AuthLayout title="Olvidaste tu contraseña">
-      <p className="mt-[26px] max-w-[310px] text-base leading-snug">
+    <AuthLayout title="Olvidaste tu contraseña" titleWeight="font-bold">
+      <p className="mt-[24px] max-w-[310px] text-base leading-snug">
         Ingresa tu correo electrónico y recibe un código para restablecer tu contraseña.
       </p>
-      <form onSubmit={submit} className="mt-[37px] flex w-full max-w-[309px] flex-col items-center">
+      <form onSubmit={submit} className="mt-[35px] flex w-full max-w-[309px] flex-col items-center">
         <IconField
           label="Correo electrónico"
           icon="mail"
@@ -31,8 +31,8 @@ export default function ForgotPasswordPage() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />
-        <FormAlert message={error} className="mt-2" />
-        <RecoveryButton pending={pending} pendingLabel="Enviando…">
+        <FormAlert message={error} className="mt-[24px]" />
+        <RecoveryButton pending={pending} pendingLabel="Enviando…" labelSize="text-base">
           Enviar código
         </RecoveryButton>
       </form>

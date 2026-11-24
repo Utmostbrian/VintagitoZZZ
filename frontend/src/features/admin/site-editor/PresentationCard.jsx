@@ -8,7 +8,7 @@ export function PresentationCard({ title, source, file, alt, children }) {
   const hasImage = Boolean(file || source);
   return (
     <li
-      className={`relative flex h-26 flex-col items-center justify-end overflow-hidden rounded-(--radius-panel) px-2 pb-1.5 text-center lg:w-41 lg:shrink-0 lg:pointer-fine:pb-3 ${hasImage ? 'bg-ink text-paper' : 'bg-canvas text-strong'}`}
+      className={`relative flex h-26 flex-col items-center justify-end overflow-hidden rounded-md px-2 pb-1.5 text-center lg:w-41 lg:shrink-0 lg:pointer-fine:pb-2.5 ${hasImage ? 'bg-ink text-paper' : 'bg-canvas text-strong'}`}
     >
       {hasImage && (
         <>
@@ -16,7 +16,7 @@ export function PresentationCard({ title, source, file, alt, children }) {
           <span aria-hidden="true" className="absolute inset-0 bg-ink/30" />
         </>
       )}
-      <p className="relative w-full truncate text-xs font-semibold">{title}</p>
+      <p className="relative mb-px w-full truncate text-xs font-semibold">{title}</p>
       <div className="relative flex items-center justify-center text-[0.625rem]">{children}</div>
     </li>
   );

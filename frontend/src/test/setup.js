@@ -18,6 +18,12 @@ class FormDataWithFormSupport extends NodeFormData {
 }
 Object.assign(globalThis, { File: NodeFile, FormData: FormDataWithFormSupport });
 
+// jsdom no trae ResizeObserver ni calcula tamaños: sin medida, los componentes que lo usan quedan en su forma natural.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  disconnect() {}
+};
+
 beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => {
   cleanup();

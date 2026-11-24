@@ -46,7 +46,7 @@ export default function LoginPage() {
 
   return (
     <AuthLayout subtitle="Panel de administración">
-      <form onSubmit={submit} className="flex flex-col px-6 pt-[22px] pb-[39px] sm:pr-[45px] sm:pl-[42px]">
+      <form onSubmit={submit} className="flex flex-col px-6 pt-[25px] pb-[39px] sm:pr-[45px] sm:pl-[42px]">
         <IconField
           label="Correo electrónico"
           icon="mail"
@@ -69,7 +69,7 @@ export default function LoginPage() {
         <Link to="/admin/recuperar" className="mt-0.5 flex min-h-11 items-center self-end text-[0.8rem] text-paper hover:underline">
           ¿Olvidaste tu contraseña?
         </Link>
-        <label className="-mt-[22px] flex min-h-11 items-center gap-2 self-start text-sm font-semibold text-paper">
+        <label className="-mt-[22px] flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-paper">
           <input
             type="checkbox"
             checked={remember}
@@ -82,7 +82,7 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={pending}
-          className="mt-[7px] min-h-12 min-w-[217px] self-center rounded-lg border-2 border-paper px-7 text-xl font-medium text-paper hover:bg-strong disabled:opacity-60"
+          className="mt-[7px] min-h-12 min-w-[217px] self-center rounded-[10px] border-2 border-paper px-[26px] text-[1.3rem] font-medium text-paper hover:bg-strong disabled:opacity-60"
         >
           {pending ? 'Ingresando…' : 'Ingresar al panel'}
         </button>

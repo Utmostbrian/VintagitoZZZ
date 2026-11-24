@@ -83,11 +83,11 @@ function Pagination({ pages, page }) {
 
   return (
     <nav aria-label="Paginación" className="mt-6 flex flex-wrap items-center justify-between gap-4 text-xs text-muted lg:mt-[13px]">
-      <p className="text-[10px]">
+      <p className="text-[10px] lg:mt-1">
         Mostrando {first}–{last} de {page.total} productos
       </p>
-      <div className="flex items-center gap-1 lg:w-[262px]">
-        <button type="button" disabled={!pageIndex || loading} onClick={() => goToPage(pageIndex - 1)} className={`${PAGE_BUTTON_CLASS} lg:mr-5 lg:px-0 disabled:opacity-50`}>
+      <div className="flex items-center gap-1 lg:w-[268px]">
+        <button type="button" disabled={!pageIndex || loading} onClick={() => goToPage(pageIndex - 1)} className={`${PAGE_BUTTON_CLASS} lg:mr-[26px] lg:px-0 disabled:opacity-50`}>
           ‹ Anterior
         </button>
         {Array.from({ length: pageIndex + 1 }, (_, index) => (

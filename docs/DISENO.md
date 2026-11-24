@@ -135,8 +135,73 @@ El texto en DM Sans de los wireframes usa el tamaño óptico 14 (la fuente está
 variable lo ajusta solo al tamaño de letra y a 24 px queda 2,3 px más angosta, por eso el subtítulo del
 carrito fija `font-variation-settings: 'opsz' 14`.
 
+### Panel (SUPER ADMIN)
+
+Medidas del SVG a 1440 px, sin la escala 0,85 de la tienda pública. La pantalla construida queda dentro
+de ±1 px en cada caja salvo los desvíos anotados en el reporte de fidelidad del panel.
+
+| Elemento | Wireframe | Valor del SVG |
+|---|---|---|
+| Barra superior y menú lateral | todas las del panel | negro, barra de 1216 × 88 desde `x = 224`, menú de 224 px de ancho |
+| Ítem activo del menú | todas las del panel | 229 × 42 en `x = -1`, fondo `#f7f7fa`, borde blanco de 2; etiqueta en `x = 58` |
+| «Cerrar sesión» | todas las del panel | texto en `x = 58,6` (Coolvetica, mayúsculas), 46,7 px sobre el borde inferior de la ventana (`lg:pb-[30px]`), como en «05 · Finanzas» y «02 · Mi página» |
+| Tarjeta de acceso | 0 · Inicio de sesión | 502 × 653 en `x = 471, y = 70`, radio 30; campos de 415 × 47 radio 10; botón 215 × 46 radio 9 con borde blanco de 2 |
+| Cabecera «Vista en vivo» | 01 · Inicio y 06 · Redes sociales | 1103 × 64 en `x = 283`, fondo `#f7f7fa`, borde negro de 2; íconos de 17,5 px en `#777482` |
+| Recuadro de la vista en vivo | 01 · Inicio | 1103 × 560 con borde de 2 y radio 16; la tienda ocupa el ancho interior |
+| Selector de período | 01 · Inicio | 115 × 39, radio 5,5, borde `#e5e3eb`, sin flecha; texto de 12 px a 13 px del borde interior, entra completo «Últimos 90 días» |
+| Franja de indicadores | 01 · Inicio | tres columnas de 341, 352 y 335 px separadas por líneas negras de 1 px |
+| Gráfico de ventas | 01 · Inicio | 728 × 244; huella de 32 px girada 25° en cada semana; subtítulo de 12 px «Ventas semanales durante … · En bolivianos (Bs)» en `x = 307` |
+| Dona de inventario | 01 · Inicio | caja de 200 px, radio 76,5, trazo 24; porcentajes en píldoras de 47 × 24 en `(1296, 1199)` y `(1131, 1218)` |
+| Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512`; cuatro columnas desde 1280 px y dos entre 1024 y 1279 px; 16 px de margen interior a la derecha, así que entre 1280 y 1426 px el texto puede ir en dos líneas sin cambiar el alto |
+
+En 01 · Inicio, los accesos rápidos se separan 42, 42 y 39 px, el texto del indicador central está 9 px a
+la izquierda del centro de su columna y la leyenda de la dona tiene un paso de 27 px en los textos y de
+29 px en los cuadros. El panel usa separaciones iguales y textos centrados; la diferencia máxima es 2 px.
+
 Los PNG renderizados de cada wireframe están en
 `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/wireframes/` (fuera del repo, por su peso).
+
+### Fidelidad estricta del panel (23/11/2026)
+
+Medición a 1440 px contra el SVG, Δ = panel − wireframe:
+
+| Elemento | Antes | Después |
+|---|---|---|
+| Leyenda del resumen de inventario | Δy −3 / −9 | ≤ 1 |
+| Filas de la tabla de Finanzas | ±2–3 | ≤ 1 |
+| Radios de Mi página (marcas, tarjetas) | 8 px frente a 5,5–6 | 6 px |
+| Filas y «Mostrando» del selector de productos | +2 | ≤ 1 |
+| Modal «Elegir colección» (título, grilla, lista) | +1 a +3 | ≤ 1 |
+| «¿Eliminar producto?»: título | 38 px (306 × 35) | 36 px (293 × 33, igual al SVG) |
+| «¿Eliminar producto?»: texto de los botones | Δy +1,7 | 0 |
+| Vista en vivo de Redes sociales (títulos, mascotas, tarjetas y sus textos) | Δy −2,5 (tarjetas), −1,8 («Ven y siguenos en») | −0,5 (tarjetas), entre −0,8 y +0,5 en el resto |
+| Íconos «Actualizar» y «Abrir» de la cabecera «Vista en vivo» (Inicio y Redes) | Δy −1,1 en el centro, −1,3 en el borde superior | Δy −0,1 en el centro, −0,3 en el borde superior |
+| Modal «Añadir producto» abierto desde Inicio | Δy +38 | sin cambio: inconsistencia del wireframe |
+| Subtítulo «Imagen de tarjeta (página principal)» del modal de colección | 24 px semibold: borde derecho +25, Δy +1 | 22 px bold con `opsz` 14: borde derecho −1, Δy 0 |
+| Etiqueta «Nombre de visualización» del modal de colección | 23 px: Δx +2, borde derecho +8 | 22,5 px: Δx 0, borde derecho 0, Δy +1 |
+| «Subir imágenes» del modal «Añadir producto» | Δy −2 (borde inferior) | Δy 0 (borde inferior), +1 (borde superior) |
+
+Diferencias del propio wireframe (se listan, no se copian): el inventario de fondo de «Eliminar
+producto» está 9 px más arriba que en «04 · Inventario»; en ese diálogo el título está 4 px a la derecha
+del centro y los textos de los botones se desplazan −2,5 y +2 px en sentidos opuestos; en las pantallas
+de Mi página, «Rotación automática» (+9), los títulos de tarjeta (+5 a +7) y las marcas (y 316 frente a
+321 en Inicio) no coinciden entre sí; la lista «Elegir colección» tiene paso 35/35/33; el botón de
+«Ventana guardar» mide 124 en vez de 135; la leyenda de la dona alterna pasos de 28 y 30 px; en
+«04 · Inventario» la cifra de «Agotados» está 3 px a la izquierda del centro de su etiqueta, mientras que
+las de «Total productos» y «Disponibles» van centradas (el panel centra las tres). «Cerrar sesión» no está a la misma distancia del borde inferior del lienzo en todos los
+wireframes: 48,7 px en «06 · Redes sociales», 46,7 en «05 · Finanzas» y «02 · Mi página», 45,7 en
+«04 · Inventario» y 40,7 en «01 · Inicio»; en x está en 58,6 salvo en «02 · Mi página» (64,2) y
+«01 · Inicio» (63,2). Ningún margen único deja las cinco pantallas dentro de ±1 px: el panel usa 46,7
+(la distancia de la mayoría) y 58,6, así que a 1440 px queda Δy +2 en Redes, −1 en Inventario y −6 en
+Inicio.
+«01 · Inicio _ Añadir producto» dibuja el modal en `y = 434` (borde exterior) sobre un lienzo de 1644 px,
+centrado en el lienzo entero; «04 · Inventario_ Añadir_editar_producto» dibuja el mismo modal en
+`y = 208` sobre 1120 px, centrado bajo la barra superior. El modal es fijo y se centra en la ventana,
+así que no depende de la página que lo abre ni del scroll: a 1440 × 900 queda en `y = 104` desde
+Inicio, con la página en 0 o desplazada 226 px, y en `y = 102` desde Inventario. Los +38 px solo
+aparecen al medir con una ventana de 1644 px de alto: el wireframe de Inicio dibuja el modal 226 px más
+abajo que el de Inventario, como si la ventana estuviera desplazada, así que el código no se cambia. El campo de imagen está duplicado en `inventory/ImageUploadField.jsx` y
+`site-editor/ImageUploadField.jsx`; unificarlos queda fuera de esta corrección de medidas.
 
 ## Cómo se verifica la fidelidad con el wireframe
 

@@ -22,7 +22,8 @@ describe('SalesChart', () => {
 
     expect(pointLabelCount(desktop)).toBe(26);
     expect(pointLabelCount(phone)).toBe(10);
-    expect(phone.querySelectorAll('circle')).toHaveLength(13);
+    expect(phone.querySelectorAll('image[href="/assets/mascot/pata.webp"]')).toHaveLength(13);
+    expect(phone.querySelectorAll('circle')).toHaveLength(0);
   });
 
   it('a 360 px rotula todas las semanas de un periodo de 30 días', () => {
@@ -30,5 +31,19 @@ describe('SalesChart', () => {
     const phone = container.querySelectorAll('svg')[1];
 
     expect(pointLabelCount(phone)).toBe(10);
+  });
+
+  it('marca la leyenda «Ventas» con la huella del wireframe', () => {
+    const { container } = render(<SalesChart weeks={weeksOf(5)} total={0} />);
+    const legend = container.querySelector('img[src="/assets/mascot/pata.webp"]');
+
+    expect(legend).toHaveAttribute('alt', '');
+    expect(legend.parentElement).toHaveTextContent('Ventas');
+  });
+
+  it('el subtítulo dice el periodo y la moneda configurada (wireframe 01)', () => {
+    const { getByText } = render(<SalesChart weeks={weeksOf(13)} total={0} periodLabel="los últimos 90 días" />);
+
+    expect(getByText('Ventas semanales durante los últimos 90 días · En bolivianos (Bs)')).toBeInTheDocument();
   });
 });

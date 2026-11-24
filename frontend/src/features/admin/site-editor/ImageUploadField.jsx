@@ -13,7 +13,7 @@ export function ImageProblem({ id, message }) {
 }
 
 /** Recuadro «Subir imagen» con vista previa; `className` trae el tamaño y el radio de cada wireframe. */
-export function ImageUploadField({ file, source, alt, onSelect, inputRef, className = '', captionClassName = 'px-3 pt-6 pb-2 text-xl' }) {
+export function ImageUploadField({ file, source, alt, onSelect, inputRef, className = '', captionClassName = 'px-3 pt-6 pb-1.5 text-xl' }) {
   const { pick, message } = useImagePicker(onSelect);
   const errorId = useId();
 

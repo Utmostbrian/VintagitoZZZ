@@ -63,11 +63,12 @@ export function CollectionModal({ styles, onClose, onSaved }) {
             busy={status.busy}
             onFiles={handleCover}
             className="aspect-[420/155] rounded-[15.37px]"
+            captionClassName="pb-[7px] text-xl"
           />
           <div className="flex flex-col gap-2">
-            <label className="text-[1.375rem] leading-none font-medium">
-              Nombre de visualización
-              <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-[9px] ${FIELD_CLASS}`} />
+            <label className="text-[1.375rem] leading-none font-medium md:-mt-0.5">
+              <span className="md:pl-[3px]">Nombre de visualización</span>
+              <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-[9px] md:mt-[11px] ${FIELD_CLASS}`} />
             </label>
             {status.error && (
               <p role="alert" className="font-semibold">

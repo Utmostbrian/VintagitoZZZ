@@ -20,7 +20,7 @@ function PasswordInput({ label, value, onChange }) {
         placeholder={label}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="h-11 w-full rounded-lg border-2 border-ink px-4 text-center text-base placeholder:text-muted"
+        className="h-11 w-full rounded-[10px] border-2 border-ink px-4 text-center text-base placeholder:text-muted"
       />
     </>
   );
@@ -45,13 +45,13 @@ export default function ChangePasswordPage() {
 
   return (
     <AuthLayout title="Cambia tu contraseña">
-      <p className="mt-2 max-w-[350px] text-base leading-snug">
+      <p className="mt-1.5 max-w-[350px] text-base leading-snug">
         Crea una contraseña de al menos 8 caracteres, combinando mayúsculas y minúsculas.
       </p>
-      <form onSubmit={submit} className="mt-6 flex w-full max-w-[309px] flex-col items-center gap-[21px]">
+      <form onSubmit={submit} className="mt-[23px] flex w-full max-w-[309px] flex-col items-center gap-[21px]">
         <PasswordInput label="Nueva contraseña" value={password} onChange={setPassword} />
         <PasswordInput label="Confirmar contraseña" value={confirmation} onChange={setConfirmation} />
-        <FormAlert message={error} className="-my-2" />
+        <FormAlert message={error} className="-my-[13.5px]" />
         <RecoveryButton pending={pending} pendingLabel="Guardando…">
           Cambiar contraseña
         </RecoveryButton>

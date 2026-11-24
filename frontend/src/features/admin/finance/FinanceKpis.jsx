@@ -32,7 +32,7 @@ function StrokeIcon({ name, className }) {
 const KPIS = [
   { key: 'ingresos', label: 'Ingresos', format: formatPrice, icon: <StrokeIcon name="trendUp" className="mt-[22.25px] h-[32.5px] w-[48.5px]" />, inset: 'xl:pl-[23.74%]' },
   { key: 'gastos', label: 'Gastos', format: formatPrice, icon: <StrokeIcon name="trendDown" className="mt-[21.25px] h-[32.5px] w-[48.5px]" />, inset: 'xl:pl-[calc(11.74%-1px)]' },
-  { key: 'ganancia_neta', label: 'Ganancia neta', format: formatPrice, icon: <Icon name="alcancia" className="-mt-1 h-[71px] w-[72px]" />, inset: 'xl:pl-[calc(13.77%-1px)]' },
+  { key: 'ganancia_neta', label: 'Ganancia neta', format: formatPrice, icon: <Icon name="alcancia" className="-mx-1 -mt-[7px] size-[78px]" />, inset: 'xl:pl-[calc(13.77%-1px)]' },
   { key: 'pedidos', label: 'Pedidos', format: formatNumber, icon: <StrokeIcon name="bag" className="mt-[4.4px] h-[59.2px] w-[50px]" />, inset: 'xl:pl-[calc(8.95%-1px)]' },
 ];
 

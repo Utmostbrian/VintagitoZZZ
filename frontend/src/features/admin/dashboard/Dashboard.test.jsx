@@ -46,16 +46,16 @@ afterEach(async () => {
 });
 
 describe('Dashboard (P-09, RF-27)', () => {
-  it('muestra los KPI del API con su variación frente al periodo anterior', async () => {
+  it('muestra los tres KPI del wireframe: ventas totales, promedio y mejor período', async () => {
     await renderDashboard();
     const sales = await screen.findByRole('group', { name: 'Ventas totales' });
     expect(within(sales).getByText('Bs 280')).toBeInTheDocument();
-    expect(within(sales).getByText(/-37,1\s?% frente al periodo anterior/)).toBeInTheDocument();
-    expect(within(kpi('Pedidos pendientes')).getByText('2')).toBeInTheDocument();
-    expect(within(kpi('Pedidos pendientes')).getByText('Sin datos del periodo anterior')).toBeInTheDocument();
-    expect(within(kpi('Sell-through')).getByText(/18,5\s?%/)).toBeInTheDocument();
-    expect(within(kpi('Prendas con más de 60 días')).getByText('0')).toBeInTheDocument();
-    expect(within(kpi('Ganancia')).getByText(/5 prendas sin costo quedaron fuera/)).toBeInTheDocument();
+    expect(within(sales).getByText('Total de los últimos 30 días')).toBeInTheDocument();
+    expect(within(kpi('Promedio por período')).getByText('Bs 56')).toBeInTheDocument();
+    expect(within(kpi('Promedio por período')).getByText('5 períodos de los últimos 30 días')).toBeInTheDocument();
+    expect(within(kpi('Mejor período')).getByText('Bs 180')).toBeInTheDocument();
+    expect(within(kpi('Mejor período')).getByText(/· 64,3\s?% del total$/)).toBeInTheDocument();
+    expect(screen.getAllByRole('group')).toHaveLength(3);
   });
 
   it('vuelve a pedir los KPI al cambiar el periodo', async () => {
@@ -66,13 +66,26 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(await within(sales).findByText('Bs 0')).toBeInTheDocument();
   });
 
+  it('rotula los KPI y el gráfico con el periodo elegido', async () => {
+    await renderDashboard();
+    await screen.findByRole('group', { name: 'Ventas totales' });
+    await userEvent.selectOptions(screen.getByLabelText('Periodo del resumen'), 'Últimos 90 días');
+    const sales = await screen.findByRole('group', { name: 'Ventas totales' });
+    expect(await within(sales).findByText('Total de los últimos 90 días')).toBeInTheDocument();
+    expect(within(kpi('Promedio por período')).getByText(/de los últimos 90 días$/)).toBeInTheDocument();
+    expect(screen.getByText(/^Ventas semanales durante los últimos 90 días/)).toBeInTheDocument();
+  });
+
   it('presenta las ventas semanales y el inventario como texto accesible', async () => {
     await renderDashboard();
     const table = await screen.findByRole('table', { name: /Ventas por semana/ });
     expect(within(table).getAllByRole('row')).toHaveLength(6);
     expect(within(table).getByText('Bs 180')).toBeInTheDocument();
     const inventory = screen.getByRole('list', { name: 'Distribución del inventario' });
-    expect(within(inventory).getByText(/^17 · 49\s?%$/)).toBeInTheDocument();
+    expect(within(inventory).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      expect.stringMatching(/^Disponibles22 · 63\s?%$/),
+      expect.stringMatching(/^Agotados13 · 37\s?%$/),
+    ]);
     expect(screen.getByText('35 productos en total')).toBeInTheDocument();
   });
 

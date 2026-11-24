@@ -12,3 +12,12 @@ export const formatPrice = (amount) => priceFormatter.format(amount);
 
 /** Símbolo de la moneda configurada («Bs» en es-BO), para rotular campos de precio, ejes y totales. */
 export const currencySymbol = priceFormatter.formatToParts(0).find((part) => part.type === 'currency').value;
+
+/** Nombre en plural de la moneda configurada («bolivianos» en es-BO), para textos como «En bolivianos (Bs)». */
+export const currencyPluralName = new Intl.NumberFormat(env.locale, {
+  style: 'currency',
+  currency: env.currencyCode,
+  currencyDisplay: 'name',
+})
+  .formatToParts(2)
+  .find((part) => part.type === 'currency').value;
