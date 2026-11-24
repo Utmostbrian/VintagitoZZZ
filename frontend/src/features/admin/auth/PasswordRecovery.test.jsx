@@ -96,6 +96,14 @@ describe('Recuperación de contraseña (P-08)', () => {
     expect(await screen.findByRole('button', { name: 'Cambiar contraseña' })).toHaveClass('min-w-[200px]');
   });
 
+  it.each([
+    ['Enviar código', '/admin/recuperar', undefined],
+    ['Verificar', '/admin/recuperar/codigo', { email: ADMIN_EMAIL }],
+  ])('«%s» conserva los 141 px de su SVG', async (name, path, state) => {
+    renderAdmin(path, { state });
+    expect(await screen.findByRole('button', { name })).toHaveClass('min-w-[141px]');
+  });
+
   it('sin pasar por el paso anterior vuelve a «Olvidaste tu contraseña»', async () => {
     renderAdmin('/admin/recuperar/codigo');
     expect(await screen.findByRole('heading', { name: 'Olvidaste tu contraseña' })).toBeInTheDocument();
