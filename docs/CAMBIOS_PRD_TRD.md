@@ -325,7 +325,7 @@ porque en cuatro el texto se salía del botón. Cada botón deja 16 px de margen
 **Cambio:** las cuatro pantallas de acceso (inicio de sesión, olvidaste tu contraseña, código y nueva
 contraseña) toman del SVG el margen del título, su peso (700 en recuperación y código, 600 en nueva
 contraseña), el tamaño del texto de los botones y la posición de la tarjeta. «Cerrar sesión» queda a la
-sangría de las etiquetas del menú (x 58) y 5 px más abajo. Las medidas están en
+sangría de las etiquetas del menú (x 58) y 7 px más abajo. Las medidas están en
 [`DISENO.md`](DISENO.md#medidas).
 
 ## 29. Fidelidad estricta del panel (23/11/2026)

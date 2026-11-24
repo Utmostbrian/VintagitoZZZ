@@ -38,7 +38,7 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
 
   return (
     <div className="relative">
-      <p id={labelId} className="text-xl font-semibold sm:pl-1 sm:text-[22.5px]">
+      <p id={labelId} className="text-xl font-semibold sm:pl-1 sm:text-[22.5px]/[32.2px]">
         Nombre de visualización
       </p>
       <button
