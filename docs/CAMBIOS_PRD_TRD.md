@@ -870,4 +870,6 @@ estan en los wireframes, por ejemplo en old money no es el correcto para nada».
 **Consecuencias que se aceptan:** las fotos incrustadas miden 736 px de ancho y el banner las dibuja
 hasta 1328 px de pantalla a 1440; el desenfoque de 5 px del wireframe disimula la diferencia. El pattern
 del wireframe estira la foto de Streetwear un 25 % en alto y aplasta las de Deportivos y Vintage un 6 %;
-el archivo lo reproduce para que el banner se vea como el SVG.
+el archivo lo reproduce para que el banner se vea como el SVG. Desde lg el marco del banner crece a lo ancho
+con alto fijo (cambio 32), así que el encuadre del SVG coincide cerca de 1024 px y a 1440 se ve una franja
+más angosta de la misma foto. Bajo lg el título va al pie del banner para guardar 3:1 sobre fotos claras.

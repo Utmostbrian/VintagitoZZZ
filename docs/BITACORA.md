@@ -298,6 +298,9 @@ para nuestra tamanño».
 - Comparado con el banner del SVG dibujado con `rsvg-convert` (foto, desenfoque de 5 px y caja): RMSE de
   0,4 % a 1 % en las cuatro, contra 36 % entre dos colecciones distintas. Capturas con Playwright a 390,
   1024 y 1440 px.
+- El QA midió que, bajo lg, «Colección Old Money» blanco sobre las camisas claras quedaba en 2,85:1 (mediana).
+  Bajo lg el título pasa al pie del banner, sobre la parte oscura del degradado: 14,8:1 de mediana y 11,9:1
+  en el percentil 10 a 390 px. Desde lg no cambia nada (captura idéntica píxel a píxel a 1440).
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
