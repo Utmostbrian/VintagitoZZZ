@@ -130,7 +130,7 @@ function CollectionsItem() {
   return (
     <li
       ref={itemRef}
-      className="flex items-center lg:absolute lg:top-[35px] lg:block lg:wf-cx-890.25"
+      className="flex items-center lg:absolute lg:top-[35px] lg:z-20 lg:block lg:wf-cx-890.25"
     >
       <Link
         to="/#colecciones"

@@ -183,6 +183,16 @@ describe('Navbar', () => {
       expect(item.parentElement).not.toHaveClass('mx-auto');
       expect(list).toHaveClass('absolute', 'left-1/2', '-translate-x-1/2', 'lg:-left-[3.77px]', 'lg:translate-x-0');
     });
+
+    // Desde lg el translate de la opción crea un contexto de apilamiento que encierra el z-index de la lista; sin
+    // z-index propio la opción se pinta debajo del banner de la colección, que viene después en el DOM.
+    it('desde lg la opción se apila sobre el banner de la colección para que la lista se vea y se pueda pulsar', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+
+      expect(list.parentElement).toHaveClass('lg:wf-cx-890.25', 'lg:z-20');
+    });
   });
 
   // En Tailwind 4 una clase after: crea el pseudo-elemento aunque no sea la opción activa, y en 360 px
