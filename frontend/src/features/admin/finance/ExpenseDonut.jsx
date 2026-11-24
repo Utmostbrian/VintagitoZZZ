@@ -60,7 +60,7 @@ export function ExpenseDonut({ categories, total }) {
         </p>
       </div>
       {segments.length ? (
-        <ul className="mt-[18.5px] grid w-full grid-cols-[9px_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-[17px] px-[33px] text-xs leading-none text-ink xl:grid-cols-[9px_153px_66px_auto]">
+        <ul className="mt-[18.5px] grid w-full grid-cols-[9px_minmax(0,1fr)_auto_auto] items-center gap-x-4 gap-y-[17px] px-[33px] text-xs leading-none text-ink xl:grid-cols-[9px_153fr_66fr_auto]">
           {segments.map((segment) => (
             <li key={segment.name} className="col-span-4 grid grid-cols-subgrid items-start">
               <span aria-hidden="true" className={`size-[9px] rounded-[2px] ${segment.ring.swatch}`} />

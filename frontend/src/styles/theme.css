@@ -193,27 +193,14 @@
   translate: -50% 0;
 }
 
-/*
- * Columna de una sección del panel: ancho del SVG (el modificador) y centro en la misma fracción del lienzo completo,
- * que incluye el menú lateral. Va con margen y no con translate: un transform haría que los Modal de posición fija
- * de la sección se midan contra la columna. Uso: lg:wf-column-832/1152.
- */
 :root {
   --admin-sidebar-width: 224px;
 }
 
-@utility wf-column-* {
-  width: calc(--modifier(number) * 1px);
-  margin-left: calc(
-    --value(number) / var(--wireframe-width) * (100% + var(--admin-sidebar-width)) - var(--admin-sidebar-width) -
-      --modifier(number) * 0.5px
-  );
-}
-
 /*
- * Ventana del panel: lleva su centro a N/1440 del ancho de la ventana, la misma fracción que en su SVG. Corre la caja
- * desde el centro del fondo del Modal, que desde lg no tiene padding lateral, así que el 100 % es el ancho de la
- * ventana y el corrimiento crece con ella como las columnas. Uso: lg:wf-dialog-cx-831.5.
+ * Ventana emergente de la tienda: lleva su centro a N/1440 del ancho de la ventana, la misma fracción que en su SVG.
+ * Corre la caja desde el centro del fondo del Modal, que desde lg no tiene padding lateral, así que el 100 % es el
+ * ancho de la ventana y el corrimiento crece con ella. Uso: lg:wf-dialog-cx-723.5.
  */
 @utility wf-dialog-cx-* {
   left: calc((--value(number) / var(--wireframe-width) - 0.5) * 100%);

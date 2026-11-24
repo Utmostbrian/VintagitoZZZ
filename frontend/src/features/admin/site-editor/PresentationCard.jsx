@@ -8,11 +8,11 @@ export function PresentationCard({ title, source, file, alt, children }) {
   const hasImage = Boolean(file || source);
   return (
     <li
-      className={`relative flex h-26 flex-col items-center justify-end overflow-hidden rounded-md px-2 pb-1.5 text-center lg:w-41 lg:shrink-0 lg:pointer-fine:pb-2.5 ${hasImage ? 'bg-ink text-paper' : 'bg-canvas text-strong'}`}
+      className={`relative flex h-26 flex-col items-center justify-end overflow-hidden rounded-md px-2 pb-1.5 text-center lg:h-auto lg:aspect-[164/104] lg:pointer-fine:pb-2.5 ${hasImage ? 'bg-ink text-paper' : 'bg-canvas text-strong'}`}
     >
       {hasImage && (
         <>
-          <DraftImage file={file} source={source} alt={alt} width={400} height={104} sizes="(min-width: 1024px) 164px, 45vw" className="absolute inset-0 size-full object-cover" />
+          <DraftImage file={file} source={source} alt={alt} width={400} height={104} sizes="(min-width: 1024px) 16vw, 45vw" className="absolute inset-0 size-full object-cover" />
           <span aria-hidden="true" className="absolute inset-0 bg-ink/30" />
         </>
       )}

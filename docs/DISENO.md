@@ -196,33 +196,34 @@ carrito fija `font-variation-settings: 'opsz' 14`.
 ### Panel (SUPER ADMIN)
 
 Medidas del SVG a 1440 px antes de la escala 0,67, que desde lg se aplica igual que en la tienda pública.
-El menú lateral (224 px) y la barra superior van pegados a su borde. Desde lg el contenido de cada
-sección no se estira con la ventana: es una columna con el ancho de su SVG y el centro en la misma
-fracción del lienzo completo (menú incluido) que en el wireframe, con `wf-column-centro/ancho` de
-`theme.css`: 834,5/1103 en Inicio, 836/1152 en Chat IA y 832/1152 en Mi página, Inventario, Finanzas y
-Redes sociales. La columna se coloca con margen y no con `translate`, porque un transform haría que los
-modales fijos de la sección se midieran contra ella. Las piezas de dentro conservan su distancia a la
-columna × 0,67. Los estados de carga y de error de cada sección van dentro de su columna.
+El menú lateral (224 px) y la barra superior van pegados a su borde. Desde lg cada sección ocupa todo
+el ancho a la derecha del menú (cambio 31 de `CAMBIOS_PRD_TRD.md`), con los márgenes laterales de su SVG
+× 0,67: 59 y 54 px en Inicio, 36 y 28 px en Chat IA y 32 px en Mi página, Inventario, Finanzas y Redes
+sociales. Dentro, el orden y las proporciones son los del SVG: las columnas se reparten en fracciones de
+sus anchos dibujados (729/310 en Inicio, 319/833 en Chat IA, 744/376 en Finanzas, 378/338 en el
+formulario de prenda, 420/401 en el modal de colección) y las tablas, las burbujas del chat, el resumen
+de Inventario y la vista en vivo de Redes sociales llevan sus anchos y posiciones como fracción del ancho
+interior del wireframe (1104, 1112, 760, 1152 y 1099 px). Las tarjetas de destacados, colecciones y
+marcas de Mi página llenan seis columnas con los 26 px del SVG entre sí y la proporción de cada tarjeta.
 
-Cada modal del panel lleva su centro a la misma fracción del ancho de la ventana que en su SVG, con
-`lg:wf-dialog-cx-N` de `theme.css` en su `frame`: 811,5 en «01 · Inicio _ Añadir producto», 818,5 en
-«Añadir/editar producto», 831,5 en «Eliminar producto» y 819,5 en «Añadir colección» de Inventario;
-828,5 en la colección, 819,5 en los productos destacados y 826,5 en «Ventana guardar» de Mi página. El
-corrimiento se mide en % del fondo, que desde lg no tiene padding lateral, así que crece con la ventana
-como las columnas; un corrimiento en px quedaba fijo mientras el lienzo crece (2149 px a 1440, 2866 a
-1920) y dejaba los modales entre 30 y 74 px a la izquierda. A 1440, 1920 y 1024 px los siete quedan
-dentro de ±0,1 px en x, ancho y alto, sin scroll horizontal; por debajo de sm siguen a todo el ancho.
+Cada modal del panel se ancla a los bordes izquierdo, derecho y superior de su rect en el SVG de 1440 px,
+× 0,67, y se estira con la ventana; no se centra. Las medidas, en px del SVG (izquierda, derecha, arriba,
+alto): «01 · Inicio _ Añadir producto» 387, 204, 434, 780; «Añadir/editar producto» 394, 197, 209,
+780; «Añadir colección» 358, 159, 357, 406; «Eliminar producto» 586, 363, 447, 247; la colección de
+Mi página 367, 150, 335, 406; los productos destacados 312, 113, 306, 441, y «Ventana guardar» 581,
+368, 382, 247. El alto es el del SVG: las fotos del formulario de prenda y del modal de colección
+conservan su alto dibujado (491 y 155 px) cuando la ventana se ensancha. Si la ventana es más baja que
+el dibujo, el modal sube hasta que entra completo con 24 px de aire. Por debajo de lg siguen como antes.
 
-Medición: ventanas de 1440 × 900 y 1920 × 1080. Los paneles de Mi página, Inventario y Finanzas, la
-columna del chat, la «Vista en vivo» de Inicio y las tarjetas y campos de Redes sociales quedan dentro de
-±1 px en x y en ancho, y a 1024 px no hay scroll horizontal. La columna se mide como grupo (la caja de
-todo lo que el SVG dibuja a la derecha del menú y bajo la barra), porque Inicio, Inventario y Redes
-sociales no dibujan su fondo. Quedan fuera, sin inventar layout: las fotos de las tarjetas de colección
-de «02 · Mi página _ Inicio», que el SVG dibuja de 297 a 351 px de ancho, más anchas que su tarjeta de
-164 px y pisándose entre sí (x 201, 432, 603 y 832), mientras que la pantalla recorta cada foto a su
-tarjeta (164 × 0,67 = 109,9 px, dentro de ±1 px); el ancho de las cifras y textos de los
-indicadores, la dona y el gráfico, que dependen de los datos; y la vista previa en vivo, que ocupa todo el
-ancho interior (cambio 23 de `CAMBIOS_PRD_TRD.md`).
+Medición (Chromium, alto 900; anchos 390, 1024, 1280, 1440, 1470 y 1920): sin scroll horizontal en
+ninguno; desde lg el contenido va del borde del menú (150 px) al borde de la ventana, los márgenes de cada
+sección son los del SVG × 0,67 y los bordes izquierdo, derecho y superior y el alto de los seis modales
+medidos quedan a 0,1 px o menos del SVG × 0,67 en todos los anchos de 1024 a 1920 (la ventana de salir
+sin guardar queda cubierta por su test unitario). Quedan fuera, sin inventar layout: las fotos de las
+tarjetas de colección de «02 · Mi página _ Inicio», que el SVG dibuja más anchas que su tarjeta y
+pisándose entre sí, mientras que la pantalla recorta cada foto a su tarjeta; el ancho de las cifras y
+textos de los indicadores, la dona y el gráfico, que dependen de los datos; y la vista previa en vivo, que
+ocupa todo el ancho interior (cambio 23 de `CAMBIOS_PRD_TRD.md`).
 
 | Elemento | Wireframe | Valor del SVG |
 |---|---|---|

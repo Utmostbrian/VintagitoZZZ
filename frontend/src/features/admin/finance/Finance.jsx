@@ -19,7 +19,7 @@ function FinanceOverview({ overview }) {
   return (
     <>
       <FinanceKpis kpis={kpis} />
-      <div className="mt-[45px] grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_376px]">
+      <div className="mt-[45px] grid items-start gap-8 xl:grid-cols-[744fr_376fr]">
         <IncomeExpenseChart serie={serie} />
         <ExpenseDonut categories={categories} total={kpis.gastos.valor} />
       </div>
@@ -34,7 +34,7 @@ export default function Finance() {
   const overview = useAsync(() => getReport('finanzas', range), [range]);
 
   return (
-    <div className="flex flex-col lg:wf-column-832/1152">
+    <div className="flex flex-col lg:px-8">
       <header className="mb-[53px] flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="mt-1.5 font-heading text-4xl text-ink">Finanzas</h1>

@@ -14,15 +14,15 @@ const MONTHS_SHOWN = 12;
 const AMOUNT_CELL_TOP = 'pt-2.5 group-first:pt-1 group-last:pt-[13px]';
 
 /**
- * Columnas de la tabla del wireframe. Las cabeceras y los valores arrancan en la x del dibujo, que los
- * alinea a la izquierda y no reparte las columnas de forma pareja; la última se queda con el resto.
+ * Columnas de la tabla del wireframe, como fracción de sus 1104 px. Las cabeceras y los valores arrancan en la x del
+ * dibujo, que los alinea a la izquierda y no reparte las columnas de forma pareja; la última se queda con el resto.
  */
 const COLUMNS = [
-  { label: 'Fecha', width: 'w-[300px]', headInset: 'pl-[63px]', cellInset: 'pt-2 pl-[36px] group-first:pt-2.5 group-last:pt-[11px]' },
-  { label: 'Ingresos', width: 'w-[140px]', headInset: 'pl-[31px]', cellInset: `${AMOUNT_CELL_TOP} pl-[35px]` },
-  { label: 'Gastos', width: 'w-[140px]', headInset: 'pl-[27px]', cellInset: `${AMOUNT_CELL_TOP} pl-[26px]` },
-  { label: 'Ganancias', width: 'w-[140px]', headInset: 'pl-[13px]', cellInset: `${AMOUNT_CELL_TOP} pl-[22px]` },
-  { label: 'Pedidos', width: 'w-[109px]', headInset: 'pl-[17px]', cellInset: `${AMOUNT_CELL_TOP} pl-[34px]` },
+  { label: 'Fecha', width: 'w-[calc(300/1104*100%)]', headInset: 'pl-[63px]', cellInset: 'pt-2 pl-[36px] group-first:pt-2.5 group-last:pt-[11px]' },
+  { label: 'Ingresos', width: 'w-[calc(140/1104*100%)]', headInset: 'pl-[31px]', cellInset: `${AMOUNT_CELL_TOP} pl-[35px]` },
+  { label: 'Gastos', width: 'w-[calc(140/1104*100%)]', headInset: 'pl-[27px]', cellInset: `${AMOUNT_CELL_TOP} pl-[26px]` },
+  { label: 'Ganancias', width: 'w-[calc(140/1104*100%)]', headInset: 'pl-[13px]', cellInset: `${AMOUNT_CELL_TOP} pl-[22px]` },
+  { label: 'Pedidos', width: 'w-[calc(109/1104*100%)]', headInset: 'pl-[17px]', cellInset: `${AMOUNT_CELL_TOP} pl-[34px]` },
 ];
 
 const loadThirds = (month) =>

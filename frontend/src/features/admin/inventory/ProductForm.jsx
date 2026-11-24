@@ -6,6 +6,7 @@ import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { MISSING_PHOTO_MESSAGE, lacksRequiredPhoto } from '@/lib/imageUpload';
 import { currencySymbol } from '@/lib/money';
 import { adminProducts } from '@/services/adminService';
+import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { CollectionModal } from './CollectionModal';
 import { Dropdown } from './Dropdown';
 import { ImageUploadField } from './ImageUploadField';
@@ -16,8 +17,8 @@ const CONDITION_MAX = 10;
 const NEW_PRODUCT_PUBLICATION = 'publicada';
 // Huella del formulario en sus wireframes: PATA.png de 219.338 px girada 24.9954° sobre la esquina del diálogo.
 export const FORM_PAW = '[--paw-top:-82.05px] [--paw-right:-73.22px]';
-// Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
-const INVENTORY_FRAME = `sm:max-w-[849px] lg:wf-dialog-cx-818.5 xl:-translate-y-[2px] ${FORM_PAW}`;
+// Rect del diálogo en el wireframe P-10 «Añadir_editar_producto» (lienzo de 1440 con la barra lateral).
+const INVENTORY_FRAME = `sm:max-w-[849px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:394px] lg:[--dialog-right:197px] lg:[--dialog-top:209px] lg:[--dialog-height:780px] ${FORM_PAW}`;
 
 const toNumberOrNull = (value) => (value === '' ? null : Number(value));
 
@@ -167,7 +168,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
       <Modal open onClose={handleClose} title={title} classNames={{ frame: frameClassName }}>
         <form
           onSubmit={handleSubmit}
-          className="grid gap-8 px-6 pt-16 pb-10 sm:px-14 md:grid-cols-[minmax(0,378px)_1fr] lg:min-h-[774px] lg:gap-x-[34px] lg:pt-[67px] lg:pr-8 lg:pb-[78px] lg:pl-[61px]"
+          className="grid gap-8 px-6 pt-16 pb-10 sm:px-14 md:grid-cols-[minmax(0,378px)_1fr] lg:min-h-[774px] lg:grid-cols-[378fr_338fr] lg:gap-x-[34px] lg:pt-[67px] lg:pr-8 lg:pb-[78px] lg:pl-[61px]"
         >
           <div className="relative">
             <ImageUploadField
@@ -177,7 +178,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
               multiple
               busy={status.uploading}
               onFiles={handleImages}
-              className="aspect-[378/491]"
+              className="aspect-[378/491] lg:aspect-auto lg:h-[491px]"
             />
             {draft.imagenes[0] && <RemovePhotoButton number={1} onClick={() => removeImage(draft.imagenes[0])} />}
             <Gallery images={draft.imagenes} onRemove={removeImage} onMakeCover={makeCover} />

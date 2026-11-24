@@ -10,7 +10,8 @@ import { useImagePicker } from './useImagePicker';
 const KEY_OFFSETS = { ArrowLeft: -1, ArrowRight: 1 };
 // Las flechas van centradas en el margen lateral de la sección, fuera de la fila de logos, como en el wireframe.
 const ARROW_CLASS = 'absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center lg:pointer-fine:size-5';
-const TILE_CLASS = 'relative h-17.5 w-41 shrink-0 snap-start';
+// Desde lg seis logos llenan la fila con los 26 px del wireframe entre sí y la proporción 164×70 de cada uno.
+const TILE_CLASS = 'relative h-17.5 w-41 shrink-0 snap-start lg:h-auto lg:w-[calc((100%-5*--spacing(6.5))/6)] lg:aspect-[164/70]';
 
 function ScrollArrow({ label, icon, className, onClick }) {
   return (
@@ -41,7 +42,7 @@ function BrandTile({ brand, position, total, buttonRef, onKeyDown, onImage, onRe
         aria-label={`${label}, posición ${position} de ${total}. Cambiar imagen; usa las flechas para moverla`}
         className="size-full cursor-grab overflow-hidden rounded-md border border-ink bg-paper"
       >
-        <DraftImage file={brand.upload} source={brand.imagen} alt={brand.nombre} width={164} height={70} sizes="164px" className="size-full object-contain p-1" />
+        <DraftImage file={brand.upload} source={brand.imagen} alt={brand.nombre} width={164} height={70} sizes="(min-width: 1024px) 16vw, 164px" className="size-full object-contain p-1" />
       </button>
       <input
         ref={fileInput}
@@ -118,8 +119,7 @@ export function BrandCarouselSection({ brands, onChange }) {
     >
       <div className="relative">
         <ScrollArrow label="Ver marcas anteriores" icon="chevron-left" onClick={() => scrollBy(-1)} className="-left-2.5 -translate-x-1/2" />
-        {/* Seis logos de 164 px con 26 px entre sí ocupan 1114 px; el wireframe los dibuja en 1112, así que la fila asoma 2 px sobre el margen. */}
-        <ul ref={scroller} aria-label="Marcas del carrusel" className="flex lg:-mr-0.5 snap-x gap-6.5 overflow-x-auto py-1">
+        <ul ref={scroller} aria-label="Marcas del carrusel" className="flex snap-x gap-6.5 overflow-x-auto py-1">
           {brands.map((brand, index) => (
             <li
               key={brand.key}
@@ -151,7 +151,7 @@ export function BrandCarouselSection({ brands, onChange }) {
             <ImageUploadField
               inputRef={addInput}
               onSelect={(file) => onChange([...brands, newBrand(file)])}
-              className="h-17.5 rounded-md"
+              className="h-17.5 rounded-md lg:h-full"
               captionClassName="px-2 pb-2 text-[0.625rem]"
             />
           </li>

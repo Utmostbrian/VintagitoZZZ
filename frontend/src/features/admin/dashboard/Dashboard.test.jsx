@@ -9,6 +9,7 @@ import { db } from '@/mocks/db';
 import { apiPath, errorResponse } from '@/mocks/http';
 import { server } from '@/mocks/server';
 import { addPhoto } from '@/test/productPhotos';
+import { expectWireframePlacement } from '@/test/wireframeDialog';
 import { RequireRole } from '../shell/RequireRole';
 import Dashboard from './Dashboard';
 
@@ -89,6 +90,12 @@ describe('Dashboard (P-09, RF-27)', () => {
     expect(screen.getByText('35 productos en total')).toBeInTheDocument();
   });
 
+  it('desde lg el gráfico de ventas y la dona reparten el ancho en la proporción 729 : 310 del wireframe', async () => {
+    await renderDashboard();
+    const inventory = await screen.findByRole('list', { name: 'Distribución del inventario' });
+    expect(inventory.closest('section').parentElement).toHaveClass('lg:grid-cols-[729fr_310fr]', 'lg:gap-16');
+  });
+
   it('mientras carga muestra una sola línea de texto, sin bloques de esqueleto', async () => {
     server.use(http.get(apiPath('/api/admin/dashboard'), () => delay('infinite'), { once: true }));
     await renderDashboard();
@@ -119,7 +126,7 @@ describe('Dashboard (P-09, RF-27)', () => {
     await renderDashboard();
     await user.click(screen.getByRole('button', { name: 'Añadir producto' }));
     const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
-    expect(screen.getByRole('dialog', { name: 'Añadir prenda' })).toHaveClass('lg:wf-dialog-cx-811.5');
+    expectWireframePlacement(screen.getByRole('dialog', { name: 'Añadir prenda' }), { left: 387, right: 204, top: 434, height: 780 });
     await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Short desde Inicio');
     await user.click(form.getByRole('button', { name: 'Categoría' }));
     await user.click(form.getByRole('radio', { name: db.types[0].nombre }));

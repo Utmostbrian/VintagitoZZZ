@@ -5,8 +5,8 @@ import { isPreviewPlatform } from './previewPlatforms';
 import { SocialPreviewCard } from './SocialPreviewCard';
 
 const SOCIAL_SECTION = '/#redes';
-// Márgenes (107 y 119 px sobre los 1099 px interiores) y columnas de 430 px del wireframe P-13 como tope: en anchos menores se encogen en proporción.
-const WIREFRAME_GRID = 'lg:mr-[min(119px,10.83%)] lg:ml-[min(107px,9.74%)] lg:grid-cols-[repeat(2,minmax(0,430px))]';
+// Márgenes de 107 y 119 px sobre los 1099 px interiores del wireframe P-13: las dos tarjetas reparten el resto en partes iguales.
+const WIREFRAME_GRID = 'lg:mr-[calc(119/1099*100%)] lg:ml-[calc(107/1099*100%)] lg:grid-cols-2';
 
 async function loadPreview() {
   const [{ perfiles }, posts] = await Promise.all([getSiteContent(), listSocialPosts()]);

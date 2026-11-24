@@ -559,6 +559,57 @@ iguales en las cuatro, tolerancia ±1 px):
 Sin desplazamiento horizontal a 360, 390, 1024, 1440 y 1920. Con el teclado el foco pasa por «Saltar al
 contenido», «Aceptar» y «Rechazar» antes del menú, con el anillo de 3 px visible y sin quedar tapado.
 
+## 31. Panel a pantalla completa y modales anclados a su wireframe (24/11/2026)
+
+**Hoy:** el cambio 29 dejó cada sección del panel como una columna con el ancho de su SVG, centrada en la
+misma fracción del lienzo (`wf-column-*`), y cada modal con su centro en la fracción del ancho de la
+ventana que dibuja su SVG (`wf-dialog-cx-*`). En pantallas anchas quedaban franjas vacías a los lados.
+
+**Pedido del responsable (24/11/2026):** «toma en cuenta igualmente para el superadmin, que abarque toda
+la pantalla pero tiene que tener la misma jerarquia que los wireframes, soluciona todo» y «evita centrar
+los modales, espacios libres. tiene que reaplicar a la perfeccion los wireframes». Ante la pregunta de
+cómo repartir el ancho extra eligió «Columnas fluidas». Reemplaza las columnas y el centrado de modales
+del cambio 29; el resto de ese cambio sigue vigente.
+
+**Cambio:**
+
+- Desde lg cada sección ocupa todo el ancho a la derecha del menú de 224 px, con los márgenes laterales
+  de su SVG × 0,67 (59 y 54 px en Inicio, 36 y 28 px en Chat IA, 32 px en las demás).
+- El orden y las proporciones son los del SVG: las columnas se reparten en fracciones de sus anchos
+  dibujados (`729fr 310fr` en Inicio, `319fr 833fr` en Chat IA, `744fr 376fr` en Finanzas) y las
+  tablas, las burbujas del chat, el resumen de Inventario y la vista en vivo de Redes sociales usan sus
+  anchos como fracción del ancho interior del wireframe.
+- Las tarjetas de destacados, colecciones y marcas de Mi página llenan seis columnas con los 26 px del
+  SVG entre sí y la proporción de cada tarjeta.
+- Cada modal del panel se ancla a los bordes izquierdo, derecho y superior de su rect en el SVG de
+  1440 px, × 0,67, y se estira con la ventana; no se centra. Las medidas están en
+  [`DISENO.md`](DISENO.md#panel-super-admin). Su alto es el del SVG: las fotos del formulario de prenda y
+  del modal de colección conservan su alto dibujado al ensancharse. Si la ventana es más baja que el
+  dibujo, el modal sube hasta entrar completo con 24 px de aire.
+- Por debajo de lg no cambia nada.
+
+**Medidas** (Chromium, alto 900, escala 0,67; en px de la ventana):
+
+| Pieza | Esperado (SVG × 0,67) | 1024 a 1920 px |
+|---|---|---|
+| «Añadir producto» desde Inicio | izq. 259,3, der. 136,7, arriba 290,8, alto 522,6 | 259,3, 136,7, 290,8, 522,5 |
+| Formulario de prenda | 264,0, 132,0, 140,0, 522,6 | 264,0, 132,0, 140,0, 522,6 |
+| «Añadir colección» | 239,9, 106,5, 239,2, 272,0 | 239,9, 106,5, 239,2, 271,9 |
+| «¿Eliminar producto?» | 392,6, 243,2, 299,5, 165,5 | 392,6, 243,2, 299,5, 165,4 |
+| Productos destacados | 209,0, 75,7, 205,0, 295,5 | 209,0, 75,7, 205,0, 295,9 |
+| Colección de Mi página | 245,9, 100,5, 224,5, 272,0 | 245,9, 100,5, 224,4, 272,1 |
+
+Las secciones van del borde del menú (150 px) al borde de la ventana en todos los anchos desde 1024, con
+anchos de 874, 1130, 1290, 1320 y 1770 px a 1024, 1280, 1440, 1470 y 1920. Sin scroll horizontal a 390,
+1024, 1280, 1440, 1470 y 1920. La ventana de salir sin guardar de Mi página queda cubierta por su test
+unitario, no por la medición en el navegador.
+
+**Consecuencias que se aceptan:** en ventanas anchas los modales cortos, como «¿Eliminar producto?», se
+ven más anchos que en el SVG y sus botones quedan más separados, porque los bordes izquierdo y derecho
+siguen al dibujo. La utilidad `wf-column-*` de `theme.css` quedó sin uso y se retiró. `wf-dialog-cx-*` y
+el valor por defecto `lg:wf-dialog-cx-723.5` de `Modal` siguen porque los usa la ventana emergente de la
+tienda, que no es parte de este cambio.
+
 ## Fuentes consultadas (22/11/2026)
 
 - [phone.email: Free OTP API](https://www.phone.email/blog/free-sms-otp-verification-api) y [precios](https://www.phone.email/pricing)

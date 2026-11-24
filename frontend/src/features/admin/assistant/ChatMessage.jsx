@@ -1,10 +1,10 @@
 import { GREETING, formatTime } from './chatFormat';
 
-// Ancho y relleno de cada burbuja medidos en el wireframe P-12 (lienzo de 1440 px).
+// Relleno de cada burbuja en el wireframe P-12 y su ancho como fracción de los 760 px del hilo.
 const BUBBLES = {
-  usuario: { box: 'bg-ink text-paper md:max-w-[70%] lg:w-[529px] lg:max-w-full pt-[14px] pb-[19px]', label: 'mb-[9px] text-paper', time: 'pr-[11px]' },
-  saludo: { box: 'bg-paper md:max-w-[85%] lg:w-[590px] lg:max-w-full pt-[15px] pb-[14px]', label: 'mb-[9px] text-muted', time: 'pl-1' },
-  asistente: { box: 'bg-paper md:max-w-[85%] lg:w-[665px] lg:max-w-full pt-[15px] pb-[10px]', label: 'mb-3 text-muted', time: 'pl-1' },
+  usuario: { box: 'bg-ink text-paper md:max-w-[70%] lg:w-[calc(529/760*100%)] lg:max-w-full pt-[14px] pb-[19px]', label: 'mb-[9px] text-paper', time: 'pr-[11px]' },
+  saludo: { box: 'bg-paper md:max-w-[85%] lg:w-[calc(590/760*100%)] lg:max-w-full pt-[15px] pb-[14px]', label: 'mb-[9px] text-muted', time: 'pl-1' },
+  asistente: { box: 'bg-paper md:max-w-[85%] lg:w-[calc(665/760*100%)] lg:max-w-full pt-[15px] pb-[10px]', label: 'mb-3 text-muted', time: 'pl-1' },
 };
 
 function bubbleKind(message) {

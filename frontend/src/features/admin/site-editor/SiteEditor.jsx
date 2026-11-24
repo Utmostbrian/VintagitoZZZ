@@ -5,9 +5,9 @@ import { Modal } from '@/components/ui/Modal';
 import { useAsync } from '@/hooks/useAsync';
 import { getSiteAdmin } from '@/services/adminService';
 import { listFeaturedProducts, listStyles } from '@/services/productService';
+import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { BrandCarouselSection } from './BrandCarouselSection';
 import { CoverCollectionsSection } from './CoverCollectionsSection';
-import { dialogBox } from './editorDialog';
 import { duplicateBrandName, missingBrandName, saveDraft, toDraft } from './editorState';
 import { FeaturedProductsSection } from './FeaturedProductsSection';
 
@@ -22,7 +22,7 @@ function useUnsavedChangesWarning(dirty) {
   return blocker;
 }
 
-const EDITOR_COLUMN = 'lg:wf-column-832/1152';
+const EDITOR_COLUMN = 'lg:px-8';
 const LEAVE_BUTTON_CLASS = 'min-h-12.25 w-40.25 rounded-xl! font-sans text-[1.6rem]! font-bold';
 
 function LeaveDialog({ blocker, onSave }) {
@@ -36,8 +36,8 @@ function LeaveDialog({ blocker, onSave }) {
       title="¿Estás seguro de salir?"
       hideClose
       classNames={{
-        frame: 'max-w-[491px] lg:wf-dialog-cx-826.5 lg:-translate-y-[43px]',
-        box: dialogBox('sm:rounded-[28.5px]'),
+        frame: `max-w-[491px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:581px] lg:[--dialog-right:368px] lg:[--dialog-top:382px] lg:[--dialog-height:247px]`,
+        box: 'sm:rounded-[28.5px]',
         title: 'px-6 pt-5 text-4xl leading-none font-bold sm:px-10',
       }}
       className="text-center"

@@ -15,20 +15,21 @@ beforeEach(() =>
 );
 afterEach(endMockSession);
 
-// jsdom no calcula cajas (la medida a 1024, 1440 y 1920 px va en el PR): desde lg el contenido no se estira con la
-// ventana; cada sección es una columna con el ancho de su SVG y el centro en la misma fracción del lienzo.
-describe('Columna de cada sección del panel desde lg', () => {
+// jsdom no calcula cajas (la medida a 1024, 1280, 1440, 1470 y 1920 px va en el PR). Desde lg cada sección ocupa
+// todo el ancho a la derecha del menú lateral, con los márgenes que dejan sus bloques en el SVG de 1440 px.
+describe('Márgenes de cada sección del panel desde lg', () => {
   it.each([
-    ['/admin', 'lg:wf-column-834.5/1103'],
-    ['/admin/mi-pagina', 'lg:wf-column-832/1152'],
-    ['/admin/chat-ia', 'lg:wf-column-836/1152'],
-    ['/admin/inventario', 'lg:wf-column-832/1152'],
-    ['/admin/finanzas', 'lg:wf-column-832/1152'],
-    ['/admin/redes-sociales', 'lg:wf-column-832/1152'],
-  ])('%s usa %s sin margen lateral del contenido', async (path, column) => {
+    ['/admin', ['lg:pr-[54px]', 'lg:pl-[59px]']],
+    ['/admin/mi-pagina', ['lg:px-8']],
+    ['/admin/chat-ia', ['lg:pr-7', 'lg:pl-9']],
+    ['/admin/inventario', ['sm:px-8', 'lg:py-0']],
+    ['/admin/finanzas', ['lg:px-8']],
+    ['/admin/redes-sociales', ['lg:px-8']],
+  ])('%s llena el ancho con los márgenes %j de su wireframe', async (path, insets) => {
     renderAdmin(path);
     const main = await screen.findByRole('main');
-    await waitFor(() => expect(main.firstElementChild).toHaveClass(column));
+    await waitFor(() => expect(main.firstElementChild).toHaveClass(...insets));
+    expect(main.firstElementChild.className).not.toMatch(/wf-column|max-w-/);
     expect(main).toHaveClass('lg:px-0');
   });
 });
