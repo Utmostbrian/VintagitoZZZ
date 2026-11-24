@@ -45,6 +45,7 @@ está escrito aquí.
 | 36 | PRD P-09 (vista en vivo) y cambio 23 | Barra de desplazamiento del wireframe 01 · Inicio en la vista en vivo del panel | Implementado el 24/11/2026 |
 | 37 | PRD RF-28 (pie) y P-01 (menú «Colecciones») y cambio 35 | Los enlaces del pie y «Colecciones» del menú llevan a su destino con desplazamiento animado; el desplegable de colecciones también se abre en el inicio | Implementado el 24/11/2026 |
 | 38 | TRD §3 (`collections.portada`) y PRD P-02 por estilo | La portada de la colección es la foto del banner de su página y puede ser un recurso de `/assets/` | Implementado el 24/11/2026 |
+| 41 | Excepción del cambio 7 (página 404) | La 404 sigue el wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA»: sin barra ni pie y sin botón «Volver al inicio» | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -177,9 +178,8 @@ TRD piden y los wireframes no dibujan sale de la interfaz:
 | Enlace «Ver reportes» en el aviso de asistente no disponible | RNF-09 | Una línea de texto que remite a los reportes; el campo de mensaje sigue activo. |
 | Textos de estado vacío en la columna «Conversaciones» | Sin requisito | La columna queda como en el wireframe: título, buscador y «+ Nueva conversación». |
 
-**Excepción (decisión del responsable, 23/11/2026):** la página 404 se mantiene. Una ruta
-desconocida muestra «Página no encontrada» con la ilustración `mascot/error.webp` y el botón «Volver al
-inicio», aunque los wireframes no la dibujen.
+**Excepción (decisión del responsable, 23/11/2026):** la página 404 se mantiene para toda ruta
+desconocida. Desde el 24/11/2026 tiene wireframe propio y se dibuja como él (cambio 41).
 
 **Propuesta:** el PRD retira esos requisitos de la interfaz o el equipo UI los dibuja; si se dibujan,
 se construyen tal cual.
@@ -944,3 +944,56 @@ el archivo lo reproduce para que el banner se vea como el SVG. Desde lg el marco
 con alto fijo (cambio 32), así que el encuadre del SVG coincide cerca de 1024 px y a 1440 se ve una franja
 más angosta de la misma foto. Bajo lg el título va al pie del banner para guardar 3:1 sobre fotos claras.
 
+## 41. Pantalla 404 del wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA» (24/11/2026)
+
+**Hoy:** la excepción del cambio 7 mantuvo una 404 sin wireframe: «Página no encontrada», un párrafo y el
+botón «Volver al inicio», dentro de la barra y el pie de la tienda.
+
+**Pedido del responsable (24/11/2026):** «la pantalla de 404 no se parece en nada acomo esta en los
+wirefrmaes, solucionalo» y «usalo al pie de las letra, como llevamos haciendo». El equipo UI entregó
+`Alta Fidelidad/UPS, PARECE QUE LA PAGINA NO FUNCIONA.svg` (1440 × 900).
+
+**Cambio:**
+
+- La 404 sale para toda ruta desconocida, también para `/colecciones/<estilo que no existe>`, y conserva la
+  URL. Se dibuja sola: sin barra superior, sin pie y sin el enlace «Saltar al contenido», que no tiene nada
+  que saltar. `PublicLayout` los oculta mientras `NotFound` está montada (contexto del `Outlet`) y los
+  devuelve al salir de ella.
+- Deja de tener botón y enlaces: el wireframe no los dibuja. Se vuelve con el botón «Atrás» del navegador
+  o escribiendo otra dirección.
+- Textos del wireframe: «ERROR 404» (único `h1`), «¡Ups! / Parece que la página no funciona» y «Lamentamos
+  el inconveniente, inténtelo de nuevo más tarde». El SVG escribe «pagina», «intentelo» y «mas»; se
+  aplican las tildes con el mismo criterio del punto 28, que mantiene la ortografía correcta en pantalla.
+- El gato es `mascot/error.webp`, que ya es el `img_error.png` incrustado en el SVG (mismo MD5 que
+  `Assets/MASCOTA/img_error.png`), sin recorte ni giro. No se importa nada nuevo.
+- El aviso de cookies sigue apareciendo en la primera visita, como en el resto de páginas públicas
+  (cambio 30).
+
+**Medidas del SVG:** gato de 552 × 552 en `x = 30, y = 139`; textos desde `x = 586`; «ERROR 404» en
+Coolvetica 70 con línea base en 282; «¡Ups!» y «Parece que…» en Coolvetica 50 con interlínea 60 y líneas
+base en 390 y 450; «Lamentamos…» en DM Sans Light (300) 24 con línea base en 507,55; todo en `ink`
+(#000) sobre `paper`. Desde lg el gato lleva su centro a 306/1440 del ancho y el bloque de textos (672 px,
+de 586 a 1258) a 922/1440, con la escala 0,67. Bajo lg, una columna centrada: gato, título y textos.
+
+**Medición** (Playwright, tinta de cada pieza frente al SVG llevado a la misma fracción del ancho × 0,67):
+
+| Pieza | Esperado a 1440 × 900 | Chromium | WebKit |
+|---|---|---|---|
+| Gato (caja) | 369,84 × 369,84 en (121,08; 93,13) | 369,83 × 369,83 en (121,09; 93,12) | 369,83 × 369,83 en (121,00; 93,12) |
+| «ERROR 404» | 215,41 × 33,50 en (697,88; 156,78) | 215,50 × 33,50 en (697,88; 156,27) | 215,00 × 33,50 en (698,00; 157,77) |
+| «¡Ups!» | 66,00 × 30,49 en (698,55; 238,86) | 66,00 × 30,50 en (698,38; 238,27) | 66,00 × 30,50 en (698,50; 238,77) |
+| «Parece que la página no funciona», borde inferior | 309,54 | 308,77 | 309,77 |
+| «Lamentamos…» | 436,51 × 13,74 en (698,22; 328,30) | 438,00 × 13,50 en (697,88; 328,27) | 439,50 × 13,50 en (698,00; 328,77) |
+
+A 1920 × 1080 las diferencias son las mismas; a 1024 × 768 también, salvo el ancho de «Lamentamos…» (+2 px en
+Chromium). Sin desplazamiento horizontal a 360, 390, 1024,
+1440 y 1920.
+
+**Consecuencias que se aceptan:**
+
+- La tilde de «página» sube la tinta de esa línea 2,5 px sobre el SVG, que no la tiene; la línea base y el
+  borde inferior quedan dentro de ±1 px.
+- «Lamentamos…» mide 1,5 px más de ancho en Chromium y 3 px en WebKit: el DM Sans variable a peso 300 es
+  un 0,4 % más ancho que la fuente con que se exportó el SVG. Se deja el peso 300 (Light) y no un peso
+  intermedio que imite el ancho.
+- Sin botón, quien llega a la 404 no tiene un enlace para volver a la tienda.

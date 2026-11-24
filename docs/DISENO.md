@@ -213,6 +213,8 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Aviso de cookies | cookies | lienzo 1042 × 696 fijo al pie con su centro en la mitad del ancho (720/1440, regla de ancho completo); tarjeta blanca 1042 × 515 en `y = 181`, radio 31, sin borde ni sombra; capa `z-30`, debajo del desplegable «Colecciones» (`z-40`) y de la ficha (`z-50`) |
 | Texto del aviso | cookies | título Moon Get 24 a 68 px del borde superior de la tarjeta; cuerpo DM Sans 30 (`opsz` 14), interlínea 39, en 905 px desde `x = 90` |
 | Botones «Aceptar» y «Rechazar» | cookies | caja visible con el trazo de 2 px: 229 × 53 en `x = 208` y 228 × 53 en `x = 604`, `y = 588`, radio 22, Coolvetica 26 |
+| Pantalla 404 | UPS, PARECE QUE LA PAGINA NO FUNCIONA | 1440 × 900 en blanco, sin barra ni pie ni botón; gato `error.webp` de 552 × 552 en `x = 30, y = 139` (centro 306/1440), sin recorte ni giro; textos desde `x = 586` en un bloque de 672 px (centro 922/1440) |
+| Textos de la 404 | UPS, PARECE QUE LA PAGINA NO FUNCIONA | «ERROR 404» Coolvetica 70, línea base 282; «¡Ups!» y «Parece que la página no funciona» Coolvetica 50, interlínea 60, líneas base 390 y 450; «Lamentamos el inconveniente, inténtelo de nuevo más tarde» DM Sans 300 a 24, línea base 507,55; todo `ink` (cambio 41) |
 
 Colección Old Money y Colección Streetwear dibujan la barra de otra forma: el logotipo en `x = 39,3` y el
 buscador de 703,9 px en `x = 476,4`. La barra es una sola pieza compartida y sigue a las otras siete

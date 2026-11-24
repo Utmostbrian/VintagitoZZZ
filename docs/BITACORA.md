@@ -366,6 +366,26 @@ para nuestra tamanño».
   cifra hay 1,7 px más que en el SVG × 0,67.
 - La dona de Inventario ya no mostraba «Reservadas» (cambio 21); se quita ese pendiente de la lista.
 
+### Pantalla 404 del wireframe
+
+- Pedido del responsable: «la pantalla de 404 no se parece en nada acomo esta en los wirefrmaes,
+  solucionalo» y «usalo al pie de las letra, como llevamos haciendo». Rama `fix/pantalla-404`, cambio 41
+  de `docs/CAMBIOS_PRD_TRD.md`.
+- Wireframe nuevo `Alta Fidelidad/UPS, PARECE QUE LA PAGINA NO FUNCIONA.svg` (1440 × 900): pantalla blanca
+  sin barra ni pie, el gato de error a la izquierda y «ERROR 404», «¡Ups! / Parece que la pagina no
+  funciona» y «Lamentamos el inconveniente, intentelo de nuevo mas tarde» a la derecha, sin botón.
+- La 404 anterior («Página no encontrada», párrafo y «Volver al inicio» con barra y pie) se reemplaza. Sale
+  para toda ruta desconocida, incluida una colección que no existe; `PublicLayout` oculta la barra, el pie
+  y «Saltar al contenido» mientras está montada.
+- Tildes: el SVG escribe «pagina», «intentelo» y «mas». Se aplica el criterio en uso del punto 28
+  (la pantalla mantiene la ortografía correcta): «página», «inténtelo» y «más».
+- Gato: la imagen incrustada en el SVG es byte a byte `Assets/MASCOTA/img_error.png` (MD5 75e1c7a1…) y
+  `/assets/mascot/error.webp` es ese archivo a 1200 px sin metadatos; se usa tal cual, sin importar nada.
+- Medido con Playwright en Chromium y WebKit a 1440 × 900, 1920 × 1080 y 1024 × 768: gato y títulos dentro
+  de ±1 px; «Lamentamos…» queda 1,5 px más ancho en Chromium (3 en WebKit) por el DM Sans variable. Sin
+  desplazamiento horizontal a 360, 390, 1024, 1440 y 1920. Capturas lado a lado con el wireframe en el
+  workspace de QA.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.
