@@ -234,6 +234,17 @@ para nuestra tamanño».
   Playwright a 1024, 1102, 1440 y 1920 px: 1,711 veces el alto, borde superior al 2,5 % y centro al 72,1 %,
   sin scroll horizontal.
 
+### «Categorías» con la caja de despliegue de los wireframes
+
+- Pedido del responsable: «en categoria utiliza la caja de despligue dada por los wireframes, no el natural
+  del sistema, fixea eso siguendo todas las reglas establecidas». Cambio 34 de `docs/CAMBIOS_PRD_TRD.md`.
+- El `<select>` nativo se reemplaza por un combobox de solo selección con la caja de «Colecciones» del
+  wireframe Colección Old Money, porque ningún wireframe dibuja la lista de Categorías abierta. Las
+  páginas Colección no tienen ningún filtro desplegable y no cambian.
+- Construido con TDD. Medido con Playwright a 390, 1024, 1102×587, 1440 y 1920 px: caja cerrada a 0,01 px
+  del SVG × 0,67, filas de 41,53 px (41,54 esperado), lista a 0,33 px del borde de la caja y sin scroll
+  horizontal.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.
