@@ -1,0 +1,145 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { describe, expect, it, vi } from 'vitest';
+import { CategorySelect } from './CategorySelect';
+
+const OPTIONS = [
+  { value: '', label: 'Categorías' },
+  { value: 'camisas', label: 'Camisas' },
+  { value: 'pantalones', label: 'Pantalones' },
+  { value: 'chaquetas', label: 'Chaquetas' },
+];
+
+function Harness({ onChange = () => {}, initialValue = '' }) {
+  const [value, setValue] = useState(initialValue);
+  return (
+    <>
+      <CategorySelect
+        label="Categorías"
+        options={OPTIONS}
+        value={value}
+        onChange={(next) => {
+          setValue(next);
+          onChange(next);
+        }}
+      />
+      <button type="button">Después</button>
+    </>
+  );
+}
+
+const combobox = () => screen.getByRole('combobox', { name: 'Categorías' });
+const activeOption = () => document.getElementById(combobox().getAttribute('aria-activedescendant'));
+
+describe('CategorySelect (caja de despliegue del wireframe)', () => {
+  it('no abre el menú nativo del sistema: no hay <select> y la lista empieza cerrada', () => {
+    const { container } = render(<Harness />);
+    expect(container.querySelector('select')).toBeNull();
+    expect(combobox()).toHaveAttribute('aria-expanded', 'false');
+    expect(combobox()).toHaveTextContent('Categorías');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('muestra el nombre de la categoría elegida en la caja cerrada', () => {
+    render(<Harness initialValue="pantalones" />);
+    expect(combobox()).toHaveTextContent('Pantalones');
+  });
+
+  it('con un clic abre la lista con la caja del desplegable de Colecciones y marca la opción elegida', async () => {
+    const user = userEvent.setup();
+    render(<Harness initialValue="camisas" />);
+    await user.click(combobox());
+    const listbox = screen.getByRole('listbox', { name: 'Categorías' });
+    expect(combobox()).toHaveAttribute('aria-expanded', 'true');
+    expect(combobox()).toHaveAttribute('aria-controls', listbox.id);
+    expect(listbox).toHaveClass('border-4', 'border-t-0', 'bg-paper', 'z-40');
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(OPTIONS.map((option) => option.label));
+    expect(screen.getByRole('option', { name: 'Camisas' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('option', { name: 'Pantalones' })).toHaveAttribute('aria-selected', 'false');
+  });
+
+  it('elegir una opción con clic la aplica, cierra la lista y deja el foco en la caja', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness onChange={onChange} />);
+    await user.click(combobox());
+    await user.click(screen.getByRole('option', { name: 'Chaquetas' }));
+    expect(onChange).toHaveBeenCalledWith('chaquetas');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(combobox()).toHaveFocus();
+    expect(combobox()).toHaveTextContent('Chaquetas');
+  });
+
+  it('las flechas abren la lista y mueven la opción activa; Enter la elige', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness onChange={onChange} initialValue="camisas" />);
+    combobox().focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(activeOption()).toHaveTextContent('Camisas');
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Pantalones');
+    expect(activeOption()).toHaveAttribute('data-active');
+    await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
+    expect(activeOption()).toHaveTextContent('Categorías');
+    await user.keyboard('{End}');
+    expect(activeOption()).toHaveTextContent('Chaquetas');
+    await user.keyboard('{ArrowDown}');
+    expect(activeOption()).toHaveTextContent('Chaquetas');
+    await user.keyboard('{Home}{ArrowDown}{Enter}');
+    expect(onChange).toHaveBeenLastCalledWith('camisas');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(combobox()).not.toHaveAttribute('aria-activedescendant');
+  });
+
+  it('Escape cierra sin cambiar la categoría y el foco sigue en la caja', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness onChange={onChange} />);
+    await user.click(combobox());
+    await user.keyboard('{ArrowDown}{Escape}');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(combobox()).toHaveFocus();
+  });
+
+  it('Tab elige la opción activa, cierra la lista y sigue al siguiente control', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness onChange={onChange} />);
+    combobox().focus();
+    await user.keyboard('{ArrowDown}{ArrowDown}');
+    await user.tab();
+    expect(onChange).toHaveBeenCalledWith('camisas');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Después' })).toHaveFocus();
+  });
+
+  it('se cierra al tocar fuera de la caja', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    await user.click(combobox());
+    await user.click(screen.getByRole('button', { name: 'Después' }));
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  // jsdom no calcula cajas: el área táctil se comprueba por su clase (mínimo de 44 px para toques).
+  it('la caja y cada fila de la lista miden 44 px o más', async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    expect(combobox()).toHaveClass('h-11', 'lg:h-12');
+    await user.click(combobox());
+    screen.getAllByRole('option').forEach((option) => expect(option).toHaveClass('h-[62px]'));
+  });
+
+  it('el triángulo gira al abrir, como el del desplegable de Colecciones', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<Harness />);
+    const triangle = () => container.querySelector('[aria-hidden="true"]');
+    expect(triangle()).not.toHaveClass('rotate-180');
+    await user.click(combobox());
+    expect(triangle()).toHaveClass('rotate-180');
+  });
+});
