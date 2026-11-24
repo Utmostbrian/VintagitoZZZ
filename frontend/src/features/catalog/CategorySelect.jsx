@@ -33,7 +33,8 @@ export function CategorySelect({ label, options, value, onChange, className = ''
   const last = options.length - 1;
 
   const choose = (index) => {
-    onChange(options[index].value);
+    // Como el <select> nativo: repetir el valor no avisa, para no duplicar la entrada del historial.
+    if (options[index].value !== value) onChange(options[index].value);
     close();
   };
 

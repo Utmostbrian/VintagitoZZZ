@@ -88,8 +88,8 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(activeOption()).toHaveTextContent('Chaquetas');
     await user.keyboard('{ArrowDown}');
     expect(activeOption()).toHaveTextContent('Chaquetas');
-    await user.keyboard('{Home}{ArrowDown}{Enter}');
-    expect(onChange).toHaveBeenLastCalledWith('camisas');
+    await user.keyboard('{Home}{ArrowDown}{ArrowDown}{Enter}');
+    expect(onChange).toHaveBeenLastCalledWith('pantalones');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(combobox()).not.toHaveAttribute('aria-activedescendant');
   });
@@ -139,6 +139,29 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     await user.keyboard('{ArrowDown}{ArrowDown}');
     await user.tab();
     expect(onChange).toHaveBeenCalledWith('camisas');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Después' })).toHaveFocus();
+  });
+
+  // El <select> nativo solo avisaba cuando el valor cambiaba: repetir la categoría duplicaba la entrada del historial.
+  it('volver a elegir la categoría ya elegida cierra la lista sin avisar del cambio', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness onChange={onChange} initialValue="camisas" />);
+    await user.click(combobox());
+    await user.click(screen.getByRole('option', { name: 'Camisas' }));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(combobox()).toHaveTextContent('Camisas');
+  });
+
+  it('salir con Tab de la lista abierta sin mover la opción activa no avisa del cambio', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness onChange={onChange} initialValue="camisas" />);
+    await user.click(combobox());
+    await user.tab();
+    expect(onChange).not.toHaveBeenCalled();
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Después' })).toHaveFocus();
   });
