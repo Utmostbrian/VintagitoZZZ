@@ -45,6 +45,8 @@ describe('migraciones (TRD v1.4 §8)', () => {
     const [edited, ...untouched] = seeded;
     await collections.updateOne({ slug: edited.slug }, { $set: { portada: 'collections/subida-desde-el-panel' } });
     await collectionBanners.down(memory.db);
+    expect((await collections.findOne({ slug: edited.slug })).portada).toBe('collections/subida-desde-el-panel');
+    for (const { slug } of untouched) expect((await collections.findOne({ slug })).portada).toBeNull();
     await collectionBanners.up(memory.db);
     expect((await collections.findOne({ slug: edited.slug })).portada).toBe('collections/subida-desde-el-panel');
     for (const { slug, portada } of untouched) expect((await collections.findOne({ slug })).portada).toBe(portada);
