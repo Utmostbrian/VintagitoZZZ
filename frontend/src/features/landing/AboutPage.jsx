@@ -4,13 +4,15 @@ import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { useSite } from '@/context/SiteContext';
 
-const COLLAGE_IMAGE_SIZES = '(min-width: 1024px) 375px, 38vw';
+// Desde lg cada foto mide el 38 % del ancho entre los márgenes de 229 y 232 px: un tercio de la ventana o menos.
+const COLLAGE_IMAGE_SIZES = '(min-width: 1024px) 33vw, 38vw';
 
 // Cajas del SVG Acerca de Nosotros por sección: separación con el texto anterior, cuánto sube la foto central
-// sobre las laterales y distancia de las fotos al título, distintas en cada sección del wireframe.
+// sobre las laterales y distancia de las fotos al título, distintas en cada sección del wireframe. Desde lg las fotos
+// crecen con la ventana y la subida va en proporción a su alto (37 y 64 de 503 px).
 const SECTION_LAYOUTS = [
-  { section: 'lg:mt-[196px]', raise: 'md:-translate-y-[37px]', title: 'lg:mt-[59px]' },
-  { section: 'lg:mt-[255px]', raise: '-translate-y-8 md:-translate-y-16', title: 'lg:mt-[50px]' },
+  { section: 'lg:mt-[196px]', raise: 'md:-translate-y-[37px] lg:-translate-y-[7.3559%]', title: 'lg:mt-[59px]' },
+  { section: 'lg:mt-[255px]', raise: '-translate-y-8 md:-translate-y-16 lg:-translate-y-[12.7237%]', title: 'lg:mt-[50px]' },
 ];
 
 // Fotos del SVG sobre un ancho de 979: laterales de 374×502 y central de 375×503 que se monta 73 px sobre la
@@ -20,10 +22,11 @@ const COLLAGE_PHOTO_CLASSES = {
   center: 'relative z-10 -mr-[7.2523%] -ml-[7.4566%] aspect-375/503 w-[38.3044%]',
 };
 
-/** Tres fotos superpuestas (wireframe Acerca de Nosotros): la central encima y más arriba que las laterales. */
+/** Tres fotos superpuestas (wireframe Acerca de Nosotros): la central encima y más arriba que las laterales. Desde lg
+ * ocupan el ancho entre los márgenes del SVG (229 y 232 px). */
 function Collage({ images, raise }) {
   return (
-    <div className="mx-auto flex max-w-[979px] items-start justify-center lg:relative lg:ml-0 lg:w-[979px] lg:wf-cx-718.5">
+    <div className="mx-auto flex max-w-[979px] items-start justify-center lg:mr-[232px] lg:ml-[229px] lg:max-w-none">
       {images.map((image, index) => {
         const isCenter = index === 1;
         return (
@@ -44,7 +47,7 @@ function Collage({ images, raise }) {
 
 function CallToCatalog({ title, text }) {
   return (
-    <div className="relative mx-auto mt-52 max-w-[905px] md:mt-[350px] lg:mt-[348.5px] lg:ml-0 lg:w-[905px] lg:wf-cx-714.5">
+    <div className="relative mx-auto mt-52 max-w-[905px] md:mt-[350px] lg:mt-[348.5px] lg:mr-[273px] lg:ml-[262px] lg:max-w-none">
       {/* Va antes que la tarjeta para quedar detrás: la tarjeta le tapa las patas, como en el wireframe. */}
       <img
         src="/assets/mascot/gato-asomandose.webp"
@@ -75,7 +78,7 @@ function AboutContent({ about }) {
   return (
     <>
       <header className="flex flex-col items-center gap-8 md:flex-row md:items-center md:justify-between lg:relative lg:block">
-        <div className="max-w-[745px] lg:relative lg:w-[745px] lg:wf-cx-519.5">
+        <div className="max-w-[745px] lg:ml-[147px] lg:w-[745px]">
           {/* Sangría francesa: la segunda línea del título entra a la derecha como en el wireframe. */}
           <h1 className="max-w-[9ch] font-display text-5xl leading-none md:box-content md:max-w-[6.5em] md:indent-[-2.5em] md:pl-[2.5em] md:text-[90px] lg:leading-[115px]">
             {about.titulo}
@@ -87,7 +90,7 @@ function AboutContent({ about }) {
           alt=""
           width="491"
           height="491"
-          className="h-auto w-48 md:w-[491px] lg:absolute lg:top-[7.5px] lg:wf-cx-1074.5 lg:aspect-489/298 lg:w-[489px] lg:object-cover lg:object-[50%_41%]"
+          className="h-auto w-48 md:w-[491px] lg:absolute lg:top-[7.5px] lg:right-[121px] lg:aspect-489/298 lg:w-[489px] lg:object-cover lg:object-[50%_41%]"
         />
       </header>
       {about.secciones.map((section, index) => {
@@ -95,9 +98,9 @@ function AboutContent({ about }) {
         return (
           <section key={section.titulo} className={`mt-24 text-center md:mt-32 ${layout.section}`}>
             <Collage images={section.imagenes} raise={layout.raise} />
-            {/* El SVG centra títulos y textos 6 px a la izquierda del eje de las fotos. */}
-            <h2 className={`mt-12 font-heading text-3xl md:text-[50px] lg:relative lg:wf-cx-714 ${layout.title}`}>{section.titulo}</h2>
-            <p className="mx-auto mt-4 max-w-[1100px] text-lg md:text-2xl lg:relative lg:mx-0 lg:mt-[24px] lg:wf-cx-714 lg:text-[25.25px] lg:leading-[33px]">
+            {/* El SVG centra títulos y textos 6 px a la izquierda del centro de la página. */}
+            <h2 className={`mt-12 font-heading text-3xl md:text-[50px] lg:relative lg:-left-[6px] ${layout.title}`}>{section.titulo}</h2>
+            <p className="mx-auto mt-4 max-w-[1100px] text-lg md:text-2xl lg:relative lg:-left-[6px] lg:mt-[24px] lg:text-[25.25px] lg:leading-[33px]">
               {section.texto}
             </p>
           </section>

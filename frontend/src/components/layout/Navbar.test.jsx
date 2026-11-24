@@ -230,6 +230,14 @@ describe('Navbar', () => {
     localStorage.clear();
   });
 
+  it('desde lg el buscador crece con la barra entre el logo y el carrito, en la proporción del wireframe', () => {
+    renderNavbar('/');
+    // 483 px a la izquierda y 699 de ancho sobre 1440, como el logo, el menú y el carrito que también se reparten en
+    // fracciones del ancho.
+    expect(screen.getByRole('search')).toHaveClass('lg:wf-x-483', 'lg:wf-w-699');
+    expect(screen.getByRole('search')).not.toHaveClass('lg:w-[699px]');
+  });
+
   it('busca prendas en el catálogo desde la barra superior (RF-03)', async () => {
     const user = userEvent.setup();
     const router = renderNavbar('/');

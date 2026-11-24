@@ -42,7 +42,7 @@ function SearchForm() {
     <form
       role="search"
       onSubmit={submit}
-      className="relative order-last w-full lg:absolute lg:top-10 lg:order-none lg:w-[699px] lg:wf-cx-832.5"
+      className="relative order-last w-full lg:absolute lg:top-10 lg:order-none lg:wf-x-483 lg:wf-w-699"
     >
       <label htmlFor="site-search" className="sr-only">
         Buscar prendas

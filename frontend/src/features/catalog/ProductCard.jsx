@@ -27,7 +27,8 @@ const CARD_VARIANTS = {
   },
 };
 const PHOTO_HEIGHT = 287;
-const imageSizes = (width) => `(min-width: 1024px) ${width}px, (min-width: 640px) 33vw, 50vw`;
+// Desde lg la tarjeta ocupa una de las cuatro columnas fluidas: poco menos de un cuarto de la ventana.
+const IMAGE_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw';
 
 /** Tarjeta de prenda de los wireframes CATÁLOGO y Colección: foto, estado, título, precio y carrito. */
 export function ProductCard({ product, listName, position, variant = 'catalog', onAdd }) {
@@ -46,7 +47,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
           alt={product.titulo}
           width={card.width}
           height={PHOTO_HEIGHT}
-          sizes={imageSizes(card.width)}
+          sizes={IMAGE_SIZES}
           className="size-full object-cover"
         />
       </Link>

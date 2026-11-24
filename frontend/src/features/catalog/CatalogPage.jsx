@@ -22,12 +22,12 @@ export default function CatalogPage() {
       {banner && <PageBanner variant="catalog" photo={banner} title={banner.titulo} subtitle={banner.subtitulo} />}
       {site.status === 'error' && <h1 className="sr-only">Catálogo</h1>}
       <div className={`${CATALOG_BOX} flex flex-col pt-12 pb-16 lg:pt-14 lg:pb-[76px]`}>
-        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:relative lg:wf-cx-238 lg:text-[50.5px]">
+        <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:ml-[90px] lg:text-[50.5px]">
           Todo
         </h2>
         <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:relative lg:mt-[21px] lg:block">
           {/* La caja dibuja los 300×40 del wireframe; el select la desborda 4 px arriba y abajo para dar 48 px de área táctil. */}
-          <div className="relative h-11 w-full shrink-0 border-2 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_top_11.25px] bg-no-repeat has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink sm:w-[300px] lg:absolute lg:top-0 lg:h-10 lg:wf-cx-238">
+          <div className="relative h-11 w-full shrink-0 border-2 border-ink bg-paper bg-[url(/assets/icons/triangle-down.svg)] bg-[length:28.58px_15.75px] bg-[position:right_14px_top_11.25px] bg-no-repeat has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink sm:w-[300px] lg:absolute lg:top-0 lg:left-[88px] lg:h-10">
             <select
               aria-label="Categorías"
               value={selectedType}
@@ -43,8 +43,9 @@ export default function CatalogPage() {
             </select>
           </div>
           {site.data && (
+            // Empieza 20 px a la derecha del borde de la segunda tarjeta (86 + una columna + 76); cada columna mide (100% − 390 px) / 4.
             <div
-              className="flex flex-wrap gap-3 lg:relative lg:-top-[2px] lg:w-[calc(772/1440*100%+165px)] lg:wf-cx-911.5 lg:justify-between"
+              className="flex flex-wrap gap-3 lg:relative lg:-top-[2px] lg:mr-[60px] lg:ml-[calc((100%-390px)/4+182px)] lg:justify-between"
               aria-label="Estilos"
               role="group"
             >
