@@ -190,8 +190,24 @@ carrito fija `font-variation-settings: 'opsz' 14`.
 ### Panel (SUPER ADMIN)
 
 Medidas del SVG a 1440 px antes de la escala 0,67, que desde lg se aplica igual que en la tienda pública.
-La pantalla construida queda dentro de ±1 px en cada caja salvo los desvíos anotados en el reporte de
-fidelidad del panel.
+El menú lateral (224 px) y la barra superior van pegados a su borde. Desde lg el contenido de cada
+sección no se estira con la ventana: es una columna con el ancho de su SVG y el centro en la misma
+fracción del lienzo completo (menú incluido) que en el wireframe, con `wf-column-centro/ancho` de
+`theme.css`: 834,5/1103 en Inicio, 836/1152 en Chat IA y 832/1152 en Mi página, Inventario, Finanzas y
+Redes sociales. La columna se coloca con margen y no con `translate`, porque un transform haría que los
+modales fijos de la sección se midieran contra ella. Las piezas de dentro conservan su distancia a la
+columna × 0,67.
+
+Medición: ventanas de 1440 × 900 y 1920 × 1080. Los paneles de Mi página, Inventario y Finanzas, la
+columna del chat, la «Vista en vivo» de Inicio y las tarjetas y campos de Redes sociales quedan dentro de
+±1 px en x y en ancho, y a 1024 px no hay scroll horizontal. La columna se mide como grupo (la caja de
+todo lo que el SVG dibuja a la derecha del menú y bajo la barra), porque Inicio, Inventario y Redes
+sociales no dibujan su fondo. Quedan fuera, sin inventar layout: las fotos de las tarjetas de colección
+de «02 · Mi página _ Inicio», que el SVG dibuja de 297 a 351 px de ancho, más anchas que su tarjeta de
+164 px y pisándose entre sí (x 201, 432, 603 y 832), mientras que la pantalla recorta cada foto a su
+tarjeta (164 × 0,67 = 109,9 px, dentro de ±1 px); el ancho de las cifras y textos de los
+indicadores, la dona y el gráfico, que dependen de los datos; y la vista previa en vivo, que ocupa todo el
+ancho interior (cambio 23 de `CAMBIOS_PRD_TRD.md`).
 
 | Elemento | Wireframe | Valor del SVG |
 |---|---|---|
@@ -205,7 +221,7 @@ fidelidad del panel.
 | Franja de indicadores | 01 · Inicio | tres columnas de 341, 352 y 335 px separadas por líneas negras de 1 px |
 | Gráfico de ventas | 01 · Inicio | 728 × 244; huella de 32 px girada 25° en cada semana; subtítulo de 12 px «Ventas semanales durante … · En bolivianos (Bs)» en `x = 307` |
 | Dona de inventario | 01 · Inicio | caja de 200 px, radio 76,5, trazo 24; porcentajes en píldoras de 47 × 24 en `(1296, 1199)` y `(1131, 1218)` |
-| Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512`; cuatro columnas desde 1280 px y dos entre 1024 y 1279 px; 16 px de margen interior a la derecha, así que entre 1280 y 1426 px el texto puede ir en dos líneas sin cambiar el alto |
+| Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512`; cuatro columnas desde lg (1024 px de ventana; `xl` coincide con lg) dentro de la columna de 1103 px, así que miden lo mismo con cualquier ancho; 16 px de margen interior a la derecha |
 
 En 01 · Inicio, los accesos rápidos se separan 42, 42 y 39 px, el texto del indicador central está 9 px a
 la izquierda del centro de su columna y la leyenda de la dona tiene un paso de 27 px en los textos y de

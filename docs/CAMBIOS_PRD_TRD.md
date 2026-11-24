@@ -459,8 +459,9 @@ con las medidas del wireframe: 64 px de alto con el borde, fondo `#f7f7fa`, íco
 **Cambio:** «Editar mi página», «Añadir producto», «Consultar finanzas» y «Gestionar redes» usan los
 trazados del wireframe 01, con su caja y el grosor de trazo que dibuja (`layout-action`, `plus-action`,
 `bar-chart-action`, `share-action` en `frontend/public/assets/icons/`). Los íconos del menú lateral no
-cambian. Los cuatro accesos van en una fila desde 1280 px; entre 1024 y 1279 px van en dos columnas,
-porque en cuatro el texto se salía del botón. Cada botón deja 16 px de margen interior a la derecha, de modo que el texto nunca toca el borde; a 1440 px las posiciones no cambian. Se borra `plus.svg`, que quedó sin uso.
+cambian. Los cuatro accesos van en una fila desde lg (1024 px de ventana, donde `xl` coincide con lg) y
+en dos columnas por debajo; dentro de la columna de 1103 px de Inicio miden lo mismo con cualquier ancho
+de ventana. Cada botón deja 16 px de margen interior a la derecha, de modo que el texto nunca toca el borde; a 1440 px las posiciones no cambian. Se borra `plus.svg`, que quedó sin uso.
 
 ## 25. Medidas de acceso y de la barra lateral (23/11/2026)
 
@@ -473,7 +474,11 @@ sangría de las etiquetas del menú (x 58) y 7 px más abajo. Las medidas están
 ## 29. Fidelidad estricta del panel (23/11/2026)
 
 **Cambio:** el panel se volvió a medir contra el SVG de cada pantalla y sus modales con tolerancia de
-±1 px. Se corrigieron la leyenda y los íconos del resumen de inventario (nuevo `coins-summary.svg`), las
+±1 px. Desde lg el contenido de cada sección es una columna con el ancho de su SVG y el centro en la
+misma fracción del lienzo que en el wireframe (`wf-column-*`), en vez de estirarse con la ventana; a
+1440 y 1920 px los contenedores quedan dentro de ±1 px y a 1024 px no hay scroll horizontal. Los
+desvíos que no se ajustan sin inventar layout están en [`DISENO.md`](DISENO.md#panel-super-admin).
+Se corrigieron la leyenda y los íconos del resumen de inventario (nuevo `coins-summary.svg`), las
 filas, la leyenda y la alcancía de Finanzas, el margen del contenido del panel, los radios de Mi página
 (6 px en vez de 8), las tarjetas de destacados y colecciones, el selector de productos, el modal
 «Elegir colección», «+ Añadir marca», el botón de guardar y el diálogo «¿Eliminar producto?» (título de
