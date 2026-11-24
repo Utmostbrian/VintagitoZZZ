@@ -94,6 +94,17 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(combobox()).not.toHaveAttribute('aria-activedescendant');
   });
 
+  it('Espacio elige la opción activa y cierra la lista', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<Harness onChange={onChange} />);
+    combobox().focus();
+    await user.keyboard('{ArrowDown}{ArrowDown}[Space]');
+    expect(onChange).toHaveBeenCalledWith('camisas');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(combobox()).toHaveTextContent('Camisas');
+  });
+
   it('con el puntero quieto sobre una fila, las flechas dejan en negro solo la opción activa', async () => {
     const user = userEvent.setup();
     render(<Harness />);
