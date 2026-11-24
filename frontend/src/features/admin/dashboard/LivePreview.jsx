@@ -29,9 +29,14 @@ export function LivePreview() {
   const [storeDocument, setStoreDocument] = useState(null);
   const frameId = useId();
   const { boxRef, frameStyle } = useScaledFrame();
+  const refresh = () => {
+    // El documento del iframe desmontado queda sin ventana (defaultView null): la barra lo suelta hasta el load del nuevo.
+    setStoreDocument(null);
+    setVersion((value) => value + 1);
+  };
   return (
     <section aria-label="Vista en vivo" className="overflow-hidden rounded-card border-2 border-ink bg-paper">
-      <PreviewHeader onRefresh={() => setVersion((value) => value + 1)} href={STORE_HOME} />
+      <PreviewHeader onRefresh={refresh} href={STORE_HOME} />
       <div className="flex h-[420px] lg:h-[556px]">
         <div ref={boxRef} className="min-w-0 flex-1 overflow-hidden">
           <iframe

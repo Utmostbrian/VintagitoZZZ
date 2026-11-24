@@ -199,4 +199,20 @@ describe('LivePreview: barra de desplazamiento del wireframe 01 · Inicio', () =
     fireEvent.pointerDown(arrowUp);
     expect(root.scrollTop).toBe(750);
   });
+
+  it('tras «Actualizar» suelta la tienda descartada hasta que carga la nueva: sin pulgar y sin moverla', () => {
+    const { view, root, scrollbar, track, arrowDown } = loadStore();
+    root.scrollTop = 750;
+    fireEvent.scroll(view);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
+    fireEvent.wheel(scrollbar, { deltaY: 120 });
+    fireEvent.keyDown(scrollbar, { key: 'PageDown' });
+    fireEvent.keyDown(scrollbar, { key: 'End' });
+    fireEvent.pointerDown(arrowDown);
+
+    expect(root.scrollTop).toBe(750);
+    expect(track.firstElementChild).toBeNull();
+    expect(scrollbar).toHaveAttribute('aria-valuenow', '0');
+  });
 });

@@ -34,6 +34,8 @@ function useStoreScroll(storeDocument) {
     view.addEventListener('scroll', update);
     view.addEventListener('resize', update);
     return () => {
+      // Al soltar un documento (p. ej. «Actualizar») su medida deja de valer hasta que cargue el siguiente.
+      setScroll(null);
       observer.disconnect();
       lockObserver.disconnect();
       view.removeEventListener('scroll', update);
