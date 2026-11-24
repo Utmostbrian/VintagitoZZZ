@@ -153,8 +153,9 @@ function useCardTransitions(slots, reducedMotion) {
 
   // Las posiciones son fracciones del ancho y un cambio de tamaño no provoca render: sin medir de nuevo, el cambio
   // siguiente arrancaría desde las cajas del ancho anterior. Un cambio de alto solo (la barra de direcciones del
-  // móvil) no mueve ninguna caja y no corta la animación en curso.
-  useEffect(() => {
+  // móvil) no mueve ninguna caja y no corta la animación en curso. Se escucha desde el commit, no tras el pintado,
+  // para no perder un cambio de tamaño que llegue justo después de montar.
+  useLayoutEffect(() => {
     let measuredWidth = window.innerWidth;
     const remeasure = () => {
       if (window.innerWidth === measuredWidth) return;
