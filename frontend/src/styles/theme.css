@@ -124,6 +124,15 @@
     @apply bg-paper font-sans text-ink antialiased;
   }
 
+  /* Dentro de la vista en vivo del panel la tienda no muestra su barra nativa: el panel dibuja la del wireframe 01. */
+  html[data-live-preview] {
+    scrollbar-width: none;
+  }
+
+  html[data-live-preview]::-webkit-scrollbar {
+    display: none;
+  }
+
   a[href],
   button:not(:disabled),
   summary,
