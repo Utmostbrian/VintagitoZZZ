@@ -10,7 +10,10 @@ const renderAppAt = async (url) => {
 };
 
 describe('App', () => {
-  afterEach(() => window.history.replaceState(null, '', '/'));
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+  });
 
   it('no monta regiones de avisos flotantes que el wireframe no dibuja', async () => {
     const { container } = await renderAppAt('/');
