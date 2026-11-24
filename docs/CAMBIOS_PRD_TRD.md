@@ -856,6 +856,9 @@ estan en los wireframes, por ejemplo en old money no es el correcto para nada».
 - El banner de `/colecciones/:slug` muestra la `portada` de la colección del estilo. Es el dato que edita
   el diálogo «Añadir colección» del panel, cuyo wireframe muestra la misma foto y el mismo recorte que el
   banner de Colección Vintage. Un estilo sin colección con portada deja el banner sin foto, como antes.
+  El diálogo conserva el texto del wireframe, «Imagen de tarjeta (página principal)», aunque esa foto no
+  cambia la tarjeta de «Nuestras Colecciones», que se elige en «Mi página» (`colecciones_portada`).
+  Corregir el texto queda para el responsable porque se aparta del wireframe.
 - `portada` acepta, además del public_id, una ruta de `/assets/` del equipo UI, como ya hace
   `site_content.marcas` (cambio 11). Las cuatro fotos de los wireframes solo existen incrustadas en los
   SVG, así que `scripts/assets/collection-banners.py` las importa a `/assets/collections/<estilo>.webp`

@@ -13,7 +13,7 @@ const ACTION_CLASS = 'w-[138px] rounded-[12px]! lg:pointer-fine:h-[42px] lg:poin
 
 const isSameName = (left, right) => left.localeCompare(right, 'es', { sensitivity: 'base' }) === 0;
 
-/** «Editar presentación de la colección» del wireframe P-10: portada de la tarjeta de la página principal y nombre visible. */
+/** «Editar presentación de la colección» del wireframe P-10: portada (foto del banner de su página, cambio 38) y nombre visible. */
 export function CollectionModal({ styles, onClose, onSaved }) {
   const [draft, setDraft] = useState({ nombre: '', portada: null });
   const [status, setStatus] = useState({ busy: false, error: null });
