@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { StockBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { Presence } from '@/components/ui/Presence';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
@@ -92,7 +93,7 @@ function ProductDetails({ product }) {
   );
 }
 
-function ProductDialog({ productId, open, onClose }) {
+function ProductDialog({ productId, onClose }) {
   const product = useAsync(() => getProduct(productId), [productId]);
 
   useEffect(() => {
@@ -103,7 +104,7 @@ function ProductDialog({ productId, open, onClose }) {
   const titles = { loading: 'Cargando prenda', error: notFound ? 'Prenda no disponible' : 'No pudimos cargar la prenda' };
 
   return (
-    <Modal open={open} onClose={onClose} title={product.status === 'success' ? product.data.titulo : titles[product.status]}>
+    <Modal open onClose={onClose} title={product.status === 'success' ? product.data.titulo : titles[product.status]}>
       {product.status === 'loading' && (
         <p role="status" className="px-6 py-16 text-center text-lg">
           Cargando prenda…
@@ -122,7 +123,7 @@ function ProductDialog({ productId, open, onClose }) {
 /**
  * Ficha de prenda (P-03) en ventana sobre la página actual, abierta con ?prenda=<id>
  * (RF-04, RF-25). Cerrarla quita el parámetro y deja la página como estaba; la ficha sigue montada mientras se
- * desvanece. Cada apertura es una navegación nueva y monta su propia ficha, que vuelve a registrar view_item.
+ * desvanece. Cada apertura, también con «Atrás», monta su propia ficha, que vuelve a cargar y registrar view_item.
  */
 export function ProductModal() {
   const [params, setParams] = useSearchParams();
@@ -137,8 +138,8 @@ export function ProductModal() {
     [setParams],
   );
   const { key: locationKey } = useLocation();
-  const [shown, setShown] = useState(null);
-  if (productId && shown?.locationKey !== locationKey) setShown({ productId, locationKey });
-  if (!shown) return null;
-  return <ProductDialog key={shown.locationKey} productId={shown.productId} open={Boolean(productId)} onClose={close} />;
+  const opened = useMemo(() => (productId ? { productId, locationKey } : null), [productId, locationKey]);
+  return (
+    <Presence when={opened}>{(shown) => <ProductDialog key={shown.locationKey} productId={shown.productId} onClose={close} />}</Presence>
+  );
 }

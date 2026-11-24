@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { db } from '@/mocks/db';
@@ -113,6 +113,20 @@ describe('ProductModal (P-03)', () => {
     expect(screen.getByRole('dialog', { hidden: true, name: product.titulo })).toBeInTheDocument();
     await exit.finish();
     expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
+  });
+
+  // Volver con «Atrás» repite la key de la entrada del historial: la ficha igual se monta de nuevo (RF-25).
+  it('reabrir la ficha con Atrás la vuelve a cargar y registra otro view_item', async () => {
+    const product = available();
+    const user = userEvent.setup();
+    const viewItems = () => db.events.filter((event) => event.tipo === 'view_item');
+    const { router } = openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    await waitFor(() => expect(viewItems()).toHaveLength(1));
+    await user.click(within(dialog).getAllByRole('button', { name: 'Cerrar' }).at(-1));
+    await act(() => router.navigate(-1));
+    await screen.findByRole('dialog', { name: product.titulo });
+    await waitFor(() => expect(viewItems()).toHaveLength(2));
   });
 
   it('avisa si la prenda no existe', async () => {
