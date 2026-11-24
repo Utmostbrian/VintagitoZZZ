@@ -129,6 +129,11 @@ existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada
   cuadro.
 - **Fotos** aparecen con un fundido cuando terminan de cargar, sin cambiar su caja. La foto con
   `priority` (la del primer pantallazo) se pinta sin fundido para no retrasar el LCP (RNF-02).
+- **Desplazamiento a un destino** (cambio 37): los enlaces de «Navegación» y «Nosotros» del pie y
+  «Colecciones» del menú llevan con el desplazamiento suave del navegador (`behavior: 'smooth'`, sin
+  duración propia) al inicio de la página o al borde superior de la sección, también en la misma página;
+  la sección se sigue mientras carga lo de encima, hasta que la persona desplaza por su cuenta. Las demás
+  navegaciones, Atrás y Adelante no se animan; con `prefers-reduced-motion` el salto es instantáneo.
 - **`prefers-reduced-motion: reduce`**: toda animación y transición dura 0,01 ms, así que no hay
   movimiento; los estados finales son los mismos.
 
@@ -202,7 +207,7 @@ en `x = 89, 426, 765` en las cuatro «Colección …». Algunos valores verifica
 | Ticket «Resumen del pedido» | CARRITO | 537 × 1051,79 en `x = 832, y = 462,53`, dientes de 46,07 px, `#e4e4e4`, sombra 10/4 con desviación 8 al 25 % |
 | Botón «Confirmar Compra» | CARRITO | 429 × 79,33 en `x = 890, y = 1025,53`, píldora negra, texto Coolvetica 40 |
 | Recomendadas | CARRITO | cuatro tarjetas de 259 px de ancho en `x = 90, 427, 766, 1105`, separadas 78, 80 y 80 px |
-| Desplegable «Colecciones» | Colección Old Money | caja de 223 × 248 en `x = 796, y = 224` con borde 4 sin borde superior; filas de 62 px; texto DM Sans 31; triángulo de 28,6 × 15,8 en `x = 992,2`, `y = 168,3` cerrado y `y = 163` abierto. Bajo lg la caja se centra en el menú y cuelga de su borde inferior |
+| Desplegable «Colecciones» | Colección Old Money | caja de 223 × 248 en `x = 796, y = 224` con borde 4 sin borde superior; filas de 62 px; texto DM Sans 31; triángulo de 28,6 × 15,8 en `x = 992,2`, `y = 168,3` cerrado y `y = 163` abierto. Bajo lg la caja se centra en el menú y cuelga de su borde inferior. También en el inicio, con la misma caja y posición y sin subrayado (cambio 37) |
 | Desplegable «Categorías» | CATÁLOGO (cerrado) y Colección Old Money (abierto) | caja cerrada de 300 × 40 en `x = 88, y = 874` con borde 2 y el triángulo de 28,58 × 15,75 a 14 px del borde derecho, que gira al abrir; abierta, la caja de «Colecciones» (borde 4 sin borde superior, filas de 62 px, DM Sans 31, fila activa en negro) colgada de su borde inferior y con su ancho (cambio 34) |
 | Aviso de cookies | cookies | lienzo 1042 × 696 fijo al pie con su centro en la mitad del ancho (720/1440, regla de ancho completo); tarjeta blanca 1042 × 515 en `y = 181`, radio 31, sin borde ni sombra; capa `z-30`, debajo del desplegable «Colecciones» (`z-40`) y de la ficha (`z-50`) |
 | Texto del aviso | cookies | título Moon Get 24 a 68 px del borde superior de la tarjeta; cuerpo DM Sans 30 (`opsz` 14), interlínea 39, en 905 px desde `x = 90` |

@@ -43,6 +43,7 @@ está escrito aquí.
 | 34 | PRD RF-02 y P-02 (filtro «Categorías») y cambio 19 | «Categorías» abre la caja de despliegue de los wireframes y no el menú nativo del sistema | Implementado el 24/11/2026 |
 | 35 | RNF de usabilidad y DISENO.md «Movimiento» | Fundidos suaves al abrir y cerrar ventanas, desplegables, páginas y fotos | Implementado el 24/11/2026 |
 | 36 | PRD P-09 (vista en vivo) y cambio 23 | Barra de desplazamiento del wireframe 01 · Inicio en la vista en vivo del panel | Implementado el 24/11/2026 |
+| 37 | PRD RF-28 (pie) y P-01 (menú «Colecciones») y cambio 35 | Los enlaces del pie y «Colecciones» del menú llevan a su destino con desplazamiento animado; el desplegable de colecciones también se abre en el inicio | Implementado el 24/11/2026 |
 | 38 | TRD §3 (`collections.portada`) y PRD P-02 por estilo | La portada de la colección es la foto del banner de su página y puede ser un recurso de `/assets/` | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
@@ -841,6 +842,71 @@ por encima del 3:1 que pide WCAG para componentes de interfaz.
 del carril) y las flechas avanzan un paso por clic, sin repetir al mantenerlas. Dentro del iframe el
 desplazamiento táctil y con la rueda sigue siendo el nativo.
 
+## 37. Desplazamiento animado desde el pie y desplegable de colecciones en el inicio (24/11/2026)
+
+**Hoy:** los enlaces del pie cambian de página sin mover el desplazamiento. Al tocar «Inicio»,
+«Catálogo» o «Acerca de vintagitozzz» la página nueva queda a la altura del pie: medido en `dev` con
+Chromium a 1440 × 900, «Inicio» desde el pie del catálogo deja la portada en `scrollY` 2607 de 2783 y
+«Acerca de» deja «Sobre nosotros» en 2189, su final. «Colecciones» salta sin animación y además queda
+corrido: la sección aparece antes que las fotos y listas de encima, que la empujan 411 px hacia abajo
+después del salto. «Contacto» y «Contáctanos» son anclas nativas que saltan al pie. El triángulo de
+«Colecciones» del menú solo existe dentro de una colección.
+
+**Pedidos del responsable (24/11/2026):**
+
+- «cada que se toque un boton de navegacion en el footer se tiene que generar una animacion de scrolleo
+  automatico que lleve al usuario a ese sitio»
+- «y que lo lleve al inicio, que no lo mantenga abajo del footer»
+- «igualmente al ir a acerca de nosotros, se tiene que volver al inicio»
+- «al estar en home, igualmente tiene que desplegarse el selector de colecciones, no solo dentro de una
+  coleccion, pero igual al hacerle click me tiene que llevar a su seccion establecida en el home»
+
+**Cambio:**
+
+- Los seis enlaces de «Navegación» y «Nosotros» del pie y «Colecciones» del menú llevan a su destino con
+  el desplazamiento suave del navegador (`behavior: 'smooth'`, sin duración propia). Las páginas (Inicio,
+  Catálogo, Acerca de) suben a `scrollY` 0 y las secciones (`#colecciones`, `#contacto`) llegan a su borde
+  superior, también cuando el destino es la página en la que ya se está. Los perfiles sociales no cambian.
+- Mientras carga lo que hay encima de la sección, el desplazamiento la sigue hasta que la persona desplaza
+  por su cuenta (rueda, toque, tecla o clic). Esto también corrige los 411 px de «Colecciones» sin animación.
+- Con `prefers-reduced-motion` el salto es instantáneo. Las demás opciones del menú, Atrás y Adelante no
+  se animan: no se usa `scroll-behavior: smooth` global.
+- «Contacto» y «Contáctanos» del pie pasan de ancla nativa a enlace del router con la misma dirección y
+  conservan la búsqueda de la página (`/catalogo?tipo=…#contacto`).
+- El triángulo y la lista de «Nuestras Colecciones» del menú también están en el inicio, con la caja,
+  las filas y la posición del wireframe Colección Old Money. En el inicio «Colecciones» no va subrayado
+  ni marcado como página actual; los ítems de la lista siguen abriendo `/colecciones/:slug`. El wireframe
+  Home no dibuja el triángulo; manda el pedido del responsable.
+- Reutiliza `useScrollToHash`: el enlace pasa el estado de navegación `SMOOTH_SCROLL_STATE`.
+  `prefersReducedMotion` pasa a `src/lib/motion.js`, compartido con el carrusel de favoritas.
+
+**Medido** con Playwright en Chromium (headless shell 1243) y WebKit 26.4, en una ventana de 1440 × 900,
+saliendo del final de la página, contra `dev` (`c068659`). Se muestreó `scrollY` en cada cuadro durante 3,5 s:
+
+| Enlace (desde) | `dev`: `scrollY` final | Rama: final | Valores intermedios (Chromium / WebKit) |
+|---|---|---|---|
+| Pie «Inicio» (catálogo) | 2607 de 2783 | 0 | 40 / 10 |
+| Pie «Inicio» (misma página) | 2783 | 0 | 49 / 11 |
+| Pie «Catálogo» («Sobre nosotros») | 2238 | 0 | 3 / 3 |
+| Pie «Acerca de» (portada y catálogo) | 2189 (final de la página) | 0 | 46 / 13 |
+| Pie y menú «Colecciones» (catálogo) | 1340: sección 347 px más abajo | 1687: sección en su sitio | 22 / 3 |
+| Pie «Contáctanos» («Sobre nosotros», pie a la vista) | 2189, en un salto | 2189 | 4 / 5 |
+
+- «Acerca de» con un retraso de 1,5 s en la descarga de la página (el contenido aparece a los 1864 ms en
+  vez de 226 ms): termina en `scrollY` 0, con el contenido cargado, desde la portada y desde el catálogo.
+- Con `reducedMotion: 'reduce'` los mismos destinos se alcanzan sin valores intermedios de animación.
+- Atrás y la opción «Catálogo» del menú se comportan igual que en `dev`, sin animación.
+- Desplegable del inicio a 390 y 1440 px, en Chromium y WebKit: la lista y el triángulo, abierto y cerrado,
+  quedan en la misma caja que en `/colecciones/old-money` (diferencia 0 px), sin `aria-current` y sin
+  desplazamiento horizontal. Elegir «Vintage» abre `/colecciones/vintage`; tocar «Colecciones» con la lista
+  abierta la cierra y deja `#colecciones` en su sitio (0 px), desde el inicio y desde el catálogo.
+
+**Consecuencias que se aceptan:** `#contacto` es el pie, el último tramo de la página: el desplazamiento
+llega al final y el pie no alcanza el borde superior. Con el enlace a la vista quedan 40 a 110 px por
+recorrer, así que la animación es corta. Si la persona arrastra la barra de desplazamiento mientras la
+portada todavía crece, la sección la vuelve a alinear: arrastrar la barra no siempre emite un evento
+de puntero.
+
 ## 38. Foto del banner de cada colección (24/11/2026)
 
 **Hoy:** el TRD §3 define `collections.portada` como public_id de Cloudinary, opcional, y no dice dónde se
@@ -873,3 +939,4 @@ del wireframe estira la foto de Streetwear un 25 % en alto y aplasta las de Depo
 el archivo lo reproduce para que el banner se vea como el SVG. Desde lg el marco del banner crece a lo ancho
 con alto fijo (cambio 32), así que el encuadre del SVG coincide cerca de 1024 px y a 1440 se ve una franja
 más angosta de la misma foto. Bajo lg el título va al pie del banner para guardar 3:1 sobre fotos claras.
+
