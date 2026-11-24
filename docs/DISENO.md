@@ -152,7 +152,7 @@ de ±1 px en cada caja salvo los desvíos anotados en el reporte de fidelidad de
 | Franja de indicadores | 01 · Inicio | tres columnas de 341, 352 y 335 px separadas por líneas negras de 1 px |
 | Gráfico de ventas | 01 · Inicio | 728 × 244; huella de 32 px girada 25° en cada semana; subtítulo de 12 px «Ventas semanales durante … · En bolivianos (Bs)» en `x = 307` |
 | Dona de inventario | 01 · Inicio | caja de 200 px, radio 76,5, trazo 24; porcentajes en píldoras de 47 × 24 en `(1296, 1199)` y `(1131, 1218)` |
-| Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512`; cuatro columnas desde 1280 px y dos entre 1024 y 1279 px, para que el texto no se salga del botón |
+| Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512`; cuatro columnas desde 1280 px y dos entre 1024 y 1279 px; 16 px de margen interior a la derecha, así que entre 1280 y 1426 px el texto puede ir en dos líneas sin cambiar el alto |
 
 En 01 · Inicio, los accesos rápidos se separan 42, 42 y 39 px, el texto del indicador central está 9 px a
 la izquierda del centro de su columna y la leyenda de la dona tiene un paso de 27 px en los textos y de

@@ -317,7 +317,7 @@ con las medidas del wireframe: 64 px de alto con el borde, fondo `#f7f7fa`, íco
 trazados del wireframe 01, con su caja y el grosor de trazo que dibuja (`layout-action`, `plus-action`,
 `bar-chart-action`, `share-action` en `frontend/public/assets/icons/`). Los íconos del menú lateral no
 cambian. Los cuatro accesos van en una fila desde 1280 px; entre 1024 y 1279 px van en dos columnas,
-porque en cuatro el texto se salía del botón. Se borra `plus.svg`, que quedó sin uso.
+porque en cuatro el texto se salía del botón. Cada botón deja 16 px de margen interior a la derecha, de modo que el texto nunca toca el borde; a 1440 px las posiciones no cambian. Se borra `plus.svg`, que quedó sin uso.
 
 ## 25. Medidas de acceso y de la barra lateral (23/11/2026)
 
