@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { SiteProvider, useSite } from '@/context/SiteContext';
+import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
@@ -45,6 +46,12 @@ describe('Navbar', () => {
   it('«Colecciones» lleva a la sección de colecciones del inicio (cambio 7)', () => {
     renderNavbar('/catalogo');
     expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
+  });
+
+  it.each(['/catalogo', '/'])('desde %s «Colecciones» pide llegar a la sección con desplazamiento animado (cambio 37)', async (url) => {
+    const router = renderNavbar(url);
+    await userEvent.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
+    expect(router.state.location).toMatchObject({ pathname: '/', hash: '#colecciones', state: SMOOTH_SCROLL_STATE });
   });
 
   it('en el catálogo no hay desplegable de colecciones: su wireframe no dibuja el triángulo', () => {
