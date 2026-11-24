@@ -27,11 +27,17 @@ describe('App', () => {
   });
 
   // Cambio 7: /colecciones y /dev/ui-kit ya no existen; la 404 se conserva por decisión del responsable.
-  it.each(['/no-existe', '/colecciones', '/dev/ui-kit'])('%s muestra «Página no encontrada»', async (url) => {
-    await renderAppAt(url);
-    expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
-    expect(window.location.pathname).toBe(url);
-  });
+  // Cambio 41: la 404 se dibuja sola, sin la barra ni el pie, como su wireframe.
+  it.each(['/no-existe', '/colecciones', '/dev/ui-kit', '/colecciones/no-existe'])(
+    '%s muestra la 404 sin la barra ni el pie',
+    async (url) => {
+      await renderAppAt(url);
+      expect(await screen.findByRole('heading', { level: 1, name: 'ERROR 404' })).toBeInTheDocument();
+      expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+      expect(screen.queryByRole('contentinfo')).not.toBeInTheDocument();
+      expect(window.location.pathname).toBe(url);
+    },
+  );
 
   it.each(['/', '/catalogo', '/no-existe'])('%s muestra el aviso de cookies en la primera visita', async (url) => {
     await renderAppAt(url);

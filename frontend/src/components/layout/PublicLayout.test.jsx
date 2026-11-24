@@ -1,16 +1,30 @@
-import { render } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
+import { NotFound } from './NotFound';
 import { PublicLayout } from './PublicLayout';
 
-function renderLayout() {
-  const router = createMemoryRouter([{ path: '/', element: <PublicLayout />, children: [{ index: true, element: <h1>Inicio</h1> }] }]);
+function renderLayout(url = '/') {
+  const router = createMemoryRouter(
+    [
+      {
+        path: '/',
+        element: <PublicLayout />,
+        children: [
+          { index: true, element: <h1>Inicio</h1> },
+          { path: '*', element: <NotFound /> },
+        ],
+      },
+    ],
+    { initialEntries: [url] },
+  );
   render(
     <CartProvider>
       <RouterProvider router={router} />
     </CartProvider>,
   );
+  return router;
 }
 
 afterEach(() => {
@@ -30,5 +44,17 @@ describe('PublicLayout', () => {
     renderLayout();
 
     expect(document.documentElement).not.toHaveAttribute('data-live-preview');
+  });
+
+  it('al salir de la 404 vuelven la barra y el pie', async () => {
+    const router = renderLayout('/no-existe');
+    expect(await screen.findByRole('heading', { name: 'ERROR 404' })).toBeInTheDocument();
+    expect(screen.queryByRole('banner')).not.toBeInTheDocument();
+
+    await act(() => router.navigate('/'));
+
+    expect(await screen.findByRole('heading', { name: 'Inicio' })).toBeInTheDocument();
+    expect(screen.getByRole('banner')).toBeInTheDocument();
+    expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 });
