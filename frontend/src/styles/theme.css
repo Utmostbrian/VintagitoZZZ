@@ -100,6 +100,17 @@
       transform: translateX(-100%);
     }
   }
+
+  /* Movimiento de la interfaz (24/11/2026): una sola duración y curva para que nada aparezca ni se corte de golpe. */
+  --default-transition-duration: 200ms;
+  --default-transition-timing-function: var(--ease-out);
+  --animate-fade-in: fade-in var(--default-transition-duration) var(--default-transition-timing-function);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
@@ -146,6 +157,13 @@
 
   :disabled {
     cursor: not-allowed;
+  }
+
+  /* Sin outline en la lista: el anillo de foco aparece al instante y solo los colores se suavizan. */
+  :where(a[href], button, summary, [role='button'], [role='tab']) {
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow;
+    transition-duration: var(--default-transition-duration);
+    transition-timing-function: var(--default-transition-timing-function);
   }
 
   :focus-visible {
