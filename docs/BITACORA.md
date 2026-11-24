@@ -365,6 +365,23 @@ para nuestra tamanño».
 - Queda como estaba la diferencia propia del centro de Finanzas, que es la referencia: entre «Total» y la
   cifra hay 1,7 px más que en el SVG × 0,67.
 - La dona de Inventario ya no mostraba «Reservadas» (cambio 21); se quita ese pendiente de la lista.
+### Dimensiones del panel y de las pantallas de acceso
+
+- Pedidos del responsable: «igualmente las dimensiones del admin se ven muy alejadas, soluciona todo el
+  manejo de dimensiones en el ui» y «igualmente la seccion de login del superadmin no tiene las dimesiones
+  correctas, revisa los wireframes y reaplicalo correctamente en el codigo usando las reglas que ya te di
+  previamente». Rama `fix/dimensiones-panel`, cambio 40 de `docs/CAMBIOS_PRD_TRD.md`; regla en
+  `docs/DISENO.md`.
+- Causa medida: con 0,67 y columnas fluidas el panel reparte 1970 px donde su SVG dibuja 1216 (ventana de
+  1470); las columnas crecen y lo que va dentro con tamaño fijo no, así que los huecos crecen (título del
+  resumen a 854 px del selector de período; SVG × 0,67: 349). Las pantallas de acceso ya medían SVG × 0,67
+  a ±1 px y aun así se ven chicas en la ventana.
+- Regla: desde lg el panel y las pantallas de acceso se dibujan sobre un lienzo de 1440 px escalado al ancho
+  de la ventana (escala = ancho / 1440, tope en 2560 px). Una regla en `theme.css` activada por
+  `data-admin-panel`; ninguna pantalla se tocó por separado. La tienda pública sigue en 0,67.
+- Medido con Playwright en Chromium y WebKit a 1280, 1440, 1470, 1920 y 2560 px (panel) y a 390, 1280, 1440,
+  1470 y 1920 px (acceso): cada medida queda a ±1 px de SVG × ancho / 1440 y no hay scroll horizontal.
+  Capturas y tablas en `~/qa-workspace/reports/Utmostbrian__VintagitoZZZ/dimensiones-panel/`.
 
 ### Pantalla 404 del wireframe
 
