@@ -39,6 +39,7 @@ está escrito aquí.
 | 30 | TRD §5 (analítica tras consentimiento), RNF-07 y cambio 7 | Aviso de cookies del wireframe «cookies» y GA4 solo tras «Aceptar» | Implementado el 24/11/2026 |
 | 31 | PRD P-09 a P-14 (panel) y cambio 29 | Panel a pantalla completa y modales anclados a su wireframe | Implementado el 24/11/2026 |
 | 32 | PRD P-01 a P-07 (páginas públicas) y cambio 18 | Columnas fluidas en las páginas públicas y ficha de prenda sin centrar | Implementado el 24/11/2026 |
+| 33 | PRD P-09, P-12 y P-11 (KPI del panel) y cambio 31 | KPI del panel idénticos a sus wireframes, con los íconos de Assets/ICONOS | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
