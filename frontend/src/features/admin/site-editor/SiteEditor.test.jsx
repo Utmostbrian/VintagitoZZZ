@@ -252,7 +252,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
     const options = within(dialog).getByRole('group', { name: 'Colecciones' });
     await user.click(within(options).getByRole('button', { name: 'Y2K' }));
-    expect(dialog).not.toHaveAttribute('data-closing');
+    expect(dialog.parentElement).not.toHaveAttribute('data-closing');
     await expectFadesOut(options, exit);
   });
 
