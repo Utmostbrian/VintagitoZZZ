@@ -69,7 +69,7 @@ function CartAction({ product }) {
 function ProductDetails({ product }) {
   const { pecho, largo } = product.medidas_cm ?? {};
   return (
-    <div className="grid gap-8 px-6 pt-16 pb-8 sm:px-10 md:grid-cols-[minmax(0,496px)_1fr] md:gap-[43px] lg:grid-cols-[496fr_421fr] md:pt-[78px] md:pr-10 md:pb-[84.5px] md:pl-[70px]">
+    <div className="grid gap-8 px-6 pt-16 pb-8 sm:px-10 md:grid-cols-[minmax(0,496px)_1fr] md:gap-[43px] md:pt-[78px] md:pr-10 md:pb-[84.5px] md:pl-[70px] lg:grid-cols-[496fr_421fr]">
       <Gallery key={product._id} title={product.titulo} images={product.imagenes} />
       <div className="flex flex-col text-2xl lg:h-[760px] lg:text-[32.5px] lg:leading-[42px]">
         <p aria-hidden="true" className="max-w-[310px] font-display text-[3.5rem] leading-none uppercase lg:-mt-[9.5px] lg:text-[2rem] lg:leading-[59px]">
