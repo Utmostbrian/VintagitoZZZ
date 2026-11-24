@@ -24,6 +24,13 @@ describe('Cambio de sección del panel', () => {
   });
 });
 
+describe('Escala del panel', () => {
+  it('el panel marca su raíz para escalar sobre el lienzo del wireframe (cambio 40)', async () => {
+    renderAdmin('/admin');
+    expect((await screen.findByRole('main')).closest('[data-admin-panel]')).not.toBeNull();
+  });
+});
+
 describe('Márgenes de cada sección del panel desde lg', () => {
   it.each([
     ['/admin', ['lg:pr-[54px]', 'lg:pl-[59px]']],
