@@ -2,6 +2,7 @@ import { useCallback, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
+import { Presence } from '@/components/ui/Presence';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { MISSING_PHOTO_MESSAGE, lacksRequiredPhoto } from '@/lib/imageUpload';
 import { currencySymbol } from '@/lib/money';
@@ -254,7 +255,9 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
         </form>
       </Modal>
       {/* Fuera del diálogo de la prenda para que cada modal atrape el foco solo en lo suyo. */}
-      {collectionModalOpen && <CollectionModal styles={taxonomies.styles} onClose={closeCollectionModal} onSaved={handleCollectionSaved} />}
+      <Presence when={collectionModalOpen}>
+        {() => <CollectionModal styles={taxonomies.styles} onClose={closeCollectionModal} onSaved={handleCollectionSaved} />}
+      </Presence>
     </>
   );
 }

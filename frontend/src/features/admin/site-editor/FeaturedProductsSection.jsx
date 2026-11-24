@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Presence } from '@/components/ui/Presence';
 import { EditorSection, TextAction } from './EditorSection';
 import { PresentationCard } from './PresentationCard';
 import { ProductPickerModal } from './ProductPickerModal';
@@ -37,9 +38,9 @@ export function FeaturedProductsSection({ products, limit, onChange }) {
           </PresentationCard>
         ))}
       </ul>
-      {slot !== null && (
-        <ProductPickerModal selectedIds={products.map((product) => product._id)} onSelect={select} onClose={() => setSlot(null)} />
-      )}
+      <Presence when={slot}>
+        {() => <ProductPickerModal selectedIds={products.map((product) => product._id)} onSelect={select} onClose={() => setSlot(null)} />}
+      </Presence>
     </EditorSection>
   );
 }

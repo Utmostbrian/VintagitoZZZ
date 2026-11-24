@@ -256,6 +256,16 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await expectFadesOut(options, exit);
   });
 
+  it('el diálogo de una colección se desvanece al cerrarlo con Escape, sin cortarse', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const overlay = screen.getByRole('dialog', { name: 'Editar presentación de la colección' }).parentElement;
+    const exit = stubExitAnimation();
+    await user.keyboard('{Escape}');
+    await expectFadesOut(overlay, exit);
+  });
+
   it('elige la colección de una tarjeta en la lista desplegable y la guarda', async () => {
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });

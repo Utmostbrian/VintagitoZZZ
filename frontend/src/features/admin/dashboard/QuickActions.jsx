@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
+import { Presence } from '@/components/ui/Presence';
 import { AddProductDialog } from '../inventory/AddProductDialog';
 
 const ACTION_CLASS =
@@ -50,7 +51,7 @@ export function QuickActions({ onProductAdded }) {
           <QuickLink key={action.to} action={action} />
         ))}
       </ul>
-      {adding && <AddProductDialog onClose={close} onSaved={handleSaved} />}
+      <Presence when={adding}>{() => <AddProductDialog onClose={close} onSaved={handleSaved} />}</Presence>
     </nav>
   );
 }

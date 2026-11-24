@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef } from 'react';
-import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
+import { useContext, useEffect, useId, useRef } from 'react';
+import { ExitingContext, PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
@@ -44,9 +44,11 @@ function PawCloseButton({ onClose, className }) {
  * y el marco de la tarjeta y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las
  * variables `--paw-top` y `--paw-right` y cambiar el alto máximo de la tarjeta con `--modal-max-height`.
  */
-export function Modal({ open, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
+export function Modal({ open: requestedOpen, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);
   const titleId = useId();
+  const exiting = useContext(ExitingContext);
+  const open = requestedOpen && !exiting;
   const { mounted, presenceProps } = usePresence(open);
 
   useEffect(() => {

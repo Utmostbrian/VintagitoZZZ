@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useEffect, useRef, useState } from 'react';
 
 // Entrada y salida comunes de ventanas y desplegables: solo opacidad, con la duración y curva del tema.
 export const PRESENCE_FADE_CLASS = 'transition-opacity starting:opacity-0 data-closing:opacity-0';
+
+// true mientras un <Presence> que envuelve la ventana la está cerrando: la ventana se desvanece como si su `open` fuera false.
+export const ExitingContext = createContext(false);
 
 const canAnimate = () => typeof Element.prototype.getAnimations === 'function';
 
@@ -19,7 +22,7 @@ export function usePresence(open) {
   useEffect(() => {
     if (open || !mounted) return undefined;
     let active = true;
-    const animations = ref.current?.getAnimations() ?? [];
+    const animations = ref.current?.getAnimations({ subtree: true }) ?? [];
     Promise.allSettled(animations.map((animation) => animation.finished)).then(() => active && setMounted(false));
     return () => {
       active = false;
