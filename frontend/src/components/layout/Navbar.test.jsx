@@ -7,6 +7,7 @@ import { CartProvider } from '@/context/CartContext';
 import { SiteProvider, useSite } from '@/context/SiteContext';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
+import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
 import { Navbar } from './Navbar';
 
 // Deja ver cuándo terminó de cargar el contenido del sitio, del que salen las colecciones del desplegable.
@@ -117,6 +118,20 @@ describe('Navbar', () => {
       await user.keyboard('{Escape}');
       expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
       expect(within(menu()).getByRole('button', { name: 'Ver colecciones' })).toHaveFocus();
+    });
+
+    it('al cerrar, la lista se desvanece y el triángulo gira y baja sin cambiar su caja', async () => {
+      const exit = stubExitAnimation();
+      const user = userEvent.setup();
+      renderNavbar('/colecciones/vintage');
+      const list = await openDropdown(user);
+      const toggle = within(menu()).getByRole('button', { name: 'Ver colecciones' });
+      expect(toggle).toHaveClass('lg:top-[15.25px]', 'lg:-translate-y-[5.25px]', 'transition-transform');
+      expect(toggle.querySelector('[style*="triangle-down"]')).toHaveClass('transition-transform');
+
+      await user.keyboard('{Escape}');
+      expect(toggle).not.toHaveClass('lg:-translate-y-[5.25px]');
+      await expectFadesOut(list, exit);
     });
 
     it('elegir una colección la abre y cierra el desplegable', async () => {

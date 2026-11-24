@@ -1,5 +1,6 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
+import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 import { hasAnsweredCookieNotice, saveCookieDecision, startAnalyticsIfAccepted } from '@/lib/analytics';
 
 const BUTTON_CLASSES = 'h-[53px] flex-1 rounded-[22px]! px-0! text-[26px]! lg:flex-none';
@@ -36,11 +37,12 @@ function useReservedBottomSpace(noticeRef, visible) {
  */
 export function BrowsingNotice() {
   const [answered, setAnswered] = useState(hasAnsweredCookieNotice);
-  const noticeRef = useRef(null);
+  const { mounted, presenceProps } = usePresence(!answered);
   const titleId = useId();
-  useReservedBottomSpace(noticeRef, !answered);
+  // El espacio reservado se libera cuando el aviso termina de desvanecerse, no antes: así la página no salta debajo.
+  useReservedBottomSpace(presenceProps.ref, mounted);
   useEffect(startAnalyticsIfAccepted, []);
-  if (answered) return null;
+  if (!mounted) return null;
 
   const answer = (accepted) => {
     saveCookieDecision(accepted);
@@ -49,9 +51,9 @@ export function BrowsingNotice() {
 
   return (
     <section
-      ref={noticeRef}
+      {...presenceProps}
       aria-labelledby={titleId}
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[1042px] flex-col"
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-30 mx-auto flex w-full max-w-[1042px] flex-col ${PRESENCE_FADE_CLASS}`}
     >
       <img
         src="/assets/mascot/gato-asomandose.webp"

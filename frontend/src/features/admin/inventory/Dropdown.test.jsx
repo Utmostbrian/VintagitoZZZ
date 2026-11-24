@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
 import { Dropdown } from './Dropdown';
 
 const OPTIONS = [
@@ -9,6 +10,15 @@ const OPTIONS = [
 ];
 
 describe('Dropdown', () => {
+  it('elegir una opción cierra la lista con un desvanecido', async () => {
+    const exit = stubExitAnimation();
+    render(<Dropdown label="Categoría" legend="Categoría" type="radio" options={OPTIONS} onSelect={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: /Categoría/ }));
+    const list = screen.getByRole('group', { name: 'Categoría' });
+    await userEvent.click(screen.getByText('Camisetas'));
+    await expectFadesOut(list, exit);
+  });
+
   it('un clic en el texto de la opción la elige y cierra la lista', async () => {
     const onSelect = vi.fn();
     render(<Dropdown label="Categoría" legend="Categoría" type="radio" options={OPTIONS} onSelect={onSelect} />);

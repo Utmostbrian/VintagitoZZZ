@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router';
+import { useLocation, useSearchParams } from 'react-router';
 import { StockBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
@@ -92,7 +92,7 @@ function ProductDetails({ product }) {
   );
 }
 
-function ProductDialog({ productId, onClose }) {
+function ProductDialog({ productId, open, onClose }) {
   const product = useAsync(() => getProduct(productId), [productId]);
 
   useEffect(() => {
@@ -103,7 +103,7 @@ function ProductDialog({ productId, onClose }) {
   const titles = { loading: 'Cargando prenda', error: notFound ? 'Prenda no disponible' : 'No pudimos cargar la prenda' };
 
   return (
-    <Modal open onClose={onClose} title={product.status === 'success' ? product.data.titulo : titles[product.status]}>
+    <Modal open={open} onClose={onClose} title={product.status === 'success' ? product.data.titulo : titles[product.status]}>
       {product.status === 'loading' && (
         <p role="status" className="px-6 py-16 text-center text-lg">
           Cargando prenda…
@@ -121,7 +121,8 @@ function ProductDialog({ productId, onClose }) {
 
 /**
  * Ficha de prenda (P-03) en ventana sobre la página actual, abierta con ?prenda=<id>
- * (RF-04, RF-25). Cerrarla quita el parámetro y deja la página como estaba.
+ * (RF-04, RF-25). Cerrarla quita el parámetro y deja la página como estaba; la ficha sigue montada mientras se
+ * desvanece. Cada apertura es una navegación nueva y monta su propia ficha, que vuelve a registrar view_item.
  */
 export function ProductModal() {
   const [params, setParams] = useSearchParams();
@@ -135,6 +136,9 @@ export function ProductModal() {
       }),
     [setParams],
   );
-  if (!productId) return null;
-  return <ProductDialog key={productId} productId={productId} onClose={close} />;
+  const { key: locationKey } = useLocation();
+  const [shown, setShown] = useState(null);
+  if (productId && shown?.locationKey !== locationKey) setShown({ productId, locationKey });
+  if (!shown) return null;
+  return <ProductDialog key={shown.locationKey} productId={shown.productId} open={Boolean(productId)} onClose={close} />;
 }

@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { stubExitAnimation } from '@/test/exitAnimation';
 import { Modal } from './Modal';
 
 const renderModal = (props = {}) => {
@@ -22,7 +24,20 @@ function NestedModals({ innerOpen }) {
   );
 }
 
+function ModalWithOpener() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Abrir
+      </button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Ficha" />
+    </>
+  );
+}
+
 describe('Modal', () => {
+
   it('cierra con la huella de la esquina, que lleva la pata del equipo UI (wireframe Ventana emergente)', async () => {
     const { onClose, dialog } = renderModal();
     const close = within(dialog).getByRole('button', { name: 'Cerrar' });
@@ -128,5 +143,28 @@ describe('Modal', () => {
     expect(document.body.style.overflow).toBe('hidden');
     unmount();
     expect(document.body.style.overflow).toBe('');
+  });
+
+  // Animaciones suaves (24/11/2026): el fondo se desvanece al cerrar sin retrasar la vuelta del foco (RNF-04).
+  it('al cerrar se desvanece inerte, con el foco ya de vuelta en el control que la abrió', async () => {
+    const exit = stubExitAnimation();
+    render(<ModalWithOpener />);
+    const opener = screen.getByRole('button', { name: 'Abrir' });
+    await userEvent.click(opener);
+    await userEvent.keyboard('{Escape}');
+    const overlay = screen.getByRole('dialog', { hidden: true }).parentElement;
+    expect(overlay).toHaveAttribute('data-closing');
+    expect(overlay).toHaveAttribute('inert');
+    expect(opener).toHaveFocus();
+    await exit.finish();
+    expect(screen.queryByRole('dialog', { hidden: true })).toBeNull();
+  });
+
+  // El desplazamiento va en la tarjeta interior: el marco del diálogo no lleva translate (anclaje del wireframe).
+  it('el fondo y la tarjeta entran y salen solo con opacidad y desplazamiento', () => {
+    const { dialog } = renderModal();
+    expect(dialog.parentElement).toHaveClass('transition-opacity', 'starting:opacity-0', 'data-closing:opacity-0');
+    expect(dialog).not.toHaveClass('starting:translate-y-2');
+    expect(dialog.firstElementChild).toHaveClass('transition-[translate]', 'starting:translate-y-2', 'group-data-closing:translate-y-2');
   });
 });

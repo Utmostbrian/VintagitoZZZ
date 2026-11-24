@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
@@ -46,6 +47,7 @@ function PawCloseButton({ onClose, className }) {
 export function Modal({ open, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);
   const titleId = useId();
+  const { mounted, presenceProps } = usePresence(open);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -77,9 +79,12 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!mounted) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 lg:px-0">
+    <div
+      {...presenceProps}
+      className={`group fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 lg:px-0 ${PRESENCE_FADE_CLASS}`}
+    >
       <button type="button" aria-label="Cerrar" tabIndex={-1} className="absolute inset-0 cursor-default" onClick={onClose} />
       <div
         ref={dialogRef}
@@ -89,7 +94,7 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
         className={`relative w-full ${classNames.frame ?? 'lg:ml-[184px] lg:mr-[177px] lg:w-auto lg:min-w-0 lg:flex-1 lg:self-start'}`}
       >
         <div
-          className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper sm:max-h-[var(--modal-max-height,calc(var(--viewport-height)-128px))] ${classNames.box ?? 'sm:rounded-(--radius-modal)'}`}
+          className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col transition-[translate] starting:translate-y-2 group-data-closing:translate-y-2 overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper sm:max-h-[var(--modal-max-height,calc(var(--viewport-height)-128px))] ${classNames.box ?? 'sm:rounded-(--radius-modal)'}`}
         >
           {!hideClose && (
             <PawCloseButton onClose={onClose} className="sm:absolute sm:top-[var(--paw-top,-80.05px)] sm:right-[var(--paw-right,-60.22px)] sm:m-0 sm:w-[168.14px]" />

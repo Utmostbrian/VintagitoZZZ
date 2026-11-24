@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useSite } from '@/context/SiteContext';
 import { useCart } from '@/hooks/useCart';
 import { useDismiss } from '@/hooks/useDismiss';
+import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 
 const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.19 };
 
@@ -100,6 +101,7 @@ function CollectionsItem() {
   const toggleRef = useRef(null);
   const itemRef = useDismiss(open, close, toggleRef);
   const listId = useId();
+  const { mounted, presenceProps } = usePresence(showsDropdown && open);
 
   return (
     <li
@@ -121,13 +123,13 @@ function CollectionsItem() {
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setOpen(!open)}
-          className={`relative flex size-11 items-center justify-center before:absolute before:-inset-x-2 before:-inset-y-[14px] before:content-[''] lg:absolute lg:left-[192.43px] lg:size-auto ${open ? 'lg:top-[10px]' : 'lg:top-[15.25px]'}`}
+          className={`relative flex size-11 items-center justify-center before:absolute before:-inset-x-2 before:-inset-y-[14px] before:content-[''] lg:absolute lg:left-[192.43px] lg:top-[15.25px] lg:size-auto transition-transform ${open ? 'lg:-translate-y-[5.25px]' : ''}`}
         >
-          <Icon name="triangle-down" className={`h-[15.75px] w-[28.58px] ${open ? 'rotate-180' : ''}`} />
+          <Icon name="triangle-down" className={`h-[15.75px] w-[28.58px] transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>
       )}
-      {showsDropdown && open && (
-        <ul id={listId} aria-label="Colecciones" className={DROPDOWN_CLASS}>
+      {mounted && (
+        <ul id={listId} aria-label="Colecciones" {...presenceProps} className={`${DROPDOWN_CLASS} ${PRESENCE_FADE_CLASS}`}>
           {collections.map((style) => (
             <li key={style.slug} className="last:-mb-1">
               <Link to={`/colecciones/${style.slug}`} onClick={close} className={DROPDOWN_LINK_CLASS}>
