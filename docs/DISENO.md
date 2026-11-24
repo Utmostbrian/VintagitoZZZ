@@ -42,8 +42,8 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
   `data-admin-panel` y `theme.css` cambia `--design-scale` con `:root:has([data-admin-panel])`. Bloques,
   huecos, textos y alturas crecen con el mismo factor: cada pantalla es su wireframe ajustado al ancho de la
   ventana, sin huecos que crezcan. Medida esperada: SVG × ancho de la ventana / 1440, ±1 px. Más allá del
-  tope, o en un navegador sin división de longitudes en `zoom` (Firefox), queda la regla anterior: 0,67 y
-  columnas fluidas.
+  tope la escala queda en 1,78 y el lienzo crece: las columnas fluidas reparten el ancho de más. En un
+  navegador sin división de longitudes en `zoom` (Firefox) queda la regla anterior: 0,67 y columnas fluidas.
 - Las media queries leen el ancho real de la ventana. Un corte de lienzo es su ancho × 0,67, con lg
   como piso: `xl` (lienzo de 1280 px) coincide con lg (64rem), porque en lg el lienzo ya mide 1528 px.
   No se usan cortes arbitrarios (`min-[…]:`) ni `2xl`, porque no compensan la escala.
@@ -269,7 +269,8 @@ Mi página 367, 150, 335, 406; los productos destacados 312, 113, 306, 441, y «
 conservan su alto dibujado (491 y 155 px) cuando la ventana se ensancha. Si la ventana es más baja que
 el dibujo, el modal sube hasta que entra completo con 24 px de aire. Por debajo de lg siguen como antes.
 
-Medición (Chromium, alto 900; anchos 390, 1024, 1280, 1440, 1470 y 1920): sin scroll horizontal en
+Medición del cambio 31, con la escala 0,67 que el cambio 40 reemplazó en el panel (Chromium, alto 900; anchos
+390, 1024, 1280, 1440, 1470 y 1920): sin scroll horizontal en
 ninguno; desde lg el contenido va del borde del menú (150 px) al borde de la ventana, los márgenes de cada
 sección son los del SVG × 0,67 y los bordes izquierdo, derecho y superior y el alto de los seis modales
 medidos quedan a 0,1 px o menos del SVG × 0,67 en todos los anchos de 1024 a 1920 (la ventana de salir
