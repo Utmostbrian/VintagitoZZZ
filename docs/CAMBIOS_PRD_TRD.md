@@ -281,6 +281,9 @@ muestra variación. Los tres se calculan con la serie semanal que ya devuelve `G
 porque el criterio de aceptación «Los KPI del dashboard coinciden con Finanzas» los usa. Quitar `kpis`
 del contrato queda pendiente de decisión del responsable.
 
+El selector de período usa texto de 12 px con 13 px de margen interior para que «Últimos 30 días» entre
+completo en la caja de 116 × 40 del wireframe.
+
 ## 21. Dona de inventario sin «Reservadas» (23/11/2026)
 
 **Hoy:** la dona del Inicio tenía tres segmentos (Disponibles, Reservadas, Agotados) y los porcentajes
@@ -296,7 +299,9 @@ en el reporte de fidelidad del panel.
 
 **Cambio:** el wireframe 01 marca cada semana del gráfico «Actividad de la tienda» con la huella del
 asset `MASCOTA/PATA.png` (32 px, girada 25°) y usa la misma huella en la leyenda «Ventas». Antes eran
-círculos negros.
+círculos negros. El subtítulo agrega «· En bolivianos (Bs)», como el wireframe; el nombre y el símbolo
+de la moneda salen de `VITE_CURRENCY_CODE` y `VITE_LOCALE` (`currencyPluralName` y `currencySymbol`
+en `frontend/src/lib/money.js`).
 
 ## 23. Vista en vivo a escala (23/11/2026)
 
@@ -311,7 +316,8 @@ con las medidas del wireframe: 64 px de alto con el borde, fondo `#f7f7fa`, íco
 **Cambio:** «Editar mi página», «Añadir producto», «Consultar finanzas» y «Gestionar redes» usan los
 trazados del wireframe 01, con su caja y el grosor de trazo que dibuja (`layout-action`, `plus-action`,
 `bar-chart-action`, `share-action` en `frontend/public/assets/icons/`). Los íconos del menú lateral no
-cambian.
+cambian. Los cuatro accesos van en una fila desde 1280 px; entre 1024 y 1279 px van en dos columnas,
+porque en cuatro el texto se salía del botón. Se borra `plus.svg`, que quedó sin uso.
 
 ## 25. Medidas de acceso y de la barra lateral (23/11/2026)
 
