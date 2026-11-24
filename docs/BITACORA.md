@@ -270,6 +270,19 @@ para nuestra tamanño».
   de perfil sin cambios (0 px) y CLS 0. El estado en reposo no cambia; no se agregaron elementos, textos
   ni botones.
 
+### Píldora activa del catálogo
+
+- Pedido del responsable: «en boton de old money, al colocarlo en uso, la palabra se cambia mueve y se pierde».
+  Rama `fix/chip-estilo-activo`.
+- Causa: la píldora activa va en negrita, como en el wireframe, pero el relleno lateral de 20 px dejaba 125 px
+  para el texto en los 165 px de la píldora; «Old Money» en negrita no cabe y se partía en dos líneas que
+  salían del borde.
+- Desde lg el texto va centrado sin relleno lateral, como en el SVG, y no se parte (`whitespace-nowrap`). El
+  tamaño de la píldora (165 × 40) no cambia.
+- Medido con Playwright en Chromium y WebKit a 390, 1024, 1440 y 1920 px, activando cada estilo: antes,
+  «Old Money» salía en dos líneas desde 1024 px; después, los 20 casos quedan en una línea dentro de la
+  píldora.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.
