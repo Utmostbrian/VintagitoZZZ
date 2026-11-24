@@ -104,6 +104,7 @@ describe('Modal', () => {
     const box = dialog.firstElementChild;
     expect(box).toHaveClass('sm:rounded-[28.5px]');
     expect(box).not.toHaveClass('sm:rounded-(--radius-modal)');
+    expect(box).toHaveClass('sm:max-h-[var(--modal-max-height,calc(var(--viewport-height)-128px))]');
     const heading = within(dialog).getByRole('heading', { name: 'Ficha' });
     expect(heading).toHaveClass('text-lg');
     expect(heading).not.toHaveClass('sr-only');

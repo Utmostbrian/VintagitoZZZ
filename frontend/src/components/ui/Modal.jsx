@@ -40,7 +40,8 @@ function PawCloseButton({ onClose, className }) {
  * wireframe la tarjeta queda 3,5 px a la derecha del centro (x = 184 en 1440 px).
  * Las ventanas del panel se anclan a su rect del SVG con `WIREFRAME_DIALOG_FRAME` en su `frame` y las que no
  * dibujan la huella usan `hideClose`. Todas traen sus medidas en `classNames`: `frame` y `box` reemplazan el ancho
- * y el marco de la tarjeta y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las variables `--paw-top` y `--paw-right`.
+ * y el radio de la tarjeta y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las variables `--paw-top` y `--paw-right`
+ * y cambiar el alto máximo de la tarjeta con `--modal-max-height`.
  */
 export function Modal({ open, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);
@@ -88,7 +89,7 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
         className={`relative w-full ${classNames.frame ?? 'max-w-[1079px] lg:wf-dialog-cx-723.5'}`}
       >
         <div
-          className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? 'sm:max-h-[calc(var(--viewport-height)-128px)] sm:rounded-(--radius-modal)'}`}
+          className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper sm:max-h-[var(--modal-max-height,calc(var(--viewport-height)-128px))] ${classNames.box ?? 'sm:rounded-(--radius-modal)'}`}
         >
           {!hideClose && (
             <PawCloseButton onClose={onClose} className="sm:absolute sm:top-[var(--paw-top,-80.05px)] sm:right-[var(--paw-right,-60.22px)] sm:m-0 sm:w-[168.14px]" />

@@ -5,8 +5,8 @@
  */
 export const WIREFRAME_DIALOG_FRAME = [
   'lg:absolute lg:top-(--dialog-offset-top) lg:right-(--dialog-right) lg:left-(--dialog-left)',
-  'lg:flex lg:w-auto lg:max-w-none lg:flex-col',
-  'lg:max-h-[calc(var(--viewport-height)_-_var(--dialog-offset-top)_-_var(--dialog-gap))]',
+  'lg:w-auto lg:max-w-none',
+  'lg:[--modal-max-height:calc(var(--viewport-height)_-_var(--dialog-offset-top)_-_var(--dialog-gap))]',
   'lg:[--dialog-gap:24px]',
   'lg:[--dialog-offset-top:max(var(--dialog-gap),min(var(--dialog-top),var(--viewport-height)_-_var(--dialog-height)_-_var(--dialog-gap)))]',
 ].join(' ');

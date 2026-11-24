@@ -8,7 +8,6 @@ import { listFeaturedProducts, listStyles } from '@/services/productService';
 import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { BrandCarouselSection } from './BrandCarouselSection';
 import { CoverCollectionsSection } from './CoverCollectionsSection';
-import { dialogBox } from './editorDialog';
 import { duplicateBrandName, missingBrandName, saveDraft, toDraft } from './editorState';
 import { FeaturedProductsSection } from './FeaturedProductsSection';
 
@@ -38,7 +37,7 @@ function LeaveDialog({ blocker, onSave }) {
       hideClose
       classNames={{
         frame: `max-w-[491px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:581px] lg:[--dialog-right:368px] lg:[--dialog-top:382px] lg:[--dialog-height:247px]`,
-        box: dialogBox('sm:rounded-[28.5px]'),
+        box: 'sm:rounded-[28.5px]',
         title: 'px-6 pt-5 text-4xl leading-none font-bold sm:px-10',
       }}
       className="text-center"
