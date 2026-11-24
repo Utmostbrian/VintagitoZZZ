@@ -21,21 +21,21 @@ export const CARD_DIP_SCALE = 0.96;
 // desenfoques del SVG Home (tarjeta central de 266×342 en x=593); las extremas se ocultan bajo lg para que el
 // teclado no enfoque nada fuera de la pantalla (WCAG 2.4.11).
 const SLOT_CLASSES = {
-  [-2]: 'z-8 max-lg:hidden lg:-left-[calc(123/1440*100%)] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-far-left)]',
-  [-1]: 'z-9 -translate-x-[118%] lg:wf-x-282 lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-near-left)]',
-  0: 'z-10 lg:wf-x-593 lg:top-0 lg:w-[266px] lg:h-[342px] lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] *:lg:[clip-path:var(--clip-favorite-center)]',
-  1: 'z-9 translate-x-[118%] lg:wf-x-896 lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-near-right)]',
-  2: 'z-8 max-lg:hidden lg:wf-x-1207 lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] *:lg:[clip-path:var(--clip-favorite-far-right)]',
+  [-2]: 'z-8 max-lg:hidden lg:-left-[calc(123/1440*100%)] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-left)]',
+  [-1]: 'z-9 -translate-x-[118%] lg:wf-x-282 lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-left)]',
+  0: 'z-10 lg:wf-x-593 lg:top-0 lg:w-[266px] lg:h-[342px] lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:[--card-clip:var(--clip-favorite-center)]',
+  1: 'z-9 translate-x-[118%] lg:wf-x-896 lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-right)]',
+  2: 'z-8 max-lg:hidden lg:wf-x-1207 lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-right)]',
 };
 
-const SLOT_BASE_CLASS =
-  'absolute inset-0 transition-[translate] duration-(--card-ms) ease-(--card-ease) motion-reduce:transition-none lg:inset-auto lg:translate-x-0 *:block *:size-full *:overflow-hidden *:rounded-(--radius-card) *:transition-[clip-path] *:duration-(--card-ms) *:ease-(--card-ease) *:lg:rounded-none';
+const SLOT_BASE_CLASS = 'absolute inset-0 lg:inset-auto lg:translate-x-0';
+const CARD_CONTROL_CLASS = 'block size-full';
 
 const prefersReducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 function FeaturedImage({ product }) {
   return (
-    <span>
+    <span className="block size-full overflow-hidden rounded-(--radius-card) transition-[clip-path] duration-(--card-ms) ease-(--card-ease) lg:rounded-none lg:[clip-path:var(--card-clip)]">
       <ResponsiveImage
         source={product.imagenes[0]}
         alt={product.titulo}
@@ -48,12 +48,19 @@ function FeaturedImage({ product }) {
   );
 }
 
-const layoutBox = (element) => ({
-  x: element.offsetLeft + element.offsetWidth / 2,
-  y: element.offsetTop + element.offsetHeight / 2,
-  width: element.offsetWidth,
-  height: element.offsetHeight,
-});
+// getBoundingClientRect cuenta el translate que ubica las cartas bajo lg; se mide respecto del carril para que el
+// scroll no cuente y se divide por el zoom de la escala, que el transform vuelve a aplicar.
+function layoutBox(element) {
+  const card = element.getBoundingClientRect();
+  const track = element.parentElement.getBoundingClientRect();
+  const zoom = element.currentCSSZoom ?? 1;
+  return {
+    x: (card.left - track.left + card.width / 2) / zoom,
+    y: (card.top - track.top + card.height / 2) / zoom,
+    width: card.width,
+    height: card.height,
+  };
+}
 
 // FLIP: cada carta arranca dibujada en su caja anterior y vuelve a la del wireframe solo con transform, así el
 // giro y la escala existen durante el cambio y en reposo no queda ninguna transformación.
@@ -83,9 +90,12 @@ function useCardTransitions(slots, reducedMotion) {
     for (const { id, offset } of slots) {
       const element = cards.current.get(id);
       if (!element) continue;
-      const box = layoutBox(element);
       const before = previous.current.get(id);
-      if (before && before.offset !== offset && !reducedMotion) {
+      const moved = before !== undefined && before.offset !== offset;
+      if (moved) element.getAnimations?.().forEach((animation) => animation.cancel());
+      // A mitad de un cambio la caja medida trae el transform de la animación: vale la de reposo ya guardada.
+      const box = element.getAnimations?.().length ? before.box : layoutBox(element);
+      if (moved && !reducedMotion) {
         const timing = { duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING };
         element.animate?.(cardKeyframes(before, box, offset), timing);
       }
@@ -152,32 +162,29 @@ function FeaturedCarousel({ products }) {
       <div className="relative mx-auto mt-10 h-[262px] w-[200px] md:h-[342px] md:w-[266px] lg:mt-[28px] lg:h-[342px] lg:w-full">
         {slots.map(({ index, offset, id }) => {
           const product = products[index];
-          const slotClass = `${SLOT_BASE_CLASS} ${SLOT_CLASSES[offset]}`;
-          return offset === 0 ? (
-            <Link
-              key={product._id}
-              ref={(element) => {
-                centerLinkRef.current = element;
-                registerCard(id)(element);
-              }}
-              to={productHref(location, product._id)}
-              aria-current
-              onClick={() => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: FEATURED_LIST, posicion: index })}
-              className={slotClass}
-            >
-              <FeaturedImage product={product} />
-            </Link>
-          ) : (
-            <button
-              key={product._id}
-              ref={registerCard(id)}
-              type="button"
-              aria-label={`Ver ${product.titulo}`}
-              onClick={() => bringToCenter(index)}
-              className={`${slotClass} cursor-pointer`}
-            >
-              <FeaturedImage product={product} />
-            </button>
+          return (
+            <div key={id} ref={registerCard(id)} className={`${SLOT_BASE_CLASS} ${SLOT_CLASSES[offset]}`}>
+              {offset === 0 ? (
+                <Link
+                  ref={centerLinkRef}
+                  to={productHref(location, product._id)}
+                  aria-current
+                  onClick={() => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: FEATURED_LIST, posicion: index })}
+                  className={CARD_CONTROL_CLASS}
+                >
+                  <FeaturedImage product={product} />
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={`Ver ${product.titulo}`}
+                  onClick={() => bringToCenter(index)}
+                  className={`${CARD_CONTROL_CLASS} cursor-pointer`}
+                >
+                  <FeaturedImage product={product} />
+                </button>
+              )}
+            </div>
           );
         })}
       </div>

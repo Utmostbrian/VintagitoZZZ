@@ -116,8 +116,8 @@ describe('LandingPage (P-01)', () => {
     const outerCards = [featured[2], featured.at(-2)].map((product) =>
       within(carousel).getByRole('button', { name: `Ver ${product.titulo}` }),
     );
-    for (const card of outerCards) expect(card).toHaveClass('max-lg:hidden');
-    expect(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` })).not.toHaveClass('max-lg:hidden');
+    for (const card of outerCards) expect(card.parentElement).toHaveClass('max-lg:hidden');
+    expect(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }).parentElement).not.toHaveClass('max-lg:hidden');
   });
 
   describe('carrusel de favoritos en loop', () => {
@@ -170,16 +170,14 @@ describe('LandingPage (P-01)', () => {
       'lg:wf-x-896': [896, -38, 266, 404],
       'lg:wf-x-1207': [1207, -99, 360, 547.5],
     };
-    const LAYOUT_PROPERTIES = ['offsetLeft', 'offsetTop', 'offsetWidth', 'offsetHeight'];
     const wireframeBox = (element) =>
       Object.entries(WIREFRAME_BOXES).find(([slotClass]) => element.classList.contains(slotClass))?.[1] ?? [0, 0, 0, 0];
 
     beforeEach(() => {
-      LAYOUT_PROPERTIES.forEach((property, position) =>
-        vi.spyOn(HTMLElement.prototype, property, 'get').mockImplementation(function measure() {
-          return wireframeBox(this)[position];
-        }),
-      );
+      vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function measure() {
+        const [left, top, width, height] = wireframeBox(this);
+        return { left, top, width, height };
+      });
     });
 
     afterEach(() => {
@@ -206,9 +204,13 @@ describe('LandingPage (P-01)', () => {
       const animate = vi.fn();
       Element.prototype.animate = animate;
       const { carousel, featured } = await renderCarousel();
+      const incomingCard = within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }).parentElement;
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
+      expect(within(carousel).getByRole('link', { name: featured[1].titulo }).parentElement).toBe(incomingCard);
+      const incomingMove = animate.mock.calls[animate.mock.contexts.indexOf(incomingCard)];
+      expect(incomingMove[0][0].transform).toMatch(/^translate\(303px, -7px\) /);
       const moves = animate.mock.calls
         .map(([keyframes], index) => ({ keyframes, card: animate.mock.contexts[index] }))
         .filter(({ keyframes }) => keyframes.some((frame) => 'transform' in frame));
@@ -225,12 +227,29 @@ describe('LandingPage (P-01)', () => {
         expect(halfwayX).toBeCloseTo(((fromX + 1) / 2) * CARD_DIP_SCALE);
         expect(halfwayY).toBeCloseTo(((fromY + 1) / 2) * CARD_DIP_SCALE);
         const tilt = Math.abs(tiltOf(transformAt(keyframes, 0.5)));
-        const [minTilt, maxTilt] = card.hasAttribute('aria-current') ? [0, 0] : [4, 6];
+        const [minTilt, maxTilt] = card.querySelector('[aria-current]') ? [0, 0] : [4, 6];
         expect(tilt).toBeGreaterThanOrEqual(minTilt);
         expect(tilt).toBeLessThanOrEqual(maxTilt);
       }
-      for (const card of within(carousel).getAllByRole('link').concat(within(carousel).getAllByRole('button'))) {
-        expect(card.style.transform).toBe('');
+      for (const control of within(carousel).getAllByRole('link').concat(within(carousel).getAllByRole('button'))) {
+        expect(control.parentElement.style.transform).toBe('');
+      }
+    });
+
+    it('las cartas que saltan más de un lugar aparecen con opacidad en vez de cruzar el carrusel', async () => {
+      const user = userEvent.setup();
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      const { carousel, featured } = await renderCarousel();
+      const jumpingCards = [
+        within(carousel).getByRole('link', { name: featured[0].titulo }),
+        within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }),
+      ].map((control) => control.parentElement);
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }));
+
+      for (const card of jumpingCards) {
+        expect(animate.mock.calls[animate.mock.contexts.indexOf(card)][0]).toEqual([{ opacity: 0 }, { opacity: 1 }]);
       }
     });
 
