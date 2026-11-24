@@ -1,5 +1,6 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { useSite } from '@/context/SiteContext';
+import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 
 const headingClass = 'font-heading text-2xl uppercase';
 const linkClass = 'inline-flex min-h-11 items-center text-xl hover:underline';
@@ -10,10 +11,21 @@ const socialListClass = `${listSpacing} lg:mt-[9px]`;
 // Desde lg cada columna mide lo que su grupo del SVG Home y su centro cae en la misma fracción del ancho.
 const columnClass = 'lg:absolute lg:top-[58px] lg:whitespace-nowrap';
 
+/** Enlace del pie: llega a su destino con desplazamiento animado (cambio 37). */
+function FooterLink({ to, children }) {
+  return (
+    <Link to={to} state={SMOOTH_SCROLL_STATE} className={linkClass}>
+      {children}
+    </Link>
+  );
+}
+
 /** Pie negro con navegación, nosotros y perfiles sociales editables (RF-28). */
 export function Footer() {
   const { data } = useSite();
   const profiles = data?.site.perfiles ?? [];
+  // Un enlace solo con fragmento perdería la búsqueda (?tipo=) de la página actual.
+  const contactLink = { search: useLocation().search, hash: '#contacto' };
   return (
     <footer id="contacto" className="bg-ink text-paper">
       <div className="grid gap-10 px-6 py-14 sm:grid-cols-2 lg:relative lg:block lg:h-[365px] lg:p-0">
@@ -22,10 +34,10 @@ export function Footer() {
             Navegación
           </h2>
           <ul className={listClass}>
-            <li><Link to="/" className={linkClass}>Inicio</Link></li>
-            <li><Link to="/catalogo" className={linkClass}>Catálogo</Link></li>
-            <li><Link to="/#colecciones" className={linkClass}>Colecciones</Link></li>
-            <li><a href="#contacto" className={linkClass}>Contacto</a></li>
+            <li><FooterLink to="/">Inicio</FooterLink></li>
+            <li><FooterLink to="/catalogo">Catálogo</FooterLink></li>
+            <li><FooterLink to="/#colecciones">Colecciones</FooterLink></li>
+            <li><FooterLink to={contactLink}>Contacto</FooterLink></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-about" className={`${columnClass} lg:w-[197.25px] lg:wf-cx-503.25`}>
@@ -33,8 +45,8 @@ export function Footer() {
             Nosotros
           </h2>
           <ul className={listClass}>
-            <li><Link to="/nosotros" className={linkClass}>Acerca de vintagitozzz</Link></li>
-            <li><a href="#contacto" className={linkClass}>Contáctanos</a></li>
+            <li><FooterLink to="/nosotros">Acerca de vintagitozzz</FooterLink></li>
+            <li><FooterLink to={contactLink}>Contáctanos</FooterLink></li>
           </ul>
         </nav>
         <section aria-labelledby="footer-social" className={`${columnClass} lg:w-[181px] lg:wf-cx-781.5`}>

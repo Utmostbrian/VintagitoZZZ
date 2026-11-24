@@ -10,6 +10,7 @@ function Layout() {
   return (
     <>
       <Link to="/#colecciones">Colecciones</Link>
+      <Link to="/catalogo">Ir al catálogo</Link>
       <Outlet />
     </>
   );
@@ -59,6 +60,17 @@ describe('useScrollToHash', () => {
     await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
     await userEvent.click(screen.getByRole('link', { name: 'Colecciones' }));
     await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones', 'colecciones']));
+  });
+
+  it('un enlace sin estado de navegación no anima ni sube la página (barra superior)', async () => {
+    window.scrollTo = vi.fn();
+    renderAt('/#colecciones');
+    await vi.waitFor(() => expect(scrolledTo).toEqual(['colecciones']));
+    await userEvent.click(screen.getByRole('link', { name: 'Ir al catálogo' }));
+    expect(screen.getByText('Catálogo')).toBeInTheDocument();
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    expect(Element.prototype.scrollIntoView).not.toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }));
+    delete window.scrollTo;
   });
 
   it('un fragmento mal codificado no rompe la página', () => {
