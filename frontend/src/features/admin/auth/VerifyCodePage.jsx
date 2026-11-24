@@ -31,7 +31,7 @@ function CodeBoxes({ digits, onChange }) {
   };
 
   return (
-    <div className="mt-[26px] flex gap-2 sm:gap-[11px]">
+    <div className="mt-[24px] flex gap-2 sm:gap-[11px]">
       {digits.map((digit, index) => (
         <input
           key={index}
@@ -45,7 +45,7 @@ function CodeBoxes({ digits, onChange }) {
           onFocus={(event) => event.target.select()}
           onChange={(event) => handleInput(index, event.target.value)}
           onKeyDown={(event) => handleKeyDown(index, event)}
-          className="h-[58px] w-11 rounded-lg border-2 border-ink text-center text-2xl sm:w-[52px]"
+          className="h-[58px] w-11 rounded-[10px] border-2 border-ink text-center text-2xl sm:w-[52px]"
         />
       ))}
     </div>
@@ -79,15 +79,15 @@ export default function VerifyCodePage() {
   if (!email) return <Navigate to="/admin/recuperar" replace />;
 
   return (
-    <AuthLayout title="Código de Verificación">
+    <AuthLayout title="Código de Verificación" titleWeight="font-bold">
       <form onSubmit={runAction('verify', verify)} className="flex flex-col items-center">
         <CodeBoxes digits={digits} onChange={setDigits} />
-        <FormAlert message={alertMessage} className="mt-2" />
+        <FormAlert message={alertMessage} className="mt-[20px]" />
         <RecoveryButton pending={verify.pending} pendingLabel="Verificando…">
           Verificar
         </RecoveryButton>
       </form>
-      <p className="mt-1 text-base">
+      <p className="text-base">
         ¿No te llegó el código?{' '}
         <button
           type="button"

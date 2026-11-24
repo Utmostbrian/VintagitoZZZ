@@ -6,7 +6,7 @@ export const PLATFORM_CARDS = {
     theme: 'border-ink bg-paper text-ink-soft',
     lema: 'text-caption',
     header: 'pl-[13px]',
-    title: 'relative -top-px ml-3',
+    title: 'relative -top-[2px] ml-3',
     posts: 'grid-cols-3 gap-[3.3px] pr-[11.8px] pl-[9.3px]',
     footer: 'mt-[20px] pl-[12.6px] pr-[46px]',
     caption: true,

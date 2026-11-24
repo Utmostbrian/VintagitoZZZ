@@ -16,9 +16,9 @@ function TiktokPost({ post }) {
         <span className="ml-px h-[9.3px] w-[7.3px] bg-paper [clip-path:polygon(0_0,100%_50%,0_100%)]" />
       </span>
       <span className="absolute inset-0 bg-linear-to-t from-ink/80 via-transparent to-transparent" />
-      <span className="absolute inset-x-0 bottom-0 flex flex-col px-[11.7px] pb-[8px] text-paper">
+      <span className="absolute inset-x-0 bottom-0 flex flex-col px-[11.7px] pb-[9px] text-paper">
         {post.titulo && <span className="text-[15.6px] leading-none font-bold">{post.titulo}</span>}
-        <span className="mt-[6px] text-[8px] leading-none font-medium">{post.texto}</span>
+        <span className="mt-[5px] text-[8px] leading-none font-medium">{post.texto}</span>
       </span>
     </div>
   );

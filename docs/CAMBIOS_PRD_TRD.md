@@ -26,6 +26,16 @@ está escrito aquí.
 | 17 | PRD P-01 (portada) y cambio 3 | «Algunos de Nuestros Favoritos» cambia cada 2,5 s con transición de cartas | Implementado el 23/11/2026 |
 | 18 | PRD RNF-03 (adaptación a pantallas) y regla de medidas de `DISENO.md` | Escala 0,67 desde lg (reemplaza la 0,85 del mismo día) | Implementado el 23/11/2026 |
 | 19 | PRD (navegación por estilo) y cambio 7 | Desplegable de «Colecciones» dentro de una colección | Implementado el 23/11/2026 |
+| 20 | PRD RF-27, P-09 y criterio de aceptación de KPI | Inicio pasa de 6 a 3 indicadores, sin variación frente al período anterior | Implementado el 23/11/2026 |
+| 21 | PRD RF-27 y P-09 (dona de inventario) | La dona muestra solo Disponibles y Agotados; las reservadas cuentan como disponibles | Implementado el 23/11/2026 |
+| 22 | PRD P-09 (gráfico de ventas) | Puntos y leyenda del gráfico con la huella `pata.webp` | Implementado el 23/11/2026 |
+| 23 | PRD P-09 y P-13 (vista en vivo) | La vista en vivo es la tienda de escritorio reducida al recuadro, con una sola cabecera «Actualizar» / «Abrir» | Implementado el 23/11/2026 |
+| 24 | PRD P-09 (accesos rápidos) | Íconos de los accesos rápidos trazados del wireframe | Implementado el 23/11/2026 |
+| 25 | PRD P-08 (acceso al panel) y barra lateral de P-09 a P-14 | Medidas del wireframe en las cuatro pantallas de acceso y en «Cerrar sesión» | Implementado el 23/11/2026 |
+| 26 | PRD (perfil del administrador) y TRD §4 (`PATCH /api/auth/perfil`) | Botón «Guardar» y campo «Contraseña actual» del menú del perfil, que el wireframe no dibuja | Pendiente de decisión del responsable |
+| 27 | PRD RF-16 y P-10 (formulario de prenda) | Desplegable «Colección» del formulario de prenda, en el que los wireframes se contradicen | Pendiente de decisión del responsable |
+| 28 | PRD P-08 (textos de acceso) | Ortografía de «codigo», «Recuerdame» y «Olvidaste tu contraseña?» del wireframe | Pendiente de decisión del responsable |
+| 29 | PRD P-09 a P-14 (medidas del panel) | Fidelidad estricta del panel contra el SVG con tolerancia de ±1 px | Implementado el 23/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -399,6 +409,98 @@ SVG, no del código):
 Vintage, un orden que no coincide con el de los datos; la página sigue el orden de
 `colecciones_portada` para no fijar nombres en el código. El texto «Colecciones» del wireframe se
 corre 4 px a la izquierda al abrirse; acá no se mueve.
+
+## 20. Inicio con 3 indicadores (23/11/2026)
+
+**Hoy:** RF-27 pide seis KPI en el dashboard (ventas, ganancia, pedidos pendientes, prendas disponibles,
+sell-through y prendas con más de 60 días), cada uno con su variación frente al período anterior.
+
+**Cambio (regla de fidelidad del responsable, cambio 7):** el wireframe SUPER ADMIN 01 · Inicio dibuja
+tres indicadores en una franja: «Ventas totales» (total del período), «Promedio por período» (total
+entre las semanas del período) y «Mejor período» (la semana con más ventas y su parte del total). Ninguno
+muestra variación. Los tres se calculan con la serie semanal que ya devuelve `GET /api/admin/dashboard`.
+
+**Lo que no cambia:** el contrato sigue devolviendo `kpis` con los seis valores y su período anterior,
+porque el criterio de aceptación «Los KPI del dashboard coinciden con Finanzas» los usa. Quitar `kpis`
+del contrato queda pendiente de decisión del responsable.
+
+El selector de período usa texto de 12 px con 13 px de margen interior para que «Últimos 30 días» entre
+completo en la caja de 116 × 40 del wireframe.
+
+## 21. Dona de inventario sin «Reservadas» (23/11/2026)
+
+**Hoy:** la dona del Inicio tenía tres segmentos (Disponibles, Reservadas, Agotados) y los porcentajes
+a mitad de cada arco.
+
+**Cambio:** el wireframe 01 dibuja dos segmentos, Disponibles en negro y Agotados en `#b8b8b8`, y cada
+porcentaje en una posición fija sobre la caja de 200 px de la dona. Una prenda reservada sigue en stock
+hasta que la reserva vence o se confirma la venta (PRD, reserva de 30 minutos), así que cuenta como
+disponible. La dona de Inventario (P-10) todavía muestra «Reservadas» cuando hay reservas; queda anotada
+en el reporte de fidelidad del panel.
+
+## 22. Huella en el gráfico de ventas (23/11/2026)
+
+**Cambio:** el wireframe 01 marca cada semana del gráfico «Actividad de la tienda» con la huella del
+asset `MASCOTA/PATA.png` (32 px, girada 25°) y usa la misma huella en la leyenda «Ventas». Antes eran
+círculos negros. El subtítulo agrega «· En bolivianos (Bs)», como el wireframe; el nombre y el símbolo
+de la moneda salen de `VITE_CURRENCY_CODE` y `VITE_LOCALE` (`currencyPluralName` y `currencySymbol`
+en `frontend/src/lib/money.js`).
+
+## 23. Vista en vivo a escala (23/11/2026)
+
+**Cambio:** en P-09 y P-13 el recuadro «Vista en vivo» muestra la tienda de escritorio (1440 px)
+reducida al ancho del recuadro cuando el recuadro mide 768 px o más; si es más angosto, la tienda se
+ve a su ancho natural.
+La cabecera («Vista en vivo», «Actualizar» y «Abrir») es un solo componente para las dos pantallas,
+con las medidas del wireframe: 64 px de alto con el borde, fondo `#f7f7fa`, íconos de 17,5 px.
+
+## 24. Íconos de los accesos rápidos (23/11/2026)
+
+**Cambio:** «Editar mi página», «Añadir producto», «Consultar finanzas» y «Gestionar redes» usan los
+trazados del wireframe 01, con su caja y el grosor de trazo que dibuja (`layout-action`, `plus-action`,
+`bar-chart-action`, `share-action` en `frontend/public/assets/icons/`). Los íconos del menú lateral no
+cambian. Los cuatro accesos van en una fila desde 1280 px; entre 1024 y 1279 px van en dos columnas,
+porque en cuatro el texto se salía del botón. Cada botón deja 16 px de margen interior a la derecha, de modo que el texto nunca toca el borde; a 1440 px las posiciones no cambian. Se borra `plus.svg`, que quedó sin uso.
+
+## 25. Medidas de acceso y de la barra lateral (23/11/2026)
+
+**Cambio:** las cuatro pantallas de acceso (inicio de sesión, olvidaste tu contraseña, código y nueva
+contraseña) toman del SVG el margen del título, su peso (700 en recuperación y código, 600 en nueva
+contraseña), el tamaño del texto de los botones y la posición de la tarjeta. «Cerrar sesión» queda a la
+sangría de las etiquetas del menú (x 58) y 7 px más abajo. Las medidas están en
+[`DISENO.md`](DISENO.md#medidas).
+
+## 29. Fidelidad estricta del panel (23/11/2026)
+
+**Cambio:** el panel se volvió a medir contra el SVG de cada pantalla y sus modales con tolerancia de
+±1 px. Se corrigieron la leyenda y los íconos del resumen de inventario (nuevo `coins-summary.svg`), las
+filas, la leyenda y la alcancía de Finanzas, el margen del contenido del panel, los radios de Mi página
+(6 px en vez de 8), las tarjetas de destacados y colecciones, el selector de productos, el modal
+«Elegir colección», «+ Añadir marca», el botón de guardar y el diálogo «¿Eliminar producto?» (título de
+36 px y texto de los botones 1,5 px más arriba). En una segunda pasada se bajaron 2 px el contenido de
+la vista en vivo de Redes sociales (con el título de Instagram y los textos de las publicaciones de
+TikTok reajustados dentro de la tarjeta) y 1 px los íconos «Actualizar» y «Abrir» de la cabecera
+«Vista en vivo». En una tercera pasada, el subtítulo del modal de colección pasó a 22 px en negrita,
+la etiqueta «Nombre de visualización» a 22,5 px alineada al selector, y «Subir imágenes» del modal
+«Añadir producto» bajó 2 px. Las medidas y las diferencias del propio wireframe están en
+[`DISENO.md`](DISENO.md#medidas).
+
+**No se tocan:** los colores de texto (gris del wireframe frente a contraste AA), el paso de 18 px del
+paginador del selector de productos (queda bajo el mínimo de 24 px de WCAG 2.5.8), los puntos 26 a 28 y
+la posición del modal «Añadir producto» abierto desde Inicio: el wireframe lo dibuja 38 px más abajo
+porque lo centra en el lienzo de 1644 px, mientras que el modal es fijo y queda en el mismo lugar de la
+ventana desde Inicio y desde Inventario. Tampoco se iguala «Cerrar sesión» pantalla por pantalla: los
+wireframes lo dibujan a distancias distintas del borde inferior y el panel usa la de la mayoría.
+
+## 26 a 28. Pendientes de decisión del responsable
+
+- **26. Perfil:** el menú del perfil del wireframe «01 · Inicio _ soyadmin» no dibuja «Guardar» ni
+  «Contraseña actual». El contrato `PATCH /api/auth/perfil` pide la contraseña actual para cambiar el
+  correo o la contraseña, y sin botón el formulario no se puede enviar con el mouse. Se dejan como están.
+- **27. Colección de la prenda:** «Añadir_editar producto» dibuja «Categoría» en ese lugar y «Elegir
+  colección de la prenda» dibuja un desplegable «Colección» con casillas. Se deja el desplegable actual.
+- **28. Ortografía:** el wireframe escribe «codigo», «Recuerdame» y «Olvidaste tu contraseña?». La
+  pantalla mantiene «código», «Recuérdame» y «¿Olvidaste tu contraseña?».
 
 ## Fuentes consultadas (22/11/2026)
 

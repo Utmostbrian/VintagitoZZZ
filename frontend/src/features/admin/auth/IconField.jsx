@@ -15,10 +15,10 @@ export function IconField({ label, icon, tone = 'dark', className = '', ...input
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
-      <div className={`flex items-center rounded-lg text-ink focus-within:outline-3 focus-within:outline-offset-2 ${styles.box}`}>
+      <div className={`flex items-center rounded-[10px] text-ink focus-within:outline-3 focus-within:outline-offset-2 ${styles.box}`}>
         <Icon name={icon} className="mx-4 size-7 text-muted" />
-        <span aria-hidden="true" className="h-[30px] border-l border-ink" />
-        <input id={id} className="h-full min-w-0 flex-1 rounded-r-lg bg-transparent px-3 text-base outline-none" {...inputProps} />
+        <span aria-hidden="true" className="h-8 border-l border-ink" />
+        <input id={id} className="h-full min-w-0 flex-1 rounded-r-[10px] bg-transparent px-3 text-base outline-none" {...inputProps} />
       </div>
     </div>
   );

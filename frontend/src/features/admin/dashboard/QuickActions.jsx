@@ -4,18 +4,20 @@ import { Icon } from '@/components/ui/Icon';
 import { AddProductDialog } from '../inventory/AddProductDialog';
 
 const ACTION_CLASS =
-  'flex min-h-[72px] w-full items-center justify-center gap-3 rounded-card border-2 border-ink px-4 font-heading text-[1.35rem] text-ink hover:bg-paper';
+  'flex min-h-[73px] w-full items-center justify-center gap-3 rounded-[20px] border-2 border-ink px-4 font-heading text-[1.35rem] text-ink hover:bg-paper lg:justify-start';
+// Ícono, caja y sangría de cada acceso tal como los dibuja el wireframe 01 (no comparten medidas).
 const QUICK_LINKS = [
-  { label: 'Editar mi página', to: '/admin/mi-pagina', icon: 'layout' },
-  { label: 'Consultar finanzas', to: '/admin/finanzas', icon: 'bar-chart' },
-  { label: 'Gestionar redes', to: '/admin/redes-sociales', icon: 'share' },
+  { label: 'Editar mi página', to: '/admin/mi-pagina', icon: 'layout-action', iconSize: 'size-[29.7px]', placement: 'lg:pl-[26px] lg:gap-[15px]' },
+  { label: 'Consultar finanzas', to: '/admin/finanzas', icon: 'bar-chart-action', iconSize: 'h-[28.92px] w-[27.33px]', placement: 'lg:pl-[21px] lg:gap-[7px]' },
+  { label: 'Gestionar redes', to: '/admin/redes-sociales', icon: 'share-action', iconSize: 'h-[29.5px] w-[26.58px]', placement: 'lg:pl-[29px] lg:gap-[11px]' },
 ];
+const ADD_PLACEMENT = 'lg:pl-[23px] lg:gap-[10px]';
 
 function QuickLink({ action }) {
   return (
     <li>
-      <Link to={action.to} className={ACTION_CLASS}>
-        <Icon name={action.icon} className="size-7" />
+      <Link to={action.to} className={`${ACTION_CLASS} ${action.placement}`}>
+        <Icon name={action.icon} className={action.iconSize} />
         {action.label}
       </Link>
     </li>
@@ -36,11 +38,11 @@ export function QuickActions({ onProductAdded }) {
 
   return (
     <nav aria-label="Accesos rápidos">
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 xl:gap-[41px]">
         <QuickLink action={editPage} />
         <li>
-          <button type="button" onClick={() => setAdding(true)} className={ACTION_CLASS}>
-            <Icon name="plus" className="size-7" />
+          <button type="button" onClick={() => setAdding(true)} className={`${ACTION_CLASS} ${ADD_PLACEMENT}`}>
+            <Icon name="plus-action" className="size-[21.2px]" />
             Añadir producto
           </button>
         </li>

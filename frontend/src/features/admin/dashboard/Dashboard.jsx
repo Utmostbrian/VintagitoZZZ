@@ -19,12 +19,12 @@ const periodEndingNow = (days) => {
 
 function PeriodSelect({ value, onChange }) {
   return (
-    <label className="relative">
+    <label className="relative lg:mt-1">
       <span className="sr-only">Periodo del resumen</span>
       <select
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="min-h-11 rounded-badge border border-field bg-paper px-4 text-[0.8rem] text-strong"
+        className="min-h-11 appearance-none rounded-[6px] border border-field bg-paper px-4 text-[0.8rem] text-strong lg:min-h-10 lg:w-[116px] lg:px-[13px] lg:text-xs"
       >
         {PERIOD_DAYS.map((days) => (
           <option key={days} value={days}>
@@ -51,12 +51,13 @@ function SummaryError({ onRetry }) {
   );
 }
 
-function Summary({ data }) {
+function Summary({ data, periodLabel }) {
+  const total = data.kpis.ventas.valor;
   return (
     <>
-      <KpiStrip kpis={data.kpis} />
-      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_310px] lg:gap-16">
-        <SalesChart weeks={data.ventas_semanales} total={data.kpis.ventas.valor} />
+      <KpiStrip weeks={data.ventas_semanales} total={total} periodLabel={periodLabel} />
+      <div className="mt-12 grid gap-12 lg:mt-[52px] lg:grid-cols-[minmax(0,1fr)_310px] lg:gap-16">
+        <SalesChart weeks={data.ventas_semanales} total={total} periodLabel={periodLabel} />
         <InventoryDonut inventory={data.inventario} />
       </div>
     </>
@@ -71,21 +72,21 @@ export default function Dashboard() {
   const firstName = user.nombre.split(/\s+/)[0];
 
   return (
-    <div className="space-y-14 lg:space-y-20">
-      <div className="space-y-6">
+    <div className="space-y-14 lg:ml-[3px] lg:-mr-[2px] lg:space-y-[50px]">
+      <div className="space-y-6 lg:space-y-[33px]">
         <h1 className="px-2 font-heading text-[2.1rem] leading-tight">¡Hola, {firstName}!</h1>
         <LivePreview />
       </div>
-      <section aria-labelledby="dashboard-summary" className="space-y-12">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <h2 id="dashboard-summary" className="font-heading text-[1.9rem] leading-tight">
+      <section aria-labelledby="dashboard-summary" className="space-y-12 lg:space-y-[51px]">
+        <div className="flex flex-wrap items-center justify-between gap-4 lg:items-start">
+          <h2 id="dashboard-summary" className="lg:mt-[5px] font-heading text-[1.9rem] leading-tight">
             Este es el resumen de VINTAGITOZZZ
           </h2>
           <PeriodSelect value={periodDays} onChange={setPeriodDays} />
         </div>
         {summary.status === 'loading' && <SummaryLoading />}
         {summary.status === 'error' && <SummaryError onRetry={summary.reload} />}
-        {summary.status === 'success' && <Summary data={summary.data} />}
+        {summary.status === 'success' && <Summary data={summary.data} periodLabel={`los últimos ${periodDays} días`} />}
       </section>
       <QuickActions onProductAdded={summary.reload} />
     </div>

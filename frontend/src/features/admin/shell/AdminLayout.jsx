@@ -18,7 +18,7 @@ function Sidebar({ sections, onSignOut }) {
   return (
     <nav
       aria-label="Panel"
-      className="flex items-center overflow-x-auto bg-ink text-paper lg:sticky lg:top-[88px] lg:h-[calc(var(--viewport-height)-88px)] lg:flex-col lg:items-stretch lg:justify-between lg:overflow-visible lg:pt-[63px] lg:pb-[37px]"
+      className="flex items-center overflow-x-auto bg-ink text-paper lg:sticky lg:top-[88px] lg:h-[calc(var(--viewport-height)-88px)] lg:flex-col lg:items-stretch lg:justify-between lg:overflow-visible lg:pt-[63px] lg:pb-[30px]"
     >
       <ul className="flex lg:block lg:space-y-2.5">
         {sections.map((section) => (
@@ -36,7 +36,7 @@ function Sidebar({ sections, onSignOut }) {
           </li>
         ))}
       </ul>
-      <button type="button" onClick={onSignOut} className="min-h-11 shrink-0 px-4 font-heading text-sm whitespace-nowrap uppercase hover:underline lg:mx-auto">
+      <button type="button" onClick={onSignOut} className="min-h-11 shrink-0 px-4 font-heading text-sm whitespace-nowrap uppercase hover:underline lg:self-start lg:pl-[58px]">
         Cerrar sesión
       </button>
     </nav>

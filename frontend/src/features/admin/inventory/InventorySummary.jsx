@@ -63,9 +63,9 @@ export function InventorySummary({ summary }) {
       <div className="mx-auto w-full max-w-[360px] lg:contents">
         <div className="relative mx-auto aspect-square w-full max-w-[282px] lg:absolute lg:top-[17px] lg:left-[129px] lg:w-[282px]">
           <Donut series={series} total={summary.total} />
-          <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center lg:justify-start lg:pt-[93px]">
             <p className="font-medium text-strong">Disponibles</p>
-            <p className="text-[4rem] leading-none text-ink">{summary.disponibles}</p>
+            <p className="text-[4rem] leading-none font-semibold text-ink lg:leading-[58px]">{summary.disponibles}</p>
           </div>
           {series.map((item, index) => (
             <span
@@ -77,7 +77,7 @@ export function InventorySummary({ summary }) {
             </span>
           ))}
         </div>
-        <ul className="mt-8 space-y-[11px] px-6 text-xs lg:absolute lg:top-[329px] lg:left-[111px] lg:mt-0 lg:w-[327px] lg:px-0">
+        <ul className="mt-8 space-y-[11px] px-6 text-xs lg:absolute lg:top-[330px] lg:space-y-[13px] lg:left-[111px] lg:mt-0 lg:w-[327px] lg:px-0">
           {series.map((item) => (
             <li key={item.key} className="grid grid-cols-[1fr_auto_4rem] items-center gap-4 lg:grid-cols-[214px_90px_auto] lg:gap-0">
               <span className="flex items-center gap-[17px] text-strong">
@@ -91,11 +91,11 @@ export function InventorySummary({ summary }) {
         </ul>
       </div>
 
-      <div className="flex items-center gap-6 rounded-[20px] bg-paper px-8 py-6 lg:absolute lg:top-[18px] lg:left-[625px] lg:h-[132px] lg:w-[433px] lg:items-start lg:gap-0 lg:py-0 lg:pr-0 lg:pl-9">
-        <Icon name="coins" className="size-20 shrink-0 text-ink lg:mt-[29px] lg:h-[79px] lg:w-[74px]" />
-        <div className="min-w-0 lg:mt-[22px] lg:ml-10">
+      <div className="flex items-center gap-6 rounded-[20px] bg-paper px-8 py-6 lg:absolute lg:top-[18px] lg:left-[625px] lg:h-[132px] lg:w-[433px] lg:items-start lg:gap-0 lg:py-0 lg:pr-0 lg:pl-[33px]">
+        <Icon name="coins-summary" className="size-20 shrink-0 text-ink lg:mt-[25px] lg:h-[86px] lg:w-[81px]" />
+        <div className="min-w-0 lg:mt-[22px] lg:ml-9">
           <p className="text-muted">Valor del inventario</p>
-          <p className="text-[2.5rem] leading-tight break-words text-ink sm:text-[4rem] lg:leading-none">{formatPrice(summary.valor_inventario)}</p>
+          <p className="text-[2.5rem] leading-tight font-semibold break-words text-ink sm:text-[4rem] lg:mt-[7px] lg:leading-none">{formatPrice(summary.valor_inventario)}</p>
         </div>
       </div>
       <dl aria-label="Totales" className={`grid text-center lg:absolute lg:top-[185px] lg:left-[590px] ${TOTALS_COLUMNS}`}>
@@ -105,8 +105,8 @@ export function InventorySummary({ summary }) {
           ['Agotados', summary.agotados],
         ].map(([label, value], index) => (
           <div key={label} className={`px-2 lg:h-[91px] ${index ? 'border-l-[1.2px] border-ink' : ''}`}>
-            <dt className="text-sm text-strong lg:text-[0.9rem]">{label}</dt>
-            <dd className="text-[2.5rem] leading-tight text-ink sm:text-[3.6rem] lg:leading-none">{value}</dd>
+            <dt className="text-sm text-strong lg:pt-1 lg:text-[0.9rem]">{label}</dt>
+            <dd className="text-[2.5rem] leading-tight font-semibold text-ink sm:text-[3.6rem] lg:mt-2 lg:leading-none">{value}</dd>
           </div>
         ))}
       </dl>

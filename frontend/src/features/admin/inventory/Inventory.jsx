@@ -45,9 +45,9 @@ export default function Inventory() {
 
   return (
     <div className="space-y-6 px-4 py-8 sm:px-8 lg:-mx-6 lg:space-y-0 lg:p-0">
-      <header className="lg:h-[88px]">
+      <header className="lg:h-[88px] lg:pt-1.5">
         <h1 className="font-heading text-3xl text-ink lg:text-4xl">Inventario</h1>
-        <p className="mt-1 text-sm text-strong">Gestiona tus productos y controla su disponibilidad.</p>
+        <p className="mt-1 text-sm text-strong lg:mt-1.5">Gestiona tus productos y controla su disponibilidad.</p>
       </header>
 
       {pages.data && <InventorySummary summary={pages.data.resumen} />}
