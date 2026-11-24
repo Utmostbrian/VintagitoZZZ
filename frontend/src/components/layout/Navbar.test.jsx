@@ -102,6 +102,30 @@ describe('Navbar', () => {
       expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
     });
 
+    it('en el inicio también abre la lista, sin subrayar «Colecciones» (pedido del responsable, cambio 37)', async () => {
+      const user = userEvent.setup();
+      renderNavbar('/');
+      const list = await openDropdown(user);
+
+      const link = within(menu()).getByRole('link', { name: 'Colecciones' });
+      expect(link).not.toHaveAttribute('aria-current');
+      expect(link.className).not.toMatch(/after:/);
+      expect(within(list).getAllByRole('link').map((item) => item.textContent)).toEqual(
+        coverCollections().map((style) => style.nombre),
+      );
+    });
+
+    it('en el inicio, tocar «Colecciones» con la lista abierta lleva a la sección y cierra la lista', async () => {
+      const user = userEvent.setup();
+      const router = renderNavbar('/');
+      await openDropdown(user);
+
+      await user.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
+      expect(router.state.location).toMatchObject({ pathname: '/', hash: '#colecciones', state: SMOOTH_SCROLL_STATE });
+      expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+      expect(within(menu()).getByRole('button', { name: 'Ver colecciones' })).toHaveAttribute('aria-expanded', 'false');
+    });
+
     it('el triángulo abierto apunta hacia arriba y lista las colecciones de «Nuestras Colecciones»', async () => {
       const user = userEvent.setup();
       renderNavbar('/colecciones/vintage');
