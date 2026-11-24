@@ -85,7 +85,7 @@ export function Modal({ open, onClose, title, children, className = '', hideClos
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className={`relative w-full ${classNames.frame ?? 'max-w-[1079px] lg:translate-x-[3.5px]'}`}
+        className={`relative w-full ${classNames.frame ?? 'max-w-[1079px] lg:wf-dialog-cx-723.5'}`}
       >
         <div
           className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper ${classNames.box ?? 'sm:max-h-[calc(var(--viewport-height)-128px)] sm:rounded-(--radius-modal)'}`}

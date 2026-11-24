@@ -114,6 +114,11 @@ describe('Modal', () => {
     const { dialog } = renderModal();
     expect(dialog.parentElement).toHaveClass('lg:px-0');
   });
+
+  it('el marco es relativo y por defecto se centra en x 723,5 del wireframe', () => {
+    const { dialog } = renderModal();
+    expect(dialog).toHaveClass('relative', 'lg:wf-dialog-cx-723.5');
+  });
   it('cerrar un modal encima de otro mantiene bloqueado el scroll de la página', () => {
     const { rerender, unmount } = render(<NestedModals innerOpen />);
     rerender(<NestedModals innerOpen={false} />);
