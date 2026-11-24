@@ -334,11 +334,17 @@ sangría de las etiquetas del menú (x 58) y 5 px más abajo. Las medidas están
 filas, la leyenda y la alcancía de Finanzas, el margen del contenido del panel, los radios de Mi página
 (6 px en vez de 8), las tarjetas de destacados y colecciones, el selector de productos, el modal
 «Elegir colección», «+ Añadir marca», el botón de guardar y el diálogo «¿Eliminar producto?» (título de
-36 px y texto de los botones 1,5 px más arriba). Las medidas y las diferencias del propio wireframe están
-en [`DISENO.md`](DISENO.md#medidas).
+36 px y texto de los botones 1,5 px más arriba). En una segunda pasada se bajaron 2 px el contenido de
+la vista en vivo de Redes sociales (con el título de Instagram y los textos de las publicaciones de
+TikTok reajustados dentro de la tarjeta) y 1 px los íconos «Actualizar» y «Abrir» de la cabecera
+«Vista en vivo». Las medidas y las diferencias del propio wireframe están en
+[`DISENO.md`](DISENO.md#medidas).
 
 **No se tocan:** los colores de texto (gris del wireframe frente a contraste AA), el paso de 18 px del
-paginador del selector de productos (queda bajo el mínimo de 24 px de WCAG 2.5.8) y los puntos 26 a 28.
+paginador del selector de productos (queda bajo el mínimo de 24 px de WCAG 2.5.8), los puntos 26 a 28 y
+la posición del modal «Añadir producto» abierto desde Inicio: el wireframe lo dibuja 38 px más abajo
+porque lo centra en el lienzo de 1644 px, mientras que el modal es fijo y queda en el mismo lugar de la
+ventana desde Inicio y desde Inventario.
 
 ## 26 a 28. Pendientes de decisión del responsable
 

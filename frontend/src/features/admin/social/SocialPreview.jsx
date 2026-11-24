@@ -18,12 +18,12 @@ function PreviewBody({ preview }) {
   if (preview.status === 'error') return <p className="px-8 py-10">No pudimos cargar la vista en vivo: {preview.error.message}</p>;
   const { profiles, posts } = preview.data;
   return (
-    <div className="px-4 pt-[22px] pb-10 lg:px-0">
+    <div className="px-4 pt-[22px] pb-10 lg:px-0 lg:pt-[23px]">
       <p className="flex flex-col items-center text-center font-heading leading-none">
         <span className="text-[33px]">Ven y siguenos en</span>
         <span className="text-[46.5px]">¡Nuestras Redes!</span>
       </p>
-      <ul className={`mt-[70px] grid gap-[89px] lg:mt-[35px] lg:gap-[13px] ${WIREFRAME_GRID}`}>
+      <ul className={`mt-[70px] grid gap-[89px] lg:mt-[36px] lg:gap-[13px] ${WIREFRAME_GRID}`}>
         {profiles.map((profile) => (
           <li key={profile.plataforma}>
             <SocialPreviewCard profile={profile} posts={posts.filter((post) => post.plataforma === profile.plataforma)} />

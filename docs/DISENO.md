@@ -174,15 +174,23 @@ Medición a 1440 px contra el SVG, Δ = panel − wireframe:
 | Modal «Elegir colección» (título, grilla, lista) | +1 a +3 | ≤ 1 |
 | «¿Eliminar producto?»: título | 38 px (306 × 35) | 36 px (293 × 33, igual al SVG) |
 | «¿Eliminar producto?»: texto de los botones | Δy +1,7 | 0 |
+| Vista en vivo de Redes sociales (títulos, mascotas, tarjetas y sus textos) | Δy −2,5 (tarjetas), −1,8 («Ven y siguenos en») | −0,5 (tarjetas), entre −0,8 y +0,5 en el resto |
+| Íconos «Actualizar» y «Abrir» de la cabecera «Vista en vivo» (Inicio y Redes) | Δy −1,1 en el centro, −1,3 en el borde superior | Δy −0,1 en el centro, −0,3 en el borde superior |
+| Modal «Añadir producto» abierto desde Inicio | Δy +38 | sin cambio: inconsistencia del wireframe |
 
 Diferencias del propio wireframe (se listan, no se copian): el inventario de fondo de «Eliminar
 producto» está 9 px más arriba que en «04 · Inventario»; en ese diálogo el título está 4 px a la derecha
 del centro y los textos de los botones se desplazan −2,5 y +2 px en sentidos opuestos; en las pantallas
 de Mi página, «Rotación automática» (+9), los títulos de tarjeta (+5 a +7) y las marcas (y 316 frente a
 321 en Inicio) no coinciden entre sí; la lista «Elegir colección» tiene paso 35/35/33; el botón de
-«Ventana guardar» mide 124 en vez de 135; la leyenda de la dona alterna pasos de 28 y 30 px. La vista en
-vivo de Redes sociales queda 2,5 px arriba y los íconos de la cabecera del panel 1,1–1,4 px arriba: se
-dejan para una pasada siguiente. El campo de imagen está duplicado en `inventory/ImageUploadField.jsx` y
+«Ventana guardar» mide 124 en vez de 135; la leyenda de la dona alterna pasos de 28 y 30 px.
+«01 · Inicio _ Añadir producto» dibuja el modal en `y = 434` (borde exterior) sobre un lienzo de 1644 px,
+centrado en el lienzo entero; «04 · Inventario_ Añadir_editar_producto» dibuja el mismo modal en
+`y = 208` sobre 1120 px, centrado bajo la barra superior. El modal es fijo y se centra en la ventana,
+así que no depende de la página que lo abre ni del scroll: a 1440 × 900 queda en `y = 104` desde
+Inicio, con la página en 0 o desplazada 226 px, y en `y = 102` desde Inventario. Los +38 px solo
+aparecen al medir con una ventana de 1644 px de alto: el wireframe de Inicio dibuja el modal 226 px más
+abajo que el de Inventario, como si la ventana estuviera desplazada, así que el código no se cambia. El campo de imagen está duplicado en `inventory/ImageUploadField.jsx` y
 `site-editor/ImageUploadField.jsx`; unificarlos queda fuera de esta corrección de medidas.
 
 ## Cómo se verifica la fidelidad con el wireframe
