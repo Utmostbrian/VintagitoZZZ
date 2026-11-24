@@ -6,7 +6,7 @@ import { ACCEPTED_IMAGE_TYPES } from '@/lib/imageUpload';
  * Recuadro de foto con la franja «Subir imágenes» de los wireframes. Todo el recuadro es la
  * etiqueta del input, así se abre con clic, Enter o Espacio sobre el input enfocado.
  */
-export function ImageUploadField({ label, source, alt, multiple = false, busy, onFiles, className = '' }) {
+export function ImageUploadField({ label, source, alt, multiple = false, busy, onFiles, className = '', captionClassName = 'pr-1 pb-5 text-2xl font-medium' }) {
   const inputId = useId();
   return (
     <div className={`relative overflow-hidden bg-field ${className}`}>
@@ -25,7 +25,7 @@ export function ImageUploadField({ label, source, alt, multiple = false, busy, o
       />
       <label
         htmlFor={inputId}
-        className="absolute inset-x-0 bottom-0 flex min-h-24 cursor-pointer items-end justify-center bg-linear-to-t from-ink to-transparent pb-5 text-2xl text-paper peer-focus-visible:outline-3 peer-focus-visible:outline-paper peer-focus-visible:-outline-offset-4"
+        className={`absolute inset-x-0 bottom-0 flex min-h-24 cursor-pointer items-end justify-center bg-linear-to-t from-ink to-transparent text-paper ${captionClassName} peer-focus-visible:outline-3 peer-focus-visible:outline-paper peer-focus-visible:-outline-offset-4`}
       >
         {busy ? 'Subiendo…' : label}
       </label>

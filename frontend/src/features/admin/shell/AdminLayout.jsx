@@ -18,7 +18,7 @@ function Sidebar({ sections, onSignOut }) {
   return (
     <nav
       aria-label="Panel"
-      className="flex items-center overflow-x-auto bg-ink text-paper lg:sticky lg:top-[88px] lg:h-[calc(100dvh-88px)] lg:flex-col lg:items-stretch lg:justify-between lg:overflow-visible lg:pt-[63px] lg:pb-[32px]"
+      className="flex items-center overflow-x-auto bg-ink text-paper lg:sticky lg:top-[88px] lg:h-[calc(100dvh-88px)] lg:flex-col lg:items-stretch lg:justify-between lg:overflow-visible lg:pt-[63px] lg:pb-[30px]"
     >
       <ul className="flex lg:block lg:space-y-2.5">
         {sections.map((section) => (

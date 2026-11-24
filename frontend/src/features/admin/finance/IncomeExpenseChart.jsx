@@ -42,10 +42,10 @@ export function IncomeExpenseChart({ serie }) {
   const ticks = Array.from({ length: TICK_COUNT + 1 }, (_, index) => index * step);
   const pointsByKey = Object.fromEntries(SERIES.map((series) => [series.key, toPoints(serie, series.key, top)]));
   const legend = (
-    <ul className="mt-1 flex gap-[54px] text-[11px] xl:mr-[33px]">
+    <ul className="mt-1.5 flex gap-[54px] text-[10px] xl:mr-[33px]">
       {SERIES.map((series) => (
         <li key={series.key} className={`flex items-center gap-1 ${series.text}`}>
-          <span aria-hidden="true" className="size-1 rounded-full bg-current" />
+          <span aria-hidden="true" className="size-2 rounded-full bg-current" />
           {series.label}
         </li>
       ))}

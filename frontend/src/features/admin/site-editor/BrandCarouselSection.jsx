@@ -39,7 +39,7 @@ function BrandTile({ brand, position, total, buttonRef, onKeyDown, onImage, onRe
         onClick={() => fileInput.current?.click()}
         onKeyDown={onKeyDown}
         aria-label={`${label}, posición ${position} de ${total}. Cambiar imagen; usa las flechas para moverla`}
-        className="size-full cursor-grab overflow-hidden rounded-(--radius-panel) border border-ink bg-paper"
+        className="size-full cursor-grab overflow-hidden rounded-md border border-ink bg-paper"
       >
         <DraftImage file={brand.upload} source={brand.imagen} alt={brand.nombre} width={164} height={70} sizes="164px" className="size-full object-contain p-1" />
       </button>
@@ -111,7 +111,7 @@ export function BrandCarouselSection({ brands, onChange }) {
       title="Carrusel de marcas"
       description="Arrastra para cambiar el orden de las marcas."
       action={
-        <TextAction onClick={() => addInput.current?.click()} className="text-xs font-medium lg:pointer-fine:mt-1.5 lg:pointer-fine:mr-0.5">
+        <TextAction onClick={() => addInput.current?.click()} className="text-xs font-medium lg:pointer-fine:mt-2 lg:pointer-fine:mr-0.5">
           + Añadir marca
         </TextAction>
       }
@@ -151,7 +151,7 @@ export function BrandCarouselSection({ brands, onChange }) {
             <ImageUploadField
               inputRef={addInput}
               onSelect={(file) => onChange([...brands, newBrand(file)])}
-              className="h-17.5 rounded-(--radius-panel)"
+              className="h-17.5 rounded-md"
               captionClassName="px-2 pb-2 text-[0.625rem]"
             />
           </li>

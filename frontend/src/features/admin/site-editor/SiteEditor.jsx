@@ -105,7 +105,7 @@ function SiteEditorForm({ initial, styles }) {
           <Button
             onClick={save}
             size="sm"
-            className="mt-1.5 rounded-(--radius-panel)! px-1! font-sans font-semibold lg:pointer-fine:min-h-9.5 lg:pointer-fine:w-33.75"
+            className="mt-1.5 rounded-md! px-1! font-sans font-semibold lg:pointer-fine:min-h-9.5 lg:pointer-fine:w-33.75"
           >
             Guardar cambios
           </Button>
