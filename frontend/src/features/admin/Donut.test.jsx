@@ -61,6 +61,7 @@ describe('Donut', () => {
     const center = screen.getByText('36', { selector: 'span' }).closest('p');
     expect(center).toHaveTextContent(/^Disponibles36$/);
     expect(center.parentElement).toHaveClass('size-[200px]');
+    expect(center.closest('[aria-hidden="true"]')).toBeNull();
   });
 
   it('la leyenda lleva cada tramo en orden con su porcentaje redondeado, y las píldoras quedan fuera del árbol accesible', () => {
@@ -78,6 +79,14 @@ describe('Donut', () => {
     expect(arcsOf(container).map((arc) => arc.dataset.segment)).toEqual(['available']);
     expect(screen.queryAllByText(/^\d+%$/).map((pill) => pill.textContent)).toEqual(['100%']);
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
+  });
+
+  it('la píldora de cada tramo conserva su posición aunque un tramo anterior esté en cero', () => {
+    renderDonut({ segments: [{ ...SEGMENTS[0], value: 0 }, SEGMENTS[1]], total: 14 });
+    const [pill] = screen.getAllByText(/^\d+%$/);
+    expect(pill).toHaveTextContent('100%');
+    expect(pill).toHaveClass('top-[47.5px]');
+    expect(pill).not.toHaveClass('top-[28.5px]');
   });
 
   it('con total cero no dibuja arcos y los porcentajes quedan en 0%', () => {
