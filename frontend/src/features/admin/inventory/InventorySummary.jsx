@@ -51,9 +51,9 @@ function Donut({ series, total }) {
   );
 }
 
-// Desde lg, cada bloque va donde lo dibuja el wireframe P-10 (lienzo de 1440, origen en el contenido).
+// Desde lg, cada bloque va donde lo dibuja el wireframe P-10, como fracción de los 1152 px del contenido.
 const PILL_POSITIONS = ['top-[10%] right-0 lg:top-[27px] lg:left-[238px] lg:right-auto', 'top-[30%] left-0 lg:top-[78px] lg:-left-[47px]', 'bottom-[8%] left-[8%]'];
-const TOTALS_COLUMNS = 'grid-cols-3 lg:grid-cols-[179px_149px_136px]';
+const TOTALS_COLUMNS = 'grid-cols-3 lg:grid-cols-[179fr_149fr_136fr]';
 
 /** Resumen del inventario del wireframe P-10: anillo de disponibilidad, valor y totales (RF-16). */
 export function InventorySummary({ summary }) {
@@ -61,7 +61,7 @@ export function InventorySummary({ summary }) {
   return (
     <section aria-label="Resumen del inventario" className="relative grid items-center gap-10 lg:block lg:h-[429px]">
       <div className="mx-auto w-full max-w-[360px] lg:contents">
-        <div className="relative mx-auto aspect-square w-full max-w-[282px] lg:absolute lg:top-[17px] lg:left-[129px] lg:w-[282px]">
+        <div className="relative mx-auto aspect-square w-full max-w-[282px] lg:absolute lg:top-[17px] lg:left-[calc(129/1152*100%)] lg:w-[282px]">
           <Donut series={series} total={summary.total} />
           <div className="absolute inset-0 flex flex-col items-center justify-center lg:justify-start lg:pt-[93px]">
             <p className="font-medium text-strong">Disponibles</p>
@@ -77,9 +77,9 @@ export function InventorySummary({ summary }) {
             </span>
           ))}
         </div>
-        <ul className="mt-8 space-y-[11px] px-6 text-xs lg:absolute lg:top-[330px] lg:space-y-[13px] lg:left-[111px] lg:mt-0 lg:w-[327px] lg:px-0">
+        <ul className="mt-8 space-y-[11px] px-6 text-xs lg:absolute lg:top-[330px] lg:space-y-[13px] lg:left-[calc(111/1152*100%)] lg:mt-0 lg:w-[calc(327/1152*100%)] lg:px-0">
           {series.map((item) => (
-            <li key={item.key} className="grid grid-cols-[1fr_auto_4rem] items-center gap-4 lg:grid-cols-[214px_90px_auto] lg:gap-0">
+            <li key={item.key} className="grid grid-cols-[1fr_auto_4rem] items-center gap-4 lg:grid-cols-[214fr_90fr_auto] lg:gap-0">
               <span className="flex items-center gap-[17px] text-strong">
                 <span aria-hidden="true" className={`size-2.5 rounded-[2px] ${item.swatch}`} />
                 {item.label}
@@ -91,14 +91,14 @@ export function InventorySummary({ summary }) {
         </ul>
       </div>
 
-      <div className="flex items-center gap-6 rounded-[20px] bg-paper px-8 py-6 lg:absolute lg:top-[18px] lg:left-[625px] lg:h-[132px] lg:w-[433px] lg:items-start lg:gap-0 lg:py-0 lg:pr-0 lg:pl-[33px]">
+      <div className="flex items-center gap-6 rounded-[20px] bg-paper px-8 py-6 lg:absolute lg:top-[18px] lg:left-[calc(625/1152*100%)] lg:h-[132px] lg:w-[calc(433/1152*100%)] lg:items-start lg:gap-0 lg:py-0 lg:pr-0 lg:pl-[33px]">
         <Icon name="coins-summary" className="size-20 shrink-0 text-ink lg:mt-[25px] lg:h-[86px] lg:w-[81px]" />
         <div className="min-w-0 lg:mt-[22px] lg:ml-9">
           <p className="text-muted">Valor del inventario</p>
           <p className="text-[2.5rem] leading-tight font-semibold break-words text-ink sm:text-[4rem] lg:mt-[7px] lg:leading-none">{formatPrice(summary.valor_inventario)}</p>
         </div>
       </div>
-      <dl aria-label="Totales" className={`grid text-center lg:absolute lg:top-[185px] lg:left-[590px] ${TOTALS_COLUMNS}`}>
+      <dl aria-label="Totales" className={`grid text-center lg:absolute lg:top-[185px] lg:left-[calc(590/1152*100%)] lg:w-[calc(464/1152*100%)] ${TOTALS_COLUMNS}`}>
         {[
           ['Total productos', summary.total],
           ['Disponibles', summary.disponibles],

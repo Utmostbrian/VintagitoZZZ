@@ -56,7 +56,7 @@ function Summary({ data, periodLabel }) {
   return (
     <>
       <KpiStrip weeks={data.ventas_semanales} total={total} periodLabel={periodLabel} />
-      <div className="mt-12 grid gap-12 lg:mt-[52px] lg:grid-cols-[minmax(0,1fr)_310px] lg:gap-16">
+      <div className="mt-12 grid gap-12 lg:mt-[52px] lg:grid-cols-[729fr_310fr] lg:gap-16">
         <SalesChart weeks={data.ventas_semanales} total={total} periodLabel={periodLabel} />
         <InventoryDonut inventory={data.inventario} />
       </div>
@@ -72,7 +72,7 @@ export default function Dashboard() {
   const firstName = user.nombre.split(/\s+/)[0];
 
   return (
-    <div className="space-y-14 lg:wf-column-834.5/1103 lg:space-y-[50px]">
+    <div className="space-y-14 lg:pr-[54px] lg:pl-[59px] lg:space-y-[50px]">
       <div className="space-y-6 lg:space-y-[33px]">
         <h1 className="px-2 font-heading text-[2.1rem] leading-tight">¡Hola, {firstName}!</h1>
         <LivePreview />

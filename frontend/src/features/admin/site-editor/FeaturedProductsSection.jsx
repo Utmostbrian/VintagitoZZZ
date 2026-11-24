@@ -21,7 +21,7 @@ export function FeaturedProductsSection({ products, limit, onChange }) {
 
   return (
     <EditorSection title="Productos destacados" description={`Selecciona hasta ${limit} productos para la portada.`}>
-      <ul aria-label="Productos destacados" className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:flex lg:gap-6.5">
+      <ul aria-label="Productos destacados" className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6 lg:gap-6.5">
         {products.map((product, index) => (
           <PresentationCard key={product._id} title={product.titulo} source={product.imagenes[0]} alt={product.titulo}>
             <TextAction onClick={() => setSlot(index)}>Editar</TextAction>

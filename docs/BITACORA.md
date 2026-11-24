@@ -188,6 +188,14 @@ Playwright headless contra el servidor de Vite con el mock, a 390, 1024, 1440 y 
 - F1 (high): los desplegables «Categoría» y «Colección» del formulario de prenda, y el filtro de Inventario, no elegían la opción al hacer clic o tocar su texto; solo funcionaban con teclado. Se corrigió en #27, fusionado como `dab3dd5`: la lista toma el foco al pulsarla, Escape con el foco en la lista cierra solo la lista y el botón retiene el foco al presionarlo también en Safari.
 - O1: el login sin sesión registra un 401 de `/api/auth/refresh`. Es la comprobación de sesión esperada y no rompe nada.
 
+## Vuelta 7 (24/11/2026)
+
+- Panel a pantalla completa (rama `feat/panel-pantalla-completa`, PR en borrador a `dev`): cambio 31 de
+  `docs/CAMBIOS_PRD_TRD.md`. Pedido del responsable: «que abarque toda la pantalla pero tiene que tener
+  la misma jerarquia que los wireframes» y «evita centrar los modales, espacios libres»; decisión
+  «Columnas fluidas». Construido con TDD; medido en Chromium a 390, 1024, 1280, 1440, 1470 y 1920 px
+  (modales a 0,1 px o menos del SVG × 0,67 y sin scroll horizontal). Falta pasar limpieza, seguridad y QA.
+
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 
 Responsable del área: Alejandro Salvatierra. Detalle en `docs/BASE_DE_DATOS.md`.
@@ -210,6 +218,7 @@ Pendientes del área:
 ## Pendientes generales
 
 - Decisiones del responsable: botón «Guardar» y campo «Contraseña actual» del perfil (cambio 26), desplegable «Colección» del formulario de prenda (cambio 27), ortografía del wireframe (cambio 28) y contrato de `kpis` con 6 o 3 indicadores (cambio 20).
+- Retirar `wf-column-*` y `wf-dialog-cx-*` de `theme.css` y el valor por defecto `lg:wf-dialog-cx-723.5` de `Modal`, que el panel ya no usa desde el cambio 31.
 - Fidelidad pendiente: la dona de Inventario todavía muestra «Reservadas», que el wireframe no dibuja (cambio 21).
 - Assets de los gatos en mayor resolución: el gato con los brazos arriba (original de 1081 px) y el gato acostado (500 px) quedan por debajo del doble de su tamaño dibujado.
 - `ImageUploadField` está duplicado en `features/admin/inventory/` y `features/admin/site-editor/`; hay que unificarlo.

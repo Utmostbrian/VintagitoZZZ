@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
+import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 
-// Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
-const DELETE_FRAME = 'sm:max-w-[491px] lg:wf-dialog-cx-831.5 xl:-translate-y-[29.5px] [--radius-modal:30px]';
+// Rect del diálogo en el wireframe P-10 «Eliminar producto» (lienzo de 1440 con la barra lateral).
+const DELETE_FRAME = `sm:max-w-[491px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:586px] lg:[--dialog-right:363px] lg:[--dialog-top:447px] lg:[--dialog-height:247px] [--radius-modal:30px]`;
 const ACTION_CLASS = 'h-[49px] w-[161px] rounded-[15px]! px-0 pb-0.5 font-sans! text-[1.75rem] font-semibold';
 
 /** Confirmación «¿Eliminar producto?» del wireframe P-10. Si `onConfirm` falla, muestra el motivo y deja reintentar. */

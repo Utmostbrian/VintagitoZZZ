@@ -72,6 +72,17 @@ describe('Chat IA (P-12, RF-24)', () => {
     expect(within(conversations()).queryByText(/conversaciones\./)).not.toBeInTheDocument();
   });
 
+  it('desde lg la lista y el hilo reparten el ancho 319 : 833 y cada burbuja guarda su fracción del hilo', async () => {
+    await renderChat();
+    expect(conversations().parentElement).toHaveClass('lg:grid-cols-[319fr_833fr]');
+    const bubble = (text) => within(thread()).getByText(text).closest('li').firstElementChild;
+    expect(bubble(/Puedo ayudarte con productos/)).toHaveClass('lg:w-[calc(590/760*100%)]');
+    await ask('¿Cómo está el stock de la tienda?');
+    expect(bubble('¿Cómo está el stock de la tienda?')).toHaveClass('lg:w-[calc(529/760*100%)]');
+    const reply = await answer('Prendas disponibles, reservadas y vendidas');
+    expect(reply.closest('li').firstElementChild).toHaveClass('lg:w-[calc(665/760*100%)]');
+  });
+
   it('responde con la cifra dentro de la burbuja, sin tabla, periodo ni enlace que el wireframe no dibuja', async () => {
     await renderChat();
     await ask('¿Cómo está el stock de la tienda?');

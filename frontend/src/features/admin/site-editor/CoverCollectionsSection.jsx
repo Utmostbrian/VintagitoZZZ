@@ -18,7 +18,7 @@ export function CoverCollectionsSection({ covers, styles, limit, onChange }) {
 
   return (
     <EditorSection title="Colecciones" description={`Edita hasta ${limit} colecciones para la portada.`}>
-      <ul aria-label="Colecciones de portada" className="mb-6 grid grid-cols-2 gap-4 lg:flex lg:gap-6.5">
+      <ul aria-label="Colecciones de portada" className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-6 lg:gap-6.5">
         {covers.map((card) => {
           const title = styleNames.get(card.estilo) ?? card.estilo;
           return (

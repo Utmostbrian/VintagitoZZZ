@@ -1,9 +1,10 @@
+import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { FORM_PAW, ProductForm } from './ProductForm';
 import { TaxonomiesRetryAlert } from './RetryAlert';
 import { useTaxonomies } from './useTaxonomies';
 
-// Posición del diálogo en el wireframe 01 · Añadir producto: el mismo formulario, centrado sobre Inicio.
-const HOME_FRAME = `sm:max-w-[849px] lg:wf-dialog-cx-811.5 ${FORM_PAW}`;
+// Rect del diálogo en el wireframe 01 · Añadir producto: el mismo formulario, sobre Inicio.
+const HOME_FRAME = `sm:max-w-[849px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:387px] lg:[--dialog-right:204px] lg:[--dialog-top:434px] lg:[--dialog-height:780px] ${FORM_PAW}`;
 
 /** Alta de prenda abierta desde los accesos rápidos de Inicio (RF-16), sin salir de la página. */
 export function AddProductDialog({ onClose, onSaved }) {

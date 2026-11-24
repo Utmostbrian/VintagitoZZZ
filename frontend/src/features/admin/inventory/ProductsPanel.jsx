@@ -165,12 +165,12 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
         <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className="w-full min-w-[760px] lg:table-fixed text-left text-sm">
           <thead className="text-xs text-strong uppercase">
             <tr className="bg-canvas">
-              <th scope="col" className="lg:w-[364px] rounded-l-[4px] py-2 pl-12 font-medium">Producto</th>
-              <th scope="col" className="lg:w-[174px] font-medium">Categoría</th>
-              <th scope="col" className="lg:w-[176px] font-medium">Colección</th>
-              <th scope="col" className="lg:w-[136px] font-medium">Precio</th>
-              <th scope="col" className="lg:w-[134.5px] pl-5 font-medium">Estado</th>
-              <th scope="col" className="lg:w-[127.5px] rounded-r-[4px] pl-5 font-medium">Acciones</th>
+              <th scope="col" className="lg:w-[calc(364/1112*100%)] rounded-l-[4px] py-2 pl-12 font-medium">Producto</th>
+              <th scope="col" className="lg:w-[calc(174/1112*100%)] font-medium">Categoría</th>
+              <th scope="col" className="lg:w-[calc(176/1112*100%)] font-medium">Colección</th>
+              <th scope="col" className="lg:w-[calc(136/1112*100%)] font-medium">Precio</th>
+              <th scope="col" className="lg:w-[calc(134.5/1112*100%)] pl-5 font-medium">Estado</th>
+              <th scope="col" className="lg:w-[calc(127.5/1112*100%)] rounded-r-[4px] pl-5 font-medium">Acciones</th>
             </tr>
           </thead>
           <TableBody pages={pages} taxonomies={taxonomies} onEdit={onEdit} onDelete={onDelete} />

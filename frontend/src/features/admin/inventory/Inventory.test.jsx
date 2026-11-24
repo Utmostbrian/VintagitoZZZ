@@ -13,6 +13,7 @@ import { server } from '@/mocks/server';
 import { login, logout } from '@/services/authService';
 import { contrastRatio } from '@/test/contrast';
 import { addPhoto, photo } from '@/test/productPhotos';
+import { expectWireframePlacement } from '@/test/wireframeDialog';
 import AdminRoutes from '../AdminRoutes';
 import { RequireRole } from '../shell/RequireRole';
 import Inventory from './Inventory';
@@ -220,20 +221,52 @@ describe('Inventario: tabla de productos', () => {
     expect(db.products).toContain(target);
   });
 
-  // Centro de cada ventana en su SVG: «04 · Inventario _ Eliminar producto», «_ Añadir_editar_producto» y «_ Añadir colección».
-  it('desde lg cada diálogo de Inventario lleva su centro a la fracción de la ventana que le da su SVG', async () => {
+  // Bordes de cada ventana en su SVG: «04 · Inventario _ Eliminar producto», «_ Añadir_editar_producto» y «_ Añadir colección».
+  it('desde lg la tabla de productos y el resumen reparten el ancho en las proporciones del wireframe', async () => {
+    const table = await renderInventory();
+    const widths = table.getAllByRole('columnheader').map((header) => header.className.match(/lg:w-\[\S+\]/)?.[0]);
+    expect(widths).toEqual([
+      'lg:w-[calc(364/1112*100%)]',
+      'lg:w-[calc(174/1112*100%)]',
+      'lg:w-[calc(176/1112*100%)]',
+      'lg:w-[calc(136/1112*100%)]',
+      'lg:w-[calc(134.5/1112*100%)]',
+      'lg:w-[calc(127.5/1112*100%)]',
+    ]);
+    const summary = within(screen.getByRole('region', { name: 'Resumen del inventario' }));
+    expect(summary.getByText('Disponibles', { selector: 'p' }).parentElement.parentElement).toHaveClass('lg:left-[calc(129/1152*100%)]', 'lg:w-[282px]');
+    const legend = summary.getByRole('list');
+    expect(legend).toHaveClass('lg:left-[calc(111/1152*100%)]', 'lg:w-[calc(327/1152*100%)]');
+    expect(legend.firstElementChild).toHaveClass('lg:grid-cols-[214fr_90fr_auto]');
+    expect(summary.getByText('Valor del inventario').parentElement.parentElement).toHaveClass(
+      'lg:left-[calc(625/1152*100%)]',
+      'lg:w-[calc(433/1152*100%)]',
+    );
+    expect(summary.getByLabelText('Totales')).toHaveClass('lg:left-[calc(590/1152*100%)]', 'lg:w-[calc(464/1152*100%)]', 'lg:grid-cols-[179fr_149fr_136fr]');
+  });
+
+  it('desde lg cada diálogo de Inventario se ancla a los bordes que le da su SVG y se estira con la ventana', async () => {
     const user = userEvent.setup();
     const target = db.products[1];
     const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
     await waitFor(() => expect(productRows(table)).toHaveLength(1));
     await user.click(table.getByRole('button', { name: `Eliminar ${target.titulo}` }));
-    expect(screen.getByRole('dialog', { name: '¿Eliminar producto?' })).toHaveClass('lg:wf-dialog-cx-831.5');
+    expectWireframePlacement(screen.getByRole('dialog', { name: '¿Eliminar producto?' }), { left: 586, right: 363, top: 447, height: 247 });
     await user.keyboard('{Escape}');
 
     const form = await openAddForm(user);
-    expect(screen.getByRole('dialog', { name: 'Añadir prenda' })).toHaveClass('lg:wf-dialog-cx-818.5');
+    expect(screen.getByRole('dialog', { name: 'Añadir prenda' }).querySelector('form')).toHaveClass('lg:grid-cols-[378fr_338fr]');
+    // Al estirarse a lo ancho, la foto conserva el alto del SVG para que la ventana no crezca más que el dibujo.
+    expect(screen.getByRole('dialog', { name: 'Añadir prenda' }).querySelector('.aspect-\\[378\\/491\\]')).toHaveClass('lg:aspect-auto', 'lg:h-[491px]');
+    expectWireframePlacement(screen.getByRole('dialog', { name: 'Añadir prenda' }), { left: 394, right: 197, top: 209, height: 780 });
     await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
-    expect(screen.getByRole('dialog', { name: 'Editar presentación de la colección' })).toHaveClass('lg:wf-dialog-cx-819.5');
+    expectWireframePlacement(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }), {
+      left: 358,
+      right: 159,
+      top: 357,
+      height: 406,
+    });
+    expect(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }).querySelector('.aspect-\\[420\\/155\\]')).toHaveClass('lg:aspect-auto', 'lg:h-[155px]');
   });
 
   it('tras borrar una prenda el foco pasa al título «Productos» en vez de perderse en la página', async () => {

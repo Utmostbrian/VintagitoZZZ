@@ -86,11 +86,11 @@ export default function AssistantChat() {
   }
 
   return (
-    <div className="text-ink lg:wf-column-836/1152">
+    <div className="text-ink lg:pr-7 lg:pl-9">
       <h1 className="pt-2 font-heading text-4xl leading-none">Chat IA</h1>
       <p className="mt-2 text-sm text-strong">Un asistente para gestionar mejor tu tienda.</p>
 
-      <div className="mt-7 grid overflow-hidden rounded-panel bg-paper md:grid-cols-[minmax(240px,319px)_1fr] lg:h-[824px]">
+      <div className="mt-7 grid overflow-hidden rounded-panel bg-paper md:grid-cols-[minmax(240px,319px)_1fr] lg:h-[824px] lg:grid-cols-[319fr_833fr]">
         <ConversationList conversations={conversations} activeId={activeId} onSelect={setActiveId} onNew={startNew} />
 
         <section aria-labelledby="chat-ia-titulo" className="flex min-h-[560px] min-w-0 flex-col md:min-h-[820px] lg:min-h-0">

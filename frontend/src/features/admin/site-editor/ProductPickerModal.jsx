@@ -5,6 +5,7 @@ import { STOCK_LABELS } from '@/components/ui/stockLabels';
 import { useAsync } from '@/hooks/useAsync';
 import { formatPrice } from '@/lib/money';
 import { listGarmentTypes, listProducts, listStyles } from '@/services/productService';
+import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { dialogBox } from './editorDialog';
 import { PAGE_GAP, visiblePages } from './visiblePages';
 
@@ -123,7 +124,7 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
       hideClose
       className="relative"
       classNames={{
-        frame: 'max-w-[1015px] lg:wf-dialog-cx-819.5 lg:-translate-y-[22px]',
+        frame: `max-w-[1015px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:312px] lg:[--dialog-right:113px] lg:[--dialog-top:306px] lg:[--dialog-height:441px]`,
         box: dialogBox('sm:rounded-[13.5px]'),
         title: 'px-4 pt-5 text-lg leading-none font-bold sm:pl-4.25',
       }}

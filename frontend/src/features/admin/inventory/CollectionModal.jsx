@@ -2,11 +2,12 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { adminCollections, adminStyles } from '@/services/adminService';
+import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { ImageUploadField } from './ImageUploadField';
 import { uploadImages } from './uploadImages';
 
-// Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
-const COLLECTION_FRAME = 'sm:max-w-[923px] lg:wf-dialog-cx-819.5 xl:-translate-y-[40px] [--radius-modal:30px]';
+// Rect del diálogo en el wireframe P-10 «Añadir colección» (lienzo de 1440 con la barra lateral).
+const COLLECTION_FRAME = `sm:max-w-[923px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:358px] lg:[--dialog-right:159px] lg:[--dialog-top:357px] lg:[--dialog-height:406px] [--radius-modal:30px]`;
 const FIELD_CLASS = 'min-h-11 w-full rounded-[9.5px] border border-line bg-receipt px-4 text-base lg:min-h-[39px]';
 const ACTION_CLASS = 'w-[138px] rounded-[12px]! lg:pointer-fine:h-[42px] lg:pointer-fine:min-h-0 px-0 font-sans! text-2xl! font-semibold';
 
@@ -55,14 +56,14 @@ export function CollectionModal({ styles, onClose, onSaved }) {
         </p>
         <p className="mt-3 text-lg leading-none">Personaliza la imagen y el nombre de esta colección</p>
         <p className="mt-[35px] text-[1.375rem] leading-none font-medium">Imagen de tarjeta (página principal)</p>
-        <div className="mt-[28.5px] grid gap-8 md:grid-cols-[420px_minmax(0,401px)] md:gap-x-[29.5px]">
+        <div className="mt-[28.5px] grid gap-8 md:grid-cols-[420fr_401fr] md:gap-x-[29.5px]">
           <ImageUploadField
             label="Subir imagen"
             source={draft.portada}
             alt={`Portada de ${draft.nombre || 'la colección'}`}
             busy={status.busy}
             onFiles={handleCover}
-            className="aspect-[420/155] rounded-[15.37px]"
+            className="aspect-[420/155] rounded-[15.37px] lg:aspect-auto lg:h-[155px]"
             captionClassName="pb-[7px] text-xl"
           />
           <div className="flex flex-col gap-2">

@@ -6,6 +6,7 @@ import { delay, http } from 'msw';
 import { env } from '@/lib/env';
 import { errorResponse } from '@/mocks/http';
 import { server } from '@/mocks/server';
+import { expectWireframePlacement } from '@/test/wireframeDialog';
 import SiteEditor from './SiteEditor';
 
 const API = 'http://localhost';
@@ -423,23 +424,42 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).not.toContain('streetwear');
   });
 
-  // Centro de cada ventana en su SVG: «02 · Mi página» _ Colección, _ Productos destacados y _ Ventana guardar.
-  it('desde lg cada diálogo del editor lleva su centro a la fracción de la ventana que le da su SVG', async () => {
+  // Bordes de cada ventana en su SVG: «02 · Mi página» _ Colección, _ Productos destacados y _ Ventana guardar.
+  it('desde lg cada diálogo del editor se ancla a los bordes que le da su SVG y se estira con la ventana', async () => {
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
     await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
     const collection = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
-    expect(collection).toHaveClass('lg:wf-dialog-cx-828.5');
+    expectWireframePlacement(collection, { left: 367, right: 150, top: 335, height: 406 });
     expect(collection.parentElement.className).not.toMatch(/lg:p[lrx]-\[/);
     await user.keyboard('{Escape}');
 
     await user.click(within(screen.getByRole('list', { name: 'Productos destacados' })).getAllByRole('button', { name: 'Editar' })[0]);
-    expect(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' })).toHaveClass('lg:wf-dialog-cx-819.5');
+    expectWireframePlacement(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' }), {
+      left: 312,
+      right: 113,
+      top: 306,
+      height: 441,
+    });
     await user.keyboard('{Escape}');
 
     await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
     await user.click(screen.getByRole('link', { name: 'Ir a inventario' }));
-    expect(screen.getByRole('dialog', { name: '¿Estás seguro de salir?' })).toHaveClass('lg:wf-dialog-cx-826.5');
+    expectWireframePlacement(screen.getByRole('dialog', { name: '¿Estás seguro de salir?' }), { left: 581, right: 368, top: 382, height: 247 });
+  });
+
+  it('desde lg las tarjetas de portada, destacados y marcas llenan las seis columnas del wireframe', async () => {
+    renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    const featured = screen.getByRole('list', { name: 'Productos destacados' });
+    for (const cards of [covers, featured]) {
+      expect(cards).toHaveClass('lg:grid-cols-6', 'lg:gap-6.5');
+      expect(cards).not.toHaveClass('lg:flex');
+      expect(cards.innerHTML).toContain('lg:aspect-[164/104]');
+      expect(cards.innerHTML).not.toContain('lg:w-41');
+    }
+    const brands = screen.getByRole('list', { name: 'Marcas del carrusel' });
+    expect(brands.firstElementChild).toHaveClass('lg:w-[calc((100%-5*--spacing(6.5))/6)]', 'lg:aspect-[164/70]');
   });
 
   it('el aviso de salida no lleva la huella de cerrar', async () => {
@@ -453,7 +473,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
 
   it('mientras carga muestra una sola línea de texto', async () => {
     renderEditor();
-    expect(screen.getByText('Cargando Mi página…')).toHaveClass('lg:wf-column-832/1152');
+    expect(screen.getByText('Cargando Mi página…')).toHaveClass('lg:px-8');
     await screen.findByRole('heading', { level: 1, name: 'Mi página' });
   });
 
@@ -462,7 +482,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     renderEditor();
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('No pudimos cargar el contenido de la portada.');
-    expect(alert).toHaveClass('lg:wf-column-832/1152');
+    expect(alert).toHaveClass('lg:px-8');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 

@@ -52,6 +52,26 @@ describe('P-11 Finanzas', () => {
     report.gastos_por_categoria.forEach(({ categoria }) => expect(donut).toHaveTextContent(categoria));
   });
 
+  it('desde xl la evolución, la dona y los reportes reparten el ancho en las proporciones del wireframe', async () => {
+    render(<Finance />);
+    const donut = await screen.findByRole('region', { name: 'Gastos por categoría' });
+    expect(donut.parentElement).toHaveClass('xl:grid-cols-[744fr_376fr]', 'gap-8');
+    expect(within(donut).getByRole('list')).toHaveClass('xl:grid-cols-[9px_153fr_66fr_auto]');
+    const reports = screen.getByRole('region', { name: 'Reportes financieros' });
+    await within(reports).findAllByRole('cell');
+    const widths = within(reports)
+      .getAllByRole('columnheader')
+      .map((header) => header.className.match(/(?:^| )(w-\[\S+\])/)?.[1]);
+    expect(widths).toEqual([
+      'w-[calc(300/1104*100%)]',
+      'w-[calc(140/1104*100%)]',
+      'w-[calc(140/1104*100%)]',
+      'w-[calc(140/1104*100%)]',
+      'w-[calc(109/1104*100%)]',
+      undefined,
+    ]);
+  });
+
   it('lista el último mes cerrado en tres tramos con sus totales', async () => {
     const firstThird = await getReport('finanzas', { desde: '2026-10-01', hasta: '2026-10-10' });
     render(<Finance />);
