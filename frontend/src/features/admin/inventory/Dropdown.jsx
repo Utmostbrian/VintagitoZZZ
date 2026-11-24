@@ -33,7 +33,10 @@ export function Dropdown({ label, legend, type, options, onSelect }) {
         type="button"
         aria-expanded={open}
         aria-controls={listId}
-        onMouseDown={(event) => event.currentTarget.focus()}
+        onMouseDown={(event) => {
+          event.preventDefault();
+          event.currentTarget.focus();
+        }}
         onClick={() => setOpen((value) => !value)}
         className="flex min-h-11 w-32 items-center gap-2 rounded-[5.5px] pl-[13px] border border-field bg-paper text-xs text-ink lg:pointer-fine:min-h-10"
       >

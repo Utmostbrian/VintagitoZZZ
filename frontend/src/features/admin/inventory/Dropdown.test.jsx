@@ -45,10 +45,20 @@ describe('Dropdown', () => {
     expect(screen.getByRole('button', { name: /Categoría/ })).toHaveFocus();
   });
 
-  it('presionar el botón le da el foco también en Safari, donde un clic no enfoca botones', () => {
+  it('al presionar el botón el foco queda en él y no lo decide el navegador (Safari no enfoca botones)', () => {
     render(<Dropdown label="Categoría" legend="Categoría" type="checkbox" options={OPTIONS} onSelect={vi.fn()} />);
     const button = screen.getByRole('button', { name: /Categoría/ });
-    fireEvent.mouseDown(button);
+    expect(fireEvent.mouseDown(button)).toBe(false);
     expect(button).toHaveFocus();
+  });
+
+  it('Escape con la lista cerrada llega al diálogo que la contiene', async () => {
+    const onDialogKey = vi.fn();
+    document.addEventListener('keydown', onDialogKey);
+    render(<Dropdown label="Categoría" legend="Categoría" type="radio" options={OPTIONS} onSelect={vi.fn()} />);
+    screen.getByRole('button', { name: /Categoría/ }).focus();
+    await userEvent.keyboard('{Escape}');
+    document.removeEventListener('keydown', onDialogKey);
+    expect(onDialogKey).toHaveBeenCalledTimes(1);
   });
 });
