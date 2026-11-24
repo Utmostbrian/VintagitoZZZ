@@ -8,7 +8,7 @@ import { listFeaturedProducts, listStyles } from '@/services/productService';
 import { BrandCarouselSection } from './BrandCarouselSection';
 import { CoverCollectionsSection } from './CoverCollectionsSection';
 import { EDITOR_BACKDROP, dialogBox } from './editorDialog';
-import { missingBrandName, saveDraft, toDraft } from './editorState';
+import { duplicateBrandName, missingBrandName, saveDraft, toDraft } from './editorState';
 import { FeaturedProductsSection } from './FeaturedProductsSection';
 
 function useUnsavedChangesWarning(dirty) {
@@ -73,6 +73,10 @@ function SiteEditorForm({ initial, styles }) {
     if (saving) return false;
     if (missingBrandName(draft)) {
       setError('Escribe el nombre de la marca nueva.');
+      return false;
+    }
+    if (duplicateBrandName(draft)) {
+      setError('Ya hay una marca con ese nombre.');
       return false;
     }
     setSaving(true);

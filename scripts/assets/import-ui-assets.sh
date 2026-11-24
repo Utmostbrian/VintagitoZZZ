@@ -55,6 +55,14 @@ import_mascot() {
   done
 }
 
+# Trazos vectoriales de la mascota (la X a mano del cierre): se copian tal cual con nombre ASCII.
+import_mascot_vectors() {
+  for vector in "$ASSETS_DIR"/MASCOTA/*.svg; do
+    [[ "$(basename "$vector")" == ._* ]] && continue
+    cp "$vector" "$MASCOT_OUT/$(to_kebab_ascii "$(basename "$vector" .svg)").svg"
+  done
+}
+
 # Sin margen para que la cara del gato llene la pestaña en 16 y 32 px.
 import_favicon() {
   local square="$PUBLIC_DIR/.favicon-square.png"
@@ -103,6 +111,7 @@ import_fonts() {
 
 import_icons
 import_mascot
+import_mascot_vectors
 import_favicon
 import_brands
 import_wireframe_images

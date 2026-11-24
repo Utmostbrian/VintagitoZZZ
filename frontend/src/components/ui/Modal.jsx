@@ -2,11 +2,15 @@ import { useEffect, useId, useRef } from 'react';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
+// La X del equipo UI viene en negro; el wireframe la pinta en blanco sobre la pata. Va con un filtro SVG
+// porque WebKit (Safari, iOS) ignora el filter de CSS en un <image> dentro de un SVG.
+const CLOSE_CROSS_SRC = '/assets/mascot/fokin-x.svg';
 // Cuenta global: con modales anidados el orden de limpieza de React no es fiable para restaurar el scroll.
 let openModalCount = 0;
 
 function PawCloseButton({ onClose, className }) {
   const clipId = useId();
+  const whiteFilterId = useId();
   return (
     <button type="button" onClick={onClose} aria-label="Cerrar" className={`pointer-events-none z-10 m-1 w-[84px] shrink-0 self-end transition-transform motion-safe:hover:scale-105 motion-safe:active:scale-95 ${className}`}>
       <svg viewBox="1155.08 835 168.14 161.41" aria-hidden="true" className="block w-full">
@@ -14,13 +18,15 @@ function PawCloseButton({ onClose, className }) {
           <clipPath id={clipId}>
             <rect x="1204.55" y="835" width="130.934" height="117.051" />
           </clipPath>
+          <filter id={whiteFilterId}>
+            <feColorMatrix values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0" />
+          </filter>
         </defs>
         <g className="pointer-events-auto" transform="rotate(24.9954 1204.55 835)">
           <image href={CLOSE_PAW_SRC} x="1161.392" y="782.357" width="219.34" height="219.34" clipPath={`url(#${clipId})`} />
         </g>
-        <g className="pointer-events-auto" fill="none" stroke="white" strokeWidth="9" strokeLinecap="round">
-          <path d="M1231.5 918.051C1231.5 918.051 1228.26 924.784 1234 938.552C1239.74 952.32 1244 952.052 1244 952.052" />
-          <path d="M1250.5 926.551C1250.5 926.551 1249.53 932.675 1235 936.051C1220.47 939.428 1211.5 934.551 1211.5 934.551" />
+        <g className="pointer-events-auto">
+          <image href={CLOSE_CROSS_SRC} x="1204.55" y="908.61" width="52.88" height="52.88" filter={`url(#${whiteFilterId})`} />
         </g>
       </svg>
     </button>

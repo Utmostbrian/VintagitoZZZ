@@ -120,6 +120,18 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     });
   });
 
+  it('no acepta una marca nueva con el nombre de otra, sin importar mayúsculas ni espacios', async () => {
+    const { user } = renderEditor();
+    await screen.findByRole('img', { name: 'Carhartt' });
+    const brandCount = (await publicSite()).marcas.length;
+    await user.upload(within(brandsList()).getByLabelText('Subir imagen'), imageFile(10, 'tnf.webp'));
+    await user.type(within(brandsList()).getByLabelText('Nombre de la marca'), '  the   north FACE ');
+    await user.click(saveButton());
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Ya hay una marca con ese nombre.');
+    expect((await publicSite()).marcas).toHaveLength(brandCount);
+  });
+
   it('+ Añadir marca abre el mismo selector de imagen que el recuadro Subir imagen', async () => {
     renderEditor();
     await screen.findByRole('img', { name: 'Carhartt' });
@@ -332,6 +344,26 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     const picker = screen.getByRole('dialog', { name: 'Seleccionar producto destacado' });
     const [select] = await within(picker).findAllByRole('button', { name: /^Selecciona/ });
     expect(select).toHaveClass('min-h-11', 'lg:pointer-fine:min-h-6.25');
+  });
+
+  it('los números de página del selector miden 44 px en pantallas táctiles y 28 px con mouse, como el wireframe', async () => {
+    const { user } = renderEditor();
+    const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    await user.click(within(featured).getAllByRole('button', { name: 'Editar' })[0]);
+    const pages = await screen.findByRole('navigation', { name: 'Páginas de productos' });
+    for (const name of ['‹ Anterior', '2', '3']) {
+      const pageButton = within(pages).getByRole('button', { name });
+      expect(pageButton).toHaveClass('min-h-11', 'min-w-11', 'lg:pointer-fine:min-h-7', 'lg:pointer-fine:min-w-7');
+      expect(pageButton).not.toHaveClass('min-w-7');
+    }
+  });
+
+  it('el buscador del selector muestra foco con el mismo contorno que los demás buscadores del panel', async () => {
+    const { user } = renderEditor();
+    const featured = await screen.findByRole('list', { name: 'Productos destacados' });
+    await user.click(within(featured).getAllByRole('button', { name: 'Editar' })[0]);
+    const search = within(screen.getByRole('dialog')).getByRole('searchbox', { name: 'Buscar por nombre o SKU' });
+    expect(search.closest('label')).toHaveClass('focus-within:outline-3', 'focus-within:outline-ink');
   });
 
   it('Guardar cambios se dibuja activo aunque no haya cambios, como en el wireframe', async () => {
