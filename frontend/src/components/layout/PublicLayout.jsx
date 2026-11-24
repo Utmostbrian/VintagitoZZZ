@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet } from 'react-router';
 import { SiteProvider } from '@/context/SiteContext';
 import { ProductModal } from '@/features/catalog/ProductModal';
@@ -10,6 +10,8 @@ import { Navbar } from './Navbar';
 const isLivePreview = () => window.self !== window.top;
 
 export function PublicLayout() {
+  // La 404 se dibuja sola, sin barra ni pie (cambio 41); la pide NotFound por el contexto del Outlet.
+  const [chromeHidden, setChromeHidden] = useState(false);
   useScrollToHash();
   useEffect(() => {
     // En la vista en vivo del panel la barra del wireframe se dibuja fuera del iframe (PreviewScrollbar).
@@ -17,15 +19,17 @@ export function PublicLayout() {
   }, []);
   return (
     <SiteProvider>
-      <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-3">
-        Saltar al contenido
-      </a>
+      {!chromeHidden && (
+        <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-3">
+          Saltar al contenido
+        </a>
+      )}
       {!isLivePreview() && <BrowsingNotice />}
-      <Navbar />
+      {!chromeHidden && <Navbar />}
       <main id="contenido" className="[&>*]:animate-fade-in">
-        <Outlet />
+        <Outlet context={{ setChromeHidden }} />
       </main>
-      <Footer />
+      {!chromeHidden && <Footer />}
       <ProductModal />
     </SiteProvider>
   );

@@ -60,7 +60,7 @@ describe('CollectionPage (P-02 por estilo)', () => {
 
   it('un estilo que no existe muestra la 404 (excepción del cambio 7)', async () => {
     const { router } = renderCollection('no-existe');
-    expect(await screen.findByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'ERROR 404' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/colecciones/no-existe');
   });
 });
