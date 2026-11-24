@@ -535,6 +535,27 @@ aviso vuelve tal como lo dibuja. Revierte la fila «Aviso de cookies» del cambi
   visible con el trazo: 229 × 53 y 228 × 53, radio 22.
 - **Componente:** no usa `Modal`, que trae borde, fondo oscurecido y foco atrapado que el wireframe no
   dibuja; los botones son `Button`.
+- **Ancho completo:** con la regla de #25 cada pieza lleva su centro a su fracción del ancho. El SVG dibuja
+  el aviso sin la página, así que su centro va a la mitad (720/1440) y el aviso conserva sus 1042 px del
+  lienzo, sin regla propia de escala.
+- **Capas:** el aviso va en `z-30`, sobre la página (hasta `z-20`) y debajo del desplegable «Colecciones»
+  (`z-40`) y de la ficha (`Modal`, `z-50`), que el visitante abre a propósito. Con `z-50` el aviso tapaba
+  la lista del desplegable a 360 × 640.
+
+**Medidas** (Chromium headless con escala 0,67, en `/`, `/catalogo`, `/colecciones/old-money` y la 404;
+iguales en las cuatro, tolerancia ±1 px):
+
+| Pieza | SVG × 0,67 | 1440 × 900 | 1920 × 1080 |
+|---|---|---|---|
+| Aviso | 698,14 × 466,32, centro en la mitad, pie de la ventana | 698,13 × 466,25, centro 720, pie 900 | 698,13 × 466,25, centro 960, pie 1080 |
+| Tarjeta | 698,14 × 345,05 a 121,27 del borde superior | 698,13 × 344,97 a 121,28 | igual |
+| Gato | 160,80, a 24,79 del borde izquierdo de la tarjeta | 160,80 a 24,78 | igual |
+| «Aceptar» | 153,43 × 35,51 en (139,36; 272,69) de la tarjeta | 153,42 × 35,50 en (139,34; 272,63) | igual |
+| «Rechazar» | 152,76 × 35,51 en (404,68; 272,69) | 152,75 × 35,50 en (404,64; 272,63) | igual |
+| Tinta del texto (título, 6 líneas, botones) | render del SVG a 0,67 | diferencia de 0 a 1 px por caja | igual |
+
+Sin desplazamiento horizontal a 360, 390, 1024, 1440 y 1920. Con el teclado el foco pasa por «Saltar al
+contenido», «Aceptar» y «Rechazar» antes del menú, con el anillo de 3 px visible y sin quedar tapado.
 
 ## Fuentes consultadas (22/11/2026)
 
