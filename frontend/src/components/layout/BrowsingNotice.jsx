@@ -32,8 +32,9 @@ function useReservedBottomSpace(noticeRef, visible) {
 /**
  * Aviso de cookies del wireframe «cookies» (1042 × 696): tarjeta blanca de 1042 × 515 con radio 31 y el gato
  * de 240 px asomándose 59 px sobre ella. GA4 se carga solo tras «Aceptar» (TRD §5, RNF-07).
+ * El archivo no lleva «Cookie» en el nombre: Brave Shields bloquea esa URL en desarrollo y la app queda en blanco.
  */
-export function CookieNotice() {
+export function BrowsingNotice() {
   const [answered, setAnswered] = useState(hasAnsweredCookieNotice);
   const noticeRef = useRef(null);
   const titleId = useId();
