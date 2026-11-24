@@ -7,15 +7,16 @@ import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { listSocialPosts } from '@/services/siteService';
 
-// Presentación de cada red en el wireframe Home. Desde lg, cada tarjeta conserva su tamaño del SVG y su centro cae en
-// la misma fracción del ancho; el gato se ubica respecto de la esquina de la tarjeta y las fotos tienen esquinas rectas.
+// Presentación de cada red en el wireframe Home. Desde lg, las dos tarjetas reparten el ancho en la proporción del SVG
+// (644 y 652 px) y crecen con la ventana; el gato se ubica respecto de la esquina de la tarjeta y las fotos tienen
+// esquinas rectas. Instagram baja 4 px para terminar a la misma altura que TikTok.
 const PLATFORM_CARDS = {
   instagram: {
     label: 'Instagram',
     mascot: { src: '/assets/mascot/pose5.webp', size: 149, place: 'left-4 w-28 md:left-10 md:w-[149px] lg:-top-[110px] lg:left-[3px]' },
     postCount: 3,
-    box: 'lg:w-[644px] lg:wf-cx-386',
-    theme: 'rounded-[14px] border-4 border-ink bg-paper text-social-ink lg:mt-[4px] lg:h-[448px] lg:px-[16px] lg:pt-[15px]',
+    box: 'lg:mt-[4px]',
+    theme: 'rounded-[14px] border-4 border-ink bg-paper text-social-ink lg:px-[16px] lg:pt-[15px]',
     header: 'lg:h-[73px] lg:pl-[8px]',
     icon: 'lg:size-[22.5px]',
     lema: 'lg:mt-[2.25px]',
@@ -25,10 +26,10 @@ const PLATFORM_CARDS = {
   },
   tiktok: {
     label: 'TikTok',
-    mascot: { src: '/assets/mascot/pose13.webp', size: 125, place: 'right-4 w-24 md:right-10 md:w-[125px] lg:-top-[104px] lg:right-auto lg:left-[496px]' },
+    mascot: { src: '/assets/mascot/pose13.webp', size: 125, place: 'right-4 w-24 md:right-10 md:w-[125px] lg:-top-[104px] lg:right-[31px]' },
     postCount: 2,
-    box: 'lg:w-[652px] lg:wf-cx-1075',
-    theme: 'rounded-(--radius-card) bg-ink text-paper lg:h-[452px] lg:pt-[21px] lg:pr-[31px] lg:pl-[21px]',
+    box: '',
+    theme: 'rounded-(--radius-card) bg-ink text-paper lg:pt-[21px] lg:pr-[31px] lg:pl-[21px]',
     header: 'lg:h-[75px] lg:pl-[6px]',
     icon: 'lg:h-[23.75px] lg:w-5',
     lema: 'lg:mt-[3.25px]',
@@ -64,7 +65,7 @@ function InstagramPosts({ posts, captionClass }) {
         {posts.map((post) => (
           <li key={post.imagen}>
             <PostLink post={post} className="block aspect-[198/244] overflow-hidden">
-              <ResponsiveImage source={post.imagen} alt={post.titulo ?? post.texto} width={198} height={244} sizes="200px" className="size-full object-cover" />
+              <ResponsiveImage source={post.imagen} alt={post.titulo ?? post.texto} width={198} height={244} sizes="(min-width: 1024px) 15vw, 200px" className="size-full object-cover" />
             </PostLink>
           </li>
         ))}
@@ -86,7 +87,7 @@ function TiktokPosts({ posts }) {
       {posts.map((post) => (
         <li key={post.imagen}>
           <PostLink post={post} className="relative block aspect-[298/292] overflow-hidden">
-            <ResponsiveImage source={post.imagen} alt={post.titulo ?? post.texto} width={298} height={292} sizes="300px" className="size-full object-cover" />
+            <ResponsiveImage source={post.imagen} alt={post.titulo ?? post.texto} width={298} height={292} sizes="(min-width: 1024px) 22vw, 300px" className="size-full object-cover" />
             <span className="absolute top-3 right-3.5 flex size-10 items-center justify-center rounded-full bg-social-ink text-paper">
               <Icon name="play" className="size-3.5 lg:size-[17px] lg:translate-x-[2px]" />
             </span>
@@ -107,7 +108,7 @@ function SocialCard({ profile, posts }) {
   const shownPosts = posts.data?.filter((post) => post.plataforma === profile.plataforma).slice(0, card.postCount) ?? [];
 
   return (
-    <li className={`relative pt-24 md:pt-32 lg:absolute lg:top-0 lg:pt-0 ${card.box}`}>
+    <li className={`relative pt-24 md:pt-32 lg:pt-0 ${card.box}`}>
       <img
         src={card.mascot.src}
         alt=""
@@ -160,7 +161,7 @@ export function SocialSection({ profiles }) {
         <span className="text-4xl md:text-[70px] lg:-mt-[14px]">¡Nuestras Redes!</span>
       </h2>
       <AsyncStatus status={posts.status} errorText="No pudimos cargar las publicaciones." />
-      <ul className="mt-6 grid w-full max-w-page gap-8 lg:mt-[44px] lg:max-w-none lg:relative lg:block lg:h-[452px]">
+      <ul className="mt-6 grid w-full max-w-page gap-8 lg:mt-[44px] lg:mr-[39px] lg:ml-[64px] lg:w-auto lg:max-w-none lg:self-stretch lg:grid-cols-[644fr_652fr] lg:gap-x-[41px]">
         {shownProfiles.map((profile) => (
           <SocialCard key={profile.plataforma} profile={profile} posts={posts} />
         ))}

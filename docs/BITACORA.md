@@ -191,11 +191,30 @@ Playwright headless contra el servidor de Vite con el mock, a 390, 1024, 1440 y 
 
 ## Vuelta 7 (24/11/2026)
 
-- Panel a pantalla completa (#30, rama `feat/panel-pantalla-completa`, en borrador a `dev`): cambio 31 de
+- Panel a pantalla completa (#30, fusionado en `dev` como `54b1064`): cambio 31 de
   `docs/CAMBIOS_PRD_TRD.md`. Pedido del responsable: «que abarque toda la pantalla pero tiene que tener
   la misma jerarquia que los wireframes» y «evita centrar los modales, espacios libres»; decisión
   «Columnas fluidas». Construido con TDD; medido en Chromium a 390, 1024, 1280, 1440, 1470 y 1920 px
-  (modales a 0,1 px o menos del SVG × 0,67 y sin scroll horizontal). Falta pasar limpieza, seguridad y QA.
+  (modales a 0,1 px o menos del SVG × 0,67 y sin scroll horizontal). Pasó limpieza, seguridad y QA sin hallazgos pendientes.
+
+### Columnas fluidas en las páginas públicas
+
+Pedido del responsable: «evita centrar los modales, espacios libres. tiene que reaplicar a la perfeccion los
+wireframes», y antes «sigue al pie de la letra los wireframes manten los espacios asignados pero adaptalos
+para nuestra tamanño».
+
+- Rama `feat/publico-columnas-fluidas`, cambio 32 de `docs/CAMBIOS_PRD_TRD.md`. Las tarjetas dejan de ser
+  cajas fijas ubicadas con `wf-cx`. Cada rejilla toma del SVG sus columnas, márgenes y huecos, y las
+  tarjetas crecen con la ventana. La ficha de prenda guarda los márgenes del SVG y no se centra.
+- Medido con Playwright a 390, 1024, 1280, 1440, 1470 y 1920 px: márgenes y huecos iguales al SVG (±1 px) y
+  sin scroll horizontal. En la ficha de prenda la medición mostró que la foto crecía con su proporción
+  (606 × 791 px a 1470) y empujaba el precio y el botón debajo del borde de la pantalla. Ahora la foto, las
+  miniaturas y la columna de datos guardan su alto del SVG; hay un test que lo cubre.
+- `wf-dialog-cx-*` y la utilidad de márgenes de la ficha se retiraron de `theme.css`: la ficha usa márgenes
+  simples y el panel, `WIREFRAME_DIALOG_FRAME`.
+- Se corrigió un fallo que apareció al medir: con `prefers-reduced-motion` el carrusel de favoritos rompía
+  la portada al montarse, porque la transición global de 0,01 ms ya corría antes de la primera medida. Hay
+  un test que lo reproduce.
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 

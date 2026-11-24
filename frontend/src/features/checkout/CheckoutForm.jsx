@@ -36,7 +36,7 @@ function FieldError({ id, message }) {
 }
 
 /** Paso «Tus datos» (P-05): solo nombre, teléfono internacional y aviso de privacidad (RF-09, RNF-05, RNF-07). */
-export function CheckoutForm({ sending, submitError, onSubmit, onBack, className }) {
+export function CheckoutForm({ sending, submitError, onSubmit, onBack }) {
   const ids = { nombre: useId(), telefono: useId(), consentimiento: useId(), heading: useId() };
   const headingRef = useRef(null);
   const [values, setValues] = useState({ nombre: '', telefono: '', consentimiento: false });
@@ -68,7 +68,7 @@ export function CheckoutForm({ sending, submitError, onSubmit, onBack, className
   });
 
   return (
-    <form noValidate onSubmit={handleSubmit} aria-labelledby={ids.heading} className={`${CART_PANEL_CLASS} ${className}`}>
+    <form noValidate onSubmit={handleSubmit} aria-labelledby={ids.heading} className={CART_PANEL_CLASS}>
       <h2 id={ids.heading} ref={headingRef} tabIndex={-1} className={CART_PANEL_HEADING_CLASS}>
         Tus datos
       </h2>

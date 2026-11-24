@@ -36,6 +36,33 @@ describe('CatalogPage (P-02)', () => {
     expect(screen.queryByText(/\d+ resultados?/)).not.toBeInTheDocument();
   });
 
+  // Columnas fluidas (24/11/2026): cuatro prendas por fila con los márgenes y el hueco del SVG CATÁLOGO (86, 76 y 76 px);
+  // las tarjetas crecen hasta llenar el ancho en vez de dejar crecer el hueco.
+  it('desde lg la grilla tiene cuatro columnas fluidas con los márgenes y el hueco del wireframe', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const grid = cards()[0].closest('ul');
+    expect(grid).toHaveClass('lg:grid-cols-4', 'lg:gap-x-[76px]', 'lg:ml-[86px]', 'lg:mr-[76px]');
+    expect(grid.className).not.toMatch(/wf-cx|justify-between|repeat\(4/);
+    expect(screen.getByRole('img', { name: cards()[0].querySelector('img').alt })).toHaveAttribute(
+      'sizes',
+      expect.stringMatching(/^\(min-width: 1024px\) 25vw,/),
+    );
+  });
+
+  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG) y los estilos sobre la segunda tarjeta, 20 px
+  // a la derecha de su borde, hasta 60 px del borde derecho: siguen a las columnas fluidas en vez de una fracción fija.
+  it('desde lg los controles quedan sobre las columnas de la grilla, no en una fracción fija del ancho', async () => {
+    renderCatalog();
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    const allTitle = screen.getByRole('heading', { level: 2, name: 'Todo' });
+    const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).parentElement;
+    expect(allTitle).toHaveClass('lg:ml-[90px]');
+    expect(selectBox).toHaveClass('lg:absolute', 'lg:left-[88px]');
+    expect(styles).toHaveClass('lg:ml-[calc((100%-390px)/4+182px)]', 'lg:mr-[60px]', 'lg:justify-between');
+    [allTitle, selectBox, styles].forEach((element) => expect(element.className).not.toMatch(/wf-cx|lg:w-\[calc/));
+  });
+
   // RF-16 permite crear estilos: desde el sexto, una fila sin salto desborda la página a 1024 px.
   it('la fila de estilos pasa a otra línea en todos los anchos', async () => {
     renderCatalog();

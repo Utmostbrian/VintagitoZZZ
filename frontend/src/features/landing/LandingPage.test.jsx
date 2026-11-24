@@ -47,6 +47,36 @@ describe('LandingPage (P-01)', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'VINTAGITOZZZ' })).toHaveClass('lg:wf-cx-711');
   });
 
+  // Decisión «Columnas fluidas» (24/11/2026): mismo número de columnas que el wireframe Home, huecos y márgenes del SVG
+  // en px de maqueta y tarjetas que crecen hasta llenar el ancho.
+  it('desde lg categorías, colecciones y redes son columnas fluidas con los márgenes y huecos del wireframe', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
+    const categoryList = (await within(categories).findAllByRole('listitem'))[0].parentElement;
+    expect(categoryList).toHaveClass('lg:grid-cols-4', 'lg:gap-x-[59.5px]', 'lg:ml-[99px]', 'lg:mr-[98px]', 'lg:w-auto', 'lg:self-stretch');
+
+    const collectionItems = within(screen.getByRole('region', { name: 'Nuestras Colecciones' })).getAllByRole('listitem');
+    expect(collectionItems[0].parentElement).toHaveClass(
+      'lg:grid-cols-[367fr_569fr_367fr]',
+      'lg:grid-rows-[5px_auto_22px_auto_5px]',
+      'lg:gap-x-[34px]',
+      'lg:ml-[29.6px]',
+      'lg:mr-[39.4px]',
+      'lg:w-auto',
+      'lg:self-stretch',
+    );
+    expect(collectionItems[1]).toHaveClass('lg:aspect-569/333');
+    expect(collectionItems[2]).toHaveClass('lg:aspect-569/333');
+
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    const socialList = social.querySelector(':scope > ul');
+    expect(socialList).toHaveClass('lg:grid-cols-[644fr_652fr]', 'lg:gap-x-[41px]', 'lg:ml-[64px]', 'lg:mr-[39px]', 'lg:w-auto', 'lg:self-stretch');
+    for (const card of socialList.children) expect(`${card.className} ${card.firstElementChild?.nextElementSibling?.className}`).not.toMatch(/lg:absolute|lg:w-\[|lg:h-\[/);
+
+    const home = document.body.innerHTML;
+    expect(home).not.toMatch(/repeat\(4,266px\)|lg:wf-cx-(720\.5|386|1075)\b/);
+  });
+
   it('muestra las marcas del sitio en la franja de la portada', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const brands = await screen.findByRole('list', { name: 'Marcas' });
@@ -187,12 +217,19 @@ describe('LandingPage (P-01)', () => {
 
   describe('transición de cartas del carrusel', () => {
     // jsdom no calcula cajas: cada carta mide la caja de su posición en el SVG Home (x, y, ancho, alto).
+    const SLOT_LEFT = {
+      farLeft: 'lg:left-[calc(50%-753px-90px/var(--carousel-scale))]',
+      nearLeft: 'lg:left-[calc(50%-393px-45px/var(--carousel-scale))]',
+      center: 'lg:left-[calc(50%-127px)]',
+      nearRight: 'lg:left-[calc(50%+139px+37px/var(--carousel-scale))]',
+      farRight: 'lg:left-[calc(50%+405px+82px/var(--carousel-scale))]',
+    };
     const WIREFRAME_BOXES = {
-      'lg:wf-cx-57': [-123, -94, 360, 547.5],
-      'lg:wf-cx-415': [282, -28, 266, 404],
-      'lg:wf-cx-726': [593, 0, 266, 342],
-      'lg:wf-cx-1029': [896, -38, 266, 404],
-      'lg:wf-cx-1387': [1207, -99, 360, 547.5],
+      [SLOT_LEFT.farLeft]: [-123, -94, 360, 547.5],
+      [SLOT_LEFT.nearLeft]: [282, -28, 266, 404],
+      [SLOT_LEFT.center]: [593, 0, 266, 342],
+      [SLOT_LEFT.nearRight]: [896, -38, 266, 404],
+      [SLOT_LEFT.farRight]: [1207, -99, 360, 547.5],
     };
     const wireframeBox = (element) =>
       Object.entries(WIREFRAME_BOXES).find(([slotClass]) => element.classList.contains(slotClass))?.[1] ?? [0, 0, 0, 0];
@@ -324,6 +361,37 @@ describe('LandingPage (P-01)', () => {
       }
     });
 
+    it('desde lg el carrusel crece con el carril: escala las cartas y deja entre ellas los huecos del wireframe', async () => {
+      // El carril es el contenedor que lleva la duración de la carta; mide su ancho real con la escala de diseño (0,67).
+      const lane = { width: 1528 * 0.67 };
+      const measureCard = Element.prototype.getBoundingClientRect.getMockImplementation();
+      Element.prototype.getBoundingClientRect.mockImplementation(function measure() {
+        return this.style?.getPropertyValue('--card-ms') ? { left: 0, top: 0, width: lane.width, height: 0 } : measureCard.call(this);
+      });
+      Object.defineProperty(Element.prototype, 'currentCSSZoom', { configurable: true, get: () => 0.67 });
+      const { carousel, featured } = await renderCarousel();
+      const centerCard = cardOf(carousel, featured[0]);
+      const track = centerCard.parentElement;
+      const scale = () => Number(track.style.getPropertyValue('--carousel-scale'));
+
+      expect(track).toHaveClass('lg:[zoom:var(--carousel-scale)]');
+      // Las cartas extremas cuelgan 111,5 px bajo el carril: el margen completa lo que crecen al escalar y el título
+      // siguiente queda a la distancia del SVG.
+      expect(track).toHaveClass('lg:mt-[calc(28px/var(--carousel-scale))]', 'lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))]');
+      expect(centerCard).toHaveClass(SLOT_LEFT.center);
+      expect(cardOf(carousel, featured[1])).toHaveClass(SLOT_LEFT.nearRight);
+      // Bajo lg las laterales se asoman con translate; desde lg las coloca solo su left.
+      expect(cardOf(carousel, featured[1])).toHaveClass('translate-x-[118%]', 'lg:translate-x-0');
+      expect(cardOf(carousel, featured.at(-1))).toHaveClass('-translate-x-[118%]', 'lg:translate-x-0');
+      expect(carousel.innerHTML).not.toMatch(/lg:wf-cx-(57|415|726|1029|1387)\b/);
+      // La carta extrema izquierda arranca fuera de la pantalla en la misma proporción que en el SVG (123 de 360 px).
+      expect(scale()).toBeCloseTo((1528 - 180) / 1260);
+
+      lane.width = 2866 * 0.67;
+      resizeWindow({ width: 1920 });
+      expect(scale()).toBeCloseTo((2866 - 180) / 1260);
+    });
+
     it('mide las cajas sin el zoom de la escala, que el transform vuelve a aplicar', async () => {
       const user = userEvent.setup();
       const animate = vi.fn();
@@ -439,7 +507,7 @@ describe('LandingPage (P-01)', () => {
       const [scaleX, scaleY] = scaleOf(keyframesOf(animate, card)[0].transform);
       expect(keyframesOf(animate, card)[0].transform).toMatch(/^translate\(343px, 3px\) /);
       expect(scaleX).toBeCloseTo(LIVE_PULL.scaleX);
-      const [nearHeight, centerHeight] = ['lg:wf-cx-1029', 'lg:wf-cx-726'].map((slotClass) => WIREFRAME_BOXES[slotClass][3]);
+      const [nearHeight, centerHeight] = [SLOT_LEFT.nearRight, SLOT_LEFT.center].map((slotClass) => WIREFRAME_BOXES[slotClass][3]);
       expect(scaleY).toBeCloseTo((nearHeight * LIVE_PULL.scaleY) / centerHeight);
     });
 
@@ -511,6 +579,18 @@ describe('LandingPage (P-01)', () => {
 
       expect(crossing).toHaveAttribute('inert');
       expect(keyframesOf(animate, crossing)).toBeUndefined();
+    });
+
+    it('una transición CSS que ya corre al montar no rompe la medida de las cartas', async () => {
+      // Con movimiento reducido la hoja global da a todo una transición de 0,01 ms, así que poner la escala del carril
+      // al montar ya deja una transición de left en cada carta antes de su primera medida.
+      Element.prototype.getAnimations = () => [{ cancel: vi.fn(), finish: vi.fn() }];
+      const { featured } = await renderCarousel();
+      await act(async () => {});
+
+      // Se consulta de nuevo: si la medida falla, el límite de errores de la ruta reemplaza el carrusel ya encontrado.
+      const carousel = screen.getByRole('region', { name: /Favoritos/ });
+      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
     });
 
     it('con movimiento reducido no rota sola ni anima el cambio de carta', async () => {

@@ -16,6 +16,17 @@ describe('CollectionPage (P-02 por estilo)', () => {
     await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(expected));
   });
 
+  // SVG Colección: tarjetas de 259 px desde x 88 hasta 78 px del borde, con huecos de 79 px; el banner usa el mismo marco.
+  it('desde lg las prendas van en cuatro columnas fluidas y el banner comparte sus márgenes', async () => {
+    renderCollection('vintage');
+    await waitFor(() => expect(screen.getAllByRole('article').length).toBeGreaterThan(0));
+    const grid = screen.getAllByRole('article')[0].closest('ul');
+    expect(grid).toHaveClass('lg:grid-cols-4', 'lg:gap-x-[79px]', 'lg:ml-[88px]', 'lg:mr-[78px]');
+    const bannerFrame = screen.getByRole('heading', { level: 1 }).closest('section');
+    expect(bannerFrame).toHaveClass('lg:ml-[88px]', 'lg:mr-[78px]');
+    expect(bannerFrame.className).not.toMatch(/wf-cx/);
+  });
+
   it('no tiene filtros propios: los wireframes de colección solo muestran banner y prendas', async () => {
     renderCollection('vintage');
     await waitFor(() => expect(screen.getAllByRole('article').length).toBeGreaterThan(0));

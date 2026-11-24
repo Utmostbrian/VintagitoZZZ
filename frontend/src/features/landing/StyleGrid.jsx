@@ -2,14 +2,16 @@ import { useId } from 'react';
 import { Link } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 
-const CARD_IMAGE_SIZES = '(min-width: 1024px) 569px, 50vw';
+// Desde lg la tarjeta más ancha (la columna central) ocupa unos dos quintos de la ventana.
+const CARD_IMAGE_SIZES = '(min-width: 1024px) 40vw, 50vw';
 
 // Cajas del SVG Home desde lg: dos tarjetas altas a los costados y dos apiladas al centro, cada rótulo en su
-// lugar del wireframe. Las filas de 5 y 22 px reproducen el desfase vertical entre las tarjetas del centro y las altas.
+// lugar del wireframe. Las del centro guardan la proporción 569×333 al crecer y fijan el alto de las filas; las filas
+// de 5 y 22 px reproducen el desfase vertical entre ellas y las altas, que se estiran a lo que sumen.
 const CARD_LAYOUTS = [
   { card: 'lg:col-start-1 lg:row-span-4 lg:row-start-1', label: 'lg:left-[8.25px] lg:bottom-[43px]' },
-  { card: 'lg:col-start-2 lg:row-start-2', label: 'lg:left-[38.25px] lg:bottom-[60px]' },
-  { card: 'lg:col-start-2 lg:row-span-2 lg:row-start-4', label: 'lg:left-[19.25px] lg:bottom-[53px]' },
+  { card: 'lg:col-start-2 lg:row-start-2 lg:aspect-569/333', label: 'lg:left-[38.25px] lg:bottom-[60px]' },
+  { card: 'lg:col-start-2 lg:row-span-2 lg:row-start-4 lg:aspect-569/333', label: 'lg:left-[19.25px] lg:bottom-[53px]' },
   { card: 'lg:col-start-3 lg:row-span-4 lg:row-start-1', label: 'lg:left-[31.25px] lg:bottom-[43px]' },
 ];
 
@@ -39,7 +41,7 @@ export function StyleGrid({ cards, styles }) {
       <h2 id={titleId} className="font-heading text-4xl leading-none md:text-[70px] lg:relative lg:mt-[3px] lg:self-start lg:wf-cx-739">
         Nuestras Colecciones
       </h2>
-      <ul className="mt-10 grid w-full max-w-page grid-cols-2 gap-4 md:gap-6 lg:mt-[44px] lg:relative lg:w-[calc(1004/1440*100%+367px)] lg:max-w-none lg:self-start lg:wf-cx-715 lg:grid-cols-[367px_569px_367px] lg:justify-between lg:grid-rows-[5px_333px_22px_328px_5px] lg:gap-0">
+      <ul className="mt-10 grid w-full max-w-page grid-cols-2 gap-4 md:gap-6 lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:w-auto lg:max-w-none lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-[5px_auto_22px_auto_5px] lg:gap-x-[34px] lg:gap-y-0">
         {shownCards.map((card, index) => {
           const style = styleBySlug.get(card.estilo);
           const layout = CARD_LAYOUTS[index % CARD_LAYOUTS.length];

@@ -75,27 +75,29 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(screen.queryByRole('region', { name: 'Resumen del pedido' })).not.toBeInTheDocument();
   });
 
-  it('desde lg cada pieza conserva su ancho del wireframe CARRITO y lleva su centro a la misma fracción del ancho', async () => {
+  it('desde lg la tarjeta y el ticket reparten el ancho en columnas fluidas con los márgenes y el hueco del wireframe', async () => {
     const [product] = availableProducts();
     renderCart([product._id]);
 
     const summary = await screen.findByRole('region', { name: 'Resumen del pedido' });
-    expect(cartList()).toHaveClass('lg:relative', 'lg:w-[727px]', 'lg:wf-cx-427.5');
-    expect(summary).toHaveClass('lg:relative', 'lg:w-[537px]', 'lg:wf-cx-1100.5');
-    expect(pageTitle()).toHaveClass('lg:relative', 'lg:w-fit', 'lg:wf-cx-251');
-    expect(screen.getByText('Revisa tus productos antes de continuar')).toHaveClass('lg:relative', 'lg:w-fit', 'lg:wf-cx-306.25');
+    const layout = cartList().parentElement;
+    expect(layout).toHaveClass('grid', 'lg:grid-cols-[727fr_537fr]', 'lg:gap-x-[41px]', 'lg:ml-[64px]', 'lg:mr-[71px]');
+    expect(summary.parentElement).toBe(layout);
+    expect(summary).toHaveClass('lg:mt-[8.53px]', 'lg:mb-[7.68px]');
+    expect(pageTitle()).toHaveClass('lg:ml-[71.5px]');
+    expect(screen.getByText('Revisa tus productos antes de continuar')).toHaveClass('lg:ml-[72.5px]');
 
-    expect(screen.getByRole('heading', { level: 2, name: 'Prendas que te pueden interesar' })).toHaveClass('lg:relative', 'lg:w-fit', 'lg:wf-cx-306.75');
+    expect(screen.getByRole('heading', { level: 2, name: 'Prendas que te pueden interesar' })).toHaveClass('lg:ml-[90px]');
     expect((await recommendedAddButtons())[0].closest('article').parentElement).toHaveClass(
-      'lg:relative',
-      'lg:w-[calc(1015/1440*100%+259px)]',
-      'lg:wf-cx-727',
-      'lg:grid-cols-[repeat(4,259px)]',
-      'lg:justify-between',
+      'lg:ml-[90px]',
+      'lg:mr-[76px]',
+      'lg:grid-cols-4',
+      'lg:gap-x-[79px]',
     );
+    expect(document.querySelector('main, body').innerHTML).not.toMatch(/wf-cx|lg:w-\[(727|537)px\]|repeat\(4,259px\)/);
 
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar Compra' }));
-    expect(screen.getByRole('form', { name: 'Tus datos' })).toHaveClass('lg:relative', 'lg:w-[727px]', 'lg:wf-cx-427.5');
+    expect(screen.getByRole('form', { name: 'Tus datos' }).parentElement).toBe(layout);
   });
 
   it('mientras carga muestra una línea de texto y no bloques de esqueleto', async () => {

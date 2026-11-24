@@ -6,7 +6,8 @@ import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
 
-const CARD_IMAGE_SIZES = '(min-width: 1024px) 266px, 50vw';
+// Desde lg cada tarjeta ocupa una de las cuatro columnas fluidas: alrededor de un quinto de la ventana.
+const CARD_IMAGE_SIZES = '(min-width: 1024px) 21vw, 50vw';
 
 function CategoryCard({ card, type }) {
   return (
@@ -36,7 +37,8 @@ function CategoryCard({ card, type }) {
 
 /**
  * «Nuestras Categorías»: tarjetas de site.categorias_portada que abren el catálogo filtrado por tipo (RF-12).
- * Desde lg, cajas, tipografía y separaciones del SVG Home (tarjetas de 266×342 y botón de 340×72).
+ * Desde lg, cuatro columnas fluidas con los márgenes (99 y 98 px) y el hueco (59,5 px) del SVG Home; las tarjetas
+ * crecen con la ventana y guardan la proporción 266×342.
  */
 export function CategoryGrid({ cards }) {
   const titleId = useId();
@@ -51,7 +53,7 @@ export function CategoryGrid({ cards }) {
       </h2>
       <AsyncStatus status={types.status} errorText="No pudimos cargar las categorías." />
       {types.status === 'success' && (
-        <ul className="mt-10 grid w-full max-w-page grid-cols-2 gap-4 md:gap-8 lg:mt-[47px] lg:relative lg:w-[calc(976/1440*100%+266px)] lg:max-w-none lg:self-start lg:wf-cx-720.5 lg:grid-cols-[repeat(4,266px)] lg:justify-between lg:gap-x-0">
+        <ul className="mt-10 grid w-full max-w-page grid-cols-2 gap-4 md:gap-8 lg:mt-[47px] lg:mr-[98px] lg:ml-[99px] lg:w-auto lg:max-w-none lg:self-stretch lg:grid-cols-4 lg:gap-x-[59.5px]">
           {shownCards.map((card) => (
             <CategoryCard key={card.tipo} card={card} type={typeBySlug.get(card.tipo)} />
           ))}

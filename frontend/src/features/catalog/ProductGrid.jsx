@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react';
 import { CARD_FRAME } from './pageContainer';
 import { ProductCard } from './ProductCard';
 
-// Cuatro columnas del ancho de la tarjeta repartidas en el marco: el hueco crece con la ventana.
+// Cuatro columnas fluidas con el hueco del SVG (76 px en CATÁLOGO, 79 en Colección): las tarjetas crecen con la ventana.
 const GRID_VARIANTS = {
-  catalog: `${CARD_FRAME.catalog} lg:grid-cols-[repeat(4,263px)] lg:justify-between`,
-  collection: `${CARD_FRAME.collection} lg:grid-cols-[repeat(4,259px)] lg:justify-between`,
+  catalog: `${CARD_FRAME.catalog} lg:grid-cols-4 lg:gap-x-[76px]`,
+  collection: `${CARD_FRAME.collection} lg:grid-cols-4 lg:gap-x-[79px]`,
 };
 
 /** Pide la página siguiente cuando el final de la grilla entra en pantalla (RF-05: scroll infinito). */

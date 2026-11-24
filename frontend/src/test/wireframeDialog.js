@@ -9,5 +9,5 @@ export function expectWireframePlacement(dialog, { left, right, top, height }) {
     `lg:[--dialog-top:${top}px]`,
     `lg:[--dialog-height:${height}px]`,
   );
-  expect(dialog.className).not.toMatch(/wf-dialog-cx|translate-y/);
+  expect(dialog.className).not.toMatch(/translate-y/);
 }

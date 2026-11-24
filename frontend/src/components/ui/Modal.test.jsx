@@ -110,15 +110,17 @@ describe('Modal', () => {
     expect(heading).not.toHaveClass('sr-only');
   });
 
-  // wf-dialog-cx mide el corrimiento en % del fondo: sin padding lateral, ese 100 % es el ancho de la ventana.
+  // Los márgenes del marco se miden desde el borde del fondo: sin padding lateral, son la distancia al borde de la ventana.
   it('desde lg el fondo no lleva padding lateral', () => {
     const { dialog } = renderModal();
     expect(dialog.parentElement).toHaveClass('lg:px-0');
   });
 
-  it('el marco es relativo y por defecto se centra en x 723,5 del wireframe', () => {
+  // Ventana emergente: la tarjeta de 1076 px empieza en x 184 y termina a 177 px del borde derecho del SVG de 1440.
+  it('el marco es relativo y por defecto guarda los márgenes del wireframe sin centrarse como caja fija', () => {
     const { dialog } = renderModal();
-    expect(dialog).toHaveClass('relative', 'lg:wf-dialog-cx-723.5');
+    expect(dialog).toHaveClass('relative', 'lg:ml-[184px]', 'lg:mr-[177px]', 'lg:w-auto', 'lg:min-w-0', 'lg:flex-1', 'lg:self-start');
+    expect(dialog.className).not.toMatch(/max-w-\[1079px\]|wf-dialog/);
   });
   it('cerrar un modal encima de otro mantiene bloqueado el scroll de la página', () => {
     const { rerender, unmount } = render(<NestedModals innerOpen />);

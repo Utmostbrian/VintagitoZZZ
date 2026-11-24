@@ -37,6 +37,8 @@ está escrito aquí.
 | 28 | PRD P-08 (textos de acceso) | Ortografía de «codigo», «Recuerdame» y «Olvidaste tu contraseña?» del wireframe | Pendiente de decisión del responsable |
 | 29 | PRD P-09 a P-14 (medidas del panel) | Fidelidad estricta del panel contra el SVG con tolerancia de ±1 px | Implementado el 23/11/2026 |
 | 30 | TRD §5 (analítica tras consentimiento), RNF-07 y cambio 7 | Aviso de cookies del wireframe «cookies» y GA4 solo tras «Aceptar» | Implementado el 24/11/2026 |
+| 31 | PRD P-09 a P-14 (panel) y cambio 29 | Panel a pantalla completa y modales anclados a su wireframe | Implementado el 24/11/2026 |
+| 32 | PRD P-01 a P-07 (páginas públicas) y cambio 18 | Columnas fluidas en las páginas públicas y ficha de prenda sin centrar | Implementado el 24/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -607,8 +609,63 @@ unitario, no por la medición en el navegador.
 **Consecuencias que se aceptan:** en ventanas anchas los modales cortos, como «¿Eliminar producto?», se
 ven más anchos que en el SVG y sus botones quedan más separados, porque los bordes izquierdo y derecho
 siguen al dibujo. La utilidad `wf-column-*` de `theme.css` quedó sin uso y se retiró. `wf-dialog-cx-*` y
-el valor por defecto `lg:wf-dialog-cx-723.5` de `Modal` siguen porque los usa la ventana emergente de la
-tienda, que no es parte de este cambio.
+el valor por defecto `lg:wf-dialog-cx-723.5` de `Modal` quedaron para la ventana emergente de la tienda y se
+retiraron en el cambio 32.
+
+## 32. Columnas fluidas en las páginas públicas (24/11/2026)
+
+**Hoy:** desde lg cada tarjeta conserva su ancho del SVG y lleva su centro a su fracción del lienzo con
+`wf-cx`. En pantallas anchas las tarjetas quedan del mismo tamaño y aparecen franjas libres entre ellas.
+La ficha de prenda es una caja de 1076 px centrada.
+
+**Cambio (pedido del responsable, 24/11/2026):** «los componente ui, como lo es los cuadros de prendas, no
+tienen que tener tanto espacio, sigue al pie de la letra los wireframes manten los espacios asignados pero
+adaptalos para nuestra tamanño» y «evita centrar los modales, espacios libres. tiene que reaplicar a la
+perfeccion los wireframes».
+
+- **Rejillas:** cada rejilla toma del SVG su número de columnas, sus márgenes izquierdo y derecho y su hueco,
+  en px de maquetación. Las columnas reparten el resto del ancho, así que las tarjetas crecen con la ventana
+  y conservan la proporción de la foto. Aplica a catálogo, colección, carrito, recomendados y, en la
+  portada, a categorías, colecciones y redes.
+- **Favoritos:** el carril crece con la ventana. La pista se escala (`--carousel-scale`) para que la carta
+  central y sus vecinas crezcan juntas, y los huecos y el margen superior se dividen por la escala para que
+  midan lo mismo que en el SVG.
+- **Acerca de:** las fotos y la tarjeta del llamado se estiran entre los márgenes del SVG. El encabezado
+  (texto y logo) queda anclado a sus márgenes izquierdo y derecho.
+- **Ficha de prenda:** la ventana guarda los 184 px a la izquierda y los 177 px a la derecha del SVG y ocupa
+  el resto del ancho, con márgenes simples en el marco por defecto de `Modal`. Arriba queda en los 104 px que
+  dejan ver la huella, en lugar de bajar al centro en ventanas altas. La foto y los datos reparten el ancho
+  496 : 421; la foto principal, las miniaturas y la columna de datos guardan su alto del SVG (647, 141 y
+  760 px), así la tarjeta mide sus 992 px y no baja de la pantalla al ensancharse. `wf-dialog-cx-*` quedó
+  sin uso y se retiró de `theme.css`; las ventanas del panel se anclan con `WIREFRAME_DIALOG_FRAME`
+  (cambio 31).
+- **Aviso de cookies:** no cambia. Su SVG es una tarjeta suelta de 1042 × 696, así que sigue centrada y fija
+  abajo, y la franja que reserva bajo el pie de página mientras está abierto desaparece al aceptarlo
+  (cambio 30).
+- **Buscador del menú:** pasa a izquierda y ancho proporcionales (`wf-x`, `wf-w`), igual que el logo, el
+  menú y el carrito, para que no choque con ellos al crecer la barra.
+- **Fuera del cambio:** títulos, botones y mascotas conservan su tamaño y su centro con `wf-cx`. La 404 no
+  cambia. Los carruseles siguen sin botones de pausa.
+
+**Medidas** (Chromium headless, escala 0,67, px de maquetación, a 1024, 1280, 1440, 1470 y 1920; ±1 px):
+
+| Rejilla | Columnas | Margen izq. | Margen der. | Hueco |
+|---|---|---|---|---|
+| Catálogo | 4 | 86 | 76 | 76 |
+| Colección | 4 | 88 | 78 | 79 |
+| Portada: categorías | 4 | 99 | 98 | 59,5 |
+| Portada: favoritos | 5 cartas | carril | carril | 45 · 45 · 37 · 45 |
+| Portada: colecciones | 3 (367 : 569 : 367) | 29,6 | 39,4 | 34 |
+| Portada: redes | 2 (644 : 652) | 64 | 39 | 41 |
+| Carrito: piezas y ticket | 2 (727 : 537) | 64 | 71 | 41 |
+| Carrito: recomendados | 4 | 90 | 76 | 79 |
+| Acerca de: fotos | 3, la del centro encima | 229 | 232 | — |
+| Acerca de: llamado | 1 | 262 | 273 | — |
+| Ficha de prenda | 2 (496 : 421) | 184 | 177 | arriba 104; foto 647 de alto, miniaturas 141 |
+
+Sin desplazamiento horizontal a 390, 1024, 1280, 1440, 1470 y 1920. Con los datos de prueba los
+recomendados del carrito muestran tres prendas: quedan pocas destacadas disponibles después de excluir las
+que ya están en el carrito, y la cuarta columna queda vacía.
 
 ## Fuentes consultadas (22/11/2026)
 
