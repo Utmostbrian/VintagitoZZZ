@@ -52,10 +52,10 @@ describe('escala de diseño 0,67 desde lg', () => {
   });
 
   // Cambio 40 (24/11/2026): el panel no estira sus columnas; su lienzo mide lo que el SVG y la escala sigue a la ventana.
-  it('desde lg el panel escala con el ancho de la ventana sobre el lienzo del wireframe, con tope', () => {
+  it('desde lg el panel y la 404 escalan con el ancho de la ventana sobre el lienzo del wireframe, con tope', () => {
     const css = compact(themeCss);
     expect(css).toMatch(
-      /@supports \(zoom: calc\(100vw \/ 1px\)\) \{ :root:has\(\[data-admin-panel\]\) \{ @variant lg \{ --design-scale: calc\(min\(100vw, var\(--admin-panel-max-width\)\) \/ \(var\(--wireframe-width\) \* 1px\)\); \} \} \}/,
+      /@supports \(zoom: calc\(100vw \/ 1px\)\) \{ :root:has\(\[data-admin-panel\], \[data-not-found\]\) \{ @variant lg \{ --design-scale: calc\(min\(100vw, var\(--admin-panel-max-width\)\) \/ \(var\(--wireframe-width\) \* 1px\)\); \} \} \}/,
     );
     expect(css).toMatch(/--wireframe-width: 1440;/);
     expect(css).toMatch(/--admin-panel-max-width: 2560px;/);
@@ -64,5 +64,10 @@ describe('escala de diseño 0,67 desde lg', () => {
   it('solo el panel y sus pantallas de acceso llevan la marca que activa su escala', () => {
     const marked = sourceFiles.filter(({ source }) => /data-admin-panel/.test(source)).map(({ file }) => file);
     expect(marked.sort()).toEqual([path.join('features', 'admin', 'auth', 'AuthLayout.jsx'), path.join('features', 'admin', 'shell', 'AdminLayout.jsx')]);
+  });
+
+  it('solo la 404 lleva la marca de su escala', () => {
+    const marked = sourceFiles.filter(({ source }) => /data-not-found/.test(source)).map(({ file }) => file);
+    expect(marked).toEqual([path.join('components', 'layout', 'NotFound.jsx')]);
   });
 });
