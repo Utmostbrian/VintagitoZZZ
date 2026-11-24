@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 
 // Medida y posición del diálogo en el wireframe P-10 (lienzo de 1440 con la barra lateral).
-const DELETE_FRAME = 'sm:max-w-[491px] xl:translate-x-[111.5px] xl:-translate-y-[29.5px] [--radius-modal:30px]';
+const DELETE_FRAME = 'sm:max-w-[491px] lg:wf-dialog-cx-831.5 xl:-translate-y-[29.5px] [--radius-modal:30px]';
 const ACTION_CLASS = 'h-[49px] w-[161px] rounded-[15px]! px-0 pb-0.5 font-sans! text-[1.75rem] font-semibold';
 
 /** Confirmación «¿Eliminar producto?» del wireframe P-10. Si `onConfirm` falla, muestra el motivo y deja reintentar. */

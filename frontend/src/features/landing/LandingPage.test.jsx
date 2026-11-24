@@ -395,6 +395,22 @@ describe('LandingPage (P-01)', () => {
       expect(running.get(card)).toBe(animation);
     });
 
+    it('tras un cambio de ancho, un cambio de alto solo tampoco corta la animación en curso', async () => {
+      const user = userEvent.setup();
+      runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const card = cardOf(carousel, featured[2]);
+      viewport.stretch = 0.5;
+      resizeWindow({ width: windowSize.width / 2 });
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+      const animation = running.get(card);
+
+      resizeWindow({ height: windowSize.height - 80 });
+
+      expect(animation.finish).not.toHaveBeenCalled();
+      expect(running.get(card)).toBe(animation);
+    });
+
     it('mientras una carta se anima guarda su caja de reposo y no la que deforma el transform', async () => {
       const user = userEvent.setup();
       const animate = runAnimations();

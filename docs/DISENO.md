@@ -196,7 +196,16 @@ fracción del lienzo completo (menú incluido) que en el wireframe, con `wf-colu
 `theme.css`: 834,5/1103 en Inicio, 836/1152 en Chat IA y 832/1152 en Mi página, Inventario, Finanzas y
 Redes sociales. La columna se coloca con margen y no con `translate`, porque un transform haría que los
 modales fijos de la sección se midieran contra ella. Las piezas de dentro conservan su distancia a la
-columna × 0,67.
+columna × 0,67. Los estados de carga y de error de cada sección van dentro de su columna.
+
+Cada modal del panel lleva su centro a la misma fracción del ancho de la ventana que en su SVG, con
+`lg:wf-dialog-cx-N` de `theme.css` en su `frame`: 811,5 en «01 · Inicio _ Añadir producto», 818,5 en
+«Añadir/editar producto», 831,5 en «Eliminar producto» y 819,5 en «Añadir colección» de Inventario;
+828,5 en la colección, 819,5 en los productos destacados y 826,5 en «Ventana guardar» de Mi página. El
+corrimiento se mide en % del fondo, que desde lg no tiene padding lateral, así que crece con la ventana
+como las columnas; un corrimiento en px quedaba fijo mientras el lienzo crece (2149 px a 1440, 2866 a
+1920) y dejaba los modales entre 30 y 74 px a la izquierda. A 1440, 1920 y 1024 px los siete quedan
+dentro de ±0,1 px en x, ancho y alto, sin scroll horizontal; por debajo de sm siguen a todo el ancho.
 
 Medición: ventanas de 1440 × 900 y 1920 × 1080. Los paneles de Mi página, Inventario y Finanzas, la
 columna del chat, la «Vista en vivo» de Inicio y las tarjetas y campos de Redes sociales quedan dentro de

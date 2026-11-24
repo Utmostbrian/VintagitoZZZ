@@ -97,7 +97,7 @@ describe('Modal', () => {
 
   it('las medidas de cada ventana reemplazan las de la tarjeta de 1076 px y el título se ve con su estilo', () => {
     const { dialog } = renderModal({
-      classNames: { frame: 'max-w-[923px]', box: 'sm:rounded-[28.5px]', title: 'text-lg', backdrop: 'lg:pl-72' },
+      classNames: { frame: 'max-w-[923px]', box: 'sm:rounded-[28.5px]', title: 'text-lg' },
     });
     expect(dialog).toHaveClass('max-w-[923px]');
     expect(dialog).not.toHaveClass('max-w-[1079px]');
@@ -107,7 +107,12 @@ describe('Modal', () => {
     const heading = within(dialog).getByRole('heading', { name: 'Ficha' });
     expect(heading).toHaveClass('text-lg');
     expect(heading).not.toHaveClass('sr-only');
-    expect(dialog.parentElement).toHaveClass('lg:pl-72', 'sm:items-center');
+  });
+
+  // wf-dialog-cx mide el corrimiento en % del fondo: sin padding lateral, ese 100 % es el ancho de la ventana.
+  it('desde lg el fondo no lleva padding lateral', () => {
+    const { dialog } = renderModal();
+    expect(dialog.parentElement).toHaveClass('lg:px-0');
   });
   it('cerrar un modal encima de otro mantiene bloqueado el scroll de la página', () => {
     const { rerender, unmount } = render(<NestedModals innerOpen />);

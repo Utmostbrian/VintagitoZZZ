@@ -211,6 +211,15 @@
 }
 
 /*
+ * Ventana del panel: lleva su centro a N/1440 del ancho de la ventana, la misma fracción que en su SVG. Corre la caja
+ * desde el centro del fondo del Modal, que desde lg no tiene padding lateral, así que el 100 % es el ancho de la
+ * ventana y el corrimiento crece con ella como las columnas. Uso: lg:wf-dialog-cx-831.5.
+ */
+@utility wf-dialog-cx-* {
+  left: calc((--value(number) / var(--wireframe-width) - 0.5) * 100%);
+}
+
+/*
  * Recortes de las tarjetas del carrusel de favoritos, copiados de los trazos del SVG Home y llevados al
  * origen de cada caja: la central es un rectángulo de radio 17 y las laterales trapecios en perspectiva.
  * Los cinco trazos tienen los mismos comandos para que el cambio de posición se pueda animar.

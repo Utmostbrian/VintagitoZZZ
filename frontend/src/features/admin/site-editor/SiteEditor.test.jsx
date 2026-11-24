@@ -423,6 +423,25 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).not.toContain('streetwear');
   });
 
+  // Centro de cada ventana en su SVG: «02 · Mi página» _ Colección, _ Productos destacados y _ Ventana guardar.
+  it('desde lg cada diálogo del editor lleva su centro a la fracción de la ventana que le da su SVG', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const collection = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
+    expect(collection).toHaveClass('lg:wf-dialog-cx-828.5');
+    expect(collection.parentElement.className).not.toMatch(/lg:p[lrx]-\[/);
+    await user.keyboard('{Escape}');
+
+    await user.click(within(screen.getByRole('list', { name: 'Productos destacados' })).getAllByRole('button', { name: 'Editar' })[0]);
+    expect(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' })).toHaveClass('lg:wf-dialog-cx-819.5');
+    await user.keyboard('{Escape}');
+
+    await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
+    await user.click(screen.getByRole('link', { name: 'Ir a inventario' }));
+    expect(screen.getByRole('dialog', { name: '¿Estás seguro de salir?' })).toHaveClass('lg:wf-dialog-cx-826.5');
+  });
+
   it('el aviso de salida no lleva la huella de cerrar', async () => {
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
@@ -434,14 +453,16 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
 
   it('mientras carga muestra una sola línea de texto', async () => {
     renderEditor();
-    expect(screen.getByText('Cargando Mi página…')).toBeInTheDocument();
+    expect(screen.getByText('Cargando Mi página…')).toHaveClass('lg:wf-column-832/1152');
     await screen.findByRole('heading', { level: 1, name: 'Mi página' });
   });
 
   it('si la carga falla lo dice en una línea, sin otros avisos', async () => {
     server.use(http.get('*/api/admin/sitio', () => errorResponse(503, 'NO_DISPONIBLE', 'caído')));
     renderEditor();
-    expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar el contenido de la portada.');
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('No pudimos cargar el contenido de la portada.');
+    expect(alert).toHaveClass('lg:wf-column-832/1152');
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 
