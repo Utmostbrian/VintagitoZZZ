@@ -20,6 +20,7 @@ PUBLIC_DIR="$REPO_ROOT/frontend/public"
 ICONS_OUT="$PUBLIC_DIR/assets/icons"
 MASCOT_OUT="$PUBLIC_DIR/assets/mascot"
 BRANDS_OUT="$PUBLIC_DIR/assets/brands"
+COLLECTIONS_OUT="$PUBLIC_DIR/assets/collections"
 FONTS_OUT="$PUBLIC_DIR/fonts"
 # Coolvetica y Moon Get: fuentes de display del diseño, uso autorizado solo para este proyecto universitario.
 LICENSED_FONTS_OUT="$PUBLIC_DIR/fonts/licensed"
@@ -95,6 +96,10 @@ import_brands() {
   python3 "$REPO_ROOT/scripts/assets/brand-logos.py" "$ASSETS_DIR" "$BRANDS_OUT"
 }
 
+import_collection_banners() {
+  python3 "$REPO_ROOT/scripts/assets/collection-banners.py" "$ASSETS_DIR" "$COLLECTIONS_OUT"
+}
+
 to_woff2() {
   "$FONT_PYTHON" -m fontTools.ttLib.woff2 compress -o "$2" "$1"
 }
@@ -117,6 +122,7 @@ import_mascot
 import_mascot_vectors
 import_favicon
 import_brands
+import_collection_banners
 import_wireframe_images
 import_fonts
 echo "Recursos importados en $PUBLIC_DIR"
