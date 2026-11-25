@@ -1,66 +1,44 @@
+import { randomUUID } from 'node:crypto';
 import multer from 'multer';
-import crypto from 'node:crypto';
 import config from '../config/env.js';
-import { detectarTipoArchivo } from '../utils/magicBytes.js';
-import AppError from '../utils/AppError.js';
+import { AppError } from '../utils/AppError.js';
+import { detectFileType } from '../utils/magicBytes.js';
 
-const TIPOS_IMAGEN = ['image/jpeg', 'image/png', 'image/webp'];
-const TIPOS_DOCUMENTO = ['application/pdf', 'image/jpeg', 'image/png'];
+const BYTES_PER_MB = 1024 * 1024;
+const MAX_PRODUCT_IMAGES = 6;
+const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const DOCUMENT_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
+const CSV_TYPES = ['text/csv', 'application/vnd.ms-excel'];
 
-function crearFiltroMime(tiposPermitidos) {
-  return (_req, file, cb) => {
-    // Pre-filtro por Content-Type declarado; el contenido real se valida en validarMagicBytes
-    if (!tiposPermitidos.includes(file.mimetype)) {
-      return cb(AppError.unsupportedType(
-        `Tipo de archivo no permitido: ${file.mimetype}`
-      ));
-    }
-    cb(null, true);
-  };
-}
-
-// Corre despues de multer: no confia en la extension ni en el Content-Type declarado.
-function validarMagicBytes(tiposPermitidos) {
-  return (req, _res, next) => {
-    const archivos = req.files || (req.file ? [req.file] : []);
-
-    for (const archivo of archivos) {
-      const tipo = detectarTipoArchivo(archivo.buffer);
-
-      if (!tipo || !tiposPermitidos.includes(tipo.mime)) {
-        return next(AppError.unsupportedType(
-          'El contenido real del archivo no coincide con un tipo permitido'
-        ));
-      }
-
-      // Asignar nombre unico con UUID para Cloudinary
-      const uuid = crypto.randomUUID();
-      archivo.originalname = `${uuid}.${tipo.extension}`;
-      archivo.detectedMime = tipo.mime;
-    }
-
-    next();
-  };
-}
-
-const storageImagenes = multer({
+const memoryUpload = ({ maxMb, allowedTypes }) => multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: config.UPLOAD_MAX_MB * 1024 * 1024 },
-  fileFilter: crearFiltroMime(TIPOS_IMAGEN),
+  limits: { fileSize: maxMb * BYTES_PER_MB },
+  // Filtro rápido por el Content-Type declarado; verifyContent revisa el contenido real.
+  fileFilter: (_req, file, callback) => {
+    if (!allowedTypes.includes(file.mimetype)) return callback(AppError.unsupportedType());
+    callback(null, true);
+  },
 });
 
-const storageDocumento = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: config.DOCS_MAX_MB * 1024 * 1024 },
-  fileFilter: crearFiltroMime(TIPOS_DOCUMENTO),
-});
+/** Rechaza un archivo cuyo contenido no es del tipo permitido y le da un nombre aleatorio. */
+const verifyContent = (allowedTypes) => (req, _res, next) => {
+  const files = req.files ?? (req.file ? [req.file] : []);
+  for (const file of files) {
+    const detected = detectFileType(file.buffer);
+    if (!detected || !allowedTypes.includes(detected.mime)) {
+      return next(AppError.unsupportedType('El contenido del archivo no corresponde a un tipo permitido'));
+    }
+    file.originalname = `${randomUUID()}.${detected.extension}`;
+    file.detectedMime = detected.mime;
+  }
+  next();
+};
 
-export const subirImagenes = [
-  storageImagenes.array('imagenes', 6),
-  validarMagicBytes(TIPOS_IMAGEN),
-];
+const imageUpload = memoryUpload({ maxMb: config.UPLOAD_MAX_MB, allowedTypes: IMAGE_TYPES });
+const documentUpload = memoryUpload({ maxMb: config.DOCS_MAX_MB, allowedTypes: DOCUMENT_TYPES });
 
-export const subirDocumento = [
-  storageDocumento.single('documento'),
-  validarMagicBytes(TIPOS_DOCUMENTO),
-];
+export const uploadProductImages = [imageUpload.array('imagenes', MAX_PRODUCT_IMAGES), verifyContent(IMAGE_TYPES)];
+export const uploadSiteImage = [imageUpload.single('imagen'), verifyContent(IMAGE_TYPES)];
+export const uploadDocument = [documentUpload.single('documento'), verifyContent(DOCUMENT_TYPES)];
+// Un CSV no tiene magic bytes: se valida al parsearlo en ReporteService.
+export const uploadSalesCsv = memoryUpload({ maxMb: config.DOCS_MAX_MB, allowedTypes: CSV_TYPES }).single('archivo');

@@ -1,4 +1,4 @@
-import { Order, Product } from '../models/index.js';
+import { Order, Product } from '@vintagitozzz/database';
 import ReservaService from './ReservaService.js';
 import WhatsAppService from './WhatsAppService.js';
 import EventoService from './EventoService.js';
@@ -40,7 +40,7 @@ class PedidoService {
   }
 
   // Sigue el diagrama de transiciones validas de estado.
-  async cambiarEstado(codigo, nuevoEstado, actor = 'admin') {
+  async cambiarEstado(codigo, nuevoEstado, actor) {
     const orden = await Order.findOne({ codigo_orden: codigo });
     if (!orden) {
       throw AppError.notFound(`Pedido ${codigo} no encontrado`);
@@ -60,7 +60,7 @@ class PedidoService {
       throw new AppError(
         409,
         'TRANSICION_INVALIDA',
-        `No es posible pasar del estado '${estadoActual}' a '${nuevoEstado}'`
+        `No es posible pasar del estado '${estadoActual}' a '${nuevoEstado}'`,
       );
     }
 
@@ -78,7 +78,7 @@ class PedidoService {
       orden.reserva_expira = null;
       await Product.updateMany(
         { _id: { $in: productIds } },
-        { $set: { reservado_hasta: null } }
+        { $set: { reservado_hasta: null } },
       );
     } else if (nuevoEstado === 'pagado') {
       orden.fecha_pago = ahora;
@@ -91,12 +91,12 @@ class PedidoService {
             reservado_hasta: null,
             reservado_orden: null,
           },
-        }
+        },
       );
 
       try {
         await EventoService.enviarCompra(orden);
-      } catch (_err) {
+      } catch {
         // Un fallo de GA4 no debe interrumpir el cambio de estado
       }
     } else if (nuevoEstado === 'cancelado') {
@@ -108,7 +108,7 @@ class PedidoService {
             reservado_hasta: null,
             reservado_orden: null,
           },
-        }
+        },
       );
     }
 

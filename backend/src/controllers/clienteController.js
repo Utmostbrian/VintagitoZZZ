@@ -1,4 +1,4 @@
-import { Customer, Order } from '../models/index.js';
+import { Customer, Order } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 
 export async function listar(req, res, next) {

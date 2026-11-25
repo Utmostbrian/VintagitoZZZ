@@ -1,4 +1,4 @@
-import { Style, Collection, GarmentType, Product } from '../models/index.js';
+import { Style, Coleccion, GarmentType, Product } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 
 export async function listarEstilos(req, res, next) {
@@ -8,7 +8,7 @@ export async function listarEstilos(req, res, next) {
       .lean();
 
     const estiloIds = estilos.map((e) => e._id);
-    const colecciones = await Collection.find({
+    const colecciones = await Coleccion.find({
       estilo_id: { $in: estiloIds },
       activa: true,
     })
@@ -18,7 +18,7 @@ export async function listarEstilos(req, res, next) {
     const resultado = estilos.map((estilo) => ({
       ...estilo,
       colecciones: colecciones.filter(
-        (c) => c.estilo_id.toString() === estilo._id.toString()
+        (c) => c.estilo_id.toString() === estilo._id.toString(),
       ),
     }));
 
@@ -80,7 +80,7 @@ export async function eliminarEstilo(req, res, next) {
 
 export async function crearColeccion(req, res, next) {
   try {
-    const nueva = new Collection(req.body);
+    const nueva = new Coleccion(req.body);
     await nueva.save();
     res.status(201).json(nueva);
   } catch (error) {
@@ -90,7 +90,7 @@ export async function crearColeccion(req, res, next) {
 
 export async function editarColeccion(req, res, next) {
   try {
-    const col = await Collection.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const col = await Coleccion.findByIdAndUpdate(req.params.id, req.body, { new: true });
     if (!col) throw AppError.notFound('Coleccion no encontrada');
     res.status(200).json(col);
   } catch (error) {
@@ -105,7 +105,7 @@ export async function eliminarColeccion(req, res, next) {
       throw AppError.conflict('No se puede eliminar una coleccion con prendas asociadas');
     }
 
-    await Collection.findByIdAndDelete(req.params.id);
+    await Coleccion.findByIdAndDelete(req.params.id);
     res.status(204).send();
   } catch (error) {
     next(error);

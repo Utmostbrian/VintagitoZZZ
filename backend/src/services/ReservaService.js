@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Product, Customer, Order, Counter } from '../models/index.js';
+import { Product, Customer, Order, Counter } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import config from '../config/env.js';
 
@@ -11,7 +11,7 @@ class ReservaService {
     const contador = await Counter.findOneAndUpdate(
       { _id: idContador },
       { $inc: { seq: 1 } },
-      { new: true, upsert: true, session }
+      { new: true, upsert: true, session },
     );
 
     const padSeq = String(contador.seq).padStart(3, '0');
@@ -23,7 +23,7 @@ class ReservaService {
     const { ids, nombre, telefono, consentimiento, utm, ga_client_id } = datos;
 
     const ahora = new Date();
-    const reservaMinutos = config.RESERVA_MINUTOS || 30;
+    const reservaMinutos = config.RESERVA_MINUTOS;
     const expiraHasta = new Date(ahora.getTime() + reservaMinutos * 60 * 1000);
 
     const session = await mongoose.startSession();
@@ -37,7 +37,7 @@ class ReservaService {
           $set: { nombre, consentimiento },
           $setOnInsert: { origen_utm: utm || {}, segmento: 'nuevo' },
         },
-        { upsert: true, session, new: true }
+        { upsert: true, session, new: true },
       );
 
       const itemsReservados = [];
@@ -65,7 +65,7 @@ class ReservaService {
               reservado_orden: ordenId,
             },
           },
-          { session, new: true }
+          { session, new: true },
         );
 
         if (!prenda) {
@@ -73,7 +73,7 @@ class ReservaService {
             409,
             'PRENDA_NO_DISPONIBLE',
             'Una o mas prendas de tu carrito ya no se encuentran disponibles',
-            { ids_en_conflicto: [id] }
+            { ids_en_conflicto: [id] },
           );
         }
 
@@ -81,7 +81,7 @@ class ReservaService {
           product_id: prenda._id,
           titulo: prenda.titulo,
           sku: prenda.sku,
-          talla: prenda.talla_etiqueta || 'UNICA',
+          talla: prenda.talla_etiqueta ?? null,
           precio_unitario: prenda.precio,
           costo_unitario: prenda.costo || 0,
         });
@@ -90,7 +90,7 @@ class ReservaService {
       // El total se calcula en el servidor
       const totalServidor = itemsReservados.reduce(
         (acum, item) => acum + item.precio_unitario,
-        0
+        0,
       );
 
       const codigoOrden = await this.siguienteCodigo(session);
@@ -153,7 +153,7 @@ class ReservaService {
           reservado_hasta: null,
           reservado_orden: null,
         },
-      }
+      },
     );
 
     if (ordenesIds.length > 0) {
@@ -168,7 +168,7 @@ class ReservaService {
               actor: 'sistema_expiracion',
             },
           },
-        }
+        },
       );
     }
 
@@ -178,7 +178,7 @@ class ReservaService {
     };
   }
 
-  async extender(codigoOrden, minutos = 30, actor = 'admin') {
+  async extender(codigoOrden, minutos, actor) {
     const orden = await Order.findOne({ codigo_orden: codigoOrden });
     if (!orden) throw AppError.notFound('Pedido no encontrado');
 
@@ -198,7 +198,7 @@ class ReservaService {
     const productIds = orden.items.map((i) => i.product_id);
     await Product.updateMany(
       { _id: { $in: productIds } },
-      { $set: { reservado_hasta: nuevaExpiracion } }
+      { $set: { reservado_hasta: nuevaExpiracion } },
     );
 
     return orden;

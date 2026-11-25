@@ -1,53 +1,22 @@
-const FIRMAS = [
-  {
-    mime: 'image/jpeg',
-    extension: 'jpg',
-    bytes: [0xFF, 0xD8, 0xFF],
-    offset: 0,
-  },
-  {
-    mime: 'image/png',
-    extension: 'png',
-    bytes: [0x89, 0x50, 0x4E, 0x47],
-    offset: 0,
-  },
+const MIN_HEADER_BYTES = 12;
+
+// Firmas de los formatos aceptados; WebP lleva "RIFF" al inicio y "WEBP" en el byte 8.
+const SIGNATURES = [
+  { mime: 'image/jpeg', extension: 'jpg', parts: [{ offset: 0, bytes: [0xFF, 0xD8, 0xFF] }] },
+  { mime: 'image/png', extension: 'png', parts: [{ offset: 0, bytes: [0x89, 0x50, 0x4E, 0x47] }] },
   {
     mime: 'image/webp',
     extension: 'webp',
-    // RIFF....WEBP
-    bytes: [0x52, 0x49, 0x46, 0x46],
-    offset: 0,
-    bytesExtra: [0x57, 0x45, 0x42, 0x50],
-    offsetExtra: 8,
+    parts: [{ offset: 0, bytes: [0x52, 0x49, 0x46, 0x46] }, { offset: 8, bytes: [0x57, 0x45, 0x42, 0x50] }],
   },
-  {
-    mime: 'application/pdf',
-    extension: 'pdf',
-    bytes: [0x25, 0x50, 0x44, 0x46],
-    offset: 0,
-  },
+  { mime: 'application/pdf', extension: 'pdf', parts: [{ offset: 0, bytes: [0x25, 0x50, 0x44, 0x46] }] },
 ];
 
-export function detectarTipoArchivo(buffer) {
-  if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
+const matchesPart = (buffer, { offset, bytes }) => bytes.every((byte, index) => buffer[offset + index] === byte);
 
-  for (const firma of FIRMAS) {
-    const coincidePrimario = firma.bytes.every(
-      (byte, i) => buffer[firma.offset + i] === byte
-    );
-
-    if (!coincidePrimario) continue;
-
-    // WebP lleva una segunda firma en el offset 8
-    if (firma.bytesExtra) {
-      const coincideExtra = firma.bytesExtra.every(
-        (byte, i) => buffer[firma.offsetExtra + i] === byte
-      );
-      if (!coincideExtra) continue;
-    }
-
-    return { mime: firma.mime, extension: firma.extension };
-  }
-
-  return null;
+/** Tipo real del archivo según sus primeros bytes, o null si no es un formato aceptado. */
+export function detectFileType(buffer) {
+  if (!Buffer.isBuffer(buffer) || buffer.length < MIN_HEADER_BYTES) return null;
+  const signature = SIGNATURES.find(({ parts }) => parts.every((part) => matchesPart(buffer, part)));
+  return signature ? { mime: signature.mime, extension: signature.extension } : null;
 }

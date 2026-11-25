@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Order, Product, Customer } from '../models/index.js';
+import { Order, Product, Customer } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 
 class ReporteService {
@@ -14,7 +14,7 @@ class ReporteService {
       case 'sell_through':
         return this._reporteSellThrough(filtros);
       case 'dias_hasta_venta':
-        return this._reporteDiasHastaVenta(filtros);
+        return this._reporteDiasHastaVenta();
       case 'antiguedad':
         return this._reporteAntiguedad(filtros);
       case 'segmentos':
@@ -100,7 +100,13 @@ class ReporteService {
     ];
 
     const resultado = await Order.aggregate(pipeline);
-    return resultado[0] || { total_ingresos: 0, total_costo: 0, ganancia_neta: 0, prendas_con_costo: 0, prendas_sin_costo: 0 };
+    return resultado[0] || {
+      total_ingresos: 0,
+      total_costo: 0,
+      ganancia_neta: 0,
+      prendas_con_costo: 0,
+      prendas_sin_costo: 0,
+    };
   }
 
   async _reporteInventario(filtros) {
@@ -175,7 +181,7 @@ class ReporteService {
     return Product.aggregate(pipeline);
   }
 
-  async _reporteDiasHastaVenta(filtros) {
+  async _reporteDiasHastaVenta() {
     const match = {
       estado_stock: 'vendida',
       fecha_publicacion: { $ne: null },
@@ -284,8 +290,8 @@ class ReporteService {
     const inicioMesActual = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
     const inicioMesAnterior = new Date(ahora.getFullYear(), ahora.getMonth() - 1, 1);
 
-    const [ventasActual, ventasAnterior, pedidosPendientes, prendasDisponibles, prendas60Dias] =
-      await Promise.all([
+    const [ventasActual, ventasAnterior, pedidosPendientes, prendasDisponibles, prendas60Dias]
+      = await Promise.all([
         Order.aggregate([
           { $match: { estado_flujo: { $in: ['pagado', 'entregado'] }, fecha_pago: { $gte: inicioMesActual } } },
           { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },

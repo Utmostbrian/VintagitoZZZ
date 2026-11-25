@@ -1,4 +1,4 @@
-import { Customer, Order } from '../models/index.js';
+import { Customer, Order } from '@vintagitozzz/database';
 import logger from '../config/logger.js';
 
 export async function recalcularSegmentos() {

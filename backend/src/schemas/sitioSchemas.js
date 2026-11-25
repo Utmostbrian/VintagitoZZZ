@@ -1,9 +1,6 @@
 import { z } from 'zod';
+import { requiredText } from './common.js';
 
 export const cambiarImagenSchema = z.object({
-  texto_alternativo: z
-    .string({ required_error: 'El texto alternativo es obligatorio' })
-    .min(1, 'El texto alternativo no puede estar vacio')
-    .max(300)
-    .trim(),
+  texto_alternativo: requiredText({ message: 'El texto alternativo es obligatorio', max: 300 }),
 });

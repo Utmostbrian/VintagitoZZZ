@@ -1,45 +1,12 @@
-import AuthService from './AuthService.js';
-import ProductoService from './ProductoService.js';
-import ReservaService from './ReservaService.js';
-import PedidoService from './PedidoService.js';
-import WhatsAppService from './WhatsAppService.js';
-import PublicacionService from './PublicacionService.js';
-import DocumentoService from './DocumentoService.js';
-import ReporteService from './ReporteService.js';
-import SocialService from './SocialService.js';
-import SitioService from './SitioService.js';
-import EventoService from './EventoService.js';
-import PrediccionService from './PrediccionService.js';
-import AsistenteService from './AsistenteService.js';
-
-export {
-  AuthService,
-  ProductoService,
-  ReservaService,
-  PedidoService,
-  WhatsAppService,
-  PublicacionService,
-  DocumentoService,
-  ReporteService,
-  SocialService,
-  SitioService,
-  EventoService,
-  PrediccionService,
-  AsistenteService,
-};
-
-export default {
-  AuthService,
-  ProductoService,
-  ReservaService,
-  PedidoService,
-  WhatsAppService,
-  PublicacionService,
-  DocumentoService,
-  ReporteService,
-  SocialService,
-  SitioService,
-  EventoService,
-  PrediccionService,
-  AsistenteService,
-};
+export { default as AsistenteService } from './AsistenteService.js';
+export { default as DocumentoService } from './DocumentoService.js';
+export { default as EventoService } from './EventoService.js';
+export { default as PedidoService } from './PedidoService.js';
+export { default as PrediccionService } from './PrediccionService.js';
+export { default as ProductoService } from './ProductoService.js';
+export { default as PublicacionService } from './PublicacionService.js';
+export { default as ReporteService } from './ReporteService.js';
+export { default as ReservaService } from './ReservaService.js';
+export { default as SitioService } from './SitioService.js';
+export { default as SocialService } from './SocialService.js';
+export { default as WhatsAppService } from './WhatsAppService.js';

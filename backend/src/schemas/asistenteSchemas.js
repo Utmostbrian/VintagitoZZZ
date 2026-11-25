@@ -1,9 +1,6 @@
 import { z } from 'zod';
+import { requiredText } from './common.js';
 
 export const asistenteSchema = z.object({
-  mensaje: z
-    .string({ required_error: 'El mensaje es obligatorio' })
-    .min(1, 'El mensaje no puede estar vacio')
-    .max(500, 'El mensaje no puede exceder 500 caracteres')
-    .trim(),
+  mensaje: requiredText({ message: 'El mensaje es obligatorio y admite hasta 500 caracteres', max: 500 }),
 });

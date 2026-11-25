@@ -1,4 +1,4 @@
-import { Producto } from '../models/index.js';
+import { Product } from '@vintagitozzz/database';
 import logger from '../config/logger.js';
 
 export async function publicarProductosProgramados() {
@@ -6,24 +6,24 @@ export async function publicarProductosProgramados() {
   const log = logger.child({ job: 'publicarProductosProgramados' });
 
   try {
-    const result = await Producto.updateMany(
+    const result = await Product.updateMany(
       {
         estado_publicacion: 'programada',
-        publicar_en: { $lte: ahora }
+        publicar_en: { $lte: ahora },
       },
       {
         $set: {
           estado_publicacion: 'publicada',
-          fecha_publicacion: ahora
+          fecha_publicacion: ahora,
         },
-        $unset: { publicar_en: '' }
-      }
+        $unset: { publicar_en: '' },
+      },
     );
 
     if (result.modifiedCount > 0) {
       log.info(
         { publicados: result.modifiedCount },
-        'Productos programados publicados'
+        'Productos programados publicados',
       );
     }
   } catch (error) {

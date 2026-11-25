@@ -19,7 +19,7 @@ export async function cambiarImagen(req, res, next) {
       bloque,
       archivo,
       texto_alternativo,
-      req.usuario?.id
+      req.user.id,
     );
     res.status(200).json(actualizado);
   } catch (error) {
