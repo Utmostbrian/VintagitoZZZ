@@ -16,8 +16,12 @@ src/seed/             seedDatabase: carga seed/*.json en dev y staging
 src/test/             memoryDb (replica set en memoria) y pruebas de las migraciones
 ```
 
-`database/` es un workspace del monorepo (`@vintagitozzz/database`). El Core API no abre otra
-conexión ni declara modelos propios: importa este paquete y llama a sus modelos.
+`database/` es un workspace del monorepo (`@vintagitozzz/database`). El Core API (`backend/`) no abre
+otra conexión ni declara modelos propios: `backend/src/server.js` llama a `connect` con su
+`MONGODB_URI` y `MONGODB_DB`, `GET /health` usa `ping`, y los servicios importan los modelos de este
+paquete. Seed, migraciones y primer administrador viven solo aquí; el Core API no tiene scripts
+propios de seed ni de migración. `@vintagitozzz/database/testing` expone el replica set en memoria
+para las pruebas.
 
 ```js
 import { connect, Product, Order, Counter, hashPassword } from '@vintagitozzz/database';
@@ -78,7 +82,12 @@ repositorio ni en un issue.
 | `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer administrador del panel |
 
 Los scripts leen `.env` salvo que `DB_ENV_FILE` indique otro archivo. Sin archivo, las variables
-llegan del entorno (CI y Render).
+llegan del entorno (CI y Render). El Core API tiene su propio `backend/.env` con `MONGODB_URI` y
+`MONGODB_DB`; deben apuntar a la base que se migró aquí.
+
+**MongoDB local.** Sirve para desarrollo en lugar de Atlas, pero debe correr como replica set (aunque
+sea de un nodo), porque la reserva de un pedido usa transacciones: `mongod --replSet rs0` y
+`rs.initiate()` en `mongosh`, con `MONGODB_URI=mongodb://127.0.0.1:27017/?replicaSet=rs0`.
 
 ## Comandos
 
@@ -121,9 +130,11 @@ $env:DB_ENV_FILE='.env.staging'; npm run db:migrate  # PowerShell
 | `20261123190000-indice-gastos-de-documentos` | Índice `expenses_by_date` para los gastos del reporte de Finanzas (cambio 14) |
 | `20261124120000-portadas-de-colecciones` | Portada de cada colección con la foto del banner de su wireframe, solo donde está vacía (cambio 38) |
 
-**Estado en Atlas (23/11/2026, 15:00):** las tres migraciones están aplicadas en `vintagitozzz_dev` y
-`vintagitozzz_staging` (`npm run db:migrate:status`), y `npm run db:indexes:check` pasa las 13
-consultas de referencia en las dos bases.
+**Estado en Atlas (23/11/2026, 15:00):** las tres primeras migraciones están aplicadas en
+`vintagitozzz_dev` y `vintagitozzz_staging` (`npm run db:migrate:status`), y `npm run db:indexes:check`
+pasa las 13 consultas de referencia en las dos bases. `20261124120000-portadas-de-colecciones` es
+posterior a esa verificación: su estado en Atlas no está registrado aquí, se comprueba con
+`npm run db:migrate:status`.
 
 ## Colecciones
 
@@ -195,11 +206,14 @@ porque un índice de texto no sirve para ordenar.
 
 `src/lib/passwords.js` concentra el hash para que el seed, el primer administrador y `AuthService`
 usen lo mismo: argon2id para contraseñas y para el código de recuperación de 6 dígitos, y SHA-256
-para el refresh token (debe ser determinista para buscarlo por índice único).
+para el refresh token (debe ser determinista para buscarlo por índice único). Exporta también
+`MIN_PASSWORD_LENGTH` (12), que usan el seed, el primer administrador y las rutas de contraseña del
+Core API.
 
 ## Pruebas
 
 `mongodb-memory-server` levanta un replica set en memoria (como Atlas M0, con transacciones). Cubren:
 migraciones completas e idempotentes, índice único parcial de idempotencia, validaciones de los
 modelos, carga del seed dos veces sin duplicados, contador de pedidos, bloqueo de producción y los
-planes de consulta. El primer arranque descarga el binario de `mongod`.
+planes de consulta. El primer arranque descarga el binario de `mongod`. Las pruebas del Core API
+(`npm run test --workspace backend`) usan el mismo mecanismo.
