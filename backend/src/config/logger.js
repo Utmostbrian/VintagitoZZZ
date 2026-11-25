@@ -1,8 +1,10 @@
 import pino from 'pino';
 import config from './env.js';
 
+const PRETTY_TRANSPORT = { target: 'pino-pretty', options: { colorize: true, translateTime: 'SYS:standard', ignore: 'pid,hostname' } };
+
 const logger = pino({
-  level: config.NODE_ENV === 'test' ? 'silent' : 'info',
+  level: config.LOG_LEVEL,
   redact: {
     paths: [
       'req.headers.authorization',
@@ -12,21 +14,11 @@ const logger = pino({
       'telefono',
       'nombre',
       'cliente.telefono',
-      'cliente.nombre'
+      'cliente.nombre',
     ],
     censor: '[REDACTADO]',
   },
-  transport:
-    config.NODE_ENV === 'development'
-      ? {
-          target: 'pino-pretty',
-          options: {
-            colorize: true,
-            translateTime: 'SYS:standard',
-            ignore: 'pid,hostname',
-          },
-        }
-      : undefined,
+  transport: config.NODE_ENV === 'development' ? PRETTY_TRANSPORT : undefined,
 });
 
 export default logger;

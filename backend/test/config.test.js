@@ -1,0 +1,47 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv as parseEnvFile } from 'node:util';
+import { describe, expect, it } from 'vitest';
+import { parseEnv } from '../src/config/env.js';
+import { TEST_ENV } from './setupEnv.js';
+
+const withEnv = (overrides) => ({ ...TEST_ENV, ...overrides });
+
+describe('parseEnv', () => {
+  it('acepta la configuración completa y convierte tipos', () => {
+    const config = parseEnv(withEnv({ CORS_ORIGINS: 'http://localhost:5173, https://tienda.example.test' }));
+    expect(config.CORS_ORIGINS).toEqual(['http://localhost:5173', 'https://tienda.example.test']);
+    expect(config.COOKIE_SECURE).toBe(false);
+    expect(config.TRUST_PROXY).toBe(1);
+    expect(Object.isFrozen(config)).toBe(true);
+  });
+
+  it.each(['WHATSAPP_BUSINESS_PHONE', 'CURRENCY_CODE', 'CLOUDINARY_FOLDER', 'MONGODB_DB', 'BREVO_API_KEY', 'MAIL_FROM'])(
+    'exige %s sin valor por defecto',
+    (name) => {
+      expect(() => parseEnv(withEnv({ [name]: undefined }))).toThrow(name);
+    },
+  );
+
+  it('rechaza un JWT_SECRET de menos de 32 caracteres', () => {
+    expect(() => parseEnv(withEnv({ JWT_SECRET: 'corto' }))).toThrow('JWT_SECRET');
+  });
+
+  it('exige cookie segura cuando SameSite es none', () => {
+    expect(() => parseEnv(withEnv({ COOKIE_SAME_SITE: 'none', COOKIE_SECURE: 'false' }))).toThrow('COOKIE_SECURE');
+    expect(parseEnv(withEnv({ COOKIE_SAME_SITE: 'none', COOKIE_SECURE: 'true' })).COOKIE_SECURE).toBe(true);
+  });
+
+  it('exige IA_SERVICE_URL cuando una función de IA está activa', () => {
+    expect(() => parseEnv(withEnv({ FEATURE_ASISTENTE: 'true' }))).toThrow('IA_SERVICE_URL');
+    expect(parseEnv(withEnv({ FEATURE_ASISTENTE: 'true', IA_SERVICE_URL: 'http://127.0.0.1:8000' })).FEATURE_ASISTENTE).toBe(true);
+  });
+
+  it('rechaza un teléfono de WhatsApp con caracteres que no son dígitos', () => {
+    expect(() => parseEnv(withEnv({ WHATSAPP_BUSINESS_PHONE: '+591 7000' }))).toThrow('WHATSAPP_BUSINESS_PHONE');
+  });
+
+  it('no arranca con los valores de .env.example', () => {
+    const example = parseEnvFile(readFileSync(new URL('../.env.example', import.meta.url), 'utf8'));
+    expect(() => parseEnv(example)).toThrow('JWT_SECRET');
+  });
+});

@@ -1,64 +1,46 @@
-class AppError extends Error {
-  constructor(arg1, arg2, arg3, arg4) {
-    let statusCode = 500;
-    let codigo = 'ERROR_INTERNO';
-    let mensaje = 'Ha ocurrido un error inesperado';
-    let detalles = null;
-
-    if (typeof arg1 === 'number') {
-      statusCode = arg1;
-      codigo = arg2 || 'ERROR';
-      mensaje = arg3 || 'Error';
-      detalles = arg4 || null;
-    } else if (typeof arg1 === 'string') {
-      mensaje = arg1;
-      if (typeof arg2 === 'number') {
-        statusCode = arg2;
-        codigo = arg3 || 'ERROR';
-        detalles = arg4 || null;
-      }
-    }
-
-    super(mensaje);
-    this.statusCode = statusCode;
-    this.codigo = codigo;
-    this.detalles = detalles;
+/** Error con el formato del contrato `{ error: { codigo, mensaje, detalles } }` (TRD §4). */
+export class AppError extends Error {
+  constructor(status, code, message, details) {
+    super(message);
     this.name = 'AppError';
-    Error.captureStackTrace(this, this.constructor);
+    this.status = status;
+    this.code = code;
+    this.details = details;
   }
 
-  static badRequest(mensaje = 'Solicitud invalida', detalles = null) {
-    return new AppError(400, 'SOLICITUD_INVALIDA', mensaje, detalles);
+  static badRequest(message = 'Solicitud inválida', details) {
+    return new AppError(400, 'SOLICITUD_INVALIDA', message, details);
   }
 
-  static notFound(mensaje = 'Recurso no encontrado') {
-    return new AppError(404, 'NO_ENCONTRADO', mensaje);
+  static unauthorized(message = 'La sesión venció') {
+    return new AppError(401, 'SESION_VENCIDA', message);
   }
 
-  static conflict(mensaje = 'Conflicto con el estado actual del recurso', detalles = null) {
-    return new AppError(409, 'CONFLICTO', mensaje, detalles);
+  static forbidden(message = 'No tienes permiso para esta sección') {
+    return new AppError(403, 'SIN_PERMISO', message);
   }
 
-  static unauthorized(mensaje = 'No autenticado') {
-    return new AppError(401, 'NO_AUTENTICADO', mensaje);
+  static notFound(message = 'El recurso no existe') {
+    return new AppError(404, 'NO_ENCONTRADO', message);
   }
 
-  static forbidden(mensaje = 'No autorizado para esta accion') {
-    return new AppError(403, 'PROHIBIDO', mensaje);
+  static conflict(message = 'El recurso ya existe o cambió de estado', details) {
+    return new AppError(409, 'CONFLICTO', message, details);
   }
 
-  static tooLarge(mensaje = 'El archivo excede el tamano maximo permitido') {
-    return new AppError(413, 'ARCHIVO_MUY_GRANDE', mensaje);
+  static unprocessable(message, details) {
+    return new AppError(422, 'DATOS_INVALIDOS', message, details);
   }
 
-  static unsupportedType(mensaje = 'Tipo de archivo no soportado') {
-    return new AppError(415, 'TIPO_NO_SOPORTADO', mensaje);
+  static tooLarge(message = 'El archivo supera el tamaño permitido') {
+    return new AppError(413, 'ARCHIVO_GRANDE', message);
   }
 
-  static serviceUnavailable(mensaje = 'Servicio no disponible temporalmente') {
-    return new AppError(503, 'SERVICIO_NO_DISPONIBLE', mensaje);
+  static unsupportedType(message = 'Tipo de archivo no admitido') {
+    return new AppError(415, 'TIPO_NO_ADMITIDO', message);
+  }
+
+  static serviceUnavailable(message = 'Servicio no disponible temporalmente') {
+    return new AppError(503, 'SERVICIO_NO_DISPONIBLE', message);
   }
 }
-
-export { AppError };
-export default AppError;
