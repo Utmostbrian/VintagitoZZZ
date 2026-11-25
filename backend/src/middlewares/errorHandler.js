@@ -1,107 +1,41 @@
-import { ZodError } from 'zod';
 import mongoose from 'mongoose';
-import AppError from '../utils/AppError.js';
-import config from '../config/env.js';
+import { ZodError } from 'zod';
+import logger from '../config/logger.js';
+import { AppError } from '../utils/AppError.js';
 
-export function errorHandler(err, req, res, _next) {
-  const logger = req.log || console;
+const DUPLICATE_KEY = 11000;
 
-  if (err instanceof AppError) {
-    return res.status(err.statusCode).json({
-      error: {
-        codigo: err.codigo,
-        mensaje: err.message,
-        ...(err.detalles && { detalles: err.detalles }),
-      },
-    });
-  }
+const toDetails = (issues) => issues.map(({ path, message }) => ({ campo: path, mensaje: message }));
 
-  if (err instanceof mongoose.Error.ValidationError) {
-    const detalles = Object.values(err.errors).map((e) => ({
-      campo: e.path,
-      mensaje: e.message,
-    }));
+function zodToAppError(error) {
+  const details = toDetails(error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })));
+  return AppError.unprocessable(details[0]?.mensaje ?? 'Los datos enviados no son válidos', details);
+}
 
-    return res.status(422).json({
-      error: {
-        codigo: 'VALIDACION_FALLIDA',
-        mensaje: 'Error de validacion en los datos',
-        detalles,
-      },
-    });
-  }
+const mongooseValidationToAppError = (error) =>
+  AppError.unprocessable('Los datos enviados no son válidos', toDetails(Object.values(error.errors)));
 
-  if (err instanceof mongoose.Error.CastError) {
-    return res.status(400).json({
-      error: {
-        codigo: 'SOLICITUD_INVALIDA',
-        mensaje: `Valor invalido para ${err.path}: ${err.value}`,
-      },
-    });
-  }
+// Traduce los errores de librerías al contrato; lo que no reconoce queda como error interno.
+function toAppError(error) {
+  if (error instanceof AppError) return error;
+  if (error instanceof ZodError) return zodToAppError(error);
+  if (error instanceof mongoose.Error.ValidationError) return mongooseValidationToAppError(error);
+  if (error instanceof mongoose.Error.CastError) return AppError.badRequest(`Valor inválido para ${error.path}`);
+  if (error.code === DUPLICATE_KEY) return AppError.conflict('Ya existe un registro con ese valor');
+  if (error.code === 'LIMIT_FILE_SIZE') return AppError.tooLarge();
+  if (typeof error.code === 'string' && error.code.startsWith('LIMIT_')) return AppError.badRequest('Archivo inesperado o demasiados archivos');
+  if (error.type === 'entity.parse.failed') return AppError.badRequest('El cuerpo de la solicitud no es JSON válido');
+  if (error.type === 'entity.too.large') return new AppError(413, 'CUERPO_GRANDE', 'El cuerpo de la solicitud es demasiado grande');
+  return null;
+}
 
-  if (err instanceof ZodError) {
-    const detalles = err.issues.map((issue) => ({
-      campo: issue.path.join('.'),
-      mensaje: issue.message,
-    }));
+const errorBody = ({ code, message, details }) => ({
+  error: { codigo: code, mensaje: message, ...(details && { detalles: details }) },
+});
 
-    return res.status(422).json({
-      error: {
-        codigo: 'VALIDACION_FALLIDA',
-        mensaje: 'Los datos enviados no son validos',
-        detalles,
-      },
-    });
-  }
-
-  if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError' || err.name === 'NotBeforeError') {
-    return res.status(401).json({
-      error: {
-        codigo: 'NO_AUTENTICADO',
-        mensaje: 'Token invalido o expirado',
-      },
-    });
-  }
-
-  if (err.code === 'LIMIT_FILE_SIZE') {
-    return res.status(413).json({
-      error: {
-        codigo: 'ARCHIVO_MUY_GRANDE',
-        mensaje: 'El archivo excede el tamano maximo permitido',
-      },
-    });
-  }
-
-  if (err.code === 'LIMIT_UNEXPECTED_FILE') {
-    return res.status(400).json({
-      error: {
-        codigo: 'SOLICITUD_INVALIDA',
-        mensaje: 'Campo de archivo inesperado o demasiados archivos',
-      },
-    });
-  }
-
-  // 11000: clave duplicada en un indice unico de MongoDB
-  if (err.code === 11000) {
-    const campo = Object.keys(err.keyPattern || {})[0] || 'campo';
-    return res.status(409).json({
-      error: {
-        codigo: 'CONFLICTO',
-        mensaje: `Ya existe un registro con ese valor de ${campo}`,
-      },
-    });
-  }
-
-  logger.error({ err, requestId: req.id }, 'Error interno no controlado');
-
-  const esProduccion = config.NODE_ENV === 'production';
-
-  return res.status(500).json({
-    error: {
-      codigo: 'ERROR_INTERNO',
-      mensaje: 'Error interno del servidor',
-      ...(!esProduccion && { detalles: err.message, stack: err.stack }),
-    },
-  });
+export function errorHandler(error, req, res, _next) {
+  const appError = toAppError(error);
+  if (appError) return res.status(appError.status).json(errorBody(appError));
+  (req.log ?? logger).error({ err: error }, 'Error interno no controlado');
+  return res.status(500).json(errorBody({ code: 'ERROR_INTERNO', message: 'Error interno del servidor' }));
 }

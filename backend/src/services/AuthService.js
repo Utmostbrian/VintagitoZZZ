@@ -1,143 +1,89 @@
-import argon2 from 'argon2';
-import jwt from 'jsonwebtoken';
+import { randomBytes } from 'node:crypto';
+import { hashPassword, hashToken, RefreshToken, User, verifyPassword } from '@vintagitozzz/database';
+import { Types } from 'mongoose';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
-import { Usuario } from '../models/index.js';
+import { signAccessToken } from '../utils/jwt.js';
+import { assertStrongPassword } from '../utils/passwordPolicy.js';
+import { DAY_MS } from '../utils/time.js';
+import { verifyHashOrDecoy } from '../utils/verifyHashOrDecoy.js';
 
-// Almacen en memoria de refresh tokens revocados
-const tokensRevocados = new Set();
+const REFRESH_TOKEN_BYTES = 32;
 
-// Registro de intentos de login: clave = "correo|ip"
-const intentosLogin = new Map();
+const invalidCredentials = () => new AppError(401, 'CREDENCIALES_INVALIDAS', 'Correo o contraseña incorrectos');
 
-const LOGIN_MAX_INTENTOS = parseInt(config.LOGIN_MAX_INTENTOS || '5', 10);
-const VENTANA_INTENTOS_MS = 15 * 60 * 1000;
+const publicUser = (user) => ({ id: user.id, nombre: user.nombre, email: user.email, rol: user.rol });
 
-function limpiarIntentosExpirados() {
-  const ahora = Date.now();
-  for (const [clave, registro] of intentosLogin) {
-    registro.intentos = registro.intentos.filter(t => ahora - t < VENTANA_INTENTOS_MS);
-    if (registro.intentos.length === 0) {
-      intentosLogin.delete(clave);
-    }
-  }
+async function issueSession(user, tokenId = new Types.ObjectId()) {
+  const refreshToken = randomBytes(REFRESH_TOKEN_BYTES).toString('base64url');
+  await RefreshToken.create({
+    _id: tokenId,
+    user_id: user._id,
+    token_hash: hashToken(refreshToken),
+    expira_en: new Date(Date.now() + config.REFRESH_TOKEN_TTL_DAYS * DAY_MS),
+  });
+  return { accessToken: signAccessToken(publicUser(user)), refreshToken, user: publicUser(user) };
 }
 
-setInterval(limpiarIntentosExpirados, VENTANA_INTENTOS_MS);
+export const revokeAllSessions = (userId) =>
+  RefreshToken.updateMany({ user_id: userId, revocado_en: null }, { revocado_en: new Date() });
 
-function verificarLimiteIntentos(correo, ip) {
-  const clave = `${correo}|${ip}`;
-  const ahora = Date.now();
-  const registro = intentosLogin.get(clave) || { intentos: [] };
-
-  registro.intentos = registro.intentos.filter(t => ahora - t < VENTANA_INTENTOS_MS);
-
-  if (registro.intentos.length >= LOGIN_MAX_INTENTOS) {
-    throw new AppError('Demasiados intentos de inicio de sesion. Intente en 15 minutos.', 429);
-  }
+export async function login({ email, password }) {
+  const user = await User.findOne({ email }).select('+password_hash');
+  const passwordMatches = await verifyHashOrDecoy(user?.password_hash, password);
+  if (!user || !passwordMatches || !user.activo) throw invalidCredentials();
+  return issueSession(user);
 }
 
-function registrarIntento(correo, ip) {
-  const clave = `${correo}|${ip}`;
-  const registro = intentosLogin.get(clave) || { intentos: [] };
-  registro.intentos.push(Date.now());
-  intentosLogin.set(clave, registro);
-}
-
-function limpiarIntentos(correo, ip) {
-  const clave = `${correo}|${ip}`;
-  intentosLogin.delete(clave);
-}
-
-function generarAccessToken(usuario) {
-  return jwt.sign(
-    { id: usuario._id, rol: usuario.rol, type: 'access' },
-    config.JWT_SECRET,
-    { algorithm: 'HS256', expiresIn: config.JWT_ACCESS_TTL || '15m' }
+// Rotación: el token presentado se revoca al usarse. Si llega uno ya rotado, alguien lo copió y se cierran
+// todas las sesiones del usuario (TRD §4, /api/auth/refresh). Dentro de REFRESH_REUSE_GRACE_MS el reuso es
+// otra pestaña o un efecto doble de React con la misma cookie: se rechaza sin cerrar la sesión que ganó la
+// rotación. Uno revocado por logout o por cambio de contraseña no tiene reemplazo: solo se rechaza.
+export async function refresh(refreshToken) {
+  if (typeof refreshToken !== 'string') throw AppError.unauthorized();
+  const tokenHash = hashToken(refreshToken);
+  const nextTokenId = new Types.ObjectId();
+  const now = new Date();
+  const current = await RefreshToken.findOneAndUpdate(
+    { token_hash: tokenHash, revocado_en: null, expira_en: { $gt: now } },
+    { revocado_en: now, reemplazado_por: nextTokenId },
   );
+  if (!current) {
+    const reused = await RefreshToken.findOne({ token_hash: tokenHash, reemplazado_por: { $ne: null } });
+    if (reused && now - reused.revocado_en > config.REFRESH_REUSE_GRACE_MS) await revokeAllSessions(reused.user_id);
+    throw AppError.unauthorized();
+  }
+  const user = await User.findById(current.user_id);
+  if (!user?.activo) throw AppError.unauthorized();
+  return issueSession(user, nextTokenId);
 }
 
-function generarRefreshToken(usuario) {
-  return jwt.sign(
-    { id: usuario._id, rol: usuario.rol, type: 'refresh' },
-    config.JWT_SECRET,
-    { algorithm: 'HS256', expiresIn: config.JWT_REFRESH_TTL || '7d' }
-  );
+export async function logout(refreshToken) {
+  if (typeof refreshToken !== 'string') return;
+  await RefreshToken.updateOne({ token_hash: hashToken(refreshToken), revocado_en: null }, { revocado_en: new Date() });
 }
 
-const AuthService = {
-  async iniciarSesion(correo, clave, ip = '0.0.0.0') {
-    verificarLimiteIntentos(correo, ip);
-
-    const usuario = await Usuario.findOne({ correo }).select('+clave');
-    if (!usuario) {
-      registrarIntento(correo, ip);
-      throw new AppError('Credenciales invalidas.', 401);
-    }
-
-    const claveValida = await argon2.verify(usuario.clave, clave);
-    if (!claveValida) {
-      registrarIntento(correo, ip);
-      throw new AppError('Credenciales invalidas.', 401);
-    }
-
-    limpiarIntentos(correo, ip);
-
-    const accessToken = generarAccessToken(usuario);
-    const refreshToken = generarRefreshToken(usuario);
-
-    return {
-      accessToken,
-      refreshToken,
-      usuario: {
-        id: usuario._id,
-        nombre: usuario.nombre,
-        rol: usuario.rol,
-      },
-    };
-  },
-
-  async renovar(refreshToken) {
-    if (tokensRevocados.has(refreshToken)) {
-      throw new AppError('Token revocado.', 401);
-    }
-
-    let payload;
-    try {
-      payload = jwt.verify(refreshToken, config.JWT_SECRET, { algorithms: ['HS256'] });
-    } catch (err) {
-      throw new AppError('Refresh token invalido o expirado.', 401);
-    }
-
-    if (payload.type !== 'refresh') {
-      throw new AppError('Tipo de token invalido.', 401);
-    }
-
-    // Rotacion: invalidar el refresh token anterior
-    tokensRevocados.add(refreshToken);
-
-    const usuario = await Usuario.findById(payload.id);
-    if (!usuario) {
-      throw new AppError('Usuario no encontrado.', 401);
-    }
-
-    const nuevoAccessToken = generarAccessToken(usuario);
-    const nuevoRefreshToken = generarRefreshToken(usuario);
-
-    return {
-      accessToken: nuevoAccessToken,
-      refreshToken: nuevoRefreshToken,
-      usuario: {
-        id: usuario._id,
-        nombre: usuario.nombre,
-        rol: usuario.rol,
-      },
-    };
-  },
-
-  cerrarSesion(refreshToken) {
-    tokensRevocados.add(refreshToken);
-  },
-};
-
-export default AuthService;
+/**
+ * Cambiar el correo o la contraseña exige la contraseña actual; el nombre no. Una contraseña nueva cierra
+ * todas las sesiones, como la recuperación, y devuelve un refresh token nuevo para la que hizo el cambio.
+ */
+export async function updateProfile(userId, changes) {
+  const { nombre, email, password_actual: currentPassword, password_nueva: newPassword } = changes;
+  const user = await User.findById(userId).select('+password_hash');
+  if (!user?.activo) throw AppError.unauthorized();
+  const changesCredentials = Boolean(newPassword) || (email !== undefined && email !== user.email);
+  if (changesCredentials && !(await verifyPassword(user.password_hash, currentPassword ?? ''))) {
+    throw new AppError(401, 'CLAVE_ACTUAL_INCORRECTA', 'La contraseña actual no es correcta');
+  }
+  if (newPassword) {
+    assertStrongPassword(newPassword);
+    user.password_hash = await hashPassword(newPassword);
+  }
+  if (nombre !== undefined) user.nombre = nombre;
+  if (email !== undefined) user.email = email;
+  await user.save();
+  if (!newPassword) return { user: publicUser(user) };
+  await revokeAllSessions(user._id);
+  const { refreshToken } = await issueSession(user);
+  return { user: publicUser(user), refreshToken };
+}

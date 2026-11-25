@@ -1,28 +1,9 @@
-import { Event } from '../models/index.js';
+import { Event } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import logger from '../config/logger.js';
-import { AppError } from '../utils/AppError.js';
 
 class EventoService {
-  // Tipos de evento definidos en el PRD.
-  static TIPOS_PERMITIDOS = [
-    'view_item_list',
-    'select_item',
-    'view_item',
-    'add_to_cart',
-    'remove_from_cart',
-    'begin_checkout',
-    'purchase',
-    'select_style',
-    'share',
-    'page_view',
-  ];
-
   async registrar(datos) {
-    if (!EventoService.TIPOS_PERMITIDOS.includes(datos.tipo)) {
-      throw AppError.badRequest(`Tipo de evento no permitido: ${datos.tipo}`);
-    }
-
     const nuevoEvento = new Event({
       tipo: datos.tipo,
       product_id: datos.product_id || null,
@@ -35,16 +16,14 @@ class EventoService {
     return nuevoEvento;
   }
 
-  // Envia purchase a GA4 por Measurement Protocol.
   async enviarCompra(pedido) {
     const measurementId = config.GA4_MEASUREMENT_ID;
     const apiSecret = config.GA4_API_SECRET;
 
-    if (!measurementId || !apiSecret) {
+    // Sin el client_id de la cookie de GA4 la compra no se puede atribuir a una sesión.
+    if (!measurementId || !apiSecret || !pedido.ga_client_id) {
       return false;
     }
-
-    const clientId = pedido.ga_client_id || '555.555';
 
     const itemsGA4 = (pedido.items || []).map((item) => ({
       item_id: item.sku,
@@ -54,14 +33,14 @@ class EventoService {
     }));
 
     const cuerpo = {
-      client_id: clientId,
+      client_id: pedido.ga_client_id,
       events: [
         {
           name: 'purchase',
           params: {
             transaction_id: pedido.codigo_orden,
             value: pedido.total,
-            currency: 'BOB',
+            currency: config.CURRENCY_CODE,
             items: itemsGA4,
           },
         },

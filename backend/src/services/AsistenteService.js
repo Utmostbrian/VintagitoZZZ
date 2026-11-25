@@ -1,7 +1,7 @@
 import config from '../config/env.js';
 import ReporteService from './ReporteService.js';
 import PrediccionService from './PrediccionService.js';
-import { Order } from '../models/index.js';
+import { Order } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import logger from '../config/logger.js';
 
@@ -49,7 +49,7 @@ class AsistenteService {
         if (respuestaPlan.ok) {
           plan = await respuestaPlan.json();
         }
-      } catch (_err) {
+      } catch {
         logger.warn('Fallo comunicacion con microservicio de IA para /assistant/plan');
       }
 
@@ -77,7 +77,7 @@ class AsistenteService {
           const answerJson = await respuestaAnswer.json();
           textoRespuesta = answerJson.texto;
         }
-      } catch (_err) {
+      } catch {
         logger.warn('Fallo comunicacion con microservicio de IA para /assistant/answer');
       }
 
@@ -104,7 +104,7 @@ class AsistenteService {
     if (texto.includes('inventario') || texto.includes('stock') || texto.includes('disponible')) {
       return { consulta: 'inventario_estado', parametros: {} };
     }
-    if (texto.includes('antiguedad') || texto.includes('viejo') || texto.includes('dias') && texto.includes('publicada')) {
+    if (texto.includes('antiguedad') || texto.includes('viejo') || (texto.includes('dias') && texto.includes('publicada'))) {
       return { consulta: 'inventario_antiguedad', parametros: {} };
     }
     if (texto.includes('mas vendido') || texto.includes('top') || texto.includes('popular')) {

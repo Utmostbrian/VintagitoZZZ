@@ -1,11 +1,12 @@
-import { Customer, Order } from '../models/index.js';
+import { Customer, Order } from '@vintagitozzz/database';
 import logger from '../config/logger.js';
+import { DAY_MS } from '../utils/time.js';
 
 export async function recalcularSegmentos() {
   const log = logger.child({ job: 'recalcularSegmentos' });
   const ahora = new Date();
-  const hace60Dias = new Date(ahora.getTime() - 60 * 24 * 60 * 60 * 1000);
-  const hace120Dias = new Date(ahora.getTime() - 120 * 24 * 60 * 60 * 1000);
+  const hace60Dias = new Date(ahora.getTime() - 60 * DAY_MS);
+  const hace120Dias = new Date(ahora.getTime() - 120 * DAY_MS);
 
   try {
     const clientes = await Customer.find({});

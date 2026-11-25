@@ -1,4 +1,4 @@
-import { Product } from '../models/index.js';
+import { Product } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import logger from '../config/logger.js';
 
@@ -36,7 +36,7 @@ class PublicacionService {
           fecha_publicacion: ahora,
           publicar_en: null,
         },
-      }
+      },
     );
 
     if (resultado.modifiedCount > 0) {

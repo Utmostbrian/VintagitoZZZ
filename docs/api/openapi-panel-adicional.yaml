@@ -57,6 +57,7 @@ paths:
   /api/auth/perfil:
     patch:
       summary: Edita nombre, correo o contraseña del usuario con sesión
+      description: Una contraseña nueva invalida los refresh tokens vigentes y la respuesta renueva la cookie refresh_token de la sesión que hizo el cambio.
       security: [{ bearer: [] }]
       requestBody:
         required: true

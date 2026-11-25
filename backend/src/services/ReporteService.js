@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
-import { Order, Product, Customer } from '../models/index.js';
+import { Order, Product, Customer } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
+import { DAY_MS } from '../utils/time.js';
 
 class ReporteService {
   async generar(tipo, filtros = {}) {
@@ -14,7 +15,7 @@ class ReporteService {
       case 'sell_through':
         return this._reporteSellThrough(filtros);
       case 'dias_hasta_venta':
-        return this._reporteDiasHastaVenta(filtros);
+        return this._reporteDiasHastaVenta();
       case 'antiguedad':
         return this._reporteAntiguedad(filtros);
       case 'segmentos':
@@ -100,7 +101,13 @@ class ReporteService {
     ];
 
     const resultado = await Order.aggregate(pipeline);
-    return resultado[0] || { total_ingresos: 0, total_costo: 0, ganancia_neta: 0, prendas_con_costo: 0, prendas_sin_costo: 0 };
+    return resultado[0] || {
+      total_ingresos: 0,
+      total_costo: 0,
+      ganancia_neta: 0,
+      prendas_con_costo: 0,
+      prendas_sin_costo: 0,
+    };
   }
 
   async _reporteInventario(filtros) {
@@ -175,7 +182,7 @@ class ReporteService {
     return Product.aggregate(pipeline);
   }
 
-  async _reporteDiasHastaVenta(filtros) {
+  async _reporteDiasHastaVenta() {
     const match = {
       estado_stock: 'vendida',
       fecha_publicacion: { $ne: null },
@@ -190,7 +197,7 @@ class ReporteService {
           dias_hasta_venta: {
             $divide: [
               { $subtract: ['$fecha_venta', '$fecha_publicacion'] },
-              1000 * 60 * 60 * 24,
+              DAY_MS,
             ],
           },
         },
@@ -225,9 +232,9 @@ class ReporteService {
 
   async _reporteAntiguedad(_filtros) {
     const ahora = new Date();
-    const d30 = new Date(ahora.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const d60 = new Date(ahora.getTime() - 60 * 24 * 60 * 60 * 1000);
-    const d90 = new Date(ahora.getTime() - 90 * 24 * 60 * 60 * 1000);
+    const d30 = new Date(ahora.getTime() - 30 * DAY_MS);
+    const d60 = new Date(ahora.getTime() - 60 * DAY_MS);
+    const d90 = new Date(ahora.getTime() - 90 * DAY_MS);
 
     const pipeline = [
       {
@@ -284,8 +291,8 @@ class ReporteService {
     const inicioMesActual = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
     const inicioMesAnterior = new Date(ahora.getFullYear(), ahora.getMonth() - 1, 1);
 
-    const [ventasActual, ventasAnterior, pedidosPendientes, prendasDisponibles, prendas60Dias] =
-      await Promise.all([
+    const [ventasActual, ventasAnterior, pedidosPendientes, prendasDisponibles, prendas60Dias]
+      = await Promise.all([
         Order.aggregate([
           { $match: { estado_flujo: { $in: ['pagado', 'entregado'] }, fecha_pago: { $gte: inicioMesActual } } },
           { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
@@ -304,7 +311,7 @@ class ReporteService {
         Product.countDocuments({
           estado_stock: 'disponible',
           estado_publicacion: 'publicada',
-          fecha_publicacion: { $lt: new Date(ahora.getTime() - 60 * 24 * 60 * 60 * 1000) },
+          fecha_publicacion: { $lt: new Date(ahora.getTime() - 60 * DAY_MS) },
         }),
       ]);
 

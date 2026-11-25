@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import multer from 'multer';
+import { ROLES } from '@vintagitozzz/database';
 import * as productoController from '../controllers/productoController.js';
 import * as pedidoController from '../controllers/pedidoController.js';
 import * as taxonomiaController from '../controllers/taxonomiaController.js';
@@ -11,105 +11,98 @@ import * as asistenteController from '../controllers/asistenteController.js';
 import * as socialController from '../controllers/socialController.js';
 import * as sitioController from '../controllers/sitioController.js';
 
-import { autenticar, autorizar } from '../middlewares/auth.js';
-import { limitadorAsistente } from '../middlewares/rateLimiter.js';
-import { validar, rechazarInyeccionNoSQL } from '../middlewares/validate.js';
-import { subirImagenes, subirDocumento } from '../middlewares/upload.js';
+import { authenticate, authorize } from '../middlewares/auth.js';
+import { assistantLimiter } from '../middlewares/rateLimit.js';
+import { validate } from '../middlewares/validate.js';
+import { uploadDocument, uploadProductImages, uploadSalesCsv, uploadSiteImage } from '../middlewares/upload.js';
 import { asistenteSchema } from '../schemas/asistenteSchemas.js';
 import { cambiarImagenSchema } from '../schemas/sitioSchemas.js';
 
-const uploadMemory = multer({ storage: multer.memoryStorage() });
+const staffOnly = authorize(...ROLES);
+const adminOnly = authorize('admin');
 
 const router = Router();
 
-router.use(autenticar);
-router.use(rechazarInyeccionNoSQL);
+router.use(authenticate);
 
-// Inventario
 router.post(
   '/productos',
-  autorizar('admin', 'curador'),
-  subirImagenes,
-  productoController.crear
+  staffOnly,
+  uploadProductImages,
+  productoController.crear,
 );
 router.patch(
   '/productos/:id',
-  autorizar('admin', 'curador'),
-  subirImagenes,
-  productoController.editar
+  staffOnly,
+  uploadProductImages,
+  productoController.editar,
 );
 
-router.post('/estilos', autorizar('admin', 'curador'), taxonomiaController.crearEstilo);
-router.patch('/estilos/:id', autorizar('admin', 'curador'), taxonomiaController.editarEstilo);
-router.delete('/estilos/:id', autorizar('admin'), taxonomiaController.eliminarEstilo);
+router.post('/estilos', staffOnly, taxonomiaController.crearEstilo);
+router.patch('/estilos/:id', staffOnly, taxonomiaController.editarEstilo);
+router.delete('/estilos/:id', adminOnly, taxonomiaController.eliminarEstilo);
 
-router.post('/colecciones', autorizar('admin', 'curador'), taxonomiaController.crearColeccion);
-router.patch('/colecciones/:id', autorizar('admin', 'curador'), taxonomiaController.editarColeccion);
-router.delete('/colecciones/:id', autorizar('admin'), taxonomiaController.eliminarColeccion);
+router.post('/colecciones', staffOnly, taxonomiaController.crearColeccion);
+router.patch('/colecciones/:id', staffOnly, taxonomiaController.editarColeccion);
+router.delete('/colecciones/:id', adminOnly, taxonomiaController.eliminarColeccion);
 
-router.post('/tipos', autorizar('admin', 'curador'), taxonomiaController.crearTipo);
-router.patch('/tipos/:id', autorizar('admin', 'curador'), taxonomiaController.editarTipo);
-router.delete('/tipos/:id', autorizar('admin'), taxonomiaController.eliminarTipo);
+router.post('/tipos', staffOnly, taxonomiaController.crearTipo);
+router.patch('/tipos/:id', staffOnly, taxonomiaController.editarTipo);
+router.delete('/tipos/:id', adminOnly, taxonomiaController.eliminarTipo);
 
-// Dashboard
-router.get('/dashboard', autorizar('admin'), reporteController.dashboard);
+router.get('/dashboard', adminOnly, reporteController.dashboard);
 
-// Finanzas
-router.get('/pedidos', autorizar('admin'), pedidoController.listar);
-router.patch('/pedidos/:codigo', autorizar('admin'), pedidoController.cambiarEstado);
+router.get('/pedidos', adminOnly, pedidoController.listar);
+router.patch('/pedidos/:codigo', adminOnly, pedidoController.cambiarEstado);
 
-router.get('/clientes', autorizar('admin'), clienteController.listar);
-router.get('/clientes/:id', autorizar('admin'), clienteController.obtener);
+router.get('/clientes', adminOnly, clienteController.listar);
+router.get('/clientes/:id', adminOnly, clienteController.obtener);
 
 router.post(
   '/documentos',
-  autorizar('admin'),
-  subirDocumento,
-  documentoController.subir
+  adminOnly,
+  uploadDocument,
+  documentoController.subir,
 );
-router.get('/documentos', autorizar('admin'), documentoController.listar);
-router.get('/documentos/:id', autorizar('admin'), documentoController.descargar);
-router.delete('/documentos/:id', autorizar('admin'), documentoController.eliminar);
+router.get('/documentos', adminOnly, documentoController.listar);
+router.get('/documentos/:id', adminOnly, documentoController.descargar);
+router.delete('/documentos/:id', adminOnly, documentoController.eliminar);
 
-router.get('/reportes/:tipo', autorizar('admin'), reporteController.generar);
+router.get('/reportes/:tipo', adminOnly, reporteController.generar);
 router.post(
   '/importar/ventas',
-  autorizar('admin'),
-  uploadMemory.single('archivo'),
-  reporteController.importarVentas
+  adminOnly,
+  uploadSalesCsv,
+  reporteController.importarVentas,
 );
 
-// Predicciones
-router.get('/predicciones', autorizar('admin'), prediccionController.consultar);
-router.post('/predicciones/entrenar', autorizar('admin'), prediccionController.entrenar);
+router.get('/predicciones', adminOnly, prediccionController.consultar);
+router.post('/predicciones/entrenar', adminOnly, prediccionController.entrenar);
 
-// Chat IA
 router.post(
   '/asistente',
-  autorizar('admin'),
-  limitadorAsistente,
-  validar(asistenteSchema),
-  asistenteController.responder
+  adminOnly,
+  assistantLimiter,
+  validate(asistenteSchema),
+  asistenteController.responder,
 );
 
-// Redes sociales
-router.post('/social/publicaciones', autorizar('admin'), socialController.crearPublicacion);
-router.patch('/social/publicaciones/:id', autorizar('admin'), socialController.editarPublicacion);
-router.delete('/social/publicaciones/:id', autorizar('admin'), socialController.eliminarPublicacion);
-router.post('/social/publicaciones/:id/vincular', autorizar('admin'), socialController.vincularPrendas);
+router.post('/social/publicaciones', adminOnly, socialController.crearPublicacion);
+router.patch('/social/publicaciones/:id', adminOnly, socialController.editarPublicacion);
+router.delete('/social/publicaciones/:id', adminOnly, socialController.eliminarPublicacion);
+router.post('/social/publicaciones/:id/vincular', adminOnly, socialController.vincularPrendas);
 
-router.get('/redes/perfiles', autorizar('admin'), socialController.listarPerfiles);
-router.post('/redes/perfiles', autorizar('admin'), socialController.crearPerfil);
-router.patch('/redes/perfiles/:id', autorizar('admin'), socialController.editarPerfil);
-router.delete('/redes/perfiles/:id', autorizar('admin'), socialController.eliminarPerfil);
+router.get('/redes/perfiles', adminOnly, socialController.listarPerfiles);
+router.post('/redes/perfiles', adminOnly, socialController.crearPerfil);
+router.patch('/redes/perfiles/:id', adminOnly, socialController.editarPerfil);
+router.delete('/redes/perfiles/:id', adminOnly, socialController.eliminarPerfil);
 
-// Editar pagina
 router.put(
   '/sitio/imagenes/:bloque',
-  autorizar('admin'),
-  uploadMemory.single('imagen'),
-  validar(cambiarImagenSchema),
-  sitioController.cambiarImagen
+  adminOnly,
+  uploadSiteImage,
+  validate(cambiarImagenSchema),
+  sitioController.cambiarImagen,
 );
 
 export default router;

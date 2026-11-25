@@ -6,15 +6,13 @@ import * as sitioController from '../controllers/sitioController.js';
 import * as socialController from '../controllers/socialController.js';
 import * as eventoController from '../controllers/eventoController.js';
 
-import { limitadorPedidos, limitadorEventos } from '../middlewares/rateLimiter.js';
-import { validar, rechazarInyeccionNoSQL } from '../middlewares/validate.js';
+import { eventsLimiter, ordersLimiter } from '../middlewares/rateLimit.js';
+import { validate } from '../middlewares/validate.js';
 import { crearPedidoSchema } from '../schemas/pedidoSchemas.js';
 import { disponibilidadSchema } from '../schemas/productoSchemas.js';
 import { eventoSchema } from '../schemas/eventoSchemas.js';
 
 const router = Router();
-
-router.use(rechazarInyeccionNoSQL);
 
 router.get('/estilos', taxonomiaController.listarEstilos);
 router.get('/tipos', taxonomiaController.listarTipos);
@@ -24,15 +22,15 @@ router.get('/productos/destacados', productoController.listarDestacados);
 router.get('/productos/:id', productoController.obtener);
 router.post(
   '/productos/disponibilidad',
-  validar(disponibilidadSchema),
-  productoController.verificarDisponibilidad
+  validate(disponibilidadSchema),
+  productoController.verificarDisponibilidad,
 );
 
 router.post(
   '/pedidos',
-  limitadorPedidos,
-  validar(crearPedidoSchema),
-  pedidoController.crear
+  ordersLimiter,
+  validate(crearPedidoSchema),
+  pedidoController.crear,
 );
 
 router.get('/sitio', sitioController.obtener);
@@ -40,9 +38,9 @@ router.get('/social/publicaciones', socialController.listarPublicaciones);
 
 router.post(
   '/eventos',
-  limitadorEventos,
-  validar(eventoSchema),
-  eventoController.registrar
+  eventsLimiter,
+  validate(eventoSchema),
+  eventoController.registrar,
 );
 
 export default router;

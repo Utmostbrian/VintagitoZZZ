@@ -2,7 +2,7 @@ import { DocumentoService } from '../services/index.js';
 
 export async function subir(req, res, next) {
   try {
-    const nuevo = await DocumentoService.subir(req.file, req.body, req.usuario?.id);
+    const nuevo = await DocumentoService.subir(req.file, req.body, req.user.id);
     res.status(201).json(nuevo);
   } catch (error) {
     next(error);

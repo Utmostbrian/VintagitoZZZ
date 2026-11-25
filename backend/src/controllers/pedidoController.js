@@ -27,14 +27,14 @@ export async function cambiarEstado(req, res, next) {
     const { estado, minutos_extension } = req.body;
 
     if (minutos_extension) {
-      const orden = await ReservaService.extender(codigo, minutos_extension, req.usuario?.email || 'admin');
+      const orden = await ReservaService.extender(codigo, minutos_extension);
       return res.status(200).json(orden);
     }
 
     const orden = await PedidoService.cambiarEstado(
       codigo,
       estado,
-      req.usuario?.email || 'admin'
+      req.user.id,
     );
     res.status(200).json(orden);
   } catch (error) {

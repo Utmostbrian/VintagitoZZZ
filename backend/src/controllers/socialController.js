@@ -1,5 +1,5 @@
 import { SocialService } from '../services/index.js';
-import { SocialPost, SocialLink } from '../models/index.js';
+import { SocialPost, SocialLink } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 
 export async function listarPublicaciones(req, res, next) {

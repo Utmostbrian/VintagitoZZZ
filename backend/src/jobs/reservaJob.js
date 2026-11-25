@@ -1,4 +1,4 @@
-import { Product, Order } from '../models/index.js';
+import { Product, Order } from '@vintagitozzz/database';
 import logger from '../config/logger.js';
 
 export async function liberarReservasExpiradas() {
@@ -30,12 +30,12 @@ export async function liberarReservasExpiradas() {
           reservado_hasta: null,
           reservado_orden: null,
         },
-      }
+      },
     );
 
     log.info(
       { liberados: resultProductos.modifiedCount },
-      'Productos liberados de reserva expirada'
+      'Productos liberados de reserva expirada',
     );
 
     if (ordenIds.length > 0) {
@@ -53,12 +53,12 @@ export async function liberarReservasExpiradas() {
               actor: 'sistema_expiracion',
             },
           },
-        }
+        },
       );
 
       log.info(
         { canceladas: resultOrdenes.modifiedCount },
-        'Ordenes pendientes canceladas por expiracion'
+        'Ordenes pendientes canceladas por expiracion',
       );
     }
   } catch (error) {

@@ -1,44 +1,82 @@
-import dotenv from 'dotenv';
 import { z } from 'zod';
 
-dotenv.config();
+const requiredText = z.string().trim().min(1, 'es obligatoria');
+const positiveInt = z.coerce.number().int().positive();
+const booleanFlag = z.enum(['true', 'false']).transform((value) => value === 'true');
+const originList = z.string().transform((value) => value.split(',').map((origin) => origin.trim()).filter(Boolean))
+  .pipe(z.array(z.url()).min(1, 'necesita al menos un origen'));
 
+// Los valores por defecto son los del TRD v1.4; los datos del negocio y los secretos no tienen.
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'staging', 'production']).default('development'),
-  PORT: z.coerce.number().default(4000),
-  MONGODB_URI: z.string().min(1, 'MONGODB_URI es obligatorio'),
-  JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres para HS256'),
-  JWT_ACCESS_TTL: z.string().default('15m'),
-  JWT_REFRESH_TTL: z.string().default('7d'),
-  LOGIN_MAX_INTENTOS: z.coerce.number().default(5),
-  RESERVA_MINUTOS: z.coerce.number().default(30),
-  CORS_ORIGINS: z.string().default('http://localhost:5173'),
-  WHATSAPP_BUSINESS_PHONE: z.string().regex(/^\d+$/, 'WHATSAPP_BUSINESS_PHONE solo debe contener digitos').default('59170000000'),
-  CLOUDINARY_CLOUD_NAME: z.string().default(''),
-  CLOUDINARY_API_KEY: z.string().default(''),
-  CLOUDINARY_API_SECRET: z.string().default(''),
-  IA_SERVICE_URL: z.string().url().default('http://127.0.0.1:8000'),
-  AI_TIMEOUT_MS: z.coerce.number().default(8000),
-  LLM_PROVIDER: z.enum(['gemini', 'groq']).default('gemini'),
-  GEMINI_API_KEY: z.string().default(''),
-  GROQ_API_KEY: z.string().default(''),
-  ML_MIN_SEMANAS: z.coerce.number().default(12),
-  FEATURE_PREDICCION: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true),
-  FEATURE_ASISTENTE: z.preprocess((val) => val === 'true' || val === true, z.boolean()).default(true),
-  GA4_MEASUREMENT_ID: z.string().default(''),
-  GA4_API_SECRET: z.string().default(''),
-  INSTAGRAM_ACCESS_TOKEN: z.string().default(''),
-  UPLOAD_MAX_MB: z.coerce.number().default(5),
-  DOCS_MAX_MB: z.coerce.number().default(10),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  PORT: positiveInt.default(4000),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  CORS_ORIGINS: originList,
+  COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']),
+  COOKIE_SECURE: booleanFlag,
+
+  MONGODB_URI: requiredText,
+  MONGODB_DB: requiredText,
+
+  JWT_SECRET: z.string().min(32, 'debe tener al menos 32 caracteres para HS256'),
+  JWT_ACCESS_TTL: requiredText.default('15m'),
+  REFRESH_TOKEN_TTL_DAYS: positiveInt.default(7),
+  // No viene del TRD: margen para que dos refresh concurrentes con la misma cookie no se tomen por robo.
+  REFRESH_REUSE_GRACE_MS: positiveInt.default(10_000),
+  LOGIN_MAX_INTENTOS: positiveInt.default(5),
+  LOGIN_BLOQUEO_MIN: positiveInt.default(15),
+  AUTH_RATE_LIMIT: positiveInt.default(10),
+  RESET_CODE_TTL_MIN: positiveInt.default(10),
+  RESET_CODE_MAX_INTENTOS: positiveInt.default(5),
+  BREVO_API_KEY: requiredText,
+  MAIL_FROM: z.email(),
+
+  ORDERS_RATE_LIMIT_PER_MIN: positiveInt.default(10),
+  EVENTS_RATE_LIMIT_PER_MIN: positiveInt.default(60),
+  ASSISTANT_RATE_LIMIT_PER_MIN: positiveInt.default(20),
+  RESERVA_MINUTOS: positiveInt.default(30),
+  WHATSAPP_BUSINESS_PHONE: z.string().regex(/^\d{8,15}$/, 'solo dígitos, con código de país'),
+  CURRENCY_CODE: z.string().regex(/^[A-Z]{3}$/, 'código ISO 4217 de tres letras'),
+  PRIVACY_NOTICE_VERSION: requiredText,
+
+  CLOUDINARY_CLOUD_NAME: requiredText,
+  CLOUDINARY_API_KEY: requiredText,
+  CLOUDINARY_API_SECRET: requiredText,
+  CLOUDINARY_FOLDER: requiredText,
+  UPLOAD_MAX_MB: positiveInt.default(5),
+  DOCS_MAX_MB: positiveInt.default(10),
+
+  FEATURE_PREDICCION: booleanFlag.default(false),
+  FEATURE_ASISTENTE: booleanFlag.default(false),
+  IA_SERVICE_URL: z.url().optional(),
+  AI_TIMEOUT_MS: positiveInt.default(8000),
+
+  GA4_MEASUREMENT_ID: z.string().optional(),
+  GA4_API_SECRET: z.string().optional(),
+  INSTAGRAM_ACCESS_TOKEN: z.string().optional(),
+}).superRefine((env, context) => {
+  // Los navegadores descartan una cookie SameSite=None que no sea Secure.
+  if (env.COOKIE_SAME_SITE === 'none' && !env.COOKIE_SECURE) {
+    context.addIssue({ code: 'custom', path: ['COOKIE_SECURE'], message: 'debe ser true cuando COOKIE_SAME_SITE es none' });
+  }
+  if ((env.FEATURE_PREDICCION || env.FEATURE_ASISTENTE) && !env.IA_SERVICE_URL) {
+    context.addIssue({ code: 'custom', path: ['IA_SERVICE_URL'], message: 'es obligatoria con FEATURE_PREDICCION o FEATURE_ASISTENTE' });
+  }
 });
 
-const parsed = envSchema.safeParse(process.env);
+const describeIssue = (issue) => `${issue.path.join('.')}: ${issue.message}`;
 
-if (!parsed.success) {
-  console.error('Error de validacion en variables de entorno:', parsed.error.format());
-  process.exit(1);
+/** Valida las variables de entorno (backend/.env.example) y devuelve la configuración congelada. */
+export function parseEnv(source) {
+  const result = envSchema.safeParse(source);
+  if (!result.success) {
+    throw new Error(`Configuración inválida (ver backend/.env.example):\n${result.error.issues.map(describeIssue).join('\n')}`);
+  }
+  return Object.freeze(result.data);
 }
 
-const config = Object.freeze(parsed.data);
+// Único lugar del Core API que lee process.env.
+const config = parseEnv(process.env);
 
 export default config;

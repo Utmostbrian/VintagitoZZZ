@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
-import { Product, Customer, Order, Counter } from '../models/index.js';
+import { Product, Customer, Order, Counter } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import config from '../config/env.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 class ReservaService {
   async siguienteCodigo(session) {
@@ -11,7 +12,7 @@ class ReservaService {
     const contador = await Counter.findOneAndUpdate(
       { _id: idContador },
       { $inc: { seq: 1 } },
-      { new: true, upsert: true, session }
+      { new: true, upsert: true, session },
     );
 
     const padSeq = String(contador.seq).padStart(3, '0');
@@ -20,11 +21,11 @@ class ReservaService {
 
   // Regla de negocio: todo o nada; si falla una sola prenda, se revierte y devuelve 409.
   async reservar(datos, idempotencyKey) {
-    const { ids, nombre, telefono, consentimiento, utm, ga_client_id } = datos;
+    const { ids, nombre, telefono, utm, ga_client_id } = datos;
 
     const ahora = new Date();
-    const reservaMinutos = config.RESERVA_MINUTOS || 30;
-    const expiraHasta = new Date(ahora.getTime() + reservaMinutos * 60 * 1000);
+    const reservaMinutos = config.RESERVA_MINUTOS;
+    const expiraHasta = new Date(ahora.getTime() + reservaMinutos * MINUTE_MS);
 
     const session = await mongoose.startSession();
 
@@ -34,10 +35,13 @@ class ReservaService {
       const cliente = await Customer.findOneAndUpdate(
         { telefono },
         {
-          $set: { nombre, consentimiento },
+          $set: {
+            nombre,
+            consentimiento: { aceptado: true, fecha: ahora, version_aviso: config.PRIVACY_NOTICE_VERSION },
+          },
           $setOnInsert: { origen_utm: utm || {}, segmento: 'nuevo' },
         },
-        { upsert: true, session, new: true }
+        { upsert: true, session, new: true },
       );
 
       const itemsReservados = [];
@@ -65,15 +69,15 @@ class ReservaService {
               reservado_orden: ordenId,
             },
           },
-          { session, new: true }
-        );
+          { session, new: true },
+        ).select('+costo');
 
         if (!prenda) {
           throw new AppError(
             409,
             'PRENDA_NO_DISPONIBLE',
             'Una o mas prendas de tu carrito ya no se encuentran disponibles',
-            { ids_en_conflicto: [id] }
+            { ids_en_conflicto: [id] },
           );
         }
 
@@ -81,7 +85,7 @@ class ReservaService {
           product_id: prenda._id,
           titulo: prenda.titulo,
           sku: prenda.sku,
-          talla: prenda.talla_etiqueta || 'UNICA',
+          talla: prenda.talla_etiqueta ?? null,
           precio_unitario: prenda.precio,
           costo_unitario: prenda.costo || 0,
         });
@@ -90,7 +94,7 @@ class ReservaService {
       // El total se calcula en el servidor
       const totalServidor = itemsReservados.reduce(
         (acum, item) => acum + item.precio_unitario,
-        0
+        0,
       );
 
       const codigoOrden = await this.siguienteCodigo(session);
@@ -153,7 +157,7 @@ class ReservaService {
           reservado_hasta: null,
           reservado_orden: null,
         },
-      }
+      },
     );
 
     if (ordenesIds.length > 0) {
@@ -168,7 +172,7 @@ class ReservaService {
               actor: 'sistema_expiracion',
             },
           },
-        }
+        },
       );
     }
 
@@ -178,7 +182,7 @@ class ReservaService {
     };
   }
 
-  async extender(codigoOrden, minutos = 30, actor = 'admin') {
+  async extender(codigoOrden, minutos) {
     const orden = await Order.findOne({ codigo_orden: codigoOrden });
     if (!orden) throw AppError.notFound('Pedido no encontrado');
 
@@ -186,19 +190,15 @@ class ReservaService {
       throw AppError.conflict('Solo se puede extender la reserva de pedidos pendientes');
     }
 
-    const nuevaExpiracion = new Date(Date.now() + minutos * 60 * 1000);
+    const nuevaExpiracion = new Date(Date.now() + minutos * MINUTE_MS);
+    // historial_estados registra solo cambios de estado (ORDER_STATES); extender no cambia el estado.
     orden.reserva_expira = nuevaExpiracion;
-    orden.historial_estados.push({
-      estado: 'reserva_extendida',
-      fecha: new Date(),
-      actor,
-    });
     await orden.save();
 
     const productIds = orden.items.map((i) => i.product_id);
     await Product.updateMany(
       { _id: { $in: productIds } },
-      { $set: { reservado_hasta: nuevaExpiracion } }
+      { $set: { reservado_hasta: nuevaExpiracion } },
     );
 
     return orden;

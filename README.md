@@ -97,10 +97,22 @@ Con `VITE_API_MOCK=true` la aplicación funciona completa sin backend: el mock r
 datos de `seed/`. Las credenciales del panel en desarrollo son los usuarios sintéticos de
 `seed/users.dev.json` con la contraseña que se defina en `VITE_MOCK_ADMIN_PASSWORD`.
 
+Para trabajar contra el Core API real (`backend/`, Express 5 sobre `@vintagitozzz/database`):
+
+```bash
+cp backend/.env.example backend/.env    # completar los valores vacíos
+npm run db:migrate                      # índices y colecciones en la base del entorno
+npm run dev --workspace backend         # http://localhost:4000, GET /health responde el estado
+```
+
+El servidor valida su configuración al arrancar y no inicia si falta una variable o un secreto.
+
 ## Variables de entorno
 
-Todas viven en `frontend/.env.example` con su explicación. Nunca se versionan valores reales: cada
-entorno las define en su `.env.*.local` o en la configuración de Vercel.
+Las del frontend viven en `frontend/.env.example` y las del Core API en `backend/.env.example`, cada
+una con su explicación. Nunca se versionan valores reales: cada entorno las define en su `.env.*.local`,
+en la configuración de Vercel (frontend) o en la de Render (Core API). En el Core API solo
+`backend/src/config/env.js` lee `process.env`, y ESLint lo verifica.
 
 | Variable | Uso |
 |---|---|
@@ -121,8 +133,8 @@ Desde la raíz del repositorio:
 |---|---|
 | `npm run dev` | Servidor de desarrollo de Vite |
 | `npm run build` | Build de producción en `frontend/dist` |
-| `npm run lint` | ESLint sobre el frontend y la base de datos |
-| `npm test` | Pruebas con Vitest de ambos workspaces |
+| `npm run lint` | ESLint sobre el frontend, la base de datos y el Core API |
+| `npm test` | Pruebas con Vitest de los tres workspaces |
 | `npm run db:migrate` | Aplica las migraciones de MongoDB en la base de `database/.env` (solo dev y staging) |
 | `npm run db:seed` | Carga `seed/` en dev o staging |
 | `npm run db:admin:create` | Crea el primer administrador del panel |
@@ -145,6 +157,9 @@ Desde la raíz del repositorio:
 │       ├── lib/ utils/       Entorno, precios, analítica y URLs de Cloudinary
 │       ├── mocks/            Handlers de MSW por dominio
 │       └── styles/theme.css  Tokens de diseño (colores, fuentes, radios)
+├── backend/                  Core API en Express 5 (@vintagitozzz/backend)
+│   ├── src/                  config/, routes/, controllers/, services/, middlewares/, schemas/, jobs/
+│   └── test/                 Vitest + supertest sobre un replica set de MongoDB en memoria
 ├── database/                 Capa de datos en MongoDB Atlas (@vintagitozzz/database)
 │   ├── migrations/           Colecciones, índices y taxonomías iniciales (migrate-mongo)
 │   ├── scripts/              Seed, primer administrador y verificación de índices

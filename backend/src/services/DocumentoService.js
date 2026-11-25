@@ -1,8 +1,7 @@
-import { Document } from '../models/index.js';
+import { BusinessDocument } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import cloudinary from '../config/cloudinary.js';
-import { detectarTipoArchivo } from '../utils/magicBytes.js';
-import { v4 as uuidv4 } from 'uuid';
+import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 
 class DocumentoService {
   /**
@@ -13,30 +12,14 @@ class DocumentoService {
       throw AppError.badRequest('Archivo requerido');
     }
 
-    const deteccion = detectarTipoArchivo(archivo.buffer);
-    if (!deteccion) {
-      throw AppError.unsupportedType('Tipo de archivo no permitido. Solo se aceptan PDF, JPEG o PNG verificados');
-    }
-
-    const publicId = `vintagitozzz/documents/${uuidv4()}`;
-
-    const resultadoCloudinary = await new Promise((resolve, reject) => {
-      const uploadStream = cloudinary.uploader.upload_stream(
-        {
-          folder: 'vintagitozzz/documents',
-          public_id: publicId.replace('vintagitozzz/documents/', ''),
-          type: 'authenticated',
-          resource_type: deteccion.mime === 'application/pdf' ? 'raw' : 'image',
-        },
-        (error, result) => {
-          if (error) return reject(new AppError(500, 'ERROR_CLOUDINARY', 'Fallo al subir documento privado'));
-          resolve(result);
-        }
-      );
-      uploadStream.end(archivo.buffer);
+    // El middleware de subida ya verificó el tipo real por sus magic bytes.
+    const resultadoCloudinary = await uploadToCloudinary(archivo.buffer, {
+      folder: MEDIA_FOLDERS.documents,
+      type: 'authenticated',
+      resourceType: archivo.detectedMime === 'application/pdf' ? 'raw' : 'image',
     });
 
-    const nuevoDocumento = new Document({
+    const nuevoDocumento = new BusinessDocument({
       tipo: datos.tipo || 'otro',
       cloudinary_public_id: resultadoCloudinary.public_id,
       resource_type: resultadoCloudinary.resource_type,
@@ -64,7 +47,7 @@ class DocumentoService {
       if (hasta) query.fecha_documento.$lte = new Date(hasta);
     }
 
-    return Document.find(query)
+    return BusinessDocument.find(query)
       .sort({ fecha_documento: -1 })
       .populate('subido_por', 'nombre email')
       .populate('pedido_id', 'codigo_orden total')
@@ -72,7 +55,7 @@ class DocumentoService {
   }
 
   async generarUrlFirmada(id) {
-    const doc = await Document.findById(id);
+    const doc = await BusinessDocument.findById(id);
     if (!doc) {
       throw AppError.notFound('Documento no encontrado');
     }
@@ -86,7 +69,7 @@ class DocumentoService {
         resource_type: doc.resource_type,
         type: 'authenticated',
         expires_at: expiresAt,
-      }
+      },
     );
 
     return {
@@ -97,7 +80,7 @@ class DocumentoService {
   }
 
   async eliminar(id) {
-    const doc = await Document.findById(id);
+    const doc = await BusinessDocument.findById(id);
     if (!doc) throw AppError.notFound('Documento no encontrado');
 
     try {
@@ -105,11 +88,11 @@ class DocumentoService {
         type: 'authenticated',
         resource_type: doc.resource_type,
       });
-    } catch (_err) {
+    } catch {
       // Si Cloudinary falla, igual se borra el registro en BD
     }
 
-    await Document.findByIdAndDelete(id);
+    await BusinessDocument.findByIdAndDelete(id);
     return true;
   }
 }

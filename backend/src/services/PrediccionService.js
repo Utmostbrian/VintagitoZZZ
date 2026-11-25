@@ -1,4 +1,4 @@
-import { Order, Forecast } from '../models/index.js';
+import { Order, Forecast } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -68,9 +68,9 @@ class PrediccionService {
 
       await nuevoForecast.save();
       return nuevoForecast;
-    } catch (error) {
+    } catch {
       throw AppError.serviceUnavailable(
-        'El microservicio de IA no se encuentra disponible temporalmente'
+        'El microservicio de IA no se encuentra disponible temporalmente',
       );
     } finally {
       clearTimeout(timeout);

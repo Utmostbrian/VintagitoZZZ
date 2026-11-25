@@ -1,8 +1,7 @@
 import mongoose from 'mongoose';
-import { Product, Collection, SocialPost } from '../models/index.js';
+import { Product, Coleccion, SocialPost } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
-import cloudinary from '../config/cloudinary.js';
-import { v4 as uuidv4 } from 'uuid';
+import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 
 class ProductoService {
   // Proyecta solo campos publicos: nunca el costo de adquisicion.
@@ -35,7 +34,7 @@ class ProductoService {
     if (estilo) {
       const estilos = estilo.split(',').map((e) => e.trim());
       const queryEstilos = estilos.map((item) =>
-        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item
+        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item,
       );
       query.estilo_id = { $in: queryEstilos };
     }
@@ -43,7 +42,7 @@ class ProductoService {
     if (coleccion) {
       const colecciones = coleccion.split(',').map((c) => c.trim());
       const queryColecciones = colecciones.map((item) =>
-        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item
+        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item,
       );
       query.coleccion_id = { $in: queryColecciones };
     }
@@ -51,7 +50,7 @@ class ProductoService {
     if (tipo) {
       const tipos = tipo.split(',').map((t) => t.trim());
       const queryTipos = tipos.map((item) =>
-        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item
+        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item,
       );
       query.tipo_id = { $in: queryTipos };
     }
@@ -149,7 +148,7 @@ class ProductoService {
 
     const prenda = await Product.findOne(
       { _id: id, estado_publicacion: 'publicada' },
-      { costo: 0 }
+      { costo: 0 },
     )
       .populate('estilo_id', 'nombre slug')
       .populate('coleccion_id', 'nombre slug')
@@ -172,12 +171,12 @@ class ProductoService {
     const ahora = new Date();
     const prendas = await Product.find(
       {
-        estado_publicacion: 'publicada',
-        estado_stock: 'disponible',
+        'estado_publicacion': 'publicada',
+        'estado_stock': 'disponible',
         'destacado.desde': { $lte: ahora },
         'destacado.hasta': { $gte: ahora },
       },
-      { costo: 0 }
+      { costo: 0 },
     )
       .sort({ 'destacado.orden': 1 })
       .populate('estilo_id', 'nombre slug')
@@ -197,7 +196,7 @@ class ProductoService {
     const objectIds = ids.filter((id) => mongoose.isValidObjectId(id));
     const prendas = await Product.find(
       { _id: { $in: objectIds } },
-      { _id: 1, estado_stock: 1, estado_publicacion: 1, reservado_hasta: 1 }
+      { _id: 1, estado_stock: 1, estado_publicacion: 1, reservado_hasta: 1 },
     ).lean();
 
     const ahora = new Date();
@@ -205,9 +204,9 @@ class ProductoService {
     return prendas.map((p) => {
       let estadoReal = p.estado_stock;
       if (
-        p.estado_stock === 'reservada' &&
-        p.reservado_hasta &&
-        new Date(p.reservado_hasta) < ahora
+        p.estado_stock === 'reservada'
+        && p.reservado_hasta
+        && new Date(p.reservado_hasta) < ahora
       ) {
         estadoReal = 'disponible';
       }
@@ -219,7 +218,7 @@ class ProductoService {
   }
 
   async crear(datos, archivos = []) {
-    const coleccion = await Collection.findById(datos.coleccion_id).lean();
+    const coleccion = await Coleccion.findById(datos.coleccion_id).lean();
     if (!coleccion) {
       throw AppError.badRequest('La coleccion seleccionada no existe');
     }
@@ -258,7 +257,7 @@ class ProductoService {
     }
 
     if (datos.coleccion_id && datos.coleccion_id.toString() !== prenda.coleccion_id.toString()) {
-      const coleccion = await Collection.findById(datos.coleccion_id).lean();
+      const coleccion = await Coleccion.findById(datos.coleccion_id).lean();
       if (!coleccion) {
         throw AppError.badRequest('La coleccion seleccionada no existe');
       }
@@ -275,8 +274,8 @@ class ProductoService {
     }
 
     if (
-      datos.estado_publicacion === 'publicada' &&
-      prenda.estado_publicacion !== 'publicada'
+      datos.estado_publicacion === 'publicada'
+      && prenda.estado_publicacion !== 'publicada'
     ) {
       prenda.fecha_publicacion = new Date();
     }
@@ -287,22 +286,8 @@ class ProductoService {
   }
 
   async _subirFotoCloudinary(archivo) {
-    return new Promise((resolve, reject) => {
-      const uniqueFilename = `${uuidv4()}`;
-      const uploadStream = cloudinary.uploader.upload_stream(
-        {
-          folder: 'vintagitozzz/products',
-          public_id: uniqueFilename,
-          resource_type: 'image',
-          type: 'upload',
-        },
-        (error, result) => {
-          if (error) return reject(new AppError(500, 'ERROR_CLOUDINARY', 'Fallo al subir imagen'));
-          resolve(result.public_id);
-        }
-      );
-      uploadStream.end(archivo.buffer);
-    });
+    const { public_id: publicId } = await uploadToCloudinary(archivo.buffer, { folder: MEDIA_FOLDERS.products });
+    return publicId;
   }
 }
 

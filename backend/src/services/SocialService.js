@@ -1,4 +1,4 @@
-import { SocialPost, SocialLink } from '../models/index.js';
+import { SocialPost, SocialLink } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import logger from '../config/logger.js';
 import { AppError } from '../utils/AppError.js';
@@ -58,7 +58,7 @@ class SocialService {
               origen: 'api',
             },
           },
-          { upsert: true }
+          { upsert: true },
         );
         sincronizadas++;
       }
