@@ -37,17 +37,19 @@ export async function requestCode(email) {
 /** Cambia un código correcto por un token corto que autoriza un único cambio de contraseña. */
 export async function verifyCode({ email, codigo }) {
   const user = await User.findOne({ email, activo: true });
-  const reset = user && await PasswordReset.findOne({
-    user_id: user._id,
-    usado_en: null,
-    expira_en: { $gt: new Date() },
-    intentos: { $lt: config.RESET_CODE_MAX_INTENTOS },
-  }).sort({ createdAt: -1 });
-  if (!reset) throw invalidCode();
-  if (!(await verifyPassword(reset.codigo_hash, codigo))) {
-    await PasswordReset.updateOne({ _id: reset._id }, { $inc: { intentos: 1 } });
-    throw invalidCode();
-  }
+  // El intento se descuenta antes de comparar: con lectura y $inc separados, las peticiones en paralelo
+  // pasaban todas el filtro y superaban RESET_CODE_MAX_INTENTOS.
+  const reset = user && await PasswordReset.findOneAndUpdate(
+    {
+      user_id: user._id,
+      usado_en: null,
+      expira_en: { $gt: new Date() },
+      intentos: { $lt: config.RESET_CODE_MAX_INTENTOS },
+    },
+    { $inc: { intentos: 1 } },
+    { sort: { createdAt: -1 } },
+  );
+  if (!reset || !(await verifyPassword(reset.codigo_hash, codigo))) throw invalidCode();
   return { reset_token: signResetToken({ userId: user.id, resetId: reset.id }) };
 }
 

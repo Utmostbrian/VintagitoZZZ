@@ -38,8 +38,9 @@ export async function login({ email, password }) {
   return issueSession(user);
 }
 
-// Rotación: el token presentado se revoca al usarse. Si llega uno ya revocado, alguien lo copió y
-// se cierran todas las sesiones del usuario (TRD §4, /api/auth/refresh).
+// Rotación: el token presentado se revoca al usarse. Si llega uno ya rotado, alguien lo copió y se cierran
+// todas las sesiones del usuario (TRD §4, /api/auth/refresh). Uno revocado por logout o por cambio de
+// contraseña no tiene reemplazo: solo se rechaza, sin cerrar las sesiones abiertas después.
 export async function refresh(refreshToken) {
   if (typeof refreshToken !== 'string') throw AppError.unauthorized();
   const tokenHash = hashToken(refreshToken);
@@ -50,7 +51,7 @@ export async function refresh(refreshToken) {
     { revocado_en: now, reemplazado_por: nextTokenId },
   );
   if (!current) {
-    const reused = await RefreshToken.findOne({ token_hash: tokenHash, revocado_en: { $ne: null } });
+    const reused = await RefreshToken.findOne({ token_hash: tokenHash, reemplazado_por: { $ne: null } });
     if (reused) await revokeAllSessions(reused.user_id);
     throw AppError.unauthorized();
   }

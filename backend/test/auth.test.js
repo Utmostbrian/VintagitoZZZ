@@ -119,6 +119,14 @@ describe('POST /api/auth/refresh', () => {
     expect(afterReuse.status).toBe(401);
   });
 
+  it('una cookie cerrada por logout no cierra las demás sesiones', async () => {
+    const { email, cookie: closedCookie } = await loggedIn();
+    const otherSession = cookieValue(refreshCookieOf(await login(email)));
+    await request(app).post('/api/auth/logout').set('Cookie', closedCookie);
+    expect((await request(app).post('/api/auth/refresh').set('Cookie', closedCookie)).status).toBe(401);
+    expect((await request(app).post('/api/auth/refresh').set('Cookie', otherSession)).status).toBe(200);
+  });
+
   it('responde 401 SESION_VENCIDA sin cookie', async () => {
     const response = await request(app).post('/api/auth/refresh');
     expect(response.status).toBe(401);
@@ -216,6 +224,30 @@ describe('recuperación de contraseña', () => {
       expect((await verifyCode(email, wrongCode)).status).toBe(401);
     }
     expect((await verifyCode(email, code)).status).toBe(401);
+  });
+
+  it('no supera el máximo de intentos con verificaciones en paralelo', async () => {
+    const fetchSpy = captureMail();
+    const { user, email } = await createUser();
+    await requestCode(email);
+    const code = await sentCode(fetchSpy);
+    const parallelAttempts = MAX_CODE_ATTEMPTS * 4;
+    const wrongCodes = Array.from({ length: parallelAttempts }, (_, index) =>
+      String((Number(code) + index + 1) % 1_000_000).padStart(6, '0'));
+    await Promise.all(wrongCodes.map((wrongCode) => verifyCode(email, wrongCode)));
+    const reset = await PasswordReset.findOne({ user_id: user._id });
+    expect(reset.intentos).toBeLessThanOrEqual(MAX_CODE_ATTEMPTS);
+  });
+
+  it('una cookie revocada por el cambio de contraseña no cierra la sesión nueva', async () => {
+    const fetchSpy = captureMail();
+    const { email, cookie: oldDevice } = await loggedIn();
+    await requestCode(email);
+    const verified = await verifyCode(email, await sentCode(fetchSpy));
+    await changePassword(verified.body.reset_token, NEW_PASSWORD);
+    const newDevice = cookieValue(refreshCookieOf(await login(email, NEW_PASSWORD)));
+    expect((await request(app).post('/api/auth/refresh').set('Cookie', oldDevice)).status).toBe(401);
+    expect((await request(app).post('/api/auth/refresh').set('Cookie', newDevice)).status).toBe(200);
   });
 
   it('no acepta un token de recuperación como token de acceso', async () => {
