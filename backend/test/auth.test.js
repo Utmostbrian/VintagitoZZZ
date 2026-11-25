@@ -285,6 +285,22 @@ describe('PATCH /api/auth/perfil', () => {
     expect((await login(email, NEW_PASSWORD)).status).toBe(200);
   });
 
+  it('exige la contraseña actual para cambiar el correo', async () => {
+    const { user, email, accessToken } = await loggedIn();
+    const response = await updateProfile(accessToken, { email: `nuevo-${email}` });
+    expect(response.status).toBe(401);
+    expect(response.body.error.codigo).toBe('CLAVE_ACTUAL_INCORRECTA');
+    expect((await User.findById(user.id).lean()).email).toBe(email);
+  });
+
+  it('cambia el correo con la contraseña actual correcta', async () => {
+    const { email, accessToken } = await loggedIn();
+    const newEmail = `nuevo-${email}`;
+    const response = await updateProfile(accessToken, { email: newEmail, password_actual: PASSWORD });
+    expect(response.status).toBe(200);
+    expect(response.body.email).toBe(newEmail);
+  });
+
   it('responde 409 cuando el correo ya está en uso', async () => {
     const { email: takenEmail } = await createUser();
     const { accessToken } = await loggedIn();
