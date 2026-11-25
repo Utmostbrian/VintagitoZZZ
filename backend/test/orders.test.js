@@ -45,6 +45,14 @@ function createProduct() {
 const createOrder = (body, idempotencyKey) =>
   request(app).post('/api/pedidos').set('Idempotency-Key', idempotencyKey).send(body);
 
+const publicItem = (product) => ({
+  product_id: product.id,
+  titulo: product.titulo,
+  sku: product.sku,
+  talla: null,
+  precio_unitario: PRODUCT_PRICE,
+});
+
 const orderBody = (product, overrides = {}) => ({
   ids: [product.id],
   nombre: 'Cliente Sintético',
@@ -86,6 +94,23 @@ describe('POST /api/pedidos', () => {
     const response = await createOrder(orderBody(product), `pedido-${productCount}`);
     const order = await Order.findOne({ codigo_orden: response.body.pedido.codigo_orden }).lean();
     expect(order.items[0].costo_unitario).toBe(PRODUCT_COST);
+  });
+
+  it('no devuelve el costo de la prenda al crear el pedido', async () => {
+    const product = await createProduct();
+    const response = await createOrder(orderBody(product), `pedido-${productCount}`);
+    expect(response.status).toBe(201);
+    expect(response.body.pedido.items).toEqual([publicItem(product)]);
+  });
+
+  it('tampoco lo devuelve al repetir la Idempotency-Key', async () => {
+    const product = await createProduct();
+    const body = orderBody(product);
+    const idempotencyKey = `pedido-${productCount}`;
+    await createOrder(body, idempotencyKey);
+    const response = await createOrder(body, idempotencyKey);
+    expect(response.status).toBe(200);
+    expect(response.body.pedido.items).toEqual([publicItem(product)]);
   });
 });
 

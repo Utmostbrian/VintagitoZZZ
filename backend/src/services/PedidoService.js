@@ -4,6 +4,15 @@ import WhatsAppService from './WhatsAppService.js';
 import EventoService from './EventoService.js';
 import { AppError } from '../utils/AppError.js';
 
+// El costo de adquisición solo lo ve el admin (TRD §5): la tienda recibe los items sin él.
+function withoutItemCosts(order) {
+  const plainOrder = order.toJSON?.() ?? order;
+  const items = plainOrder.items.map(({ product_id, titulo, sku, talla, precio_unitario }) => (
+    { product_id, titulo, sku, talla, precio_unitario }
+  ));
+  return { ...plainOrder, items };
+}
+
 class PedidoService {
   async crear(datos, idempotencyKey) {
     if (!idempotencyKey) {
@@ -16,7 +25,7 @@ class PedidoService {
 
     if (pedidoExistente) {
       return {
-        pedido: pedidoExistente,
+        pedido: withoutItemCosts(pedidoExistente),
         enlace_whatsapp: pedidoExistente.mensaje_whatsapp
           ? WhatsAppService.construirEnlaceDesdeTexto(pedidoExistente.mensaje_whatsapp)
           : WhatsAppService.construirEnlace(pedidoExistente, pedidoExistente.cliente_id?.nombre),
@@ -33,7 +42,7 @@ class PedidoService {
     const enlaceWhatsApp = WhatsAppService.construirEnlace(orden, cliente.nombre);
 
     return {
-      pedido: orden,
+      pedido: withoutItemCosts(orden),
       enlace_whatsapp: enlaceWhatsApp,
       idempotente: false,
     };
