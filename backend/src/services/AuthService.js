@@ -6,16 +6,13 @@ import { AppError } from '../utils/AppError.js';
 import { signAccessToken } from '../utils/jwt.js';
 import { assertStrongPassword } from '../utils/passwordPolicy.js';
 import { DAY_MS } from '../utils/time.js';
+import { verifyHashOrDecoy } from '../utils/verifyHashOrDecoy.js';
 
 const REFRESH_TOKEN_BYTES = 32;
 
 const invalidCredentials = () => new AppError(401, 'CREDENCIALES_INVALIDAS', 'Correo o contraseña incorrectos');
 
 const publicUser = (user) => ({ id: user.id, nombre: user.nombre, email: user.email, rol: user.rol });
-
-// Un correo inexistente también paga un argon2.verify, para que el tiempo de respuesta no lo delate.
-let decoyHashPromise;
-const decoyHash = () => (decoyHashPromise ??= hashPassword(randomBytes(REFRESH_TOKEN_BYTES).toString('hex')));
 
 async function issueSession(user, tokenId = new Types.ObjectId()) {
   const refreshToken = randomBytes(REFRESH_TOKEN_BYTES).toString('base64url');
@@ -33,7 +30,7 @@ export const revokeAllSessions = (userId) =>
 
 export async function login({ email, password }) {
   const user = await User.findOne({ email }).select('+password_hash');
-  const passwordMatches = await verifyPassword(user?.password_hash ?? (await decoyHash()), password);
+  const passwordMatches = await verifyHashOrDecoy(user?.password_hash, password);
   if (!user || !passwordMatches || !user.activo) throw invalidCredentials();
   return issueSession(user);
 }

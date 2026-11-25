@@ -1,10 +1,11 @@
 import { randomInt } from 'node:crypto';
-import { hashPassword, PasswordReset, User, verifyPassword } from '@vintagitozzz/database';
+import { hashPassword, PasswordReset, User } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { signResetToken, verifyResetToken } from '../utils/jwt.js';
 import { assertStrongPassword } from '../utils/passwordPolicy.js';
 import { MINUTE_MS } from '../utils/time.js';
+import { verifyHashOrDecoy } from '../utils/verifyHashOrDecoy.js';
 import { revokeAllSessions } from './AuthService.js';
 import { sendMail } from './mailService.js';
 
@@ -49,7 +50,8 @@ export async function verifyCode({ email, codigo }) {
     { $inc: { intentos: 1 } },
     { sort: { createdAt: -1 } },
   );
-  if (!reset || !(await verifyPassword(reset.codigo_hash, codigo))) throw invalidCode();
+  const codeMatches = await verifyHashOrDecoy(reset?.codigo_hash, codigo);
+  if (!reset || !codeMatches) throw invalidCode();
   return { reset_token: signResetToken({ userId: user.id, resetId: reset.id }) };
 }
 

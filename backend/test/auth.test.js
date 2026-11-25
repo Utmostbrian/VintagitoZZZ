@@ -1,8 +1,14 @@
-import { hashPassword, PasswordReset, RefreshToken, User } from '@vintagitozzz/database';
+import { hashPassword, PasswordReset, RefreshToken, User, verifyPassword } from '@vintagitozzz/database';
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import app from '../src/app.js';
+
+// Envuelve verifyPassword sin cambiarlo para contar cuántas comparaciones argon2 paga cada petición.
+vi.mock('@vintagitozzz/database', async (importOriginal) => {
+  const database = await importOriginal();
+  return { ...database, verifyPassword: vi.fn(database.verifyPassword) };
+});
 
 const PASSWORD = 'ClaveSintetica2026';
 const NEW_PASSWORD = 'OtraClaveSintetica2026';
@@ -237,6 +243,12 @@ describe('recuperación de contraseña', () => {
     await Promise.all(wrongCodes.map((wrongCode) => verifyCode(email, wrongCode)));
     const reset = await PasswordReset.findOne({ user_id: user._id });
     expect(reset.intentos).toBeLessThanOrEqual(MAX_CODE_ATTEMPTS);
+  });
+
+  it('verifica un hash aunque el correo no exista, para no revelarlo por el tiempo de respuesta', async () => {
+    vi.mocked(verifyPassword).mockClear();
+    expect((await verifyCode('nadie@example.test', '000000')).status).toBe(401);
+    expect(verifyPassword).toHaveBeenCalledOnce();
   });
 
   it('una cookie revocada por el cambio de contraseña no cierra la sesión nueva', async () => {
