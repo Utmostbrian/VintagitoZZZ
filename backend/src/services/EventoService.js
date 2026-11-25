@@ -4,9 +4,7 @@ import logger from '../config/logger.js';
 import { AppError } from '../utils/AppError.js';
 
 class EventoService {
-  /**
-   * Lista estricta de tipos de eventos reconocidos segun el PRD.
-   */
+  // Tipos de evento definidos en el PRD.
   static TIPOS_PERMITIDOS = [
     'view_item_list',
     'select_item',
@@ -20,9 +18,6 @@ class EventoService {
     'page_view',
   ];
 
-  /**
-   * Registra un evento analitico propio en MongoDB Atlas.
-   */
   async registrar(datos) {
     if (!EventoService.TIPOS_PERMITIDOS.includes(datos.tipo)) {
       throw AppError.badRequest(`Tipo de evento no permitido: ${datos.tipo}`);
@@ -40,9 +35,7 @@ class EventoService {
     return nuevoEvento;
   }
 
-  /**
-   * Envia el evento purchase a Google Analytics 4 mediante Measurement Protocol.
-   */
+  // Envia purchase a GA4 por Measurement Protocol.
   async enviarCompra(pedido) {
     const measurementId = config.GA4_MEASUREMENT_ID;
     const apiSecret = config.GA4_API_SECRET;

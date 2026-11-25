@@ -5,15 +5,11 @@ import EventoService from './EventoService.js';
 import { AppError } from '../utils/AppError.js';
 
 class PedidoService {
-  /**
-   * Creacion de pedido con garantia de idempotencia y enlace de WhatsApp.
-   */
   async crear(datos, idempotencyKey) {
     if (!idempotencyKey) {
       throw AppError.badRequest('La cabecera Idempotency-Key es obligatoria');
     }
 
-    // Comprobacion de idempotencia
     const pedidoExistente = await Order.findOne({ idempotency_key: idempotencyKey })
       .populate('cliente_id', 'nombre telefono')
       .lean();
@@ -43,9 +39,7 @@ class PedidoService {
     };
   }
 
-  /**
-   * Cambia el estado del pedido siguiendo el diagrama de transiciones validas.
-   */
+  // Sigue el diagrama de transiciones validas de estado.
   async cambiarEstado(codigo, nuevoEstado, actor = 'admin') {
     const orden = await Order.findOne({ codigo_orden: codigo });
     if (!orden) {
@@ -100,11 +94,10 @@ class PedidoService {
         }
       );
 
-      // Disparar evento de conversion purchase a GA4 Measurement Protocol
       try {
         await EventoService.enviarCompra(orden);
       } catch (_err) {
-        // Tolerancia a fallos: no interrumpe el flujo principal
+        // Un fallo de GA4 no debe interrumpir el cambio de estado
       }
     } else if (nuevoEstado === 'cancelado') {
       await Product.updateMany(
@@ -123,9 +116,6 @@ class PedidoService {
     return orden;
   }
 
-  /**
-   * Bandeja de pedidos para el panel con filtros.
-   */
   async listar(filtros = {}) {
     const { estado, desde, hasta, limite = 50, pagina = 1 } = filtros;
     const query = {};

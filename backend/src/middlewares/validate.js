@@ -1,10 +1,5 @@
 import { ZodError } from 'zod';
 
-/**
- * Middleware de validacion con Zod.
- * @param {import('zod').ZodSchema} schema - Esquema Zod a validar.
- * @param {'body'|'query'|'params'} origen - Parte del request a validar.
- */
 export function validar(schema, origen = 'body') {
   return (req, res, next) => {
     const resultado = schema.safeParse(req[origen]);
@@ -30,10 +25,7 @@ export function validar(schema, origen = 'body') {
   };
 }
 
-/**
- * Guardia contra inyeccion NoSQL.
- * Rechaza objetos cuyas claves comienzan con $ (defensa en profundidad).
- */
+// Defensa en profundidad contra inyeccion NoSQL: rechaza claves que empiezan con $.
 export function rechazarInyeccionNoSQL(req, res, next) {
   if (contieneOperadorDolar(req.body) || contieneOperadorDolar(req.query)) {
     return res.status(400).json({
@@ -46,9 +38,6 @@ export function rechazarInyeccionNoSQL(req, res, next) {
   next();
 }
 
-/**
- * Verifica recursivamente si un objeto contiene claves que inician con $.
- */
 function contieneOperadorDolar(obj) {
   if (obj === null || obj === undefined || typeof obj !== 'object') {
     return false;

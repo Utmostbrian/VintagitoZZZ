@@ -30,7 +30,7 @@ const eventSchema = new mongoose.Schema(
   }
 );
 
-// TTL de 400 dias (34560000 segundos)
+// TTL de 400 dias
 eventSchema.index({ createdAt: 1 }, { expireAfterSeconds: 34560000 });
 
 const Event = mongoose.model('Event', eventSchema);

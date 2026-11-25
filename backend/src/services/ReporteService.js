@@ -3,9 +3,6 @@ import { Order, Product, Customer } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 
 class ReporteService {
-  /**
-   * Ejecuta consultas agregadas segun el tipo de reporte solicitado.
-   */
   async generar(tipo, filtros = {}) {
     switch (tipo) {
       case 'ventas':
@@ -282,9 +279,6 @@ class ReporteService {
     ]);
   }
 
-  /**
-   * Resumen de KPI para la pantalla Dashboard.
-   */
   async resumenKpi(_periodo) {
     const ahora = new Date();
     const inicioMesActual = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
@@ -327,9 +321,6 @@ class ReporteService {
     };
   }
 
-  /**
-   * Exporta a CSV los datos de reporte solicitados.
-   */
   async exportarCsv(tipo, filtros = {}) {
     const datos = await this.generar(tipo, filtros);
     if (!datos || datos.length === 0) {
@@ -351,9 +342,6 @@ class ReporteService {
     return '\uFEFF' + lineas.join('\r\n'); // BOM para apertura limpia en Excel
   }
 
-  /**
-   * Importacion masiva de ventas historicas desde CSV.
-   */
   async importarVentas(lineasCsv = '') {
     const lineas = lineasCsv.split('\n').filter((l) => l.trim().length > 0);
     if (lineas.length <= 1) {

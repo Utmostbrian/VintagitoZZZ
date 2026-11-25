@@ -3,14 +3,9 @@ import mongoose from 'mongoose';
 import AppError from '../utils/AppError.js';
 import config from '../config/env.js';
 
-/**
- * Manejador global de errores.
- * Normaliza distintos tipos de error a un formato de respuesta uniforme.
- */
 export function errorHandler(err, req, res, _next) {
   const logger = req.log || console;
 
-  // Error personalizado de la aplicacion
   if (err instanceof AppError) {
     return res.status(err.statusCode).json({
       error: {
@@ -21,7 +16,6 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Error de validacion de Mongoose
   if (err instanceof mongoose.Error.ValidationError) {
     const detalles = Object.values(err.errors).map((e) => ({
       campo: e.path,
@@ -37,7 +31,6 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Error de cast de Mongoose (ej. ObjectId invalido)
   if (err instanceof mongoose.Error.CastError) {
     return res.status(400).json({
       error: {
@@ -47,7 +40,6 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Error de validacion de Zod
   if (err instanceof ZodError) {
     const detalles = err.issues.map((issue) => ({
       campo: issue.path.join('.'),
@@ -63,7 +55,6 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Errores de JWT
   if (err.name === 'JsonWebTokenError' || err.name === 'TokenExpiredError' || err.name === 'NotBeforeError') {
     return res.status(401).json({
       error: {
@@ -73,7 +64,6 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Error de Multer (tamano de archivo excedido)
   if (err.code === 'LIMIT_FILE_SIZE') {
     return res.status(413).json({
       error: {
@@ -92,7 +82,7 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Codigo duplicado de MongoDB
+  // 11000: clave duplicada en un indice unico de MongoDB
   if (err.code === 11000) {
     const campo = Object.keys(err.keyPattern || {})[0] || 'campo';
     return res.status(409).json({
@@ -103,7 +93,6 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
-  // Error no controlado
   logger.error({ err, requestId: req.id }, 'Error interno no controlado');
 
   const esProduccion = config.NODE_ENV === 'production';

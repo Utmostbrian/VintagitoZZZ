@@ -16,11 +16,9 @@ const router = Router();
 
 router.use(rechazarInyeccionNoSQL);
 
-// Taxonomias publicas
 router.get('/estilos', taxonomiaController.listarEstilos);
 router.get('/tipos', taxonomiaController.listarTipos);
 
-// Catalogo de prendas
 router.get('/productos', productoController.listar);
 router.get('/productos/destacados', productoController.listarDestacados);
 router.get('/productos/:id', productoController.obtener);
@@ -30,7 +28,6 @@ router.post(
   productoController.verificarDisponibilidad
 );
 
-// Pedidos y carrito
 router.post(
   '/pedidos',
   limitadorPedidos,
@@ -38,11 +35,9 @@ router.post(
   pedidoController.crear
 );
 
-// Informacion del sitio y landing
 router.get('/sitio', sitioController.obtener);
 router.get('/social/publicaciones', socialController.listarPublicaciones);
 
-// Registro de eventos
 router.post(
   '/eventos',
   limitadorEventos,

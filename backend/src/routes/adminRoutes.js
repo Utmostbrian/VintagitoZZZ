@@ -22,11 +22,10 @@ const uploadMemory = multer({ storage: multer.memoryStorage() });
 
 const router = Router();
 
-// Todas las rutas de administracion requieren autenticacion
 router.use(autenticar);
 router.use(rechazarInyeccionNoSQL);
 
-// --- SECCION INVENTARIO (curador y admin) ---
+// Inventario
 router.post(
   '/productos',
   autorizar('admin', 'curador'),
@@ -40,7 +39,6 @@ router.patch(
   productoController.editar
 );
 
-// Taxonomias
 router.post('/estilos', autorizar('admin', 'curador'), taxonomiaController.crearEstilo);
 router.patch('/estilos/:id', autorizar('admin', 'curador'), taxonomiaController.editarEstilo);
 router.delete('/estilos/:id', autorizar('admin'), taxonomiaController.eliminarEstilo);
@@ -53,10 +51,10 @@ router.post('/tipos', autorizar('admin', 'curador'), taxonomiaController.crearTi
 router.patch('/tipos/:id', autorizar('admin', 'curador'), taxonomiaController.editarTipo);
 router.delete('/tipos/:id', autorizar('admin'), taxonomiaController.eliminarTipo);
 
-// --- SECCION DASHBOARD (admin) ---
+// Dashboard
 router.get('/dashboard', autorizar('admin'), reporteController.dashboard);
 
-// --- SECCION FINANZAS (admin) ---
+// Finanzas
 router.get('/pedidos', autorizar('admin'), pedidoController.listar);
 router.patch('/pedidos/:codigo', autorizar('admin'), pedidoController.cambiarEstado);
 
@@ -81,11 +79,11 @@ router.post(
   reporteController.importarVentas
 );
 
-// --- PREDICCIONES (admin) ---
+// Predicciones
 router.get('/predicciones', autorizar('admin'), prediccionController.consultar);
 router.post('/predicciones/entrenar', autorizar('admin'), prediccionController.entrenar);
 
-// --- CHAT IA (admin) ---
+// Chat IA
 router.post(
   '/asistente',
   autorizar('admin'),
@@ -94,7 +92,7 @@ router.post(
   asistenteController.responder
 );
 
-// --- REDES SOCIALES (admin) ---
+// Redes sociales
 router.post('/social/publicaciones', autorizar('admin'), socialController.crearPublicacion);
 router.patch('/social/publicaciones/:id', autorizar('admin'), socialController.editarPublicacion);
 router.delete('/social/publicaciones/:id', autorizar('admin'), socialController.eliminarPublicacion);
@@ -105,7 +103,7 @@ router.post('/redes/perfiles', autorizar('admin'), socialController.crearPerfil)
 router.patch('/redes/perfiles/:id', autorizar('admin'), socialController.editarPerfil);
 router.delete('/redes/perfiles/:id', autorizar('admin'), socialController.eliminarPerfil);
 
-// --- EDITAR PAGINA (admin) ---
+// Editar pagina
 router.put(
   '/sitio/imagenes/:bloque',
   autorizar('admin'),

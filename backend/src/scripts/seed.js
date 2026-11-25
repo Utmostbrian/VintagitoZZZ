@@ -20,7 +20,6 @@ async function ejecutarSeed() {
   logger.info('Iniciando poblado de datos de prueba locales...');
 
   try {
-    // 1. Limpieza de colecciones de prueba
     await Promise.all([
       User.deleteMany({}),
       Style.deleteMany({}),
@@ -34,7 +33,6 @@ async function ejecutarSeed() {
       Counter.deleteMany({}),
     ]);
 
-    // 2. Usuarios del panel
     const passwordAdminHash = await argon2.hash('Admin2026!');
     const passwordCuradorHash = await argon2.hash('Curador2026!');
 
@@ -55,7 +53,6 @@ async function ejecutarSeed() {
       },
     ]);
 
-    // 3. Estilos
     const [streetwear, oldMoney, vintage, deportivos] = await Style.create([
       {
         nombre: 'Streetwear',
@@ -87,7 +84,6 @@ async function ejecutarSeed() {
       },
     ]);
 
-    // 4. Colecciones
     const [colStreetwear, colOldMoney, colVintage, colDeportivos] = await Collection.create([
       {
         nombre: 'Drop Urbana 01',
@@ -119,7 +115,6 @@ async function ejecutarSeed() {
       },
     ]);
 
-    // 5. Tipos de prenda
     const [polera, chaqueta, pantalon, accesorio] = await GarmentType.create([
       { nombre: 'Polera', slug: 'polera', orden: 1 },
       { nombre: 'Chaqueta', slug: 'chaqueta', orden: 2 },
@@ -127,11 +122,9 @@ async function ejecutarSeed() {
       { nombre: 'Accesorio', slug: 'accesorio', orden: 4 },
     ]);
 
-    // 6. Contador inicial para pedidos
     const anio = new Date().getFullYear();
     await Counter.create({ _id: `orden-${anio}`, seq: 100 });
 
-    // 7. Prendas de prueba (unidades unicas)
     const fechaBase = new Date();
     await Product.create([
       {
@@ -229,7 +222,6 @@ async function ejecutarSeed() {
       },
     ]);
 
-    // 8. Clientes y pedidos de prueba
     const clienteEjemplo = await Customer.create({
       nombre: 'Camila Rodriguez',
       telefono: '59170012345',
@@ -261,7 +253,6 @@ async function ejecutarSeed() {
       mensaje_whatsapp: 'Hola, soy Camila. Pedido ORD-2026-100: Chaqueta Denim Vintage (M). Total: 200.',
     });
 
-    // 9. Bloques de contenido de la landing
     await SiteContent.create([
       {
         bloque: 'portada',
@@ -283,7 +274,6 @@ async function ejecutarSeed() {
       },
     ]);
 
-    // 10. Perfiles sociales
     await SocialLink.create([
       {
         plataforma: 'instagram',

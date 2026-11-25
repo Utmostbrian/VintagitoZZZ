@@ -1,4 +1,3 @@
-// Job para renovar token de larga duracion de Instagram
 import logger from '../config/logger.js';
 
 export async function renovarTokenInstagram() {

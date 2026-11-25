@@ -4,9 +4,6 @@ import { AppError } from '../utils/AppError.js';
 import config from '../config/env.js';
 
 class ReservaService {
-  /**
-   * Genera el siguiente codigo de orden secuencial anual de manera atomica.
-   */
   async siguienteCodigo(session) {
     const anio = new Date().getFullYear();
     const idContador = `orden-${anio}`;
@@ -21,10 +18,7 @@ class ReservaService {
     return `ORD-${anio}-${padSeq}`;
   }
 
-  /**
-   * Realiza la reserva transaccional condicional de las prendas del carrito.
-   * Regla de negocio: Todo o nada. Si falla una sola prenda, se revierte y devuelve 409.
-   */
+  // Regla de negocio: todo o nada; si falla una sola prenda, se revierte y devuelve 409.
   async reservar(datos, idempotencyKey) {
     const { ids, nombre, telefono, consentimiento, utm, ga_client_id } = datos;
 
@@ -37,7 +31,6 @@ class ReservaService {
     try {
       session.startTransaction();
 
-      // 1. Registro o actualizacion atomica del cliente por su numero de telefono
       const cliente = await Customer.findOneAndUpdate(
         { telefono },
         {
@@ -50,7 +43,7 @@ class ReservaService {
       const itemsReservados = [];
       const ordenId = new mongoose.Types.ObjectId();
 
-      // 2. Actualizacion condicional atomica para cada prenda unica
+      // Actualizacion condicional atomica: cada prenda es una unidad unica
       for (const id of ids) {
         if (!mongoose.isValidObjectId(id)) {
           throw AppError.badRequest(`ID de prenda invalido: ${id}`);
@@ -94,7 +87,7 @@ class ReservaService {
         });
       }
 
-      // 3. Calculo estricto del total en el servidor
+      // El total se calcula en el servidor
       const totalServidor = itemsReservados.reduce(
         (acum, item) => acum + item.precio_unitario,
         0
@@ -136,9 +129,7 @@ class ReservaService {
     }
   }
 
-  /**
-   * Libera prendas con reserva vencida y cancela los pedidos pendientes asociados.
-   */
+  // Tambien cancela los pedidos pendientes asociados.
   async liberarVencidas() {
     const ahora = new Date();
 
@@ -187,9 +178,6 @@ class ReservaService {
     };
   }
 
-  /**
-   * Extiende manualmente la reserva desde el panel de administracion.
-   */
   async extender(codigoOrden, minutos = 30, actor = 'admin') {
     const orden = await Order.findOne({ codigo_orden: codigoOrden });
     if (!orden) throw AppError.notFound('Pedido no encontrado');

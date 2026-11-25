@@ -5,10 +5,7 @@ import cloudinary from '../config/cloudinary.js';
 import { v4 as uuidv4 } from 'uuid';
 
 class ProductoService {
-  /**
-   * Listado publico de prendas con paginacion por cursor y filtros combinables.
-   * Proyecta unicamente campos publicos (sin costo de adquisicion).
-   */
+  // Proyecta solo campos publicos: nunca el costo de adquisicion.
   async listar(filtros = {}) {
     const {
       estilo,
@@ -145,9 +142,6 @@ class ProductoService {
     };
   }
 
-  /**
-   * Obtiene la ficha completa de una prenda publicada con sus publicaciones sociales vinculadas.
-   */
   async obtener(id) {
     if (!mongoose.isValidObjectId(id)) {
       throw AppError.notFound('Prenda no encontrada');
@@ -174,9 +168,6 @@ class ProductoService {
     };
   }
 
-  /**
-   * Obtiene las prendas con destacado vigente, ordenadas por destacado.orden.
-   */
   async listarDestacados() {
     const ahora = new Date();
     const prendas = await Product.find(
@@ -197,9 +188,7 @@ class ProductoService {
     return prendas;
   }
 
-  /**
-   * Consulta rapida de disponibilidad para depurar el carrito en localStorage.
-   */
+  // Lo usa el frontend para depurar el carrito guardado en localStorage.
   async verificarDisponibilidad(ids = []) {
     if (!Array.isArray(ids) || ids.length === 0) {
       return [];
@@ -229,9 +218,6 @@ class ProductoService {
     });
   }
 
-  /**
-   * Alta de una nueva prenda desde el panel de administracion.
-   */
   async crear(datos, archivos = []) {
     const coleccion = await Collection.findById(datos.coleccion_id).lean();
     if (!coleccion) {
@@ -260,9 +246,7 @@ class ProductoService {
     return prenda;
   }
 
-  /**
-   * Modificacion de prenda. Actualiza copia de estilo_id si se traslada de coleccion.
-   */
+  // Si la prenda cambia de coleccion, actualiza su copia de estilo_id (D-04).
   async editar(id, datos, archivos = []) {
     if (!mongoose.isValidObjectId(id)) {
       throw AppError.notFound('Prenda no encontrada');

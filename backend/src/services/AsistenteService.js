@@ -20,9 +20,7 @@ class AsistenteService {
     'prediccion_demanda',
   ];
 
-  /**
-   * Atiende las consultas del administrador mediante el flujo sincronico de 4 pasos.
-   */
+  // Flujo sincronico de 4 pasos: planificar (IA), validar y ejecutar (ReporteService), redactar (IA).
   async responder(mensaje) {
     if (!config.FEATURE_ASISTENTE) {
       throw AppError.serviceUnavailable('El asistente de IA esta temporalmente desactivado');
@@ -36,7 +34,6 @@ class AsistenteService {
     const timeout = setTimeout(() => controller.abort(), config.AI_TIMEOUT_MS);
 
     try {
-      // 1. Paso 1: Planificacion de la consulta mediante el microservicio
       let plan;
       try {
         const respuestaPlan = await fetch(`${config.IA_SERVICE_URL}/assistant/plan`, {
@@ -56,15 +53,13 @@ class AsistenteService {
         logger.warn('Fallo comunicacion con microservicio de IA para /assistant/plan');
       }
 
-      // Si el servicio de IA no responde o no reconoce la consulta, clasificador heuristico local de respaldo
+      // Si la IA no responde o propone una consulta no permitida, se usa el clasificador local
       if (!plan || !AsistenteService.CONSULTAS_PERMITIDAS.includes(plan.consulta)) {
         plan = this._clasificarConsultaLocal(mensaje);
       }
 
-      // 2. Paso 2 y 3: Validar y ejecutar la consulta en MongoDB Atlas a traves de ReporteService
       const datosAgregados = await this._ejecutarConsulta(plan.consulta, plan.parametros || {});
 
-      // 3. Paso 4: Redaccion de la respuesta explicativa en espanol
       let textoRespuesta = null;
       try {
         const respuestaAnswer = await fetch(`${config.IA_SERVICE_URL}/assistant/answer`, {

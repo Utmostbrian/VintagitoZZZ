@@ -53,9 +53,6 @@ class DocumentoService {
     return nuevoDocumento;
   }
 
-  /**
-   * Listado de documentos para la seccion Finanzas del panel.
-   */
   async listar(filtros = {}) {
     const { tipo, desde, hasta } = filtros;
     const query = {};
@@ -74,9 +71,6 @@ class DocumentoService {
       .lean();
   }
 
-  /**
-   * Genera una URL firmada de descarga temporal con 5 minutos de validez (300 segundos).
-   */
   async generarUrlFirmada(id) {
     const doc = await Document.findById(id);
     if (!doc) {
@@ -102,9 +96,6 @@ class DocumentoService {
     };
   }
 
-  /**
-   * Elimina un documento de Cloudinary y de la base de datos.
-   */
   async eliminar(id) {
     const doc = await Document.findById(id);
     if (!doc) throw AppError.notFound('Documento no encontrado');
@@ -115,7 +106,7 @@ class DocumentoService {
         resource_type: doc.resource_type,
       });
     } catch (_err) {
-      // Continuar eliminacion en BD
+      // Si Cloudinary falla, igual se borra el registro en BD
     }
 
     await Document.findByIdAndDelete(id);

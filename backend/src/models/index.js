@@ -28,7 +28,6 @@ export {
   SiteContent,
   Forecast,
   Counter,
-  // Alias en espanol
   User as Usuario,
   Style as Estilo,
   Collection as Coleccion,

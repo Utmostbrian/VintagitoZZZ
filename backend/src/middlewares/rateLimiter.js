@@ -1,12 +1,10 @@
 import rateLimit from 'express-rate-limit';
 
-// Limitador estricto para rutas de autenticacion: 5 intentos por 15 min por email+IP
 export const limitadorAuth = rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
   standardHeaders: true,
   legacyHeaders: false,
-  // Clave compuesta: email del body + IP
   keyGenerator: (req) => {
     const email = req.body?.email || 'desconocido';
     return `${req.ip}:${email}`;
@@ -21,7 +19,6 @@ export const limitadorAuth = rateLimit({
   },
 });
 
-// Limitador para creacion de pedidos: 10 por minuto por IP
 export const limitadorPedidos = rateLimit({
   windowMs: 60 * 1000,
   max: 10,
@@ -38,7 +35,6 @@ export const limitadorPedidos = rateLimit({
   },
 });
 
-// Limitador para creacion de eventos: 60 por minuto por IP
 export const limitadorEventos = rateLimit({
   windowMs: 60 * 1000,
   max: 60,
@@ -55,7 +51,6 @@ export const limitadorEventos = rateLimit({
   },
 });
 
-// Limitador para asistente IA: 20 por minuto por usuario autenticado
 export const limitadorAsistente = rateLimit({
   windowMs: 60 * 1000,
   max: 20,

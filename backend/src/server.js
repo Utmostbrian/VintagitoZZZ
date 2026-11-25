@@ -7,14 +7,12 @@ import { iniciarJobs } from './jobs/index.js';
 async function iniciarServidor() {
   await conectarDB();
 
-  // Iniciar tareas programadas de fondo
   iniciarJobs();
 
   const server = app.listen(config.PORT, () => {
     logger.info(`Servidor Core API escuchando en el puerto ${config.PORT} [${config.NODE_ENV}]`);
   });
 
-  // Cierre controlado ante senales de terminacion
   const cierreGracioso = async (signal) => {
     logger.info(`Senal ${signal} recibida. Cerrando servidor de forma ordenada...`);
     server.close(async () => {

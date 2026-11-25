@@ -3,9 +3,6 @@ import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
 class PrediccionService {
-  /**
-   * Consulta el ultimo resultado de prediccion guardado en la base de datos.
-   */
   async consultar() {
     const ultimo = await Forecast.findOne()
       .sort({ fecha_entrenamiento: -1 })
@@ -23,9 +20,6 @@ class PrediccionService {
     return ultimo;
   }
 
-  /**
-   * Construye el dataset semanal y solicita el entrenamiento al microservicio de IA.
-   */
   async entrenar() {
     if (!config.FEATURE_PREDICCION) {
       throw AppError.serviceUnavailable('La funcion de prediccion esta desactivada por configuracion');

@@ -1,4 +1,3 @@
-// Job para publicar productos programados
 import { Producto } from '../models/index.js';
 import logger from '../config/logger.js';
 

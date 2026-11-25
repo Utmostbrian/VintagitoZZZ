@@ -1,4 +1,3 @@
-// Job para sincronizar publicaciones de Instagram
 import { SocialService } from '../services/socialService.js';
 import logger from '../config/logger.js';
 

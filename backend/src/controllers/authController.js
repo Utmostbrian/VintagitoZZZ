@@ -8,12 +8,11 @@ export async function login(req, res, next) {
 
     const resultado = await AuthService.iniciarSesion(email, credencialClave, ip);
 
-    // Cookie segura para refresh token (HttpOnly, Secure, SameSite)
     res.cookie('refreshToken', resultado.refreshToken, {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 dias
+      maxAge: 7 * 24 * 60 * 60 * 1000,
     });
 
     res.status(200).json({

@@ -4,9 +4,6 @@ import { AppError } from '../utils/AppError.js';
 import { v4 as uuidv4 } from 'uuid';
 
 class SitioService {
-  /**
-   * Obtiene la configuracion visual de la landing: bloques de imagenes y redes visibles.
-   */
   async obtener() {
     const [bloques, redes] = await Promise.all([
       SiteContent.find().lean(),
@@ -27,10 +24,7 @@ class SitioService {
     };
   }
 
-  /**
-   * Reemplaza la imagen de un bloque de la landing en Cloudinary (public).
-   * Requiere texto alternativo estricto para accesibilidad (RNF-04).
-   */
+  // Exige texto alternativo para accesibilidad (RNF-04).
   async cambiarImagen(bloque, archivo, textoAlternativo, usuarioId) {
     if (!archivo || !archivo.buffer) {
       throw AppError.badRequest('Archivo de imagen requerido');

@@ -23,7 +23,6 @@ function limpiarIntentosExpirados() {
   }
 }
 
-// Limpieza periodica cada 15 minutos
 setInterval(limpiarIntentosExpirados, VENTANA_INTENTOS_MS);
 
 function verificarLimiteIntentos(correo, ip) {

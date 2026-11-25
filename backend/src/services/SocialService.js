@@ -4,9 +4,6 @@ import logger from '../config/logger.js';
 import { AppError } from '../utils/AppError.js';
 
 class SocialService {
-  /**
-   * Listado publico de publicaciones para la seccion de redes en la landing.
-   */
   async listarPublicaciones() {
     return SocialPost.find()
       .sort({ fecha: -1 })
@@ -15,18 +12,12 @@ class SocialService {
       .lean();
   }
 
-  /**
-   * Listado publico de perfiles sociales activos y ordenados.
-   */
   async listarPerfiles() {
     return SocialLink.find({ visible: true })
       .sort({ orden: 1 })
       .lean();
   }
 
-  /**
-   * Guardar o editar perfil social desde el panel.
-   */
   async guardarPerfil(datos) {
     if (datos._id) {
       return SocialLink.findByIdAndUpdate(datos._id, datos, { new: true });
@@ -35,10 +26,7 @@ class SocialService {
     return nuevo.save();
   }
 
-  /**
-   * Sincronizacion periodica con Instagram Graph API si el token existe.
-   * Si no hay token, el sistema opera limpiamente en modo manual.
-   */
+  // Sin token de Instagram el sistema opera en modo manual.
   async sincronizarInstagram() {
     const token = config.INSTAGRAM_ACCESS_TOKEN;
     if (!token) {
@@ -82,9 +70,6 @@ class SocialService {
     }
   }
 
-  /**
-   * Vincula prendas publicadas con una publicacion social.
-   */
   async vincular(publicacionId, productIds = []) {
     const pub = await SocialPost.findById(publicacionId);
     if (!pub) throw AppError.notFound('Publicacion no encontrada');

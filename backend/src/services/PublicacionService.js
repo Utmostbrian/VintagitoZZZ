@@ -3,9 +3,6 @@ import { AppError } from '../utils/AppError.js';
 import logger from '../config/logger.js';
 
 class PublicacionService {
-  /**
-   * Programa la publicacion de una prenda en fecha y hora especificas.
-   */
   async programar(id, fecha) {
     const fechaProgramada = new Date(fecha);
     if (isNaN(fechaProgramada.getTime()) || fechaProgramada <= new Date()) {
@@ -24,9 +21,7 @@ class PublicacionService {
     return prenda;
   }
 
-  /**
-   * Tarea programada (job por minuto): publica prendas cuya fecha de salida ha llegado.
-   */
+  // La llama un job cada minuto.
   async publicarProgramadas() {
     const ahora = new Date();
 

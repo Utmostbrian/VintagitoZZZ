@@ -1,4 +1,3 @@
-// Firmas de bytes magicos para validacion de tipo de archivo
 const FIRMAS = [
   {
     mime: 'image/jpeg',
@@ -29,11 +28,6 @@ const FIRMAS = [
   },
 ];
 
-/**
- * Detecta el tipo de archivo inspeccionando los bytes magicos del buffer.
- * @param {Buffer} buffer - Buffer con al menos los primeros 12 bytes del archivo.
- * @returns {{ mime: string, extension: string } | null}
- */
 export function detectarTipoArchivo(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
 
@@ -44,7 +38,7 @@ export function detectarTipoArchivo(buffer) {
 
     if (!coincidePrimario) continue;
 
-    // Verificacion adicional para WebP (bytes en offset 8)
+    // WebP lleva una segunda firma en el offset 8
     if (firma.bytesExtra) {
       const coincideExtra = firma.bytesExtra.every(
         (byte, i) => buffer[firma.offsetExtra + i] === byte

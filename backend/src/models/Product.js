@@ -137,7 +137,6 @@ productSchema.index({
   fecha_publicacion: -1,
 });
 
-// Busqueda de texto en titulo y descripcion
 productSchema.index(
   { titulo: 'text', descripcion: 'text' },
   { default_language: 'spanish' }

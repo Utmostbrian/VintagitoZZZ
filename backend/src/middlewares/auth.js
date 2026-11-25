@@ -1,10 +1,6 @@
 import jwt from 'jsonwebtoken';
 import config from '../config/env.js';
 
-/**
- * Verifica el access token JWT del header Authorization: Bearer <token>.
- * Fija el algoritmo a HS256 para prevenir ataques alg:none.
- */
 export function autenticar(req, res, next) {
   const cabecera = req.headers.authorization;
 
@@ -42,10 +38,7 @@ export function autenticar(req, res, next) {
   }
 }
 
-/**
- * Verifica que el rol del usuario autenticado este entre los permitidos.
- * Debe usarse despues de autenticar.
- */
+// Debe usarse despues de autenticar.
 export function autorizar(...roles) {
   return (req, res, next) => {
     if (!req.usuario || !roles.includes(req.usuario.rol)) {
