@@ -27,7 +27,7 @@ export async function cambiarEstado(req, res, next) {
     const { estado, minutos_extension } = req.body;
 
     if (minutos_extension) {
-      const orden = await ReservaService.extender(codigo, minutos_extension, req.user.id);
+      const orden = await ReservaService.extender(codigo, minutos_extension);
       return res.status(200).json(orden);
     }
 

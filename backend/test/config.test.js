@@ -15,7 +15,7 @@ describe('parseEnv', () => {
     expect(Object.isFrozen(config)).toBe(true);
   });
 
-  it.each(['WHATSAPP_BUSINESS_PHONE', 'CURRENCY_CODE', 'CLOUDINARY_FOLDER', 'MONGODB_DB', 'BREVO_API_KEY', 'MAIL_FROM'])(
+  it.each(['WHATSAPP_BUSINESS_PHONE', 'CURRENCY_CODE', 'PRIVACY_NOTICE_VERSION', 'CLOUDINARY_FOLDER', 'MONGODB_DB', 'BREVO_API_KEY', 'MAIL_FROM'])(
     'exige %s sin valor por defecto',
     (name) => {
       expect(() => parseEnv(withEnv({ [name]: undefined }))).toThrow(name);

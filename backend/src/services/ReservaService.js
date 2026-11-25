@@ -21,7 +21,7 @@ class ReservaService {
 
   // Regla de negocio: todo o nada; si falla una sola prenda, se revierte y devuelve 409.
   async reservar(datos, idempotencyKey) {
-    const { ids, nombre, telefono, consentimiento, utm, ga_client_id } = datos;
+    const { ids, nombre, telefono, utm, ga_client_id } = datos;
 
     const ahora = new Date();
     const reservaMinutos = config.RESERVA_MINUTOS;
@@ -35,7 +35,10 @@ class ReservaService {
       const cliente = await Customer.findOneAndUpdate(
         { telefono },
         {
-          $set: { nombre, consentimiento },
+          $set: {
+            nombre,
+            consentimiento: { aceptado: true, fecha: ahora, version_aviso: config.PRIVACY_NOTICE_VERSION },
+          },
           $setOnInsert: { origen_utm: utm || {}, segmento: 'nuevo' },
         },
         { upsert: true, session, new: true },
@@ -67,7 +70,7 @@ class ReservaService {
             },
           },
           { session, new: true },
-        );
+        ).select('+costo');
 
         if (!prenda) {
           throw new AppError(
@@ -179,7 +182,7 @@ class ReservaService {
     };
   }
 
-  async extender(codigoOrden, minutos, actor) {
+  async extender(codigoOrden, minutos) {
     const orden = await Order.findOne({ codigo_orden: codigoOrden });
     if (!orden) throw AppError.notFound('Pedido no encontrado');
 
@@ -188,12 +191,8 @@ class ReservaService {
     }
 
     const nuevaExpiracion = new Date(Date.now() + minutos * MINUTE_MS);
+    // historial_estados registra solo cambios de estado (ORDER_STATES); extender no cambia el estado.
     orden.reserva_expira = nuevaExpiracion;
-    orden.historial_estados.push({
-      estado: 'reserva_extendida',
-      fecha: new Date(),
-      actor,
-    });
     await orden.save();
 
     const productIds = orden.items.map((i) => i.product_id);

@@ -36,6 +36,7 @@ const envSchema = z.object({
   RESERVA_MINUTOS: positiveInt.default(30),
   WHATSAPP_BUSINESS_PHONE: z.string().regex(/^\d{8,15}$/, 'solo dígitos, con código de país'),
   CURRENCY_CODE: z.string().regex(/^[A-Z]{3}$/, 'código ISO 4217 de tres letras'),
+  PRIVACY_NOTICE_VERSION: requiredText,
 
   CLOUDINARY_CLOUD_NAME: requiredText,
   CLOUDINARY_API_KEY: requiredText,

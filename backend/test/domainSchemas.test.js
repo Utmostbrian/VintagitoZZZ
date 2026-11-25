@@ -18,13 +18,13 @@ describe('esquemas de dominio', () => {
   });
 
   it('pide el nombre del pedido con su mensaje y no acepta solo espacios', () => {
-    const order = { ids: [VALID_ID], telefono: '7000000', consentimiento: true };
+    const order = { ids: [VALID_ID], telefono: '7000000', consentimiento: { aceptado: true } };
     expect(firstMessage(crearPedidoSchema, order)).toBe('El nombre es obligatorio');
     expect(firstMessage(crearPedidoSchema, { ...order, nombre: '   ' })).toBe('El nombre es obligatorio');
   });
 
-  it('exige el consentimiento explícito', () => {
-    const order = { ids: [VALID_ID], nombre: 'Ana', telefono: '7000000', consentimiento: false };
+  it.each([{ aceptado: false }, true, undefined])('exige el consentimiento explícito { aceptado: true } (%o)', (consentimiento) => {
+    const order = { ids: [VALID_ID], nombre: 'Ana', telefono: '7000000', consentimiento };
     expect(firstMessage(crearPedidoSchema, order)).toBe('Debe aceptar el consentimiento de datos');
   });
 });
