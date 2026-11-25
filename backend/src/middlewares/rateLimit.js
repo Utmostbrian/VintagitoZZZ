@@ -1,8 +1,7 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
-
-const MINUTE_MS = 60_000;
+import { MINUTE_MS } from '../utils/time.js';
 
 /** Limitador con la respuesta 429 del contrato; la clave por defecto es la IP del cliente. */
 function createRateLimiter({ windowMinutes, limit, code, message, keyGenerator, skipSuccessfulRequests = false }) {

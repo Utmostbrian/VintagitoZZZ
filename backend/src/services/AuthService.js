@@ -5,8 +5,8 @@ import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { signAccessToken } from '../utils/jwt.js';
 import { assertStrongPassword } from '../utils/passwordPolicy.js';
+import { DAY_MS } from '../utils/time.js';
 
-const DAY_MS = 86_400_000;
 const REFRESH_TOKEN_BYTES = 32;
 
 const invalidCredentials = () => new AppError(401, 'CREDENCIALES_INVALIDAS', 'Correo o contraseña incorrectos');

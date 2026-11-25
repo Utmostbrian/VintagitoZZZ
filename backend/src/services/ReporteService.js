@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import { Order, Product, Customer } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
+import { DAY_MS } from '../utils/time.js';
 
 class ReporteService {
   async generar(tipo, filtros = {}) {
@@ -196,7 +197,7 @@ class ReporteService {
           dias_hasta_venta: {
             $divide: [
               { $subtract: ['$fecha_venta', '$fecha_publicacion'] },
-              1000 * 60 * 60 * 24,
+              DAY_MS,
             ],
           },
         },
@@ -231,9 +232,9 @@ class ReporteService {
 
   async _reporteAntiguedad(_filtros) {
     const ahora = new Date();
-    const d30 = new Date(ahora.getTime() - 30 * 24 * 60 * 60 * 1000);
-    const d60 = new Date(ahora.getTime() - 60 * 24 * 60 * 60 * 1000);
-    const d90 = new Date(ahora.getTime() - 90 * 24 * 60 * 60 * 1000);
+    const d30 = new Date(ahora.getTime() - 30 * DAY_MS);
+    const d60 = new Date(ahora.getTime() - 60 * DAY_MS);
+    const d90 = new Date(ahora.getTime() - 90 * DAY_MS);
 
     const pipeline = [
       {
@@ -310,7 +311,7 @@ class ReporteService {
         Product.countDocuments({
           estado_stock: 'disponible',
           estado_publicacion: 'publicada',
-          fecha_publicacion: { $lt: new Date(ahora.getTime() - 60 * 24 * 60 * 60 * 1000) },
+          fecha_publicacion: { $lt: new Date(ahora.getTime() - 60 * DAY_MS) },
         }),
       ]);
 

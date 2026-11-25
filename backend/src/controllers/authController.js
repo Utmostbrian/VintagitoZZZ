@@ -1,8 +1,8 @@
 import config from '../config/env.js';
 import * as AuthService from '../services/AuthService.js';
 import * as PasswordRecoveryService from '../services/PasswordRecoveryService.js';
+import { DAY_MS } from '../utils/time.js';
 
-const DAY_MS = 86_400_000;
 const REFRESH_COOKIE = 'refresh_token';
 // Solo viaja a /api/auth: el resto de la API nunca recibe el refresh token.
 const REFRESH_COOKIE_OPTIONS = {

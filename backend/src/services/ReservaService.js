@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Product, Customer, Order, Counter } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import config from '../config/env.js';
+import { MINUTE_MS } from '../utils/time.js';
 
 class ReservaService {
   async siguienteCodigo(session) {
@@ -24,7 +25,7 @@ class ReservaService {
 
     const ahora = new Date();
     const reservaMinutos = config.RESERVA_MINUTOS;
-    const expiraHasta = new Date(ahora.getTime() + reservaMinutos * 60 * 1000);
+    const expiraHasta = new Date(ahora.getTime() + reservaMinutos * MINUTE_MS);
 
     const session = await mongoose.startSession();
 
@@ -186,7 +187,7 @@ class ReservaService {
       throw AppError.conflict('Solo se puede extender la reserva de pedidos pendientes');
     }
 
-    const nuevaExpiracion = new Date(Date.now() + minutos * 60 * 1000);
+    const nuevaExpiracion = new Date(Date.now() + minutos * MINUTE_MS);
     orden.reserva_expira = nuevaExpiracion;
     orden.historial_estados.push({
       estado: 'reserva_extendida',

@@ -4,10 +4,10 @@ import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { signResetToken, verifyResetToken } from '../utils/jwt.js';
 import { assertStrongPassword } from '../utils/passwordPolicy.js';
+import { MINUTE_MS } from '../utils/time.js';
 import { revokeAllSessions } from './AuthService.js';
 import { sendMail } from './mailService.js';
 
-const MINUTE_MS = 60_000;
 const CODE_DIGITS = 6;
 
 const invalidCode = () => new AppError(401, 'CODIGO_INVALIDO', 'El código no es válido o venció');
