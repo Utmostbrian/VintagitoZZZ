@@ -22,6 +22,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, 'debe tener al menos 32 caracteres para HS256'),
   JWT_ACCESS_TTL: requiredText.default('15m'),
   REFRESH_TOKEN_TTL_DAYS: positiveInt.default(7),
+  // No viene del TRD: margen para que dos refresh concurrentes con la misma cookie no se tomen por robo.
+  REFRESH_REUSE_GRACE_MS: positiveInt.default(10_000),
   LOGIN_MAX_INTENTOS: positiveInt.default(5),
   LOGIN_BLOQUEO_MIN: positiveInt.default(15),
   AUTH_RATE_LIMIT: positiveInt.default(10),

@@ -3,6 +3,7 @@ import { startMemoryDb } from '@vintagitozzz/database/testing';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import app from '../src/app.js';
+import config from '../src/config/env.js';
 
 // Envuelve verifyPassword sin cambiarlo para contar cuántas comparaciones argon2 paga cada petición.
 vi.mock('@vintagitozzz/database', async (importOriginal) => {
@@ -45,6 +46,14 @@ function refreshCookieOf(response) {
 }
 
 const cookieValue = (setCookie) => setCookie.split(';')[0];
+
+const refreshWith = (cookie) => request(app).post('/api/auth/refresh').set('Cookie', cookie);
+
+/** Lleva la rotación de los tokens del usuario a antes de la ventana de gracia del reuso. */
+async function outlastReuseGrace(userId) {
+  const rotatedAt = new Date(Date.now() - config.REFRESH_REUSE_GRACE_MS - 1);
+  await RefreshToken.updateMany({ user_id: userId, reemplazado_por: { $ne: null } }, { revocado_en: rotatedAt });
+}
 
 async function loggedIn(options) {
   const { user, email } = await createUser(options);
@@ -115,14 +124,21 @@ describe('POST /api/auth/refresh', () => {
     expect(cookieValue(refreshCookieOf(response))).not.toBe(cookie);
   });
 
-  it('rechaza reusar una cookie rotada y revoca la sesión', async () => {
-    const { cookie } = await loggedIn();
-    const rotated = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
-    const reuse = await request(app).post('/api/auth/refresh').set('Cookie', cookie);
+  it('rechaza reusar una cookie rotada fuera de la ventana de gracia y revoca la sesión', async () => {
+    const { user, cookie } = await loggedIn();
+    const rotated = await refreshWith(cookie);
+    await outlastReuseGrace(user._id);
+    const reuse = await refreshWith(cookie);
     expect(reuse.status).toBe(401);
     expect(reuse.body.error.codigo).toBe('SESION_VENCIDA');
-    const afterReuse = await request(app).post('/api/auth/refresh').set('Cookie', cookieValue(refreshCookieOf(rotated)));
-    expect(afterReuse.status).toBe(401);
+    expect((await refreshWith(cookieValue(refreshCookieOf(rotated)))).status).toBe(401);
+  });
+
+  it('un reuso dentro de la ventana de gracia no cierra la sesión que ganó la rotación', async () => {
+    const { cookie } = await loggedIn();
+    const rotated = await refreshWith(cookie);
+    expect((await refreshWith(cookie)).status).toBe(401);
+    expect((await refreshWith(cookieValue(refreshCookieOf(rotated)))).status).toBe(200);
   });
 
   it('una cookie cerrada por logout no cierra las demás sesiones', async () => {
