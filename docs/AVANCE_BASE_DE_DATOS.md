@@ -71,7 +71,7 @@ Contenido de cada base (dev y staging son iguales):
 | `site_content`, `social_links`, `social_posts` | 6, 2 y 5 | Seed de la landing |
 | `users` | 2 (admin y curador de prueba) | Seed **sintético** |
 | `counters` | 1 (`orden-2026` en 816) | Seed |
-| `password_resets`, `refresh_tokens`, `documents`, `events`, `forecasts` | 0 | Se llenan cuando el Core API las use |
+| `password_resets`, `refresh_tokens`, `documents`, `events`, `forecasts` | 0 | Se llenan cuando el Core API las use (inicio de sesión, recuperación, subida de documentos, eventos, predicciones) |
 | `changelog`, `changelog_lock` | 3 y 0 | Control de migrate-mongo |
 
 Migraciones aplicadas en las dos bases:
@@ -107,6 +107,8 @@ los usuarios de la app (no con el administrador):
 | 23/11 | Bases dev y staging en Atlas con usuarios separados; migraciones y seed aplicados | Atlas |
 | 23/11 | Fusión de #15 y de los demás PR abiertos en `dev` | Ver [`BITACORA.md`](BITACORA.md) |
 | 23/11 | `monto` y `categoria` en `documents`, con índice de gastos, al integrar Finanzas (#10) | `dev`, migración `20261123190000` |
+| 24/11 | Migración `20261124120000-portadas-de-colecciones` (portada de cada colección, cambio 38) | `dev` |
+| 24/11 | El Core API pasa a usar los modelos de `@vintagitozzz/database` y se borran sus modelos, `config/database.js` y `src/scripts` (seed, migración y primer administrador); el seed y las migraciones quedan solo en `database/` | PR #47 |
 
 Por qué el último punto: el contrato de Finanzas envía `monto` y `categoria` al subir un documento.
 Sin esos campos en el modelo, Mongoose los descartaba en silencio y el reporte de gastos no habría
@@ -139,12 +141,15 @@ próxima versión del TRD:
 | Acceso desde Render | TRD §8 | Al desplegar el Core API | Render Free no tiene IP fija: hay que admitir `0.0.0.0/0` |
 | Cargar los gastos sintéticos de Finanzas | Cambio 14 | Opcional | `seed/documents.dev.json` no trae `cloudinary_public_id`, que el modelo exige |
 | Aprobar los cambios 8 a 14 | `CAMBIOS_PRD_TRD.md` | Próxima versión del TRD | Revisión del equipo |
+| Comprobar `20261124120000-portadas-de-colecciones` en dev y staging | `BASE_DE_DATOS.md` | Ya | `npm run db:migrate:status` en cada base; la verificación de este documento es del 23/11 |
+| Ventas importadas con `idempotency_key` | Cambio 10 | Por decidir | `ReporteService.importarVentas` (Core API) asigna una clave `import-…`; el cambio 10 deja el campo ausente en esas ventas |
+| Alinear el mínimo de contraseña | `docs/api/openapi-panel-adicional.yaml` | Por decidir | `MIN_PASSWORD_LENGTH` es 12 en `database/` y el Core API; el panel y el contrato piden 8 |
 
 ## Cómo seguir trabajando
 
 1. Pedir al responsable las credenciales de `vtz_dev_app` y `vtz_staging_app` por un canal privado
    (nunca en el repositorio ni en un issue) y agregar la IP propia en Network Access de Atlas.
-2. Usar Node 26 (`nvm use`, según `.nvmrc`) e instalar con `npm ci` desde la raíz.
+2. Usar Node 26 o superior (`nvm use`, según `.nvmrc`) e instalar con `npm ci` desde la raíz.
 3. Copiar `database/.env.example` como `database/.env` (dev) y `database/.env.staging` (staging).
 4. Comprobar el estado: `npm run db:migrate:status` y `npm run db:indexes:check`.
 5. Crear una rama `feat/<modulo>` desde `dev`, por ejemplo `feat/respaldos-db`, y abrir el pull

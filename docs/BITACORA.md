@@ -35,6 +35,7 @@ Los reportes completos de seguridad y QA están publicados como comentarios en c
 | Aviso de cookies | #26 | feat/cookies-y-faltantes | Fusionado en `dev` (`baa4c42`) |
 | Desplegables del panel con clic o toque | #27 | fix/desplegable-panel | Fusionado en `dev` (`dab3dd5`) |
 | Panel a pantalla completa | #30 | feat/panel-pantalla-completa | Borrador a `dev` |
+| Base del Core API | #47 | refactor/backend-base | Fusionado en `dev` (`d982981`) |
 
 ## Vuelta 1 (22/11/2026)
 
@@ -440,6 +441,38 @@ para nuestra tamanño».
 - Segundo pedido: «aumenta las dimensiones, como te pase en la captura, solo en esa pantalla». Desde lg la 404
   deja el 67 % y usa la escala del panel (ancho de la ventana / 1440, tope 2560): el lienzo de 1440 × 900 ocupa
   todo el ancho, como en la captura. Las demás pantallas públicas siguen al 67 %.
+
+## Core API: base del backend (24/11/2026)
+
+PR #47 (`refactor/backend-base`), fusionado en `dev` como `d982981`. Deja el Core API como tercer
+workspace de npm (`@vintagitozzz/backend`) y reescribe su base sobre la capa de datos.
+
+- Express 5 en ESM. Los modelos salen de `@vintagitozzz/database`: se borran los de `backend/src/models/`,
+  `config/database.js` y `backend/src/scripts/` (seed, migración y primer administrador). Seed y migraciones
+  viven solo en `database/` (`npm run db:seed`, `db:migrate`, `db:admin:create`).
+- Configuración validada con Zod en `backend/src/config/env.js`, único lugar que lee `process.env`; el
+  servidor no arranca con una variable ausente o un secreto corto. Plantilla en `backend/.env.example`.
+- Autenticación completa: login con bloqueo por IP y correo, refresh token rotativo en cookie HttpOnly con
+  ventana de gracia `REFRESH_REUSE_GRACE_MS`, logout, recuperación de contraseña por código (Brevo) y
+  `PATCH /api/auth/perfil`. Cambiar la contraseña, por recuperación o por perfil, revoca los refresh tokens.
+- Pedidos: crean el pedido con el consentimiento del contrato, copian el costo real y no lo devuelven en la
+  respuesta pública.
+- ESLint flat con `@stylistic` y Vitest con Supertest en `backend/test/` (8 archivos de prueba); job `backend`
+  en `.github/workflows/ci.yml`. Comandos desde la raíz: `npm run lint` y `npm test`.
+- Correcciones de autenticación dentro del PR: tope de intentos de recuperación atómico, reuso del refresh
+  solo para tokens ya rotados, dos refresh concurrentes con la misma cookie sin cerrar la sesión, tiempo de
+  respuesta igual con o sin cuenta al verificar el código, y cierre de las demás sesiones al cambiar la
+  contraseña del perfil.
+
+Documentación de esta fusión: README (instalación por workspaces, variables, estado del Core API),
+`docs/ARQUITECTURA.md` (sección «Core API»), `docs/BASE_DE_DATOS.md`, `docs/AVANCE_BASE_DE_DATOS.md`,
+`docs/CAMBIOS_PRD_TRD.md` (cambios 1, 2 y 14) y `docs/api/openapi-panel-adicional.yaml` (`x-estado-core-api`).
+
+Pendientes del Core API para una segunda tanda, sin fecha: `GET /api/sitio` completo, forma de items y
+filtros de `GET /api/productos`, eventos, unos 20 endpoints del panel y las carpetas de Cloudinary por
+ambiente (el servidor guarda el `public_id` completo y el modelo espera el relativo). Diferencias abiertas
+con la documentación: mínimo de contraseña (12 en el Core API y `database/`, 8 en el panel y el contrato) y
+`idempotency_key` en las ventas importadas (el Core API la asigna; el cambio 10 la deja ausente).
 
 ## Base de datos (23/11/2026, 13:00 a 15:00)
 

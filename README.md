@@ -4,8 +4,10 @@ Tienda en línea de prendas vintage de segunda mano. Cada prenda es única (una 
 visitante arma un carrito sin crear cuenta y confirma el pedido por WhatsApp; el equipo administra
 inventario, pedidos, finanzas, redes y la portada desde un panel con roles.
 
-Este repositorio contiene el **frontend** y la **capa de datos** (MongoDB Atlas) descritos en el TRD
-v1.4 y el PRD v1.4 del proyecto, junto con los datos semilla, los scripts de medios y el contrato de los endpoints que el panel necesita.
+Este repositorio es un monorepo con el **frontend**, la **capa de datos** (MongoDB Atlas) y el
+**Core API** (Express 5) descritos en el TRD v1.4 y el PRD v1.4 del proyecto, junto con los datos
+semilla, los scripts de medios y el contrato de los endpoints que el panel necesita. El Core API
+cubre una parte del contrato; lo que falta está en [Estado del Core API](#estado-del-core-api).
 
 [![CI](https://github.com/Utmostbrian/VintagitoZZZ/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Utmostbrian/VintagitoZZZ/actions/workflows/ci.yml)
 
@@ -17,6 +19,7 @@ v1.4 y el PRD v1.4 del proyecto, junto con los datos semilla, los scripts de med
 - [Instalación](#instalación)
 - [Variables de entorno](#variables-de-entorno)
 - [Scripts](#scripts)
+- [Estado del Core API](#estado-del-core-api)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Datos semilla y mock del API](#datos-semilla-y-mock-del-api)
 - [Imágenes en Cloudinary](#imágenes-en-cloudinary)
@@ -67,28 +70,39 @@ Reglas de negocio que el frontend respeta y el mock reproduce:
 | Capa | Herramienta |
 |---|---|
 | Interfaz | React 19.3, React Router 7, Tailwind CSS 4 (`@theme`) |
-| Build | Vite 8, monorepo con workspaces de npm |
+| Build | Vite 8, monorepo con workspaces de npm (`frontend`, `database`, `backend`) |
 | Mock del API | MSW 2 sobre los datos de `seed/` |
+| Core API | Express 5 (ESM), Zod 4 para validar entradas y configuración, JWT HS256, Pino, node-cron, Multer |
 | Base de datos | MongoDB Atlas M0, Mongoose 9, migrate-mongo, argon2id |
-| Pruebas | Vitest 5, Testing Library, jsdom, mongodb-memory-server |
-| Calidad | ESLint 9 con `jsx-a11y` y `react-hooks` |
+| Pruebas | Vitest 5, Testing Library, jsdom, Supertest, mongodb-memory-server |
+| Calidad | ESLint 9: `jsx-a11y` y `react-hooks` en el frontend; configuración flat con `@stylistic` en el Core API |
 | Medios | Cloudinary (`f_auto,q_auto`, srcset de 400, 800 y 1200 px) |
 | Despliegue | Vercel (frontend); el Core API y el servicio de IA viven en Render, la base en MongoDB Atlas |
 
 ## Requisitos
 
-- Node.js 26 LTS (`.nvmrc`) y npm 11.
-- Para la base de datos: `mongosh` y MongoDB Database Tools; Atlas CLI para administrar el cluster.
+- Node.js 26 o superior (`engines` de los `package.json`; `.nvmrc` fija 26) y npm 11.
+- MongoDB para correr el Core API: el cluster Atlas de dev (credenciales por canal privado, ver
+  [`docs/BASE_DE_DATOS.md`](docs/BASE_DE_DATOS.md)) o una instancia local como replica set, porque la
+  reserva de un pedido usa transacciones.
+- Para administrar la base: `mongosh` y MongoDB Database Tools; Atlas CLI para el cluster.
 - Para subir medios: [CLI de Cloudinary](https://cloudinary.com/documentation/cloudinary_cli) (`cld`) y `jq`.
 - Para reimportar los recursos del equipo de diseño: ImageMagick 7, `unzip` y Python con `fonttools` y `brotli`.
 
 ## Instalación
+
+Todo se instala una sola vez desde la raíz: `npm ci` resuelve los tres workspaces.
 
 ```bash
 git clone https://github.com/Utmostbrian/VintagitoZZZ.git
 cd VintagitoZZZ
 nvm use
 npm ci
+```
+
+### Frontend con el mock
+
+```bash
 cp frontend/.env.example frontend/.env.development.local   # completar los valores
 npm run dev                                                # http://localhost:5173
 ```
@@ -97,22 +111,55 @@ Con `VITE_API_MOCK=true` la aplicación funciona completa sin backend: el mock r
 datos de `seed/`. Las credenciales del panel en desarrollo son los usuarios sintéticos de
 `seed/users.dev.json` con la contraseña que se defina en `VITE_MOCK_ADMIN_PASSWORD`.
 
-Para trabajar contra el Core API real (`backend/`, Express 5 sobre `@vintagitozzz/database`):
+### MongoDB local
+
+Alternativa al cluster de Atlas. Las transacciones exigen un replica set, aunque sea de un nodo:
+
+```bash
+mongod --dbpath <carpeta_de_datos> --replSet rs0
+mongosh --eval 'rs.initiate()'
+```
+
+Con eso, `MONGODB_URI` es `mongodb://127.0.0.1:27017/?replicaSet=rs0`. Las pruebas no lo necesitan:
+levantan su propio replica set en memoria.
+
+### Base de datos
+
+Las migraciones, el seed y el primer administrador viven en `database/` y leen `database/.env`
+(`MONGODB_URI`, `MONGODB_DB` y las variables de [`database/.env.example`](database/.env.example)). Los scripts
+rechazan cualquier base que no sea de dev o staging.
+
+```bash
+cp database/.env.example database/.env   # completar los valores
+npm run db:migrate                       # colecciones, índices y taxonomías
+npm run db:seed                          # prendas, pedidos y usuarios sintéticos de seed/
+npm run db:admin:create                  # primer administrador del panel
+npm run db:indexes:check                 # el catálogo usa índices
+```
+
+El orden y el uso con staging (`DB_ENV_FILE`) están en [`docs/BASE_DE_DATOS.md`](docs/BASE_DE_DATOS.md).
+El Core API ya no trae scripts de seed ni de migración propios.
+
+### Core API
 
 ```bash
 cp backend/.env.example backend/.env    # completar los valores vacíos
-npm run db:migrate                      # índices y colecciones en la base del entorno
 npm run dev --workspace backend         # http://localhost:4000, GET /health responde el estado
 ```
 
-El servidor valida su configuración al arrancar y no inicia si falta una variable o un secreto.
+`MONGODB_URI` y `MONGODB_DB` del Core API deben apuntar a la misma base que migraste. El servidor
+valida su configuración con Zod al arrancar y no inicia si falta una variable o un secreto (la
+plantilla sin completar tampoco arranca). `npm run start --workspace backend` lo corre sin `--watch`.
+Para usarlo desde el frontend: `VITE_API_MOCK=false` y `VITE_API_URL=http://localhost:4000`.
 
 ## Variables de entorno
 
-Las del frontend viven en `frontend/.env.example` y las del Core API en `backend/.env.example`, cada
-una con su explicación. Nunca se versionan valores reales: cada entorno las define en su `.env.*.local`,
-en la configuración de Vercel (frontend) o en la de Render (Core API). En el Core API solo
-`backend/src/config/env.js` lee `process.env`, y ESLint lo verifica.
+Cada paquete tiene su plantilla con la explicación de cada variable: `frontend/.env.example`,
+`backend/.env.example` y `database/.env.example`. Nunca se versionan valores reales: cada entorno las
+define en su `.env.*.local` o `.env`, en la configuración de Vercel (frontend) o en la de Render (Core
+API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLint lo verifica.
+
+**Frontend**
 
 | Variable | Uso |
 |---|---|
@@ -125,6 +172,36 @@ en la configuración de Vercel (frontend) o en la de Render (Core API). En el Co
 | `VITE_GA4_MEASUREMENT_ID` | ID de medición de GA4; vacío no carga GA4 |
 | `VITE_MOCK_WHATSAPP_PHONE`, `VITE_MOCK_RESERVA_MINUTOS`, `VITE_MOCK_ADMIN_PASSWORD` | Solo para el mock |
 
+**Core API** (`backend/.env`; las que tienen valor por defecto en `env.js` son opcionales)
+
+| Variables | Uso |
+|---|---|
+| `NODE_ENV`, `LOG_LEVEL`, `PORT`, `TRUST_PROXY` | Entorno, nivel de log, puerto y saltos de proxy confiables para leer la IP real |
+| `CORS_ORIGINS` | Orígenes del frontend, separados por comas |
+| `COOKIE_SAME_SITE`, `COOKIE_SECURE` | Cookie del refresh token; `none` exige `COOKIE_SECURE=true` (front y API en dominios distintos) |
+| `MONGODB_URI`, `MONGODB_DB` | Conexión y base del entorno |
+| `JWT_SECRET`, `JWT_ACCESS_TTL` | Secreto HS256 (32 caracteres como mínimo) y vigencia del access token |
+| `REFRESH_TOKEN_TTL_DAYS`, `REFRESH_REUSE_GRACE_MS` | Vigencia del refresh token y margen en que reusar uno recién rotado se rechaza sin cerrar todas las sesiones |
+| `LOGIN_MAX_INTENTOS`, `LOGIN_BLOQUEO_MIN`, `AUTH_RATE_LIMIT` | Bloqueo del acceso por IP y correo, y límite de peticiones de `/api/auth/*` |
+| `RESET_CODE_TTL_MIN`, `RESET_CODE_MAX_INTENTOS` | Vigencia e intentos del código de recuperación |
+| `BREVO_API_KEY`, `MAIL_FROM` | Correo transaccional con el código de recuperación |
+| `ORDERS_RATE_LIMIT_PER_MIN`, `EVENTS_RATE_LIMIT_PER_MIN`, `ASSISTANT_RATE_LIMIT_PER_MIN` | Límites por minuto de pedidos, eventos y asistente |
+| `RESERVA_MINUTOS` | Minutos que una prenda queda reservada |
+| `WHATSAPP_BUSINESS_PHONE`, `CURRENCY_CODE`, `PRIVACY_NOTICE_VERSION` | Datos del negocio: teléfono, moneda y versión del aviso de privacidad |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | Credenciales de Cloudinary y carpeta raíz del ambiente |
+| `UPLOAD_MAX_MB`, `DOCS_MAX_MB` | Topes de subida de imágenes y de documentos |
+| `FEATURE_PREDICCION`, `FEATURE_ASISTENTE`, `IA_SERVICE_URL`, `AI_TIMEOUT_MS` | Funciones de IA; con alguna activa, `IA_SERVICE_URL` es obligatoria |
+| `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `INSTAGRAM_ACCESS_TOKEN` | Opcionales: eventos de compra a GA4 y sincronización de Instagram |
+
+**Base de datos** (`database/.env`)
+
+| Variable | Uso |
+|---|---|
+| `MONGODB_URI`, `MONGODB_DB` | Cluster y base (`vintagitozzz_dev` o `vintagitozzz_staging`) |
+| `DB_ENV_FILE` | Archivo de entorno alternativo, por ejemplo `.env.staging` |
+| `SEED_USER_PASSWORD` | Contraseña de los usuarios sintéticos del seed |
+| `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer administrador del panel |
+
 ## Scripts
 
 Desde la raíz del repositorio:
@@ -133,14 +210,48 @@ Desde la raíz del repositorio:
 |---|---|
 | `npm run dev` | Servidor de desarrollo de Vite |
 | `npm run build` | Build de producción en `frontend/dist` |
-| `npm run lint` | ESLint sobre el frontend, la base de datos y el Core API |
-| `npm test` | Pruebas con Vitest de los tres workspaces |
+| `npm run lint` | ESLint de los tres workspaces |
+| `npm test` | Vitest de los tres workspaces; `database` y `backend` levantan `mongod` en memoria y lo descargan la primera vez |
 | `npm run db:migrate` | Aplica las migraciones de MongoDB en la base de `database/.env` (solo dev y staging) |
 | `npm run db:seed` | Carga `seed/` en dev o staging |
 | `npm run db:admin:create` | Crea el primer administrador del panel |
 | `npm run db:indexes:check` | Verifica con `explain` que el catálogo usa índices |
+| `npm run dev --workspace backend` | Core API en `:4000` con recarga (`--watch`) |
+| `npm run start --workspace backend` | Core API sin recarga |
+| `npm run lint:fix --workspace backend` | ESLint con corrección automática en el Core API |
 | `npm run media:upload` | Sube las fotos de `seed/media-sources.json` a Cloudinary (`-- --dry-run` para revisar sin subir) |
 | `scripts/assets/import-ui-assets.sh` | Reimporta íconos, mascota, logos de marca y fuentes desde la carpeta `Assets/` del equipo de diseño |
+
+## Estado del Core API
+
+`backend/` (`@vintagitozzz/backend`) importa conexión, modelos y contraseñas de `@vintagitozzz/database`
+y no declara modelos propios. Las rutas viven en `backend/src/routes/` (`authRoutes`, `publicRoutes`,
+`adminRoutes`) y `GET /health` responde 200 con la base conectada o 503. Los jobs de `node-cron`
+(liberar reservas, publicar programadas, segmentos de clientes y, con token, Instagram) arrancan con
+el servidor.
+
+| Grupo | Rutas implementadas |
+|---|---|
+| Autenticación | `POST /api/auth/login`, `/refresh`, `/logout`; `PATCH /api/auth/perfil`; `POST /api/auth/recuperar`, `/recuperar/verificar`, `/recuperar/cambiar` |
+| Públicas | `GET /api/estilos`, `/api/tipos`, `/api/productos`, `/api/productos/destacados`, `/api/productos/:id`, `/api/sitio`, `/api/social/publicaciones`; `POST /api/productos/disponibilidad`, `/api/pedidos`, `/api/eventos` |
+| Panel (`/api/admin`, con Bearer) | Productos (`POST`, `PATCH`), estilos, colecciones y tipos (`POST`, `PATCH`, `DELETE`), `dashboard`, pedidos, clientes, documentos, reportes (`/reportes/:tipo`), importación de ventas, predicciones, asistente, publicaciones y perfiles de redes, `PUT /sitio/imagenes/:bloque` |
+
+Autenticación: el access token (JWT HS256) viaja como `Authorization: Bearer`; el refresh token es
+una cookie HttpOnly limitada a `/api/auth` que rota en cada uso. Reusar uno ya rotado cierra todas
+las sesiones del usuario, salvo dentro de `REFRESH_REUSE_GRACE_MS`. Cambiar la contraseña, por
+recuperación o por perfil, revoca los refresh tokens vigentes. Los roles son `admin` y `curador`.
+
+**Pendiente en el Core API** (lo que los wireframes, el mock o el contrato ya usan y el backend aún no cumple):
+
+- `GET /api/sitio` completo: hoy no devuelve marcas, destacados ni colecciones de portada.
+- Forma de la respuesta de `GET /api/productos`: items y filtros como los espera el frontend.
+- Eventos (`POST /api/eventos`): falta alinear el contrato con lo que envía el frontend.
+- Unos 20 endpoints del panel (entre ellos `GET` y `PATCH /api/admin/sitio` y `POST /api/admin/productos/imagenes`);
+  la lista con su estado está en [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml).
+- Carpetas de Cloudinary por ambiente: el servidor sube a `CLOUDINARY_FOLDER` más la subcarpeta `site`, `products` o `documents` y
+  guarda el `public_id` completo, mientras el modelo de datos y el frontend esperan el `public_id` relativo.
+
+Mientras eso no esté, el frontend se prueba con el mock y el Core API con sus propias pruebas.
 
 ## Estructura del repositorio
 
@@ -158,15 +269,17 @@ Desde la raíz del repositorio:
 │       ├── mocks/            Handlers de MSW por dominio
 │       └── styles/theme.css  Tokens de diseño (colores, fuentes, radios)
 ├── backend/                  Core API en Express 5 (@vintagitozzz/backend)
-│   ├── src/                  config/, routes/, controllers/, services/, middlewares/, schemas/, jobs/
-│   └── test/                 Vitest + supertest sobre un replica set de MongoDB en memoria
+│   ├── src/                  app.js y server.js; config/ (env.js con Zod, logger, cloudinary), routes/,
+│   │                         controllers/, services/, middlewares/, schemas/, jobs/, utils/
+│   ├── test/                 Vitest + Supertest sobre un replica set de MongoDB en memoria
+│   └── eslint.config.js      ESLint flat con @stylistic; solo env.js puede leer process.env
 ├── database/                 Capa de datos en MongoDB Atlas (@vintagitozzz/database)
 │   ├── migrations/           Colecciones, índices y taxonomías iniciales (migrate-mongo)
-│   ├── scripts/              Seed, primer administrador y verificación de índices
+│   ├── scripts/              seed.js, create-admin.js y check-indexes.js
 │   └── src/                  lib/ (conexión, entorno, contraseñas), models/, seed/, test/
-├── seed/                     Catálogo, contenido del sitio, pedidos y usuarios de prueba
+├── seed/                     Catálogo, sitio, pedidos y usuarios de prueba: alimenta el mock y `npm run db:seed`
 ├── scripts/                  Importación de recursos y subida a Cloudinary
-├── docs/                     Arquitectura, diseño, contribución y contrato OpenAPI
+├── docs/                     Arquitectura, base de datos, diseño, contribución, bitácora y contrato OpenAPI
 └── .github/workflows/ci.yml  Integración continua
 ```
 
@@ -179,8 +292,9 @@ Desde la raíz del repositorio:
 - `seed/media-sources.json`: relación entre cada `public_id` de Cloudinary y su archivo original.
 
 El mock (`frontend/src/mocks/`) sigue los contratos del TRD §4 y los de
-`docs/api/openapi-panel-adicional.yaml`. Para usar el Core API real basta `VITE_API_MOCK=false` y
-`VITE_API_URL`; el código no cambia.
+`docs/api/openapi-panel-adicional.yaml`. Para apuntar al Core API real se cambian `VITE_API_MOCK=false` y
+`VITE_API_URL`; el código del frontend no cambia, pero las pantallas que dependen de los endpoints
+pendientes (ver [Estado del Core API](#estado-del-core-api)) no funcionan hasta que existan.
 
 ## Imágenes en Cloudinary
 
@@ -203,19 +317,31 @@ npm run media:upload
 ## Pruebas e integración continua
 
 ```bash
-npm test         # pruebas unitarias y de integración con el mock
-npm run lint
-npm run build
+npm run lint     # los tres workspaces
+npm test         # los tres workspaces
+npm run build    # frontend
 ```
 
-Cada push y pull request a `dev` o `main` corre en GitHub Actions: `npm ci`, lint, pruebas,
-build y `npm audit --audit-level=high`. Un pull request entra solo con la integración en verde.
+`database` y `backend` usan `mongodb-memory-server`: el primer `npm test` descarga el binario de
+`mongod`. No tocan Atlas.
+
+Cada push y pull request a `dev` o `main` corre en GitHub Actions (`.github/workflows/ci.yml`) con la
+versión de Node de `.nvmrc`:
+
+| Job | Qué corre |
+|---|---|
+| `frontend` | `npm ci`, lint y pruebas del frontend, build con variables de CI y `npm audit --audit-level=high` |
+| `database` | `npm ci`, lint y pruebas de `database` |
+| `backend` | `npm ci`, lint y pruebas de `backend` |
+| `atribucion` | Solo en pull requests: rechaza commits con atribución a un asistente de IA |
+
+Un pull request entra solo con la integración en verde.
 
 ## Entornos y despliegue
 
 | Entorno | Rama | Frontend | Datos y medios |
 |---|---|---|---|
-| Desarrollo | `dev` y local | Vite en `:5173` con mock o Core API local | Atlas `vintagitozzz_dev`, Cloudinary `vintagitozzz/dev` |
+| Desarrollo | `dev` y local | Vite en `:5173` con mock o Core API local en `:4000` | Atlas `vintagitozzz_dev`, Cloudinary `vintagitozzz/dev` |
 | Staging | promoción desde `dev` | Vercel (vista previa) | Atlas `vintagitozzz_staging`, Cloudinary `vintagitozzz/staging` |
 | Producción | `main` | Vercel | Atlas `vintagitozzz_prod` (no creada, bloqueada en `database/`), Cloudinary `vintagitozzz/prod` |
 
@@ -233,12 +359,12 @@ Ramas `feat/<modulo>` desde `dev`, pull request hacia `dev` y commits en españo
 
 | Documento | Contenido |
 |---|---|
-| [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Capas, datos, configuración, mock, seguridad y despliegue |
+| [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Frontend y Core API: capas, datos, configuración, autenticación, mock, seguridad y despliegue |
 | [`docs/BASE_DE_DATOS.md`](docs/BASE_DE_DATOS.md) | Colecciones, índices, migraciones, entornos de Atlas y datos semilla |
 | [`docs/AVANCE_BASE_DE_DATOS.md`](docs/AVANCE_BASE_DE_DATOS.md) | Avance del área de base de datos: hecho, verificado y pendiente |
 | [`docs/DISENO.md`](docs/DISENO.md) | Tokens, tipografías, recursos por pantalla y medidas de los wireframes |
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Ramas, commits y revisión |
-| [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml) | Endpoints del panel que no están en el TRD v1.4 |
+| [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml) | Endpoints del panel que no están en el TRD v1.4, con su estado en el Core API |
 | [`docs/CAMBIOS_PRD_TRD.md`](docs/CAMBIOS_PRD_TRD.md) | Cambios propuestos a la próxima versión del PRD y el TRD |
 | [`docs/BITACORA.md`](docs/BITACORA.md) | Estado de cada unidad, fusiones en `dev`, conflictos resueltos y pendientes |
 
