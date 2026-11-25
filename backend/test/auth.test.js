@@ -313,6 +313,16 @@ describe('PATCH /api/auth/perfil', () => {
     expect((await login(email, NEW_PASSWORD)).status).toBe(200);
   });
 
+  it('cambiar la contraseña cierra las demás sesiones y renueva la cookie de la sesión actual', async () => {
+    const { email, accessToken } = await loggedIn();
+    const otherSession = cookieValue(refreshCookieOf(await login(email)));
+    const response = await updateProfile(accessToken, { password_actual: PASSWORD, password_nueva: NEW_PASSWORD });
+    expect(response.status).toBe(200);
+    expect(response.body.email).toBe(email);
+    expect((await refreshWith(otherSession)).status).toBe(401);
+    expect((await refreshWith(cookieValue(refreshCookieOf(response)))).status).toBe(200);
+  });
+
   it('exige la contraseña actual para cambiar el correo', async () => {
     const { user, email, accessToken } = await loggedIn();
     const response = await updateProfile(accessToken, { email: `nuevo-${email}` });

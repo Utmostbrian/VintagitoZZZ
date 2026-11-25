@@ -63,7 +63,10 @@ export async function logout(refreshToken) {
   await RefreshToken.updateOne({ token_hash: hashToken(refreshToken), revocado_en: null }, { revocado_en: new Date() });
 }
 
-/** Cambiar el correo o la contraseña exige la contraseña actual; el nombre no. */
+/**
+ * Cambiar el correo o la contraseña exige la contraseña actual; el nombre no. Una contraseña nueva cierra
+ * todas las sesiones, como la recuperación, y devuelve un refresh token nuevo para la que hizo el cambio.
+ */
 export async function updateProfile(userId, changes) {
   const { nombre, email, password_actual: currentPassword, password_nueva: newPassword } = changes;
   const user = await User.findById(userId).select('+password_hash');
@@ -79,5 +82,8 @@ export async function updateProfile(userId, changes) {
   if (nombre !== undefined) user.nombre = nombre;
   if (email !== undefined) user.email = email;
   await user.save();
-  return publicUser(user);
+  if (!newPassword) return { user: publicUser(user) };
+  await revokeAllSessions(user._id);
+  const { refreshToken } = await issueSession(user);
+  return { user: publicUser(user), refreshToken };
 }

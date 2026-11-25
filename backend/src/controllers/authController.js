@@ -14,9 +14,13 @@ const REFRESH_COOKIE_OPTIONS = {
 
 const refreshTokenOf = (req) => req.cookies?.[REFRESH_COOKIE];
 
-function sendSession(res, { accessToken, refreshToken, user }) {
+function setRefreshCookie(res, refreshToken) {
   const maxAge = config.REFRESH_TOKEN_TTL_DAYS * DAY_MS;
   res.cookie(REFRESH_COOKIE, refreshToken, { ...REFRESH_COOKIE_OPTIONS, maxAge });
+}
+
+function sendSession(res, { accessToken, refreshToken, user }) {
+  setRefreshCookie(res, refreshToken);
   res.status(200).json({ access_token: accessToken, usuario: user });
 }
 
@@ -35,7 +39,9 @@ export async function logout(req, res) {
 }
 
 export async function updateProfile(req, res) {
-  res.status(200).json(await AuthService.updateProfile(req.user.id, req.body));
+  const { user, refreshToken } = await AuthService.updateProfile(req.user.id, req.body);
+  if (refreshToken) setRefreshCookie(res, refreshToken);
+  res.status(200).json(user);
 }
 
 // Responde 202 antes de buscar la cuenta: ni el cuerpo ni el tiempo de respuesta dicen si el correo existe.
