@@ -2,6 +2,17 @@
 # El frontend y su mock (frontend/src/mocks) ya los usan con este contrato; el Core API
 # debe implementarlos igual. Convenciones del TRD §4: JSON UTF-8, errores
 # { error: { codigo, mensaje, detalles } }, validación Zod por ruta, límites de peticiones.
+#
+# Estado en el Core API (backend/src/routes, contra origin/dev en d982981). Cada operación lleva
+# x-estado-core-api; donde el código se aparta del contrato, el campo lo dice.
+#   implementado: POST /api/auth/recuperar, /recuperar/verificar, /recuperar/cambiar y PATCH /api/auth/perfil
+#   pendiente:    GET y PATCH /api/admin/sitio; POST /api/admin/productos/imagenes
+#   con diferencias: POST /api/admin/documentos y GET /api/admin/reportes/{tipo}
+#   existe aparte: PUT /api/admin/sitio/imagenes/{bloque} (campo imagen y texto_alternativo), que el
+#                  contrato de PATCH /api/admin/sitio menciona.
+# Diferencia abierta en las contraseñas: el contrato y el panel piden mínimo 8 caracteres con mayúsculas
+# y minúsculas; el Core API exige MIN_PASSWORD_LENGTH de @vintagitozzz/database (12) con la misma regla y
+# responde 422 CLAVE_DEBIL. Falta que el equipo decida el mínimo único.
 openapi: 3.1.0
 info:
   title: VintagitoZZZ Core API - endpoints adicionales del panel
@@ -9,6 +20,7 @@ info:
 paths:
   /api/auth/recuperar:
     post:
+      x-estado-core-api: implementado
       summary: Envía un código de 6 dígitos al correo del usuario del panel
       description: Responde 202 exista o no el correo, para no revelar cuentas. Límite de peticiones como /api/auth/*. El Core API envía el código con la API transaccional de Brevo (plan gratuito); ver docs/CAMBIOS_PRD_TRD.md §2.
       requestBody:
@@ -22,6 +34,7 @@ paths:
         '429': { $ref: '#/components/responses/TooMany' }
   /api/auth/recuperar/verificar:
     post:
+      x-estado-core-api: implementado
       summary: Valida el código y entrega un token de un solo uso para cambiar la contraseña
       description: El código vence a los 10 minutos y se invalida tras 5 intentos fallidos. El reset_token vence a los 10 minutos de emitido.
       requestBody:
@@ -40,6 +53,7 @@ paths:
         '429': { $ref: '#/components/responses/TooMany' }
   /api/auth/recuperar/cambiar:
     post:
+      x-estado-core-api: 'implementado; exige 12 caracteres con mayúscula y minúscula (422 CLAVE_DEBIL), no 8'
       summary: Cambia la contraseña con el token de recuperación
       description: Mínimo 8 caracteres con mayúsculas y minúsculas (wireframe «Cambia tu contraseña»). Invalida los refresh tokens vigentes.
       requestBody:
@@ -56,6 +70,7 @@ paths:
         '422': { $ref: '#/components/responses/Invalid' }
   /api/auth/perfil:
     patch:
+      x-estado-core-api: 'implementado; la contraseña nueva exige 12 caracteres con mayúscula y minúscula (422 CLAVE_DEBIL), no 8'
       summary: Edita nombre, correo o contraseña del usuario con sesión
       description: Una contraseña nueva invalida los refresh tokens vigentes y la respuesta renueva la cookie refresh_token de la sesión que hizo el cambio.
       security: [{ bearer: [] }]
@@ -79,6 +94,7 @@ paths:
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/sitio:
     get:
+      x-estado-core-api: pendiente
       summary: Contenido editable de la portada para «Mi página», incluidas las colecciones ocultas
       description: Solo admin. A diferencia de GET /api/sitio, devuelve las colecciones de portada con visible false (el wireframe las muestra con «Mostrar») y los límites de destacados y colecciones que valida el PATCH.
       security: [{ bearer: [] }]
@@ -97,6 +113,7 @@ paths:
         '401': { description: Sin sesión }
         '403': { description: Rol sin permiso }
     patch:
+      x-estado-core-api: pendiente
       summary: Guarda carrusel de marcas, destacados y colecciones de portada (Mi página)
       description: Solo admin. Reemplaza las listas enviadas; destacados hasta 6 y colecciones de portada hasta 4 (wireframes de Mi página). Las imágenes se suben antes con PUT /api/admin/sitio/imagenes/:bloque o POST /api/admin/productos/imagenes.
       security: [{ bearer: [] }]
@@ -124,6 +141,7 @@ paths:
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/productos/imagenes:
     post:
+      x-estado-core-api: 'pendiente; hoy las fotos viajan como campo multipart imagenes (hasta 6) en POST y PATCH /api/admin/productos'
       summary: Sube una foto de prenda a Cloudinary (carpeta products, type upload)
       description: curador y admin. JPEG, PNG o WebP hasta UPLOAD_MAX_MB (5); tipo verificado por magic bytes, EXIF eliminado, nombre UUID (TRD v1.4 4.7 y §5). Devuelve el public_id que luego se guarda en products.imagenes.
       security: [{ bearer: [] }]
@@ -140,6 +158,7 @@ paths:
         '415': { description: Tipo no admitido }
   /api/admin/documentos:
     post:
+      x-estado-core-api: 'con diferencias: el archivo va en el campo multipart documento (no archivo) y monto y categoria no se guardan todavía'
       summary: Sube un comprobante, recibo o factura (RF-20) con monto y categoría
       description: Agrega monto y categoria al modelo documents del TRD para que los gastos del reporte de finanzas salgan de los documentos. El resto del endpoint sigue igual que en el TRD.
       security: [{ bearer: [] }]
@@ -160,6 +179,7 @@ paths:
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/reportes/{tipo}:
     get:
+      x-estado-core-api: 'con diferencias: no existe el tipo finanzas; hay ventas, ganancia, inventario, sell_through, dias_hasta_venta, antiguedad y segmentos. Un tipo desconocido responde 400, no 404, y el CSV usa BOM y ";" pero se nombra reporte_<tipo>_<marca de tiempo>.csv'
       summary: Reporte de finanzas de P-11 (RF-21)
       description: 'Respuesta { titulo, columnas[{clave, etiqueta, formato}], filas, resumen[{clave, etiqueta, valor, formato}] }. finanzas agrega kpis {ingresos, gastos, ganancia_neta, pedidos} con valor y anterior (período previo de igual largo), serie semanal {desde, hasta, ingresos, gastos} y gastos_por_categoria. Con formato=csv devuelve text/csv UTF-8 con BOM, separador «;» (Excel en español) y nombre <tipo>-<desde>_<hasta>.csv; las celdas que empiezan con = + - @ se prefijan con comilla simple.'
       security: [{ bearer: [] }]

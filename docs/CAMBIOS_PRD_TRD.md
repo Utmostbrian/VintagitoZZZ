@@ -7,8 +7,8 @@ está escrito aquí.
 
 | # | Documento y sección | Cambio | Estado |
 |---|---|---|---|
-| 1 | TRD §4 (contratos de API) | Endpoints del panel que piden los wireframes y no están en el TRD | Implementado en el mock |
-| 2 | TRD §4 y §8, PRD (recuperar contraseña) | Envío del código de recuperación por correo con Brevo | Propuesto |
+| 1 | TRD §4 (contratos de API) | Endpoints del panel que piden los wireframes y no están en el TRD | Mock completo; Core API: autenticación implementada, el resto pendiente |
+| 2 | TRD §4 y §8, PRD (recuperar contraseña) | Envío del código de recuperación por correo con Brevo | Implementado en el Core API |
 | 3 | PRD P-01 (portada) | «Algunos de Nuestros Favoritos» y la franja de marcas como carruseles en loop | Implementado |
 | 4 | TRD §8 (control de versiones) | Rama de integración `dev` en lugar de `develop` | Aplicado en el repositorio |
 | 5 | PRD (inventario) y TRD (modelo `products`) | Datos que no venían en el inventario del cliente | Pendiente del cliente |
@@ -61,6 +61,13 @@ está escrito aquí.
 - `GET /api/admin/sitio` y `PATCH /api/admin/sitio`
 - `POST /api/admin/productos/imagenes`
 
+**Estado en el Core API (24/11/2026, PR #47):** `POST /api/auth/recuperar`, `/recuperar/verificar`,
+`/recuperar/cambiar` y `PATCH /api/auth/perfil` están implementados. `GET` y `PATCH /api/admin/sitio`
+y `POST /api/admin/productos/imagenes` siguen pendientes; mientras tanto las fotos de una prenda viajan
+en `POST` y `PATCH /api/admin/productos`. Diferencia abierta: el contrato fija un mínimo de 8
+caracteres para la contraseña y el Core API exige 12 (`MIN_PASSWORD_LENGTH` de `database/`) con
+mayúscula y minúscula. El estado de cada operación está en `x-estado-core-api` del YAML.
+
 ## 2. Código de recuperación por correo con Brevo
 
 **Hoy:** el TRD no dice cómo se entrega el código de 6 dígitos de «Olvidaste tu contraseña». El
@@ -90,6 +97,10 @@ Reglas que ya fija el contrato y se mantienen:
 Variables nuevas del Core API (TRD §8, configuración por entorno): `BREVO_API_KEY` (secreto, solo
 en el servidor), `MAIL_FROM` (remitente verificado en Brevo) y `RESET_CODE_TTL_MIN` (10). El
 frontend no cambia: llama a los mismos tres endpoints y nunca conoce la clave de Brevo.
+
+**Estado en el Core API:** implementado en `PasswordRecoveryService` y `mailService`. Además de las tres
+variables, el servidor valida `RESET_CODE_MAX_INTENTOS`, y `BREVO_API_KEY` y `MAIL_FROM` son obligatorias
+para arrancar.
 
 Si más adelante el negocio quiere SMS, el mismo contrato admite cambiar el canal en el servidor,
 con el costo por mensaje de cualquiera de los proveedores de la tabla.
@@ -274,6 +285,11 @@ KPIs, el gráfico, la dona y la tabla de reportes del wireframe SUPER_ADMIN 05.
 - `documents` suma `monto` y `categoria`: los gastos del reporte son los documentos con monto.
 - Nuevo reporte `finanzas` con KPIs y su período anterior, serie semanal y gastos por categoría.
 - CSV con BOM UTF-8 y separador «;», que Excel en español abre sin pasos extra.
+
+**Estado en el Core API:** pendiente. `POST /api/admin/documentos` no guarda `monto` ni `categoria` y
+recibe el archivo en el campo `documento`; `GET /api/admin/reportes/:tipo` no tiene el tipo `finanzas`
+(existen `ventas`, `ganancia`, `inventario`, `sell_through`, `dias_hasta_venta`, `antiguedad` y
+`segmentos`). El CSV sí usa BOM y «;».
 
 **Por qué:** sin estos campos el wireframe de Finanzas no se puede llenar con datos del servidor.
 La bandeja de pedidos, la ficha de cliente, la biblioteca de documentos y la importación de ventas
