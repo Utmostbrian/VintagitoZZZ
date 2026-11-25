@@ -1,65 +1,55 @@
-import { AuthService } from '../services/index.js';
+import config from '../config/env.js';
+import * as AuthService from '../services/AuthService.js';
+import * as PasswordRecoveryService from '../services/PasswordRecoveryService.js';
 
-export async function login(req, res, next) {
-  try {
-    const { email, password, clave } = req.body;
-    const credencialClave = password || clave;
-    const ip = req.ip || req.connection.remoteAddress;
+const DAY_MS = 86_400_000;
+const REFRESH_COOKIE = 'refresh_token';
+// Solo viaja a /api/auth: el resto de la API nunca recibe el refresh token.
+const REFRESH_COOKIE_OPTIONS = {
+  httpOnly: true,
+  path: '/api/auth',
+  sameSite: config.COOKIE_SAME_SITE,
+  secure: config.COOKIE_SECURE,
+};
 
-    const resultado = await AuthService.iniciarSesion(email, credencialClave, ip);
+const refreshTokenOf = (req) => req.cookies?.[REFRESH_COOKIE];
 
-    res.cookie('refreshToken', resultado.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
-
-    res.status(200).json({
-      access_token: resultado.accessToken,
-      usuario: resultado.usuario,
-    });
-  } catch (error) {
-    next(error);
-  }
+function sendSession(res, { accessToken, refreshToken, user }) {
+  const maxAge = config.REFRESH_TOKEN_TTL_DAYS * DAY_MS;
+  res.cookie(REFRESH_COOKIE, refreshToken, { ...REFRESH_COOKIE_OPTIONS, maxAge });
+  res.status(200).json({ access_token: accessToken, usuario: user });
 }
 
-export async function refresh(req, res, next) {
-  try {
-    const tokenCookie = req.cookies?.refreshToken;
-    if (!tokenCookie) {
-      return res.status(401).json({
-        error: { codigo: 'NO_AUTENTICADO', mensaje: 'Refresh token no proporcionado' },
-      });
-    }
-
-    const resultado = await AuthService.renovar(tokenCookie);
-
-    res.cookie('refreshToken', resultado.refreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
-
-    res.status(200).json({
-      access_token: resultado.accessToken,
-    });
-  } catch (error) {
-    next(error);
-  }
+export async function login(req, res) {
+  sendSession(res, await AuthService.login(req.body));
 }
 
-export async function logout(req, res, next) {
-  try {
-    const tokenCookie = req.cookies?.refreshToken;
-    if (tokenCookie) {
-      await AuthService.cerrarSesion(tokenCookie);
-    }
+export async function refresh(req, res) {
+  sendSession(res, await AuthService.refresh(refreshTokenOf(req)));
+}
 
-    res.clearCookie('refreshToken');
-    res.status(204).send();
-  } catch (error) {
-    next(error);
-  }
+export async function logout(req, res) {
+  await AuthService.logout(refreshTokenOf(req));
+  res.clearCookie(REFRESH_COOKIE, REFRESH_COOKIE_OPTIONS);
+  res.status(204).end();
+}
+
+export async function updateProfile(req, res) {
+  res.status(200).json(await AuthService.updateProfile(req.user.id, req.body));
+}
+
+// Responde 202 antes de buscar la cuenta: ni el cuerpo ni el tiempo de respuesta dicen si el correo existe.
+export function requestRecoveryCode(req, res) {
+  PasswordRecoveryService.requestCode(req.body.email)
+    .catch((error) => req.log.error({ err: error }, 'No se pudo enviar el código de recuperación'));
+  res.status(202).end();
+}
+
+export async function verifyRecoveryCode(req, res) {
+  res.status(200).json(await PasswordRecoveryService.verifyCode(req.body));
+}
+
+export async function changeRecoveredPassword(req, res) {
+  await PasswordRecoveryService.changePassword(req.body);
+  res.status(204).end();
 }

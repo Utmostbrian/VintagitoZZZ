@@ -1,54 +1,16 @@
-import jwt from 'jsonwebtoken';
-import config from '../config/env.js';
+import { AppError } from '../utils/AppError.js';
+import { verifyAccessToken } from '../utils/jwt.js';
 
-export function autenticar(req, res, next) {
-  const cabecera = req.headers.authorization;
-
-  if (!cabecera || !cabecera.startsWith('Bearer ')) {
-    return res.status(401).json({
-      error: {
-        codigo: 'NO_AUTENTICADO',
-        mensaje: 'Token de acceso requerido',
-      },
-    });
-  }
-
-  const token = cabecera.split(' ')[1];
-
-  try {
-    // Forzar HS256 para prevenir ataque alg:none
-    const payload = jwt.verify(token, config.JWT_SECRET, {
-      algorithms: ['HS256'],
-    });
-
-    req.usuario = {
-      id: payload.id || payload.sub,
-      email: payload.email,
-      rol: payload.rol,
-    };
-
-    next();
-  } catch (_err) {
-    return res.status(401).json({
-      error: {
-        codigo: 'NO_AUTENTICADO',
-        mensaje: 'Token invalido o expirado',
-      },
-    });
-  }
+/** Exige un token de acceso Bearer vigente y deja `req.user = { id, rol }`. */
+export function authenticate(req, _res, next) {
+  const [scheme, token] = (req.headers.authorization ?? '').split(' ');
+  const payload = scheme === 'Bearer' ? verifyAccessToken(token) : null;
+  if (!payload) return next(AppError.unauthorized());
+  req.user = { id: payload.sub, rol: payload.rol };
+  next();
 }
 
-// Debe usarse despues de autenticar.
-export function autorizar(...roles) {
-  return (req, res, next) => {
-    if (!req.usuario || !roles.includes(req.usuario.rol)) {
-      return res.status(403).json({
-        error: {
-          codigo: 'PROHIBIDO',
-          mensaje: 'No tiene permisos para realizar esta accion',
-        },
-      });
-    }
-    next();
-  };
+/** Va después de authenticate: deja pasar solo a los roles indicados. */
+export function authorize(...roles) {
+  return (req, _res, next) => next(roles.includes(req.user?.rol) ? undefined : AppError.forbidden());
 }

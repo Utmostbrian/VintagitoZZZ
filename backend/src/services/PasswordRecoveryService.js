@@ -1,0 +1,66 @@
+import { randomInt } from 'node:crypto';
+import { hashPassword, PasswordReset, User, verifyPassword } from '@vintagitozzz/database';
+import config from '../config/env.js';
+import { AppError } from '../utils/AppError.js';
+import { signResetToken, verifyResetToken } from '../utils/jwt.js';
+import { assertStrongPassword } from '../utils/passwordPolicy.js';
+import { revokeAllSessions } from './AuthService.js';
+import { sendMail } from './mailService.js';
+
+const MINUTE_MS = 60_000;
+const CODE_DIGITS = 6;
+
+const invalidCode = () => new AppError(401, 'CODIGO_INVALIDO', 'El código no es válido o venció');
+const invalidToken = () => new AppError(401, 'TOKEN_INVALIDO', 'El enlace de recuperación no es válido o venció');
+
+const generateCode = () => String(randomInt(10 ** CODE_DIGITS)).padStart(CODE_DIGITS, '0');
+
+/** Envía un código de un solo uso; el anterior que siguiera pendiente deja de servir. */
+export async function requestCode(email) {
+  const user = await User.findOne({ email, activo: true });
+  if (!user) return;
+  const now = new Date();
+  await PasswordReset.updateMany({ user_id: user._id, usado_en: null }, { usado_en: now });
+  const code = generateCode();
+  await PasswordReset.create({
+    user_id: user._id,
+    codigo_hash: await hashPassword(code),
+    expira_en: new Date(now.getTime() + config.RESET_CODE_TTL_MIN * MINUTE_MS),
+  });
+  await sendMail({
+    to: user.email,
+    subject: 'Código para restablecer tu contraseña',
+    text: `Tu código es ${code}. Vence en ${config.RESET_CODE_TTL_MIN} minutos. Si no lo pediste, ignora este correo.`,
+  });
+}
+
+/** Cambia un código correcto por un token corto que autoriza un único cambio de contraseña. */
+export async function verifyCode({ email, codigo }) {
+  const user = await User.findOne({ email, activo: true });
+  const reset = user && await PasswordReset.findOne({
+    user_id: user._id,
+    usado_en: null,
+    expira_en: { $gt: new Date() },
+    intentos: { $lt: config.RESET_CODE_MAX_INTENTOS },
+  }).sort({ createdAt: -1 });
+  if (!reset) throw invalidCode();
+  if (!(await verifyPassword(reset.codigo_hash, codigo))) {
+    await PasswordReset.updateOne({ _id: reset._id }, { $inc: { intentos: 1 } });
+    throw invalidCode();
+  }
+  return { reset_token: signResetToken({ userId: user.id, resetId: reset.id }) };
+}
+
+export async function changePassword({ reset_token: resetToken, password }) {
+  const payload = verifyResetToken(resetToken);
+  if (!payload) throw invalidToken();
+  assertStrongPassword(password);
+  // Marcar el código como usado en la misma operación que lo busca impide canjear el token dos veces.
+  const reset = await PasswordReset.findOneAndUpdate(
+    { _id: payload.jti, user_id: payload.sub, usado_en: null },
+    { usado_en: new Date() },
+  );
+  if (!reset) throw invalidToken();
+  await User.updateOne({ _id: payload.sub }, { password_hash: await hashPassword(password) });
+  await revokeAllSessions(payload.sub);
+}
