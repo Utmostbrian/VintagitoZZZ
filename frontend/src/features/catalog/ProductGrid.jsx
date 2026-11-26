@@ -8,8 +8,8 @@ const GRID_VARIANTS = {
   catalog: `${CARD_FRAME.catalog} lg:grid-cols-4 lg:gap-x-[76px]`,
   collection: `${CARD_FRAME.collection} lg:grid-cols-4 lg:gap-x-[79px]`,
 };
-// Hot feature (26/11/2026): solo el catálogo reutiliza el zoom de Nuestras Categorías.
-const CARD_HOVER = { catalog: HOVER_GROW_CLASS, collection: '' };
+// Hot feature (26/11/2026): catálogo y colecciones comparten el mismo zoom al pasar el cursor sobre la tarjeta.
+const CARD_HOVER = { catalog: HOVER_GROW_CLASS, collection: HOVER_GROW_CLASS };
 
 /** Pide la página siguiente cuando el final de la grilla entra en pantalla (RF-05: scroll infinito). */
 function useLoadMoreOnScroll(pages) {

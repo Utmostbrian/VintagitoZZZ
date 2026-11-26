@@ -520,3 +520,11 @@ Commit: `fix(redes): publicaciones de ¡Nuestras Redes! redirigen a Instagram y 
 - `frontend/vite.config.js`: agrega `host: true` y `allowedHosts: true` en `server` para permitir el levantamiento de tunnel con tryflare.
 
 Commit: `fix(dev): permite host y allowedHosts en vite.config para tunnel con tryflare`
+
+## Hotfix zoom de tarjetas en colecciones (26/11/2026)
+
+El componente global `ProductCard` ya se reutiliza en catálogo y colecciones (`ProductGrid` pasa `variant="collection"`), pero el efecto de crecer al pasar el cursor solo estaba activo en catálogo. Ahora también aplica en las pantallas de colección.
+
+- `frontend/src/features/catalog/ProductGrid.jsx`: `CARD_HOVER.collection` pasa de `''` a `HOVER_GROW_CLASS`, así `ProductCard` crece con el cursor en ambas pantallas sin romper el diseño.
+
+Commit: `fix(catalogo): tarjetas crecen con el cursor también en pantallas de colección`
