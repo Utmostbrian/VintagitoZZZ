@@ -130,7 +130,7 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
       }}
     >
       <div className="px-4 pb-2.75 sm:pr-5.75 sm:pl-4.25">
-        <label className="mt-4 flex h-11 w-full items-center gap-1 rounded-md bg-canvas px-4 focus-within:outline-3 focus-within:outline-ink sm:absolute sm:top-2.75 sm:right-5.75 sm:mt-0 sm:w-95 lg:pointer-fine:h-9.5">
+        <label className="mt-4 flex h-11 w-full items-center gap-1 rounded-md bg-canvas px-4 sm:absolute sm:top-2.75 sm:right-5.75 sm:mt-0 sm:w-95 lg:pointer-fine:h-9.5">
           <Icon name="search" className="size-5 text-line" />
           <span className="sr-only">Buscar por nombre o SKU</span>
           <input
