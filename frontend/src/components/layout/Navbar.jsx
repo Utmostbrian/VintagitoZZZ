@@ -109,7 +109,7 @@ function CollectionsItem() {
   return (
     <li
       ref={itemRef}
-      className="flex items-center lg:absolute lg:top-[35px] lg:z-40 lg:block lg:wf-cx-890.25"
+      className="group flex items-center lg:absolute lg:top-[35px] lg:z-40 lg:block lg:wf-cx-890.25"
     >
       <Link
         to="/#colecciones"
@@ -127,7 +127,7 @@ function CollectionsItem() {
           aria-expanded={open}
           aria-controls={listId}
           onClick={() => setOpen(!open)}
-          className={`relative flex size-11 items-center justify-center before:absolute before:-inset-x-2 before:-inset-y-[14px] before:content-[''] lg:absolute lg:left-[192.43px] lg:top-[15.25px] lg:size-auto transition-transform ${open ? 'lg:-translate-y-[5.25px]' : ''}`}
+          className={`relative flex size-11 items-center justify-center before:absolute before:-inset-x-2 before:-inset-y-[14px] before:content-[''] lg:absolute lg:left-[192.43px] lg:top-[15.25px] lg:size-auto transition-transform ${open ? 'lg:-translate-y-[5.25px]' : 'pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 focus-visible:opacity-100'}`}
         >
           <Icon name="triangle-down" className={`h-[15.75px] w-[28.58px] transition-transform ${open ? 'rotate-180' : ''}`} />
         </button>

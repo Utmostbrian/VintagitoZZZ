@@ -54,7 +54,7 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
         <span id={valueId} className="text-2xl font-semibold">
           {current?.nombre}
         </span>
-        <Icon name="chevron-down" className="-mr-2 mt-1 size-3 text-strong opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
+        <Icon name="chevron-down" className="-mr-2 mt-1 size-3 text-strong transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 group-focus-visible:opacity-100" />
       </button>
       {mounted && (
         // Como en el wireframe, la lista arranca 8 px por encima del borde inferior del selector, que la tapa.
