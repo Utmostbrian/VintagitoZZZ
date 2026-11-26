@@ -63,7 +63,9 @@ describe('Navbar', () => {
     const router = renderNavbar('/catalogo');
     await within(menu()).findByRole('button', { name: 'Ver colecciones' });
     await user.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
-    expect(await within(menu()).findByRole('list', { name: 'Colecciones' })).toBeInTheDocument();
+    const list = await within(menu()).findByRole('list', { name: 'Colecciones' });
+    // Hot feature (26/11/2026): el desplegable entra subiendo, como los demás menús.
+    expect(list).toHaveClass('starting:translate-y-2', 'starting:opacity-0');
     expect(router.state.location.pathname).toBe('/catalogo');
   });
 

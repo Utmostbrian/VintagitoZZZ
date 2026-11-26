@@ -1,5 +1,6 @@
 import { useCallback, useId, useRef, useState } from 'react';
 import { DROPDOWN_BOX_CLASS, DROPDOWN_OPTION_CLASS } from '@/components/ui/dropdown';
+import { PRESENCE_RISE_CLASS } from '@/hooks/usePresence';
 import { Icon } from '@/components/ui/Icon';
 import { useDismiss } from '@/hooks/useDismiss';
 
@@ -86,7 +87,7 @@ export function CategorySelect({ label, options, value, onChange, className = ''
           role="listbox"
           aria-label={label}
           onMouseDown={(event) => event.preventDefault()}
-          className={`${DROPDOWN_BOX_CLASS} absolute top-[calc(100%+2px)] -left-[2px] w-[calc(100%+4px)] border-t-0`}
+          className={`${DROPDOWN_BOX_CLASS} absolute top-[calc(100%+2px)] -left-[2px] w-[calc(100%+4px)] border-t-0 ${PRESENCE_RISE_CLASS}`}
         >
           {options.map((option, index) => (
             // Las opciones nunca reciben el foco: el teclado lo atiende la caja (aria-activedescendant).

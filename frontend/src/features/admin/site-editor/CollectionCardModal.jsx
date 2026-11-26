@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
-import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
+import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
 import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { ImageUploadField } from './ImageUploadField';
 
@@ -62,7 +62,7 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
           role="group"
           aria-label="Colecciones"
           {...presenceProps}
-          className={`absolute inset-x-0 top-full z-10 -mt-2 border border-field-border bg-receipt pt-2.75 pb-4 ${PRESENCE_FADE_CLASS}`}
+          className={`absolute inset-x-0 top-full z-10 -mt-2 border border-field-border bg-receipt pt-2.75 pb-4 ${PRESENCE_RISE_CLASS}`}
         >
           {styles.map((style) => (
             <button

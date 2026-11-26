@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
+import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
 
 /**
  * Desplegable negro de los wireframes P-10 («Categoría ⌄», «Colección ⌄»). Con `type="radio"` se
@@ -50,7 +50,7 @@ export function Dropdown({ label, legend, type, options, onSelect }) {
           id={listId}
           tabIndex={-1}
           {...presenceProps}
-          className={`absolute top-[34px] left-0 z-20 w-32 bg-ink py-[4.5px] text-xs text-paper ${PRESENCE_FADE_CLASS}`}
+          className={`absolute top-[34px] left-0 z-20 w-32 bg-ink py-[4.5px] text-xs text-paper ${PRESENCE_RISE_CLASS}`}
         >
           <legend className="sr-only">{legend}</legend>
           {options.map((option) => (

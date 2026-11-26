@@ -54,6 +54,8 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(combobox()).toHaveAttribute('aria-expanded', 'true');
     expect(combobox()).toHaveAttribute('aria-controls', listbox.id);
     expect(listbox).toHaveClass('border-4', 'border-t-0', 'bg-paper', 'z-40');
+    // Hot feature (26/11/2026): la lista entra subiendo, con la clase compartida de todos los desplegables.
+    expect(listbox).toHaveClass('starting:translate-y-2', 'starting:opacity-0', 'data-closing:translate-y-2');
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(OPTIONS.map((option) => option.label));
     expect(screen.getByRole('option', { name: 'Camisas' })).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('option', { name: 'Pantalones' })).toHaveAttribute('aria-selected', 'false');

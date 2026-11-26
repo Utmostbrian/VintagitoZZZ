@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { ROLES, useAuth } from '@/context/AuthContext';
-import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
+import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
 import { updateProfile } from '@/services/authService';
 import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from '../auth/passwordPolicy';
 import { FormError, useFormSubmit } from '../auth/useFormSubmit';
@@ -123,7 +123,7 @@ export function ProfileMenu() {
         <div
           id={panelId}
           {...presenceProps}
-          className={`absolute top-[calc(100%+17px)] right-0 w-[min(18rem,calc(100vw-2rem))] bg-ink pt-4 pr-5 pb-[27px] pl-[17px] text-paper lg:-left-2 lg:w-auto ${PRESENCE_FADE_CLASS}`}
+          className={`absolute top-[calc(100%+17px)] right-0 w-[min(18rem,calc(100vw-2rem))] bg-ink pt-4 pr-5 pb-[27px] pl-[17px] text-paper lg:-left-2 lg:w-auto ${PRESENCE_RISE_CLASS}`}
         >
           <ProfileForm user={user} onSaved={close} />
         </div>

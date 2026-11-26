@@ -2,6 +2,9 @@ import { createContext, useEffect, useRef, useState } from 'react';
 
 // Entrada y salida comunes de ventanas y desplegables: solo opacidad, con la duración y curva del tema.
 export const PRESENCE_FADE_CLASS = 'transition-opacity starting:opacity-0 data-closing:opacity-0';
+// Hot feature (26/11/2026): los menús desplegables suben 8 px mientras aparecen y bajan al cerrarse.
+export const PRESENCE_RISE_CLASS =
+  'transition-[opacity,translate] starting:translate-y-2 starting:opacity-0 data-closing:translate-y-2 data-closing:opacity-0';
 
 // true mientras un <Presence> que envuelve la ventana la está cerrando: la ventana se desvanece como si su `open` fuera false.
 export const ExitingContext = createContext(false);

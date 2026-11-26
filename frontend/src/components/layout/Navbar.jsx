@@ -5,7 +5,7 @@ import { Icon } from '@/components/ui/Icon';
 import { useSite } from '@/context/SiteContext';
 import { useCart } from '@/hooks/useCart';
 import { useDismiss } from '@/hooks/useDismiss';
-import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
+import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
 import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 
 const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.19 };
@@ -141,7 +141,7 @@ function CollectionsItem() {
         </button>
       )}
       {mounted && (
-        <ul id={listId} aria-label="Colecciones" {...presenceProps} className={`${DROPDOWN_CLASS} ${PRESENCE_FADE_CLASS}`}>
+        <ul id={listId} aria-label="Colecciones" {...presenceProps} className={`${DROPDOWN_CLASS} ${PRESENCE_RISE_CLASS}`}>
           {collections.map((style) => (
             <li key={style.slug} className="last:-mb-1">
               <Link to={`/colecciones/${style.slug}`} state={SMOOTH_SCROLL_STATE} onClick={close} className={DROPDOWN_LINK_CLASS}>
