@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { NotFound } from '@/components/layout/NotFound';
+import { ErrorScreen } from '@/components/layout/ErrorScreen';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
@@ -26,6 +27,7 @@ const router = createBrowserRouter([
       { path: 'catalogo', element: withSuspense(<CatalogPage />) },
       { path: 'colecciones/:slug', element: withSuspense(<CollectionPage />) },
       { path: 'carrito', element: withSuspense(<CartPage />) },
+      { path: 'error/:code', element: <ErrorScreen /> },
       { path: '*', element: <NotFound /> },
     ],
   },
