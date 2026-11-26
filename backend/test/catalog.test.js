@@ -1,0 +1,352 @@
+import { Writable } from 'node:stream';
+import { Coleccion, GarmentType, hashPassword, Order, Product, Style, User } from '@vintagitozzz/database';
+import { startMemoryDb } from '@vintagitozzz/database/testing';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import app from '../src/app.js';
+import cloudinary from '../src/config/cloudinary.js';
+import { signAccessToken } from '../src/utils/jwt.js';
+
+let memoryDb;
+let style;
+let collection;
+let garmentType;
+let adminToken;
+let curadorToken;
+
+// Mock de Cloudinary uploader para pruebas
+vi.spyOn(cloudinary.uploader, 'upload_stream').mockImplementation((options, callback) => {
+  const stream = new Writable({
+    write(_chunk, _encoding, next) {
+      next();
+    },
+    final(done) {
+      callback(null, {
+        public_id: `${options.folder}/${options.public_id}`,
+        resource_type: options.resource_type || 'image',
+      });
+      done();
+    },
+  });
+  return stream;
+});
+
+// PNG de 1x1 píxel para pruebas de subida con magic bytes válidos
+const PNG_BUFFER = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00,
+  0x0a, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
+  0x05, 0x00, 0x01, 0x0d, 0x0a, 0x2d, 0xb4, 0x00, 0x00, 0x00, 0x00, 0x49,
+  0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+]);
+
+beforeAll(async () => {
+  memoryDb = await startMemoryDb();
+  [style, collection, garmentType] = await Promise.all([
+    Style.findOne(),
+    Coleccion.findOne(),
+    GarmentType.findOne(),
+  ]);
+
+  const passwordHash = await hashPassword('ClaveAdmin123');
+  const [adminUser, curadorUser] = await Promise.all([
+    User.create({
+      email: 'admin-cat@vintagitozzz.test',
+      nombre: 'Admin Cat',
+      rol: 'admin',
+      password_hash: passwordHash,
+      telefono: '59170000001',
+    }),
+    User.create({
+      email: 'curador-cat@vintagitozzz.test',
+      nombre: 'Curador Cat',
+      rol: 'curador',
+      password_hash: passwordHash,
+      telefono: '59170000002',
+    }),
+  ]);
+
+  adminToken = signAccessToken({ id: adminUser.id, email: adminUser.email, rol: adminUser.rol });
+  curadorToken = signAccessToken({ id: curadorUser.id, email: curadorUser.email, rol: curadorUser.rol });
+});
+
+afterAll(async () => {
+  await memoryDb?.stop();
+});
+
+describe('Bloque 1: Catálogo público', () => {
+  it('GET /api/productos devuelve items, filtros y facetas_talla', async () => {
+    await Product.create({
+      sku: 'VTZ-CAT-01',
+      slug: 'remera-vintage-01',
+      titulo: 'Remera Vintage 01',
+      precio: 150,
+      talla_etiqueta: 'M',
+      estado_stock: 'disponible',
+      estado_publicacion: 'publicada',
+      estilo_id: style._id,
+      coleccion_id: collection._id,
+      tipo_id: garmentType._id,
+      fecha_publicacion: new Date(),
+    });
+
+    const res = await request(app).get('/api/productos');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('items');
+    expect(res.body).toHaveProperty('total');
+    expect(res.body).toHaveProperty('filtros');
+    expect(res.body).toHaveProperty('facetas_talla');
+    expect(Array.isArray(res.body.items)).toBe(true);
+    expect(Array.isArray(res.body.facetas_talla)).toBe(true);
+  });
+
+  it('GET /api/productos filtra por slug sin dar 400', async () => {
+    const res = await request(app).get(`/api/productos?estilo=${style.slug}&tipo=${garmentType.slug}`);
+    expect(res.status).toBe(200);
+    expect(res.body.items.length).toBeGreaterThan(0);
+
+    const resInexistente = await request(app).get('/api/productos?estilo=slug-inexistente');
+    expect(resInexistente.status).toBe(200);
+    expect(resInexistente.body.items).toHaveLength(0);
+  });
+
+  it('paginación por cursor estable con orden por precio', async () => {
+    await Promise.all([
+      Product.create({
+        sku: 'VTZ-P1',
+        slug: 'p1',
+        titulo: 'P1',
+        precio: 10,
+        estado_stock: 'disponible',
+        estado_publicacion: 'publicada',
+        estilo_id: style._id,
+        coleccion_id: collection._id,
+        tipo_id: garmentType._id,
+        fecha_publicacion: new Date('2026-01-01'),
+      }),
+      Product.create({
+        sku: 'VTZ-P2',
+        slug: 'p2',
+        titulo: 'P2',
+        precio: 20,
+        estado_stock: 'disponible',
+        estado_publicacion: 'publicada',
+        estilo_id: style._id,
+        coleccion_id: collection._id,
+        tipo_id: garmentType._id,
+        fecha_publicacion: new Date('2026-01-02'),
+      }),
+    ]);
+
+    const page1 = await request(app).get('/api/productos?orden=precio_asc&limite=1');
+    expect(page1.status).toBe(200);
+    expect(page1.body.items).toHaveLength(1);
+    expect(page1.body.siguiente_cursor).toBeDefined();
+
+    const page2 = await request(app).get(`/api/productos?orden=precio_asc&limite=1&cursor=${page1.body.siguiente_cursor}`);
+    expect(page2.status).toBe(200);
+    expect(page2.body.items).toHaveLength(1);
+    expect(page2.body.items[0]._id).not.toBe(page1.body.items[0]._id);
+  });
+
+  it('GET /api/productos/:id expone el campo publicaciones', async () => {
+    const prenda = await Product.create({
+      sku: 'VTZ-PUB-01',
+      slug: 'pub-01',
+      titulo: 'Prenda con publicaciones',
+      precio: 90,
+      estado_stock: 'disponible',
+      estado_publicacion: 'publicada',
+      estilo_id: style._id,
+      coleccion_id: collection._id,
+      tipo_id: garmentType._id,
+    });
+
+    const res = await request(app).get(`/api/productos/${prenda._id}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('publicaciones');
+    expect(res.body).not.toHaveProperty('publicaciones_vinculadas');
+  });
+
+  it('POST /api/productos/disponibilidad incluye IDs inexistentes como vendida', async () => {
+    const prenda = await Product.create({
+      sku: 'VTZ-DISP-01',
+      slug: 'disp-01',
+      titulo: 'Prenda disponible',
+      precio: 80,
+      estado_stock: 'disponible',
+      estado_publicacion: 'publicada',
+      estilo_id: style._id,
+      coleccion_id: collection._id,
+      tipo_id: garmentType._id,
+    });
+
+    const ids = [prenda._id.toString(), '507f1f77bcf86cd799439011', 'inexistente-123'];
+    const res = await request(app).post('/api/productos/disponibilidad').send({ ids });
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveLength(3);
+    expect(res.body[0]).toEqual({ id: prenda._id.toString(), estado_stock: 'disponible' });
+    expect(res.body[1]).toEqual({ id: '507f1f77bcf86cd799439011', estado_stock: 'vendida' });
+    expect(res.body[2]).toEqual({ id: 'inexistente-123', estado_stock: 'vendida' });
+  });
+});
+
+describe('Bloque 1: Panel de administración de inventario y taxonomías', () => {
+  it('GET /api/admin/productos incluye resumen de inventario', async () => {
+    const res = await request(app)
+      .get('/api/admin/productos')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('items');
+    expect(res.body).toHaveProperty('resumen');
+    expect(res.body.resumen).toHaveProperty('total');
+    expect(res.body.resumen).toHaveProperty('disponibles');
+    expect(res.body.resumen).toHaveProperty('valor_inventario');
+  });
+
+  it('POST /api/admin/productos genera SKU automático y omite costo para curador', async () => {
+    const body = {
+      titulo: 'Campera Retro 90s',
+      tipo_id: garmentType._id.toString(),
+      coleccion_id: collection._id.toString(),
+      precio: 250,
+      costo: 100,
+      estado_publicacion: 'borrador',
+    };
+
+    // Petición de curador: costo debe ser omitido
+    const resCurador = await request(app)
+      .post('/api/admin/productos')
+      .set('Authorization', `Bearer ${curadorToken}`)
+      .send(body);
+
+    expect(resCurador.status).toBe(201);
+    expect(resCurador.body.sku).toMatch(/^VTZ-\d{4}$/);
+    expect(resCurador.body.costo).toBeUndefined();
+
+    // Verificación en base de datos: el curador no puede asignar costo
+    const guardado = await Product.findById(resCurador.body._id).select('+costo').lean();
+    expect(guardado.costo).toBeNull();
+  });
+
+  it('POST /api/admin/productos/imagenes sube una imagen y devuelve public_id relativo', async () => {
+    const res = await request(app)
+      .post('/api/admin/productos/imagenes')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .attach('archivo', PNG_BUFFER, 'foto.png');
+
+    expect(res.status).toBe(201);
+    expect(res.body.public_id).toMatch(/^products\//);
+  });
+
+  it('DELETE /api/admin/productos/:id responde 409 si la prenda está en un pedido', async () => {
+    const prenda = await Product.create({
+      sku: 'VTZ-EN-PEDIDO',
+      slug: 'en-pedido',
+      titulo: 'Prenda en pedido',
+      precio: 300,
+      estado_stock: 'vendida',
+      estado_publicacion: 'publicada',
+      estilo_id: style._id,
+      coleccion_id: collection._id,
+      tipo_id: garmentType._id,
+    });
+
+    await Order.create({
+      codigo_orden: 'ORD-TEST-001',
+      items: [{
+        product_id: prenda._id,
+        titulo: prenda.titulo,
+        sku: prenda.sku,
+        precio_unitario: prenda.precio,
+      }],
+      total: 300,
+      estado_flujo: 'pendiente',
+      consentimiento: { aceptado: true },
+      cliente: { nombre: 'Comprador Test', telefono: '59170000099' },
+    });
+
+    const res = await request(app)
+      .delete(`/api/admin/productos/${prenda._id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(409);
+    expect(res.body.error.codigo).toBe('CONFLICTO');
+  });
+
+  it('Taxonomías: slug automático y rechazo de duplicados en creación', async () => {
+    const resEstilo = await request(app)
+      .post('/api/admin/estilos')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ nombre: 'Estilo Nuevo Pro' });
+
+    expect(resEstilo.status).toBe(201);
+    expect(resEstilo.body.slug).toBe('estilo-nuevo-pro');
+
+    const resDuplicado = await request(app)
+      .post('/api/admin/estilos')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ nombre: 'Estilo Nuevo Pro' });
+
+    expect(resDuplicado.status).toBe(409);
+  });
+
+  it('Taxonomías D-04: mover colección actualiza estilo_id en prendas asociadas', async () => {
+    const nuevoEstilo = await Style.create({
+      nombre: 'Estilo Destino',
+      slug: 'estilo-destino',
+      orden: 99,
+    });
+
+    const coleccionAMover = await Coleccion.create({
+      nombre: 'Colección Móvil',
+      slug: 'coleccion-movil',
+      estilo_id: style._id,
+      orden: 99,
+    });
+
+    const prendaAsociada = await Product.create({
+      sku: 'VTZ-MOV-01',
+      slug: 'mov-01',
+      titulo: 'Prenda asociada a mover',
+      precio: 180,
+      estado_stock: 'disponible',
+      estado_publicacion: 'publicada',
+      estilo_id: style._id,
+      coleccion_id: coleccionAMover._id,
+      tipo_id: garmentType._id,
+    });
+
+    const res = await request(app)
+      .patch(`/api/admin/colecciones/${coleccionAMover._id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ estilo_id: nuevoEstilo._id.toString() });
+
+    expect(res.status).toBe(200);
+
+    const prendaActualizada = await Product.findById(prendaAsociada._id).lean();
+    expect(prendaActualizada.estilo_id.toString()).toBe(nuevoEstilo._id.toString());
+  });
+
+  it('No permite eliminar un estilo que tiene colecciones (409)', async () => {
+    const estiloConColeccion = await Style.create({
+      nombre: 'Estilo Con Coleccion',
+      slug: 'estilo-con-coleccion',
+      orden: 98,
+    });
+
+    await Coleccion.create({
+      nombre: 'Colección Hija',
+      slug: 'coleccion-hija',
+      estilo_id: estiloConColeccion._id,
+      orden: 98,
+    });
+
+    const res = await request(app)
+      .delete(`/api/admin/estilos/${estiloConColeccion._id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(res.status).toBe(409);
+  });
+});

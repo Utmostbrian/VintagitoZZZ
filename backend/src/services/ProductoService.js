@@ -1,10 +1,13 @@
 import mongoose from 'mongoose';
-import { Product, Coleccion, SocialPost } from '@vintagitozzz/database';
+import { Product, Coleccion, GarmentType, Style, SocialPost, Order } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
+import { slugify } from '../utils/slugify.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 
 class ProductoService {
-  // Proyecta solo campos publicos: nunca el costo de adquisicion.
+  /**
+   * Catálogo público con proyección limpia, filtros por ID o slug y facetas de talla.
+   */
   async listar(filtros = {}) {
     const {
       estilo,
@@ -25,59 +28,62 @@ class ProductoService {
     };
 
     if (estado) {
-      const estados = estado.split(',').map((e) => e.trim());
+      const estados = estado.split(',').map((e) => e.trim()).filter(Boolean);
       query.estado_stock = { $in: estados };
     } else {
-      query.estado_stock = 'disponible';
+      query.estado_stock = { $ne: 'vendida' };
     }
 
     if (estilo) {
-      const estilos = estilo.split(',').map((e) => e.trim());
-      const queryEstilos = estilos.map((item) =>
-        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item,
-      );
-      query.estilo_id = { $in: queryEstilos };
+      const parts = estilo.split(',').map((e) => e.trim()).filter(Boolean);
+      const objIds = parts.filter((p) => mongoose.isValidObjectId(p));
+      const slugs = parts.filter((p) => !mongoose.isValidObjectId(p));
+      const styles = await Style.find({
+        $or: [{ _id: { $in: objIds } }, { slug: { $in: slugs } }],
+      }).select('_id').lean();
+      query.estilo_id = { $in: styles.map((s) => s._id) };
     }
 
     if (coleccion) {
-      const colecciones = coleccion.split(',').map((c) => c.trim());
-      const queryColecciones = colecciones.map((item) =>
-        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item,
-      );
-      query.coleccion_id = { $in: queryColecciones };
+      const parts = coleccion.split(',').map((c) => c.trim()).filter(Boolean);
+      const objIds = parts.filter((p) => mongoose.isValidObjectId(p));
+      const slugs = parts.filter((p) => !mongoose.isValidObjectId(p));
+      const collections = await Coleccion.find({
+        $or: [{ _id: { $in: objIds } }, { slug: { $in: slugs } }],
+      }).select('_id').lean();
+      query.coleccion_id = { $in: collections.map((c) => c._id) };
     }
 
     if (tipo) {
-      const tipos = tipo.split(',').map((t) => t.trim());
-      const queryTipos = tipos.map((item) =>
-        mongoose.isValidObjectId(item) ? new mongoose.Types.ObjectId(item) : item,
-      );
-      query.tipo_id = { $in: queryTipos };
+      const parts = tipo.split(',').map((t) => t.trim()).filter(Boolean);
+      const objIds = parts.filter((p) => mongoose.isValidObjectId(p));
+      const slugs = parts.filter((p) => !mongoose.isValidObjectId(p));
+      const types = await GarmentType.find({
+        $or: [{ _id: { $in: objIds } }, { slug: { $in: slugs } }],
+      }).select('_id').lean();
+      query.tipo_id = { $in: types.map((t) => t._id) };
     }
 
     if (talla) {
-      const tallas = talla.split(',').map((t) => t.trim().toUpperCase());
+      const tallas = talla.split(',').map((t) => t.trim().toUpperCase()).filter(Boolean);
       query.talla_etiqueta = { $in: tallas };
     }
 
     if (precio_min !== undefined || precio_max !== undefined) {
       query.precio = {};
-      if (precio_min !== undefined) query.precio.$gte = Number(precio_min);
-      if (precio_max !== undefined) query.precio.$lte = Number(precio_max);
+      if (precio_min !== undefined && precio_min !== '') query.precio.$gte = Number(precio_min);
+      if (precio_max !== undefined && precio_max !== '') query.precio.$lte = Number(precio_max);
+      if (Object.keys(query.precio).length === 0) delete query.precio;
     }
 
     if (q && q.trim()) {
       query.$text = { $search: q.trim() };
     }
 
-    if (cursor && mongoose.isValidObjectId(cursor)) {
-      query._id = { $lt: new mongoose.Types.ObjectId(cursor) };
-    }
-
     const sortOptions = {};
     if (orden === 'precio_asc') {
       sortOptions.precio = 1;
-      sortOptions._id = -1;
+      sortOptions._id = 1;
     } else if (orden === 'precio_desc') {
       sortOptions.precio = -1;
       sortOptions._id = -1;
@@ -86,7 +92,30 @@ class ProductoService {
       sortOptions._id = -1;
     }
 
-    const tamano = Math.min(Math.max(parseInt(limite, 10) || 24, 1), 100);
+    if (cursor && mongoose.isValidObjectId(cursor)) {
+      const cursorDoc = await Product.findById(cursor).select('precio fecha_publicacion _id').lean();
+      if (cursorDoc) {
+        if (orden === 'precio_asc') {
+          query.$or = [
+            { precio: { $gt: cursorDoc.precio } },
+            { precio: cursorDoc.precio, _id: { $gt: cursorDoc._id } },
+          ];
+        } else if (orden === 'precio_desc') {
+          query.$or = [
+            { precio: { $lt: cursorDoc.precio } },
+            { precio: cursorDoc.precio, _id: { $lt: cursorDoc._id } },
+          ];
+        } else {
+          const cursorDate = cursorDoc.fecha_publicacion ?? new Date(0);
+          query.$or = [
+            { fecha_publicacion: { $lt: cursorDate } },
+            { fecha_publicacion: cursorDate, _id: { $lt: cursorDoc._id } },
+          ];
+        }
+      }
+    }
+
+    const tamano = Math.min(Math.max(parseInt(limite, 10) || 24, 1), 60);
 
     const proyeccion = {
       _id: 1,
@@ -99,6 +128,7 @@ class ProductoService {
       condicion: 1,
       detalles_uso: 1,
       estado_stock: 1,
+      reservado_hasta: 1,
       imagenes: 1,
       coleccion_id: 1,
       estilo_id: 1,
@@ -107,7 +137,7 @@ class ProductoService {
       destacado: 1,
     };
 
-    const [datos, total] = await Promise.all([
+    const [datos, total, facetasTallaAgg] = await Promise.all([
       Product.find(query, proyeccion)
         .sort(sortOptions)
         .limit(tamano + 1)
@@ -116,6 +146,11 @@ class ProductoService {
         .populate('tipo_id', 'nombre slug')
         .lean(),
       Product.countDocuments(query),
+      Product.aggregate([
+        { $match: { estado_publicacion: 'publicada', estado_stock: { $ne: 'vendida' }, talla_etiqueta: { $nin: [null, ''] } } },
+        { $group: { _id: '$talla_etiqueta', total: { $sum: 1 } } },
+        { $sort: { _id: 1 } },
+      ]),
     ]);
 
     let siguiente_cursor = null;
@@ -124,20 +159,37 @@ class ProductoService {
       siguiente_cursor = siguienteElemento._id.toString();
     }
 
+    const ahora = new Date();
+    const items = datos.map((p) => {
+      let stock = p.estado_stock;
+      if (stock === 'reservada' && p.reservado_hasta && new Date(p.reservado_hasta) < ahora) {
+        stock = 'disponible';
+      }
+      return {
+        ...p,
+        estado_stock: stock,
+      };
+    });
+
+    const facetas_talla = facetasTallaAgg.map((f) => ({ talla: f._id, cantidad: f.total }));
+
     return {
-      datos,
+      items,
       total,
       siguiente_cursor,
-      filtros_aplicados: {
-        estilo,
-        coleccion,
-        tipo,
-        talla,
-        estado,
-        precio_min,
-        precio_max,
+      filtros: {
+        estilo: estilo ? estilo.split(',').map((e) => e.trim()).filter(Boolean) : [],
+        coleccion: coleccion ? coleccion.split(',').map((c) => c.trim()).filter(Boolean) : [],
+        tipo: tipo ? tipo.split(',').map((t) => t.trim()).filter(Boolean) : [],
+        talla: talla ? talla.split(',').map((t) => t.trim().toUpperCase()).filter(Boolean) : [],
+        estado: estado ? estado.split(',').map((e) => e.trim()).filter(Boolean) : [],
+        precio_min: precio_min !== undefined && precio_min !== '' ? Number(precio_min) : null,
+        precio_max: precio_max !== undefined && precio_max !== '' ? Number(precio_max) : null,
+        q: q?.trim() ?? '',
         orden,
+        facetas_talla,
       },
+      facetas_talla,
     };
   }
 
@@ -159,11 +211,17 @@ class ProductoService {
       throw AppError.notFound('Prenda no encontrada o no disponible');
     }
 
+    let estadoReal = prenda.estado_stock;
+    if (prenda.estado_stock === 'reservada' && prenda.reservado_hasta && new Date(prenda.reservado_hasta) < new Date()) {
+      estadoReal = 'disponible';
+    }
+
     const publicaciones = await SocialPost.find({ product_ids: id }).lean();
 
     return {
       ...prenda,
-      publicaciones_vinculadas: publicaciones,
+      estado_stock: estadoReal,
+      publicaciones,
     };
   }
 
@@ -184,48 +242,196 @@ class ProductoService {
       .populate('tipo_id', 'nombre slug')
       .lean();
 
-    return prendas;
+    return prendas.map((p) => ({
+      _id: p._id,
+      sku: p.sku,
+      titulo: p.titulo,
+      precio: p.precio,
+      talla_etiqueta: p.talla_etiqueta,
+      estado_stock: p.estado_stock,
+      estilo_id: p.estilo_id,
+      coleccion_id: p.coleccion_id,
+      tipo_id: p.tipo_id,
+      imagenes: (p.imagenes || []).slice(0, 1),
+    }));
   }
 
-  // Lo usa el frontend para depurar el carrito guardado en localStorage.
+  /**
+   * Verifica stock para el carrito de compras. Nunca omite IDs inexistentes.
+   */
   async verificarDisponibilidad(ids = []) {
     if (!Array.isArray(ids) || ids.length === 0) {
       return [];
     }
 
-    const objectIds = ids.filter((id) => mongoose.isValidObjectId(id));
+    const validObjectIds = ids.filter((id) => mongoose.isValidObjectId(id));
     const prendas = await Product.find(
-      { _id: { $in: objectIds } },
+      { _id: { $in: validObjectIds } },
       { _id: 1, estado_stock: 1, estado_publicacion: 1, reservado_hasta: 1 },
     ).lean();
 
+    const byId = new Map(prendas.map((p) => [p._id.toString(), p]));
     const ahora = new Date();
 
-    return prendas.map((p) => {
-      let estadoReal = p.estado_stock;
-      if (
-        p.estado_stock === 'reservada'
-        && p.reservado_hasta
-        && new Date(p.reservado_hasta) < ahora
-      ) {
-        estadoReal = 'disponible';
+    return ids.map((id) => {
+      const product = byId.get(String(id));
+      if (!product || product.estado_publicacion !== 'publicada') {
+        return { id, estado_stock: 'vendida' };
       }
-      return {
-        id: p._id.toString(),
-        estado_stock: p.estado_publicacion === 'publicada' ? estadoReal : 'no_disponible',
-      };
+      let stock = product.estado_stock;
+      if (stock === 'reservada' && product.reservado_hasta && new Date(product.reservado_hasta) < ahora) {
+        stock = 'disponible';
+      }
+      return { id, estado_stock: stock };
     });
   }
 
-  async crear(datos, archivos = []) {
+  /**
+   * Listado administrativo con resumen de inventario y protección de costo por rol.
+   */
+  async listarAdmin(filtros = {}, rol = 'admin') {
+    const { q, tipo, limite = 24, cursor } = filtros;
+    const query = {};
+
+    if (q && q.trim()) {
+      query.$or = [
+        { titulo: { $regex: q.trim(), $options: 'i' } },
+        { sku: { $regex: q.trim(), $options: 'i' } },
+      ];
+    }
+
+    if (tipo) {
+      const parts = tipo.split(',').map((t) => t.trim()).filter(Boolean);
+      const objIds = parts.filter((p) => mongoose.isValidObjectId(p));
+      const slugs = parts.filter((p) => !mongoose.isValidObjectId(p));
+      const types = await GarmentType.find({
+        $or: [{ _id: { $in: objIds } }, { slug: { $in: slugs } }],
+      }).select('_id').lean();
+      query.tipo_id = { $in: types.map((t) => t._id) };
+    }
+
+    if (cursor && mongoose.isValidObjectId(cursor)) {
+      query._id = { $lt: new mongoose.Types.ObjectId(cursor) };
+    }
+
+    const tamano = Math.min(Math.max(parseInt(limite, 10) || 24, 1), 60);
+
+    const [datos, total, todos] = await Promise.all([
+      Product.find(query)
+        .sort({ _id: -1 })
+        .limit(tamano + 1)
+        .populate('estilo_id', 'nombre slug')
+        .populate('coleccion_id', 'nombre slug')
+        .populate('tipo_id', 'nombre slug')
+        .lean(),
+      Product.countDocuments(query),
+      Product.find({}, { precio: 1, estado_stock: 1, reservado_hasta: 1 }).lean(),
+    ]);
+
+    let siguiente_cursor = null;
+    if (datos.length > tamano) {
+      const siguienteElemento = datos.pop();
+      siguiente_cursor = siguienteElemento._id.toString();
+    }
+
+    const ahora = new Date();
+    const items = datos.map((item) => {
+      const visible = { ...item };
+      let stock = visible.estado_stock;
+      if (stock === 'reservada' && visible.reservado_hasta && new Date(visible.reservado_hasta) < ahora) {
+        stock = 'disponible';
+      }
+      visible.estado_stock = stock;
+      if (rol !== 'admin') {
+        delete visible.costo;
+      }
+      return visible;
+    });
+
+    const counts = { disponible: 0, reservada: 0, vendida: 0 };
+    let unsoldValue = 0;
+    todos.forEach((p) => {
+      let s = p.estado_stock;
+      if (s === 'reservada' && p.reservado_hasta && new Date(p.reservado_hasta) < ahora) {
+        s = 'disponible';
+      }
+      counts[s] = (counts[s] || 0) + 1;
+      if (s !== 'vendida') {
+        unsoldValue += Number(p.precio) || 0;
+      }
+    });
+
+    const resumen = {
+      total: todos.length,
+      disponibles: counts.disponible,
+      reservadas: counts.reservada,
+      agotados: counts.vendida,
+      valor_inventario: unsoldValue,
+    };
+
+    return {
+      items,
+      total,
+      siguiente_cursor,
+      resumen,
+    };
+  }
+
+  async obtenerAdmin(id, rol = 'admin') {
+    if (!mongoose.isValidObjectId(id)) {
+      throw AppError.notFound('Prenda no encontrada');
+    }
+
+    const prenda = await Product.findById(id)
+      .populate('estilo_id', 'nombre slug')
+      .populate('coleccion_id', 'nombre slug')
+      .populate('tipo_id', 'nombre slug')
+      .lean();
+
+    if (!prenda) {
+      throw AppError.notFound('Prenda no encontrada');
+    }
+
+    let stock = prenda.estado_stock;
+    if (stock === 'reservada' && prenda.reservado_hasta && new Date(prenda.reservado_hasta) < new Date()) {
+      stock = 'disponible';
+    }
+    prenda.estado_stock = stock;
+
+    if (rol !== 'admin') {
+      delete prenda.costo;
+    }
+
+    return prenda;
+  }
+
+  async crear(datos, archivos = [], rol = 'admin') {
     const coleccion = await Coleccion.findById(datos.coleccion_id).lean();
     if (!coleccion) {
       throw AppError.badRequest('La coleccion seleccionada no existe');
     }
 
+    const tipo = await GarmentType.findById(datos.tipo_id).lean();
+    if (!tipo) {
+      throw AppError.badRequest('El tipo de prenda seleccionado no existe');
+    }
+
+    let sku = datos.sku;
+    if (!sku) {
+      const highest = await Product.findOne({ sku: /^VTZ-\d+$/ }).sort({ sku: -1 }).select('sku').lean();
+      let nextNum = 1;
+      if (highest?.sku) {
+        const m = highest.sku.match(/^VTZ-(\d+)$/);
+        if (m) nextNum = parseInt(m[1], 10) + 1;
+      }
+      sku = `VTZ-${String(nextNum).padStart(4, '0')}`;
+    }
+
+    const slug = datos.slug || `${slugify(datos.titulo)}-${sku.toLowerCase()}`;
+
     const imagenesPublicIds = [];
     for (const archivo of archivos) {
-      const publicId = await this._subirFotoCloudinary(archivo);
+      const publicId = await this.subirImagen(archivo);
       imagenesPublicIds.push(publicId);
     }
 
@@ -233,20 +439,41 @@ class ProductoService {
       imagenesPublicIds.push(...datos.imagenes);
     }
 
+    const safeData = { ...datos };
+    delete safeData.estado_stock;
+    delete safeData.reservado_hasta;
+    delete safeData.reservado_orden;
+    if (rol !== 'admin') {
+      delete safeData.costo;
+    }
+
+    const ahora = new Date();
+    let fechaPublicacion = null;
+    if (safeData.estado_publicacion === 'publicada') {
+      fechaPublicacion = safeData.fecha_publicacion ? new Date(safeData.fecha_publicacion) : ahora;
+    }
+
     const prenda = new Product({
-      ...datos,
+      ...safeData,
+      sku,
+      slug,
       estilo_id: coleccion.estilo_id,
       imagenes: imagenesPublicIds,
-      fecha_publicacion:
-        datos.estado_publicacion === 'publicada' ? new Date() : null,
+      estado_stock: 'disponible',
+      fecha_publicacion: fechaPublicacion,
+      costo: rol === 'admin' ? (safeData.costo ?? null) : null,
     });
 
     await prenda.save();
-    return prenda;
+
+    const resultado = prenda.toObject();
+    if (rol !== 'admin') {
+      delete resultado.costo;
+    }
+    return resultado;
   }
 
-  // Si la prenda cambia de coleccion, actualiza su copia de estilo_id (D-04).
-  async editar(id, datos, archivos = []) {
+  async editar(id, datos, archivos = [], rol = 'admin') {
     if (!mongoose.isValidObjectId(id)) {
       throw AppError.notFound('Prenda no encontrada');
     }
@@ -267,7 +494,7 @@ class ProductoService {
     if (archivos.length > 0) {
       const nuevasImagenes = [];
       for (const archivo of archivos) {
-        const publicId = await this._subirFotoCloudinary(archivo);
+        const publicId = await this.subirImagen(archivo);
         nuevasImagenes.push(publicId);
       }
       prenda.imagenes = [...prenda.imagenes, ...nuevasImagenes];
@@ -280,12 +507,50 @@ class ProductoService {
       prenda.fecha_publicacion = new Date();
     }
 
-    Object.assign(prenda, datos);
+    const safeChanges = { ...datos };
+    delete safeChanges.sku;
+    delete safeChanges.estado_stock;
+    delete safeChanges.reservado_hasta;
+    delete safeChanges.reservado_orden;
+    delete safeChanges._id;
+
+    if (rol !== 'admin') {
+      delete safeChanges.costo;
+    }
+
+    Object.assign(prenda, safeChanges);
     await prenda.save();
-    return prenda;
+
+    const resultado = prenda.toObject();
+    if (rol !== 'admin') {
+      delete resultado.costo;
+    }
+    return resultado;
   }
 
-  async _subirFotoCloudinary(archivo) {
+  async eliminar(id) {
+    if (!mongoose.isValidObjectId(id)) {
+      throw AppError.notFound('Prenda no encontrada');
+    }
+
+    const prenda = await Product.findById(id);
+    if (!prenda) {
+      throw AppError.notFound('Prenda no encontrada');
+    }
+
+    const enPedido = await Order.exists({ 'items.product_id': id });
+    if (enPedido) {
+      throw AppError.conflict('La prenda está en un pedido y no se puede eliminar');
+    }
+
+    await Product.findByIdAndDelete(id);
+    return true;
+  }
+
+  async subirImagen(archivo) {
+    if (!archivo || !archivo.buffer) {
+      throw AppError.badRequest('Archivo requerido');
+    }
     const { public_id: publicId } = await uploadToCloudinary(archivo.buffer, { folder: MEDIA_FOLDERS.products });
     return publicId;
   }

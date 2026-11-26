@@ -156,10 +156,8 @@ una segunda tanda.
 | Pendiente | Detalle |
 |---|---|
 | `GET /api/sitio` | Hoy devuelve `bloques` y `redes_sociales`; faltan marcas, destacados y colecciones de portada |
-| `GET /api/productos` | Alinear los items y los filtros con la forma que espera el frontend |
 | `POST /api/eventos` | Alinear con lo que envía el frontend |
-| Endpoints del panel | Unos 20; entre ellos `GET` y `PATCH /api/admin/sitio` y `POST /api/admin/productos/imagenes`. Estado de cada uno del contrato adicional en `docs/api/openapi-panel-adicional.yaml` |
-| Carpetas de Cloudinary por ambiente | El servidor sube a `CLOUDINARY_FOLDER` más la subcarpeta `site`, `products` o `documents` y guarda el `public_id` completo; el modelo de datos y el frontend esperan el `public_id` relativo (`products/<archivo>`) |
+| Endpoints del panel | Restantes del panel (redes, sitio, finanzas, reportes, dashboard y asistente). Estado en `docs/api/openapi-panel-adicional.yaml` |
 
 ## Despliegue (TRD v1.4 §8, costo $0)
 

@@ -14,7 +14,7 @@ import * as sitioController from '../controllers/sitioController.js';
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { assistantLimiter } from '../middlewares/rateLimit.js';
 import { validate } from '../middlewares/validate.js';
-import { uploadDocument, uploadProductImages, uploadSalesCsv, uploadSiteImage } from '../middlewares/upload.js';
+import { uploadDocument, uploadProductImages, uploadSalesCsv, uploadSingleProductImage, uploadSiteImage } from '../middlewares/upload.js';
 import { asistenteSchema } from '../schemas/asistenteSchemas.js';
 import { cambiarImagenSchema } from '../schemas/sitioSchemas.js';
 
@@ -25,6 +25,14 @@ const router = Router();
 
 router.use(authenticate);
 
+router.get('/productos', staffOnly, productoController.listarAdmin);
+router.get('/productos/:id', staffOnly, productoController.obtenerAdmin);
+router.post(
+  '/productos/imagenes',
+  staffOnly,
+  uploadSingleProductImage,
+  productoController.subirImagen,
+);
 router.post(
   '/productos',
   staffOnly,
@@ -37,15 +45,19 @@ router.patch(
   uploadProductImages,
   productoController.editar,
 );
+router.delete('/productos/:id', staffOnly, productoController.eliminar);
 
+router.get('/estilos', staffOnly, taxonomiaController.listarEstilosAdmin);
 router.post('/estilos', staffOnly, taxonomiaController.crearEstilo);
 router.patch('/estilos/:id', staffOnly, taxonomiaController.editarEstilo);
 router.delete('/estilos/:id', adminOnly, taxonomiaController.eliminarEstilo);
 
+router.get('/colecciones', staffOnly, taxonomiaController.listarColeccionesAdmin);
 router.post('/colecciones', staffOnly, taxonomiaController.crearColeccion);
 router.patch('/colecciones/:id', staffOnly, taxonomiaController.editarColeccion);
 router.delete('/colecciones/:id', adminOnly, taxonomiaController.eliminarColeccion);
 
+router.get('/tipos', staffOnly, taxonomiaController.listarTiposAdmin);
 router.post('/tipos', staffOnly, taxonomiaController.crearTipo);
 router.patch('/tipos/:id', staffOnly, taxonomiaController.editarTipo);
 router.delete('/tipos/:id', adminOnly, taxonomiaController.eliminarTipo);

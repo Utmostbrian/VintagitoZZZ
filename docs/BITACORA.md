@@ -528,3 +528,15 @@ El componente global `ProductCard` ya se reutiliza en catálogo y colecciones (`
 - `frontend/src/features/catalog/ProductGrid.jsx`: `CARD_HOVER.collection` pasa de `''` a `HOVER_GROW_CLASS`, así `ProductCard` crece con el cursor en ambas pantallas sin romper el diseño.
 
 Commit: `fix(catalogo): tarjetas crecen con el cursor también en pantallas de colección`
+
+## Core API: Bloque 1 - Catálogo, taxonomías y Cloudinary (26/11/2026)
+
+Implementación del Bloque 1 según el contrato del frontend y la documentación (Issue #49):
+- `GET /api/productos`: responde `{ items, total, siguiente_cursor, filtros, facetas_talla }`, permitiendo filtrar por slug en estilo, colección y tipo sin 400. Paginación por cursor compuesta y estable según el orden seleccionado (`precio_asc`, `precio_desc`, `novedad`).
+- `GET /api/productos/:id`: el campo de publicaciones vinculadas ahora se expone como `publicaciones`.
+- `POST /api/productos/disponibilidad`: respeta el orden y la totalidad de los IDs recibidos, marcando prendas inexistentes o no publicadas como `vendida`.
+- Panel: agrega `GET /api/admin/productos` (con `resumen` de inventario y protección de `costo` según el rol), `DELETE /api/admin/productos/:id` (con 409 si la prenda está asociada a un pedido) y `POST /api/admin/productos/imagenes` (subida a Cloudinary con `public_id` relativo).
+- `POST /api/admin/productos`: generación automática de SKU secuencial si se omite, auto-generación de slug y sanitización de campos.
+- Taxonomías del panel: agrega `GET /api/admin/estilos`, `/colecciones` y `/tipos` con auto-generación de slug en el alta y prevención de duplicados (409). Actualización en cascada de `estilo_id` en las prendas al mover una colección (D-04) y restricción para no borrar estilos con colecciones asociadas (409).
+- Cloudinary: guarda y retorna el `public_id` relativo (`products/<id>`, `site/<id>`, `documents/<id>`).
+- Suite de pruebas completa en `backend/test/catalog.test.js` (12 tests pasando).

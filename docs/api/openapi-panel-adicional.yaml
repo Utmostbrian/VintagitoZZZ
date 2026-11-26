@@ -5,8 +5,8 @@
 #
 # Estado en el Core API (backend/src/routes, contra origin/dev en d982981). Cada operación lleva
 # x-estado-core-api; donde el código se aparta del contrato, el campo lo dice.
-#   implementado: POST /api/auth/recuperar, /recuperar/verificar, /recuperar/cambiar y PATCH /api/auth/perfil
-#   pendiente:    GET y PATCH /api/admin/sitio; POST /api/admin/productos/imagenes
+#   implementado: POST /api/auth/recuperar, /recuperar/verificar, /recuperar/cambiar, PATCH /api/auth/perfil y POST /api/admin/productos/imagenes
+#   pendiente:    GET y PATCH /api/admin/sitio
 #   con diferencias: POST /api/admin/documentos y GET /api/admin/reportes/{tipo}
 #   existe aparte: PUT /api/admin/sitio/imagenes/{bloque} (campo imagen y texto_alternativo), que el
 #                  contrato de PATCH /api/admin/sitio menciona.
@@ -141,7 +141,7 @@ paths:
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/productos/imagenes:
     post:
-      x-estado-core-api: 'pendiente; hoy las fotos viajan como campo multipart imagenes (hasta 6) en POST y PATCH /api/admin/productos'
+      x-estado-core-api: implementado
       summary: Sube una foto de prenda a Cloudinary (carpeta products, type upload)
       description: curador y admin. JPEG, PNG o WebP hasta UPLOAD_MAX_MB (5); tipo verificado por magic bytes, EXIF eliminado, nombre UUID (TRD v1.4 4.7 y §5). Devuelve el public_id que luego se guarda en products.imagenes.
       security: [{ bearer: [] }]
