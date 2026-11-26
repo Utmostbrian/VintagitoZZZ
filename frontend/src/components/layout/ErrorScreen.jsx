@@ -8,7 +8,7 @@ import { Button } from '../ui/Button';
  * el botón «Volver al inicio» a la derecha (cambio 41). El código de error se
  * lee de la URL (/error/:code) o del prop `code`; cuando no se reconoce, usa 404.
  *
- * Errores cubiertos: 400, 401, 403, 404, 500 y 503.
+ * Errores cubiertos: 400, 401, 403, 404, 405, 409, 422, 429, 500, 502 y 503.
  */
 const ERROR_SCREENS = {
   400: {
@@ -32,10 +32,35 @@ const ERROR_SCREENS = {
     subhead: 'La página que buscas no existe',
     body: 'Lamentamos el inconveniente, inténtelo de nuevo más tarde',
   },
+  405: {
+    title: 'ERROR 405',
+    headline: 'Método no permitido',
+    body: 'Ese método no se permite en esta dirección.',
+  },
+  409: {
+    title: 'ERROR 409',
+    headline: 'Conflicto',
+    body: 'La operación no se pudo completar porque algún dato ya está en uso.',
+  },
+  422: {
+    title: 'ERROR 422',
+    headline: 'Datos inválidos',
+    body: 'Revisa los datos enviados y corrige los campos marcados.',
+  },
+  429: {
+    title: 'ERROR 429',
+    headline: 'Demasiadas solicitudes',
+    body: 'Has enviado demasiadas peticiones. Espera un momento e inténtalo de nuevo.',
+  },
   500: {
     title: 'ERROR 500',
     headline: 'Error interno del servidor',
     body: 'Algo salió mal. Inténtalo de nuevo más tarde.',
+  },
+  502: {
+    title: 'ERROR 502',
+    headline: 'Puerta de enlace incorrecta',
+    body: 'El servicio no respondió. Inténtalo de nuevo más tarde.',
   },
   503: {
     title: 'ERROR 503',
