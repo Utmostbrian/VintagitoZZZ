@@ -82,7 +82,8 @@ function useCoverCollections() {
 }
 
 /**
- * «Colecciones» lleva con desplazamiento animado a la sección del inicio. Dentro de una colección va subrayado y su
+ * «Colecciones» lleva con desplazamiento animado a la sección del inicio; si hay lista que mostrar, el clic la abre en su
+ * lugar. Dentro de una colección va subrayado y su
  * triángulo abre la lista de «Nuestras Colecciones», como en el wireframe Colección Old Money; el triángulo también está
  * en el inicio, sin subrayado, por pedido del responsable (cambio 37). Sin colecciones que listar (cargando, con error
  * o sin portada) el triángulo no se dibuja: el wireframe no tiene un panel vacío.
@@ -115,6 +116,14 @@ function CollectionsItem() {
         to="/#colecciones"
         state={SMOOTH_SCROLL_STATE}
         aria-current={insideCollection ? 'page' : undefined}
+        aria-expanded={showsDropdown ? open : undefined}
+        aria-controls={showsDropdown ? listId : undefined}
+        // Con lista para mostrar, el clic abre las opciones en vez de llevar a la sección (pedido del 26/11/2026).
+        onClick={(event) => {
+          if (!showsDropdown) return;
+          event.preventDefault();
+          setOpen(!open);
+        }}
         className={`${itemClass} ${insideCollection ? `${underlineClass} ${MENU_ITEMS.collections.underline}` : ''} inline-flex min-h-11 items-center lg:block lg:min-h-0`}
       >
         Colecciones

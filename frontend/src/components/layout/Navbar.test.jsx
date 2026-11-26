@@ -48,8 +48,8 @@ describe('Navbar', () => {
     expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
   });
 
-  it.each(['/catalogo', '/'])('desde %s «Colecciones» pide llegar a la sección con desplazamiento animado (cambio 37)', async (url) => {
-    const router = renderNavbar(url);
+  it('desde el catálogo «Colecciones» pide llegar a la sección con desplazamiento animado (cambio 37)', async () => {
+    const router = renderNavbar('/catalogo');
     await userEvent.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
     expect(router.state.location).toMatchObject({ pathname: '/', hash: '#colecciones', state: SMOOTH_SCROLL_STATE });
   });
@@ -115,16 +115,23 @@ describe('Navbar', () => {
       );
     });
 
-    it('en el inicio, tocar «Colecciones» con la lista abierta lleva a la sección y cierra la lista', async () => {
+    // Pedido del responsable (26/11/2026): con lista que mostrar, «Colecciones» la despliega en vez de ir a la sección.
+    it('en el inicio, tocar «Colecciones» abre y cierra la lista sin ir a la sección', async () => {
       const user = userEvent.setup();
       const router = renderNavbar('/');
-      await openDropdown(user);
+      await within(menu()).findByRole('button', { name: 'Ver colecciones' });
+      const link = within(menu()).getByRole('link', { name: 'Colecciones' });
 
-      await user.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
-      expect(router.state.location).toMatchObject({ pathname: '/', hash: '#colecciones', state: SMOOTH_SCROLL_STATE });
+      await user.click(link);
+      expect(await within(menu()).findByRole('list', { name: 'Colecciones' })).toBeInTheDocument();
+      expect(link).toHaveAttribute('aria-expanded', 'true');
+      expect(router.state.location.hash).toBe('');
+
+      await user.click(link);
       expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
-      expect(within(menu()).getByRole('button', { name: 'Ver colecciones' })).toHaveAttribute('aria-expanded', 'false');
+      expect(link).toHaveAttribute('aria-expanded', 'false');
     });
+
 
     it('el triángulo abierto apunta hacia arriba y lista las colecciones de «Nuestras Colecciones»', async () => {
       const user = userEvent.setup();
