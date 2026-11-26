@@ -52,6 +52,16 @@ describe('LandingPage (P-01)', () => {
     expect(card).not.toHaveClass('scale-108');
   });
 
+  it('el degradé negro de cada categoría aparece recién con el cursor encima, como en Nuestras Colecciones (hot fix 26/11/2026)', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
+    const collections = screen.getByRole('region', { name: 'Nuestras Colecciones' });
+    const [card] = await within(categories).findAllByRole('link', { name: /Ver más/ });
+    const scrimOf = (link) => link.querySelector('.to-scrim');
+    expect(scrimOf(card)).toHaveClass('pointer-fine:opacity-0', 'pointer-fine:group-hover:opacity-100', 'group-focus-visible:opacity-100');
+    expect(scrimOf(card).className).toBe(scrimOf(within(collections).getAllByRole('link')[0]).className);
+  });
+
   // Pedido del responsable (23/11/2026): desde lg la portada ocupa todo el ancho y cada pieza lleva su centro a la
   // fracción del wireframe de 1440 px, sin un lienzo centrado.
   it('desde lg cada bloque de la portada ocupa todo el ancho y el título se centra en la x del wireframe', async () => {

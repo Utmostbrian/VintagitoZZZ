@@ -1,6 +1,7 @@
 import { useId } from 'react';
 import { Link } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { HOVER_SCRIM_CLASS } from '@/components/ui/hoverReveal';
 
 // Desde lg la tarjeta más ancha (la columna central) ocupa unos dos quintos de la ventana.
 const CARD_IMAGE_SIZES = '(min-width: 1024px) 40vw, 50vw';
@@ -59,7 +60,7 @@ export function StyleGrid({ cards, styles }) {
                   sizes={CARD_IMAGE_SIZES}
                   className="size-full object-cover transition-transform group-hover:scale-105"
                 />
-                <span aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-transparent to-scrim transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 group-focus-visible:opacity-100" />
+                <span aria-hidden="true" className={HOVER_SCRIM_CLASS} />
                 <span className={`absolute bottom-4 left-4 font-heading text-2xl leading-none text-paper md:text-[35px] ${layout.label}`}>
                   {style.nombre}
                 </span>

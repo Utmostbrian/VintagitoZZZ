@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { HOVER_GROW_CLASS } from '@/components/ui/hoverGrow';
+import { HOVER_REVEAL_CLASS, HOVER_SCRIM_CLASS } from '@/components/ui/hoverReveal';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
 
@@ -25,9 +26,10 @@ function CategoryCard({ card, type }) {
           sizes={CARD_IMAGE_SIZES}
           className="size-full object-cover"
         />
-        <span className="absolute inset-0 flex flex-col items-center justify-end gap-2 bg-linear-to-b from-transparent to-scrim pb-3 text-paper lg:gap-[8px] lg:pb-[14px]">
+        <span aria-hidden="true" className={HOVER_SCRIM_CLASS} />
+        <span className="absolute inset-0 flex flex-col items-center justify-end gap-2 pb-3 text-paper lg:gap-[8px] lg:pb-[14px]">
           <span className="font-heading text-xl leading-none md:text-[30px]">{type.nombre}</span>
-          <span className="text-sm leading-none font-semibold underline decoration-2 underline-offset-[5px] transition-opacity pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 group-focus-visible:opacity-100 md:text-[18px] lg:mr-[1.75px]">
+          <span className={`text-sm leading-none font-semibold underline decoration-2 underline-offset-[5px] md:text-[18px] lg:mr-[1.75px] ${HOVER_REVEAL_CLASS}`}>
             Ver más
           </span>
         </span>
