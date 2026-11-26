@@ -551,3 +551,12 @@ Implementación del Bloque 2 según el contrato del frontend y la documentación
 - `GET /api/social/publicaciones`: expone `product_ids` como array de identificadores no poblados.
 - `POST /api/eventos`: acepta los 5 eventos de analítica enviados por el cliente (`view_item_list`, `select_item`, `view_item`, `add_to_cart`, `begin_checkout`) respondiendo 204 sin 422.
 - Suite de pruebas completa en `backend/test/siteSocialEvents.test.js` (6 tests pasando, 155 tests totales en verde).
+
+## Core API: Bloque 3 - Pedidos y reservas (26/11/2026)
+
+Implementación del Bloque 3 según el contrato del frontend y la documentación (Issue #49):
+- `POST /api/pedidos`: respuesta expone `whatsapp_url` y omite `costo_unitario` y teléfono del cliente (incluso en reintentos con `Idempotency-Key`).
+- Conflicto de reserva (409): detalles devueltos en `details.ids` (`NO_DISPONIBLE`) que es lo que lee el frontend.
+- Ganancia y costos: prendas sin costo no se asignan a 0 (`null` en lugar de 0) evitando inflar la ganancia neta.
+- `reservaJob`: liberación de reservas cancela órdenes expiradas y asegura que no queden pendientes infinitamente si otra persona re-reserva una prenda; además el cambio de estado solo altera prendas de la orden correspondiente.
+- Suite de pruebas completa en `backend/test/orders.test.js` (8 tests pasando, 157 tests totales en verde).

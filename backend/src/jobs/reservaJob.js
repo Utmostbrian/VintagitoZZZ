@@ -6,38 +6,15 @@ export async function liberarReservasExpiradas() {
   const log = logger.child({ job: 'liberarReservasExpiradas' });
 
   try {
-    const productosExpirados = await Product.find({
-      estado_stock: 'reservada',
-      reservado_hasta: { $lt: ahora },
-    });
+    // 1. Busca órdenes pendientes cuya reserva haya expirado
+    const ordenesExpiradas = await Order.find({
+      estado_flujo: 'pendiente',
+      reserva_expira: { $lt: ahora },
+    }).select('_id items');
 
-    if (productosExpirados.length === 0) {
-      return;
-    }
+    const ordenIds = ordenesExpiradas.map((o) => o._id);
 
-    const ordenIds = productosExpirados
-      .map((p) => p.reservado_orden)
-      .filter(Boolean);
-
-    const resultProductos = await Product.updateMany(
-      {
-        estado_stock: 'reservada',
-        reservado_hasta: { $lt: ahora },
-      },
-      {
-        $set: {
-          estado_stock: 'disponible',
-          reservado_hasta: null,
-          reservado_orden: null,
-        },
-      },
-    );
-
-    log.info(
-      { liberados: resultProductos.modifiedCount },
-      'Productos liberados de reserva expirada',
-    );
-
+    // 2. Cancela las órdenes expiradas para que no queden pendientes por siempre
     if (ordenIds.length > 0) {
       const resultOrdenes = await Order.updateMany(
         {
@@ -58,7 +35,32 @@ export async function liberarReservasExpiradas() {
 
       log.info(
         { canceladas: resultOrdenes.modifiedCount },
-        'Ordenes pendientes canceladas por expiracion',
+        'Órdenes pendientes canceladas por expiración',
+      );
+    }
+
+    // 3. Libera los productos que sigan en reserva expirada o reservados por órdenes expiradas
+    const resultProductos = await Product.updateMany(
+      {
+        estado_stock: 'reservada',
+        $or: [
+          { reservado_hasta: { $lt: ahora } },
+          { reservado_orden: { $in: ordenIds } },
+        ],
+      },
+      {
+        $set: {
+          estado_stock: 'disponible',
+          reservado_hasta: null,
+          reservado_orden: null,
+        },
+      },
+    );
+
+    if (resultProductos.modifiedCount > 0) {
+      log.info(
+        { liberados: resultProductos.modifiedCount },
+        'Productos liberados de reserva expirada',
       );
     }
   } catch (error) {

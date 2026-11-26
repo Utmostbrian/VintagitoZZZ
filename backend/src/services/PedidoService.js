@@ -4,13 +4,26 @@ import WhatsAppService from './WhatsAppService.js';
 import EventoService from './EventoService.js';
 import { AppError } from '../utils/AppError.js';
 
-// El costo de adquisición solo lo ve el admin (TRD §5): la tienda recibe los items sin él.
+// El costo de adquisición y el teléfono solo los ve el admin (TRD §5): la respuesta pública los omite.
 function withoutItemCosts(order) {
   const plainOrder = order.toJSON?.() ?? order;
-  const items = plainOrder.items.map(({ product_id, titulo, sku, talla, precio_unitario }) => (
-    { product_id, titulo, sku, talla, precio_unitario }
-  ));
-  return { ...plainOrder, items };
+  const items = (plainOrder.items || []).map(({ product_id, titulo, sku, talla, precio_unitario }) => ({
+    product_id: product_id?._id?.toString() ?? product_id?.toString() ?? product_id,
+    titulo,
+    sku,
+    talla: talla ?? null,
+    precio_unitario,
+  }));
+  const sanitized = { ...plainOrder, items };
+
+  if (sanitized.cliente_id && typeof sanitized.cliente_id === 'object') {
+    const { nombre, _id } = sanitized.cliente_id;
+    sanitized.cliente_id = { _id, nombre };
+  }
+  delete sanitized.cliente;
+  delete sanitized.costo;
+  delete sanitized.mensaje_whatsapp;
+  return sanitized;
 }
 
 class PedidoService {
@@ -20,15 +33,18 @@ class PedidoService {
     }
 
     const pedidoExistente = await Order.findOne({ idempotency_key: idempotencyKey })
-      .populate('cliente_id', 'nombre telefono')
+      .populate('cliente_id', 'nombre')
       .lean();
 
     if (pedidoExistente) {
+      const link = pedidoExistente.mensaje_whatsapp
+        ? WhatsAppService.construirEnlaceDesdeTexto(pedidoExistente.mensaje_whatsapp)
+        : WhatsAppService.construirEnlace(pedidoExistente, pedidoExistente.cliente_id?.nombre);
+
       return {
         pedido: withoutItemCosts(pedidoExistente),
-        enlace_whatsapp: pedidoExistente.mensaje_whatsapp
-          ? WhatsAppService.construirEnlaceDesdeTexto(pedidoExistente.mensaje_whatsapp)
-          : WhatsAppService.construirEnlace(pedidoExistente, pedidoExistente.cliente_id?.nombre),
+        whatsapp_url: link,
+        enlace_whatsapp: link,
         idempotente: true,
       };
     }
@@ -43,12 +59,13 @@ class PedidoService {
 
     return {
       pedido: withoutItemCosts(orden),
+      whatsapp_url: enlaceWhatsApp,
       enlace_whatsapp: enlaceWhatsApp,
       idempotente: false,
     };
   }
 
-  // Sigue el diagrama de transiciones validas de estado.
+  // Sigue el diagrama de transiciones válidas de estado.
   async cambiarEstado(codigo, nuevoEstado, actor) {
     const orden = await Order.findOne({ codigo_orden: codigo });
     if (!orden) {
@@ -85,14 +102,15 @@ class PedidoService {
 
     if (nuevoEstado === 'confirmado') {
       orden.reserva_expira = null;
+      // Solo actualiza prendas que pertenezcan a esta orden
       await Product.updateMany(
-        { _id: { $in: productIds } },
+        { _id: { $in: productIds }, $or: [{ reservado_orden: orden._id }, { reservado_orden: null }] },
         { $set: { reservado_hasta: null } },
       );
     } else if (nuevoEstado === 'pagado') {
       orden.fecha_pago = ahora;
       await Product.updateMany(
-        { _id: { $in: productIds } },
+        { _id: { $in: productIds }, $or: [{ reservado_orden: orden._id }, { reservado_orden: null }] },
         {
           $set: {
             estado_stock: 'vendida',
@@ -110,7 +128,7 @@ class PedidoService {
       }
     } else if (nuevoEstado === 'cancelado') {
       await Product.updateMany(
-        { _id: { $in: productIds } },
+        { _id: { $in: productIds }, reservado_orden: orden._id },
         {
           $set: {
             estado_stock: 'disponible',
@@ -150,10 +168,10 @@ class PedidoService {
     ]);
 
     return {
-      pedidos,
+      datos: pedidos,
       total,
       pagina: parseInt(pagina, 10),
-      total_paginas: Math.ceil(total / parseInt(limite, 10)),
+      limite: parseInt(limite, 10),
     };
   }
 }
