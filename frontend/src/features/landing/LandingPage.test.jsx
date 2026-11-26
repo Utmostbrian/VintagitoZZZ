@@ -48,8 +48,8 @@ describe('LandingPage (P-01)', () => {
     const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
     const type = db.types.find((item) => item.slug === db.site.categorias_portada[0].tipo);
     const card = await within(categories).findByRole('link', { name: new RegExp(type.nombre) });
-    expect(card).toHaveClass('transition-transform', 'pointer-fine:hover:scale-120', 'focus-visible:scale-120');
-    expect(card).not.toHaveClass('scale-120');
+    expect(card).toHaveClass('transition-transform', 'pointer-fine:hover:scale-108', 'focus-visible:scale-108');
+    expect(card).not.toHaveClass('scale-108');
   });
 
   // Pedido del responsable (23/11/2026): desde lg la portada ocupa todo el ancho y cada pieza lleva su centro a la

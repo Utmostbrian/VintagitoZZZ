@@ -9,9 +9,9 @@ import { listGarmentTypes } from '@/services/productService';
 // Desde lg cada tarjeta ocupa una de las cuatro columnas fluidas: alrededor de un quinto de la ventana.
 const CARD_IMAGE_SIZES = '(min-width: 1024px) 21vw, 50vw';
 
-// Hot feature (26/11/2026): con el cursor encima la tarjeta crece un 20 % sobre sus vecinas, con una subida suave.
+// Hot feature (26/11/2026): con el cursor encima la tarjeta crece un 8 % sobre sus vecinas, con una subida suave.
 const CARD_HOVER_CLASS =
-  'transition-transform duration-300 ease-out pointer-fine:hover:z-10 pointer-fine:hover:scale-120 focus-visible:z-10 focus-visible:scale-120';
+  'transition-transform duration-300 ease-out pointer-fine:hover:z-10 pointer-fine:hover:scale-108 focus-visible:z-10 focus-visible:scale-108';
 
 function CategoryCard({ card, type }) {
   return (
