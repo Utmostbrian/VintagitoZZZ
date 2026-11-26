@@ -50,17 +50,17 @@ describe('CatalogPage (P-02)', () => {
     );
   });
 
-  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG) y los estilos sobre la segunda tarjeta, 20 px
-  // a la derecha de su borde, hasta 60 px del borde derecho: siguen a las columnas fluidas en vez de una fracción fija.
-  it('desde lg los controles quedan sobre las columnas de la grilla, no en una fracción fija del ancho', async () => {
+  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px,
+  // alineados a la izquierda y a 28 px entre sí, sin estirarse ni centrarse en pantallas anchas.
+  it('desde lg las píldoras siguen al selector con el espaciado fijo del wireframe', async () => {
     renderCatalog();
     const styles = await screen.findByRole('group', { name: 'Estilos' });
     const allTitle = screen.getByRole('heading', { level: 2, name: 'Todo' });
     const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).closest('.border-2');
     expect(allTitle).toHaveClass('lg:ml-[90px]');
-    expect(selectBox).toHaveClass('lg:absolute', 'lg:left-[88px]');
-    expect(styles).toHaveClass('lg:ml-[calc((100%-390px)/4+182px)]', 'lg:mr-[60px]', 'lg:gap-x-[28px]');
-    expect(styles).not.toHaveClass('lg:justify-between');
+    expect(styles.parentElement).toHaveClass('lg:pl-[88px]', 'lg:gap-x-[55px]');
+    expect(styles).toHaveClass('lg:gap-x-[28px]');
+    expect(styles.className).not.toMatch(/justify-between|ml-\[calc/);
     [allTitle, selectBox, styles].forEach((element) => expect(element.className).not.toMatch(/wf-cx|lg:w-\[calc/));
   });
 

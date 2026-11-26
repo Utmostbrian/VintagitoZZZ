@@ -27,19 +27,18 @@ export default function CatalogPage() {
         <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:ml-[90px] lg:text-[50.5px]">
           Todo
         </h2>
-        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:relative lg:mt-[21px] lg:block">
+        <div className="mt-6 mb-8 flex flex-wrap items-center gap-4 lg:mt-[21px] lg:flex-nowrap lg:gap-x-[55px] lg:pr-[60px] lg:pl-[88px]">
           <CategorySelect
             label="Categorías"
             options={categoryOptions}
             value={selectedType}
             onChange={(slug) => setValue('tipo', slug)}
-            className="w-full shrink-0 sm:w-[300px] lg:absolute lg:top-0 lg:left-[88px]"
+            className="w-full shrink-0 sm:w-[300px]"
           />
           {site.data && (
-            // Empieza 20 px a la derecha del borde de la segunda tarjeta (86 + una columna + 76); cada columna mide (100% − 390 px) / 4.
-            // Entre píldoras quedan 28 px fijos como en el wireframe; con justify-between se separaban en pantallas anchas.
+            // Como en el wireframe: las píldoras siguen al selector, alineadas a la izquierda y con 28 px fijos entre sí.
             <div
-              className="flex flex-wrap gap-3 lg:relative lg:-top-[2px] lg:mr-[60px] lg:ml-[calc((100%-390px)/4+182px)] lg:gap-x-[28px]"
+              className="flex min-w-0 flex-wrap gap-3 lg:gap-x-[28px]"
               aria-label="Estilos"
               role="group"
             >
