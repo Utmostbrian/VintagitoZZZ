@@ -36,9 +36,9 @@ export default function CatalogPage() {
             className="w-full shrink-0 sm:w-[300px]"
           />
           {site.data && (
-            // Como en el wireframe: las píldoras siguen al selector, alineadas a la izquierda y con 28 px fijos entre sí.
+            // Como en el wireframe: las píldoras siguen al selector y llenan la fila hasta el margen derecho, a 28 px entre sí.
             <div
-              className="flex min-w-0 flex-wrap gap-3 lg:gap-x-[28px]"
+              className="flex min-w-0 flex-wrap gap-3 lg:flex-1 lg:gap-x-[28px]"
               aria-label="Estilos"
               role="group"
             >

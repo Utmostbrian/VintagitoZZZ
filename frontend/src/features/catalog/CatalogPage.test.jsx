@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
@@ -50,16 +50,18 @@ describe('CatalogPage (P-02)', () => {
     );
   });
 
-  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px,
-  // alineados a la izquierda y a 28 px entre sí, sin estirarse ni centrarse en pantallas anchas.
-  it('desde lg las píldoras siguen al selector con el espaciado fijo del wireframe', async () => {
+  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px y
+  // crecen por igual hasta 60 px del borde derecho, a 28 px entre sí: no sobra espacio a la derecha en pantallas anchas.
+  it('desde lg las píldoras siguen al selector y llenan la fila hasta el margen derecho', async () => {
     renderCatalog();
     const styles = await screen.findByRole('group', { name: 'Estilos' });
     const allTitle = screen.getByRole('heading', { level: 2, name: 'Todo' });
     const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).closest('.border-2');
     expect(allTitle).toHaveClass('lg:ml-[90px]');
     expect(styles.parentElement).toHaveClass('lg:pl-[88px]', 'lg:gap-x-[55px]');
-    expect(styles).toHaveClass('lg:gap-x-[28px]');
+    expect(styles.parentElement).toHaveClass('lg:pr-[60px]');
+    expect(styles).toHaveClass('lg:flex-1', 'lg:gap-x-[28px]');
+    within(styles).getAllByRole('button').forEach((chip) => expect(chip).toHaveClass('lg:flex-1', 'lg:min-w-[165px]'));
     expect(styles.className).not.toMatch(/justify-between|ml-\[calc/);
     [allTitle, selectBox, styles].forEach((element) => expect(element.className).not.toMatch(/wf-cx|lg:w-\[calc/));
   });
