@@ -390,7 +390,7 @@ describe('LandingPage (P-01)', () => {
       expect(track).toHaveClass('lg:[zoom:var(--carousel-scale)]');
       // Las cartas extremas cuelgan 111,5 px bajo el carril: el margen completa lo que crecen al escalar y el título
       // siguiente queda a la distancia del SVG.
-      expect(track).toHaveClass('lg:mt-[calc(28px/var(--carousel-scale))]', 'lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))]');
+      expect(track).toHaveClass('mt-[79px]', 'md:mt-[91px]', 'lg:mt-[calc(28px/var(--carousel-scale)+51px)]', 'lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))]');
       expect(centerCard).toHaveClass(SLOT_LEFT.center);
       expect(cardOf(carousel, featured[1])).toHaveClass(SLOT_LEFT.nearRight);
       // Bajo lg las laterales se asoman con translate; desde lg las coloca solo su left.

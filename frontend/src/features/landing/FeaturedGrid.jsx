@@ -244,9 +244,11 @@ function FeaturedCarousel({ products }) {
       {...interruptionHandlers}
       className="relative w-full"
     >
+      {/* La tarjeta central crece un 30 % desde su centro y sube un 15 % del alto del carril (39 px, 51 px desde md): el
+          margen superior suma esa subida para que no tape el título. */}
       <div
         ref={trackRef}
-        className="relative mx-auto mt-10 h-[262px] w-[200px] [--carousel-scale:1] md:h-[342px] md:w-[266px] lg:mt-[calc(28px/var(--carousel-scale))] lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))] lg:h-[342px] lg:w-full lg:[zoom:var(--carousel-scale)]"
+        className="relative mx-auto mt-[79px] h-[262px] w-[200px] [--carousel-scale:1] md:mt-[91px] md:h-[342px] md:w-[266px] lg:mt-[calc(28px/var(--carousel-scale)+51px)] lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))] lg:h-[342px] lg:w-full lg:[zoom:var(--carousel-scale)]"
       >
         {slots.map(({ index, offset, id }) => {
           const product = products[index];
