@@ -505,3 +505,12 @@ Pendientes del área:
 - La rama `develop` no tiene commits propios (la reemplazó `dev`, cambio 4); falta borrarla con el visto bueno del responsable.
 - Staging en Vercel: no existe proyecto; requiere que el responsable inicie sesión con `vercel login`.
 - Producción (`main`) sigue sin tocarse: no está autorizada por el responsable.
+
+## Hotfix redes sociales (26/11/2026)
+
+En la sección «¡Nuestras Redes!» del inicio, al tocar las imágenes de las publicaciones ahora redirige a Instagram y TikTok en su respectiva sección, y los íconos de Instagram y TikTok se agrandan para ocupar ambas líneas del encabezado sin romper el diseño.
+
+- `frontend/src/features/landing/SocialSection.jsx`: `PostLink` ahora enlaza siempre a `post.url` (la red social de la tarjeta) en lugar de la prenda vinculada; se eliminó la importación de `Link`, `useLocation` y `productHref`; los íconos de Instagram y TikTok pasan de `lg:size-[22.5px]` / `lg:h-[23.75px] lg:w-5` a `lg:size-[44px]` y `lg:h-[44px] lg:w-[44px]`.
+- `frontend/src/features/landing/LandingPage.test.jsx`: el test de enlaces de redes ahora verifica que cada publicación lleve a `post.url` en lugar de `/?prenda=<slug>`.
+
+Commit: `fix(redes): publicaciones de ¡Nuestras Redes! redirigen a Instagram y TikTok y se agrandan sus íconos`

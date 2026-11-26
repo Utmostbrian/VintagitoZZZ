@@ -1,9 +1,7 @@
 import { useId } from 'react';
-import { Link, useLocation } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
-import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { listSocialPosts } from '@/services/siteService';
 
@@ -18,7 +16,7 @@ const PLATFORM_CARDS = {
     box: 'lg:mt-[4px]',
     theme: 'rounded-[14px] border-4 border-ink bg-paper text-social-ink lg:px-[16px] lg:pt-[15px]',
     header: 'lg:h-[73px] lg:pl-[8px]',
-    icon: 'lg:size-[22.5px]',
+    icon: 'lg:size-[44px]',
     lema: 'lg:mt-[2.25px]',
     caption: 'text-social-caption',
     divider: 'border-social-divider',
@@ -31,7 +29,7 @@ const PLATFORM_CARDS = {
     box: '',
     theme: 'rounded-(--radius-card) bg-ink text-paper lg:pt-[21px] lg:pr-[31px] lg:pl-[21px]',
     header: 'lg:h-[75px] lg:pl-[6px]',
-    icon: 'lg:h-[23.75px] lg:w-5',
+    icon: 'lg:h-[44px] lg:w-[44px]',
     lema: 'lg:mt-[3.25px]',
     caption: 'text-social-caption-dark',
     footer: 'lg:mt-auto lg:h-[63px] lg:pr-[49px]',
@@ -40,17 +38,8 @@ const PLATFORM_CARDS = {
 
 const EXTERNAL_LINK = { target: '_blank', rel: 'noopener noreferrer' };
 
-/** La foto lleva a la prenda vinculada (RF-14); sin prenda, a la publicación en la red. */
+/** La foto de la publicación lleva a su red social (Instagram o TikTok, según la tarjeta). */
 function PostLink({ post, className, children }) {
-  const location = useLocation();
-  const [productId] = post.product_ids;
-  if (productId) {
-    return (
-      <Link to={productHref(location, productId)} className={className}>
-        {children}
-      </Link>
-    );
-  }
   return (
     <a href={post.url} {...EXTERNAL_LINK} className={className}>
       {children}

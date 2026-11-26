@@ -655,7 +655,7 @@ describe('LandingPage (P-01)', () => {
     expect(db.events.find((event) => event.tipo === 'view_item_list')).toMatchObject({ lista: 'destacados' });
   });
 
-  it('enlaza los perfiles y lleva cada publicación a su prenda vinculada (RF-13, RF-14)', async () => {
+  it('enlaza los perfiles y lleva cada publicación a su red social (RF-13)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     expect(social).toHaveAttribute('id', 'redes');
@@ -665,11 +665,11 @@ describe('LandingPage (P-01)', () => {
         profile.url,
       );
     }
-    const [post] = db.site.publicaciones;
-    const linked = db.products.find((product) => product.slug === post.productos[0]);
-    await waitFor(() =>
-      expect(within(social).getAllByRole('link').map((link) => link.getAttribute('href'))).toContain(`/?prenda=${linked._id}`),
-    );
+    for (const post of db.site.publicaciones) {
+      await waitFor(() =>
+        expect(within(social).getAllByRole('link').map((link) => link.getAttribute('href'))).toContain(post.url),
+      );
+    }
   });
 
   it('muestra una línea de texto mientras carga la portada, sin bloques de esqueleto (cambio 7)', () => {
