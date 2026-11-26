@@ -48,6 +48,16 @@ describe('Navbar', () => {
     expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
   });
 
+  it.each([
+    ['Inicio', { pathname: '/', hash: '' }],
+    ['Catálogo', { pathname: '/catalogo', hash: '' }],
+    ['Contacto', { pathname: '/catalogo', search: '?tipo=jeans', hash: '#contacto' }],
+  ])('«%s» navega con desplazamiento animado, como el pie', async (name, destination) => {
+    const router = renderNavbar('/catalogo?tipo=jeans');
+    await userEvent.click(within(menu()).getByRole('link', { name }));
+    expect(router.state.location).toMatchObject({ ...destination, state: SMOOTH_SCROLL_STATE });
+  });
+
   it('en el catálogo «Colecciones» también abre la lista sin ir a la sección (pedido del 26/11/2026)', async () => {
     const user = userEvent.setup();
     const router = renderNavbar('/catalogo');

@@ -144,7 +144,7 @@ function CollectionsItem() {
         <ul id={listId} aria-label="Colecciones" {...presenceProps} className={`${DROPDOWN_CLASS} ${PRESENCE_FADE_CLASS}`}>
           {collections.map((style) => (
             <li key={style.slug} className="last:-mb-1">
-              <Link to={`/colecciones/${style.slug}`} onClick={close} className={DROPDOWN_LINK_CLASS}>
+              <Link to={`/colecciones/${style.slug}`} state={SMOOTH_SCROLL_STATE} onClick={close} className={DROPDOWN_LINK_CLASS}>
                 {style.nombre}
               </Link>
             </li>
@@ -159,6 +159,8 @@ function CollectionsItem() {
 export function Navbar() {
   const { count } = useCart();
   const insideCatalog = useMatch('/catalogo') !== null;
+  // Como en el pie: el contacto se queda en la página actual, con sus filtros, y baja animado hasta el pie.
+  const { search } = useLocation();
   return (
     <header>
       <div className="bg-ink text-paper">
@@ -178,20 +180,20 @@ export function Navbar() {
       <nav aria-label="Principal" className="border-b-4 border-ink bg-paper lg:h-[110px]">
         <ul className="relative flex flex-wrap items-center justify-center gap-x-5 px-4 py-2 lg:block lg:h-[106px] lg:p-0">
           <li>
-            <Link to="/" className={menuLinkClass('home', false)}>
+            <Link to="/" state={SMOOTH_SCROLL_STATE} className={menuLinkClass('home', false)}>
               Inicio
             </Link>
           </li>
           <li>
-            <Link to="/catalogo" aria-current={insideCatalog ? 'page' : undefined} className={menuLinkClass('catalog', insideCatalog)}>
+            <Link to="/catalogo" state={SMOOTH_SCROLL_STATE} aria-current={insideCatalog ? 'page' : undefined} className={menuLinkClass('catalog', insideCatalog)}>
               Catálogo
             </Link>
           </li>
           <CollectionsItem />
           <li>
-            <a href="#contacto" className={menuLinkClass('contact', false)}>
+            <Link to={{ search, hash: '#contacto' }} state={SMOOTH_SCROLL_STATE} className={menuLinkClass('contact', false)}>
               Contacto
-            </a>
+            </Link>
           </li>
         </ul>
       </nav>
