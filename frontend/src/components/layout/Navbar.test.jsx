@@ -48,16 +48,13 @@ describe('Navbar', () => {
     expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
   });
 
-  it('desde el catálogo «Colecciones» pide llegar a la sección con desplazamiento animado (cambio 37)', async () => {
+  it('en el catálogo «Colecciones» también abre la lista sin ir a la sección (pedido del 26/11/2026)', async () => {
+    const user = userEvent.setup();
     const router = renderNavbar('/catalogo');
-    await userEvent.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
-    expect(router.state.location).toMatchObject({ pathname: '/', hash: '#colecciones', state: SMOOTH_SCROLL_STATE });
-  });
-
-  it('en el catálogo no hay desplegable de colecciones: su wireframe no dibuja el triángulo', () => {
-    renderNavbar('/catalogo');
-    expect(within(menu()).queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    await within(menu()).findByRole('button', { name: 'Ver colecciones' });
+    await user.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
+    expect(await within(menu()).findByRole('list', { name: 'Colecciones' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/catalogo');
   });
 
   it('dentro de una colección «Colecciones» va subrayado con el triángulo cerrado del wireframe', async () => {
@@ -100,6 +97,15 @@ describe('Navbar', () => {
       expect(within(menu()).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('aria-current', 'page');
       expect(within(menu()).queryByRole('button', { name: 'Ver colecciones' })).not.toBeInTheDocument();
       expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
+    });
+
+    it('sin colecciones de portada, «Colecciones» lleva a la sección con desplazamiento animado (cambio 37)', async () => {
+      db.site.colecciones_portada = [];
+      const user = userEvent.setup();
+      const router = renderNavbar('/catalogo');
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('success'));
+      await user.click(within(menu()).getByRole('link', { name: 'Colecciones' }));
+      expect(router.state.location).toMatchObject({ pathname: '/', hash: '#colecciones', state: SMOOTH_SCROLL_STATE });
     });
 
     it('en el inicio también abre la lista, sin subrayar «Colecciones» (pedido del responsable, cambio 37)', async () => {

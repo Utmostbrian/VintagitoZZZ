@@ -82,8 +82,8 @@ function useCoverCollections() {
 }
 
 /**
- * «Colecciones» lleva con desplazamiento animado a la sección del inicio; si hay lista que mostrar, el clic la abre en su
- * lugar. Dentro de una colección va subrayado y su
+ * «Colecciones» abre en todas las pantallas la lista de «Nuestras Colecciones» (pedido del 26/11/2026); sin lista que
+ * mostrar lleva con desplazamiento animado a la sección del inicio. Dentro de una colección va subrayado y su
  * triángulo abre la lista de «Nuestras Colecciones», como en el wireframe Colección Old Money; el triángulo también está
  * en el inicio, sin subrayado, por pedido del responsable (cambio 37). Sin colecciones que listar (cargando, con error
  * o sin portada) el triángulo no se dibuja: el wireframe no tiene un panel vacío.
@@ -91,8 +91,7 @@ function useCoverCollections() {
 function CollectionsItem() {
   const insideCollection = useMatch('/colecciones/:slug') !== null;
   const collections = useCoverCollections();
-  const onHome = useMatch('/') !== null;
-  const showsDropdown = (insideCollection || onHome) && collections.length > 0;
+  const showsDropdown = collections.length > 0;
   const { key: locationKey } = useLocation();
   const [open, setOpen] = useState(false);
   // Cada navegación, también atrás y adelante, trae otra entrada del historial y el desplegable vuelve cerrado.
