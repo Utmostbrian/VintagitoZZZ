@@ -64,12 +64,13 @@ function ProductRow({ product, names, selected, onSelect }) {
         <span className="inline-flex h-6.25 w-20 items-center justify-center rounded-[5px] bg-canvas pt-0.5">{STOCK_LABELS[product.estado_stock]}</span>
       </td>
       <td className="text-center">
-        {/* Un producto ya destacado se ve relleno, como la fila elegida del wireframe, y no se repite. */}
+        {/* Un producto ya destacado se ve relleno, como la fila elegida del wireframe, y no se repite. El radio del
+            wireframe le gana al de 12 px común a los botones. */}
         <button
           type="button"
           disabled={selected}
           onClick={() => onSelect(product)}
-          className="min-h-11 w-20 rounded-[4.5px] border border-ink pt-0.5 hover:bg-ink hover:text-paper disabled:bg-ink disabled:text-paper lg:pointer-fine:min-h-6.25"
+          className="min-h-11 w-20 rounded-[4.5px]! border border-ink pt-0.5 hover:bg-ink hover:text-paper disabled:bg-ink disabled:text-paper lg:pointer-fine:min-h-6.25"
         >
           Seleccionar
         </button>
@@ -123,7 +124,7 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
       hideClose
       className="relative"
       classNames={{
-        frame: `max-w-[1015px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:312px] lg:[--dialog-right:113px] lg:[--dialog-top:306px] lg:[--dialog-height:441px]`,
+        frame: `max-w-[1015px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:212.5px] lg:[--dialog-right:212.5px] lg:[--dialog-top:calc((var(--viewport-height)_-_var(--dialog-height))/2)] lg:[--dialog-height:441px]`,
         box: 'sm:rounded-[13.5px]',
         title: 'px-4 pt-5 text-lg leading-none font-bold sm:pl-4.25',
       }}

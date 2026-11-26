@@ -459,12 +459,14 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await user.keyboard('{Escape}');
 
     await user.click(within(screen.getByRole('list', { name: 'Productos destacados' })).getAllByRole('button', { name: 'Editar' })[0]);
-    expectWireframePlacement(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' }), {
-      left: 312,
-      right: 113,
-      top: 306,
-      height: 441,
-    });
+    // Pedido del responsable (26/11/2026): este diálogo va centrado en la ventana, no en su rect del SVG.
+    expect(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' })).toHaveClass(
+      'lg:absolute',
+      'lg:[--dialog-left:212.5px]',
+      'lg:[--dialog-right:212.5px]',
+      'lg:[--dialog-top:calc((var(--viewport-height)_-_var(--dialog-height))/2)]',
+      'lg:[--dialog-height:441px]',
+    );
     await user.keyboard('{Escape}');
 
     await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
