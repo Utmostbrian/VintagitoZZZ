@@ -29,7 +29,7 @@ const ERROR_SCREENS = {
   404: {
     title: 'ERROR 404',
     headline: '¡Ups!',
-    subhead: 'Parece que la página no funciona',
+    subhead: 'La página que buscas no existe',
     body: 'Lamentamos el inconveniente, inténtelo de nuevo más tarde',
   },
   500: {

@@ -12,7 +12,7 @@ describe('NotFound', () => {
 
     expect(screen.getAllByRole('heading')).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1, name: 'ERROR 404' })).toBeInTheDocument();
-    expect(screen.getByText(/¡Ups!/)).toHaveTextContent('¡Ups! Parece que la página no funciona');
+    expect(screen.getByText(/¡Ups!/)).toHaveTextContent('¡Ups! La página que buscas no existe');
     expect(screen.getByText('Lamentamos el inconveniente, inténtelo de nuevo más tarde')).toBeInTheDocument();
   });
 
