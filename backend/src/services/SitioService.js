@@ -1,29 +1,163 @@
-import { SiteContent, SocialLink } from '@vintagitozzz/database';
+import { SiteContent, SocialLink, Product } from '@vintagitozzz/database';
+import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 
 class SitioService {
+  /**
+   * Respuesta pública completa de GET /api/sitio según contrato del frontend.
+   */
   async obtener() {
-    const [bloques, redes] = await Promise.all([
+    const [docs, redes] = await Promise.all([
       SiteContent.find().lean(),
       SocialLink.find({ visible: true }).sort({ orden: 1 }).lean(),
     ]);
 
-    const contenido = {};
-    for (const b of bloques) {
-      contenido[b.bloque] = {
-        public_id: b.cloudinary_public_id,
-        texto_alternativo: b.texto_alternativo,
-      };
+    const bloques = {};
+    let marcas = [];
+    let categorias_portada = [];
+    let colecciones_portada = [];
+
+    for (const doc of docs) {
+      if (doc.bloque === 'marcas') {
+        marcas = doc.items || [];
+      } else if (doc.bloque === 'categorias_portada') {
+        categorias_portada = doc.items || [];
+      } else if (doc.bloque === 'colecciones_portada') {
+        colecciones_portada = doc.items || [];
+      } else {
+        bloques[doc.bloque] = {
+          cloudinary_public_id: doc.cloudinary_public_id,
+          texto_alternativo: doc.texto_alternativo,
+          titulo: doc.titulo,
+          subtitulo: doc.subtitulo,
+          texto: doc.texto,
+          secciones: doc.secciones,
+          llamado: doc.llamado,
+        };
+      }
     }
 
     return {
-      bloques: contenido,
-      redes_sociales: redes,
+      moneda: config.CURRENCY_CODE,
+      bloques,
+      marcas: [...marcas].sort((a, b) => (a.orden || 0) - (b.orden || 0)),
+      categorias_portada: [...categorias_portada].sort((a, b) => (a.orden || 0) - (b.orden || 0)),
+      colecciones_portada: colecciones_portada
+        .filter((card) => card.visible !== false)
+        .sort((a, b) => (a.orden || 0) - (b.orden || 0)),
+      perfiles: redes.map((p) => ({
+        _id: p._id.toString(),
+        plataforma: p.plataforma,
+        usuario: p.usuario,
+        url: p.url,
+        lema: p.lema || '',
+        visible: p.visible,
+        orden: p.orden,
+      })),
     };
   }
 
-  // Exige texto alternativo para accesibilidad (RNF-04).
+  /**
+   * Vista administrativa de Mi página (P-14).
+   */
+  async obtenerAdmin() {
+    const docs = await SiteContent.find().lean();
+    const bloques = {};
+    let marcas = [];
+    let colecciones_portada = [];
+
+    for (const doc of docs) {
+      if (doc.bloque === 'marcas') {
+        marcas = doc.items || [];
+      } else if (doc.bloque === 'colecciones_portada') {
+        colecciones_portada = doc.items || [];
+      } else if (doc.bloque !== 'categorias_portada') {
+        bloques[doc.bloque] = {
+          cloudinary_public_id: doc.cloudinary_public_id,
+          texto_alternativo: doc.texto_alternativo,
+          titulo: doc.titulo,
+          subtitulo: doc.subtitulo,
+          texto: doc.texto,
+          secciones: doc.secciones,
+          llamado: doc.llamado,
+        };
+      }
+    }
+
+    return {
+      bloques,
+      limites_portada: { colecciones: 4, destacados: 6 },
+      marcas: [...marcas].sort((a, b) => (a.orden || 0) - (b.orden || 0)),
+      colecciones_portada: [...colecciones_portada].sort((a, b) => (a.orden || 0) - (b.orden || 0)),
+    };
+  }
+
+  /**
+   * Actualiza el contenido editable de la portada (marcas, colecciones de portada y prendas destacadas).
+   */
+  async editarAdmin(datos) {
+    const { marcas, colecciones_portada, destacados } = datos;
+
+    if (marcas && Array.isArray(marcas)) {
+      const marcasConOrden = marcas.map((m, idx) => ({
+        ...m,
+        orden: idx + 1,
+      }));
+      await SiteContent.findOneAndUpdate(
+        { bloque: 'marcas' },
+        { $set: { items: marcasConOrden } },
+        { upsert: true, returnDocument: 'after' },
+      );
+    }
+
+    if (colecciones_portada && Array.isArray(colecciones_portada)) {
+      if (colecciones_portada.length > 4) {
+        throw AppError.validation('La portada admite hasta 4 colecciones', [{ campo: 'colecciones_portada', mensaje: 'Máximo 4 colecciones' }]);
+      }
+      const coleccionesConOrden = colecciones_portada.map((c, idx) => ({
+        ...c,
+        orden: idx + 1,
+      }));
+      await SiteContent.findOneAndUpdate(
+        { bloque: 'colecciones_portada' },
+        { $set: { items: coleccionesConOrden } },
+        { upsert: true, returnDocument: 'after' },
+      );
+    }
+
+    if (destacados && Array.isArray(destacados)) {
+      if (destacados.length > 6) {
+        throw AppError.validation('La portada admite hasta 6 prendas destacadas', [{ campo: 'destacados', mensaje: 'Máximo 6 destacados' }]);
+      }
+      const productIds = destacados.map((d) => d.product_id).filter(Boolean);
+      // Limpia los que ya no están destacados
+      await Product.updateMany(
+        { '_id': { $nin: productIds }, 'destacado.orden': { $exists: true } },
+        { $set: { destacado: null } },
+      );
+
+      const ahora = new Date();
+      for (let i = 0; i < destacados.length; i++) {
+        const item = destacados[i];
+        if (item.product_id) {
+          await Product.findByIdAndUpdate(item.product_id, {
+            $set: {
+              destacado: {
+                desde: item.desde ? new Date(item.desde) : ahora,
+                hasta: item.hasta ? new Date(item.hasta) : null,
+                orden: i + 1,
+              },
+            },
+          });
+        }
+      }
+    }
+
+    return this.obtenerAdmin();
+  }
+
+  // Recibe archivo (o imagen) y texto alternativo para un bloque de imagen del sitio
   async cambiarImagen(bloque, archivo, textoAlternativo, usuarioId) {
     if (!archivo || !archivo.buffer) {
       throw AppError.badRequest('Archivo de imagen requerido');
@@ -44,10 +178,14 @@ class SitioService {
           actualizado_por: usuarioId,
         },
       },
-      { upsert: true, new: true },
+      { upsert: true, returnDocument: 'after' },
     );
 
-    return doc;
+    return {
+      bloque,
+      cloudinary_public_id: doc.cloudinary_public_id,
+      texto_alternativo: doc.texto_alternativo,
+    };
   }
 }
 

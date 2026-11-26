@@ -5,8 +5,8 @@
 #
 # Estado en el Core API (backend/src/routes, contra origin/dev en d982981). Cada operación lleva
 # x-estado-core-api; donde el código se aparta del contrato, el campo lo dice.
-#   implementado: POST /api/auth/recuperar, /recuperar/verificar, /recuperar/cambiar, PATCH /api/auth/perfil y POST /api/admin/productos/imagenes
-#   pendiente:    GET y PATCH /api/admin/sitio
+#   implementado: POST /api/auth/recuperar, /recuperar/verificar, /recuperar/cambiar, PATCH /api/auth/perfil, POST /api/admin/productos/imagenes, GET y PATCH /api/admin/sitio
+#   pendiente:    ninguno
 #   con diferencias: POST /api/admin/documentos y GET /api/admin/reportes/{tipo}
 #   existe aparte: PUT /api/admin/sitio/imagenes/{bloque} (campo imagen y texto_alternativo), que el
 #                  contrato de PATCH /api/admin/sitio menciona.

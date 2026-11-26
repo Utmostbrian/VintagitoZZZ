@@ -22,7 +22,15 @@ const memoryUpload = ({ maxMb, allowedTypes }) => multer({
 
 /** Rechaza un archivo cuyo contenido no es del tipo permitido y le da un nombre aleatorio. */
 const verifyContent = (allowedTypes) => (req, _res, next) => {
-  const files = req.files ?? (req.file ? [req.file] : []);
+  let files = [];
+  if (Array.isArray(req.files)) {
+    files = req.files;
+  } else if (req.files && typeof req.files === 'object') {
+    files = Object.values(req.files).flat();
+  } else if (req.file) {
+    files = [req.file];
+  }
+
   for (const file of files) {
     const detected = detectFileType(file.buffer);
     if (!detected || !allowedTypes.includes(detected.mime)) {

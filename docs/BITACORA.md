@@ -540,3 +540,14 @@ Implementación del Bloque 1 según el contrato del frontend y la documentación
 - Taxonomías del panel: agrega `GET /api/admin/estilos`, `/colecciones` y `/tipos` con auto-generación de slug en el alta y prevención de duplicados (409). Actualización en cascada de `estilo_id` en las prendas al mover una colección (D-04) y restricción para no borrar estilos con colecciones asociadas (409).
 - Cloudinary: guarda y retorna el `public_id` relativo (`products/<id>`, `site/<id>`, `documents/<id>`).
 - Suite de pruebas completa en `backend/test/catalog.test.js` (12 tests pasando).
+
+## Core API: Bloque 2 - Sitio, redes y eventos (26/11/2026)
+
+Implementación del Bloque 2 según el contrato del frontend y la documentación (Issue #49):
+- `GET /api/sitio`: respuesta completa con `moneda`, `bloques` (`cloudinary_public_id`), `marcas`, `categorias_portada`, `colecciones_portada` filtradas por visibilidad y `perfiles` visibles.
+- `GET` y `PATCH /api/admin/sitio`: soporte de «Mi página» en panel de administración para carrusel de marcas, colecciones de portada y destacado de prendas con límites validados.
+- `PUT /api/admin/sitio/imagenes/:bloque`: soporte para campo `archivo` (o `imagen`) y validación de `texto_alternativo`.
+- `/api/admin/redes/perfiles`: lista también perfiles ocultos para el admin y persiste `usuario` y `lema`.
+- `GET /api/social/publicaciones`: expone `product_ids` como array de identificadores no poblados.
+- `POST /api/eventos`: acepta los 5 eventos de analítica enviados por el cliente (`view_item_list`, `select_item`, `view_item`, `add_to_cart`, `begin_checkout`) respondiendo 204 sin 422.
+- Suite de pruebas completa en `backend/test/siteSocialEvents.test.js` (6 tests pasando, 155 tests totales en verde).

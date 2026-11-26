@@ -155,9 +155,7 @@ una segunda tanda.
 
 | Pendiente | Detalle |
 |---|---|
-| `GET /api/sitio` | Hoy devuelve `bloques` y `redes_sociales`; faltan marcas, destacados y colecciones de portada |
-| `POST /api/eventos` | Alinear con lo que envía el frontend |
-| Endpoints del panel | Restantes del panel (redes, sitio, finanzas, reportes, dashboard y asistente). Estado en `docs/api/openapi-panel-adicional.yaml` |
+| Endpoints del panel | Restantes del panel (finanzas, reportes, dashboard y asistente). Estado en `docs/api/openapi-panel-adicional.yaml` |
 
 ## Despliegue (TRD v1.4 §8, costo $0)
 

@@ -109,6 +109,8 @@ router.post('/redes/perfiles', adminOnly, socialController.crearPerfil);
 router.patch('/redes/perfiles/:id', adminOnly, socialController.editarPerfil);
 router.delete('/redes/perfiles/:id', adminOnly, socialController.eliminarPerfil);
 
+router.get('/sitio', adminOnly, sitioController.obtenerAdmin);
+router.patch('/sitio', adminOnly, sitioController.editarAdmin);
 router.put(
   '/sitio/imagenes/:bloque',
   adminOnly,
