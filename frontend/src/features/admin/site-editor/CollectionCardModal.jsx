@@ -49,12 +49,12 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
         aria-labelledby={`${labelId} ${valueId}`}
         onClick={() => setOpen(!open)}
         onKeyDown={closeList}
-        className={`relative z-20 mt-1.5 flex items-center justify-between ${FIELD_CLASS}`}
+        className={`group relative z-20 mt-1.5 flex items-center justify-between ${FIELD_CLASS}`}
       >
         <span id={valueId} className="text-2xl font-semibold">
           {current?.nombre}
         </span>
-        <Icon name="chevron-down" className="-mr-2 mt-1 size-3 text-strong" />
+        <Icon name="chevron-down" className="-mr-2 mt-1 size-3 text-strong opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100" />
       </button>
       {mounted && (
         // Como en el wireframe, la lista arranca 8 px por encima del borde inferior del selector, que la tapa.
