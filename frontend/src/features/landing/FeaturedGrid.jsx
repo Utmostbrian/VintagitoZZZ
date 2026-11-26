@@ -295,7 +295,8 @@ export function FeaturedGrid() {
     <section aria-labelledby={titleId} className="flex flex-col items-center py-16 text-center lg:pt-[57px] lg:pb-0">
       <h2 id={titleId} className="flex flex-col items-center font-heading leading-none lg:relative lg:self-start lg:wf-cx-739">
         <span className="text-2xl md:text-[50px]">Algunos de Nuestros</span>
-        <span className="text-4xl md:text-[70px] lg:mt-[8px]">Favoritos</span>
+        {/* En el SVG Home «Favoritos» se centra en x 723,5, sobre la tarjeta central, 15,5 px a la izquierda de la línea de arriba. */}
+        <span className="text-4xl md:text-[70px] lg:mt-[8px] lg:-translate-x-[15.5px]">Favoritos</span>
       </h2>
       <AsyncStatus status={featured.status} errorText="No pudimos cargar los favoritos." />
       {featured.status === 'success' &&

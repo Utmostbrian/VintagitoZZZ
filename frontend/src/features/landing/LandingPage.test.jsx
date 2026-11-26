@@ -137,6 +137,14 @@ describe('LandingPage (P-01)', () => {
     for (const list of container.querySelectorAll('ul.animate-marquee')) expect(list).toHaveClass('motion-reduce:animate-none');
   });
 
+
+  it('como en el SVG Home, «Favoritos» se centra sobre la tarjeta central, a la izquierda de «Algunos de Nuestros»', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const title = await screen.findByRole('heading', { level: 2, name: /Favoritos/ });
+    expect(title).toHaveClass('lg:wf-cx-739');
+    expect(within(title).getByText('Favoritos')).toHaveClass('lg:-translate-x-[15.5px]');
+    expect(within(title).getByText('Algunos de Nuestros').className).not.toMatch(/translate/);
+  });
   it('abre la prenda central en un toque y trae al centro la que se toca a un lado (RF-06, RF-12)', async () => {
     const user = userEvent.setup();
     const featured = featuredProducts();
