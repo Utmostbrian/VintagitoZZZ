@@ -1,5 +1,4 @@
-import { useId } from 'react';
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { Icon } from '@/components/ui/Icon';
 import { useAuth } from '@/context/AuthContext';
 import { ProfileMenu } from './ProfileMenu';
@@ -43,28 +42,6 @@ function Sidebar({ sections, onSignOut }) {
   );
 }
 
-/** Buscador de la barra superior: la búsqueda se resuelve en Inventario con ?q=. */
-function StoreSearch() {
-  const navigate = useNavigate();
-  const searchId = useId();
-
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const query = new FormData(event.currentTarget).get('q').trim();
-    navigate(`/admin/inventario${query ? `?${new URLSearchParams({ q: query })}` : ''}`);
-  };
-
-  return (
-    <form role="search" onSubmit={handleSubmit} className="order-last mb-3 ml-6 flex h-11 basis-full items-center gap-3 rounded-[7px] bg-paper pr-4 pl-3.5 text-ink lg:order-none lg:mb-0 lg:ml-auto lg:w-[340px] lg:basis-auto">
-      <Icon name="search" className="size-[18px] text-muted" />
-      <label htmlFor={searchId} className="sr-only">
-        Buscar en tu tienda
-      </label>
-      <input id={searchId} name="q" type="search" placeholder="Buscar en tu tienda…" className="h-full min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-muted" />
-    </form>
-  );
-}
-
 /** Estructura del panel de los wireframes SUPER ADMIN: barra superior negra, menú lateral y lienzo gris. */
 export function AdminLayout() {
   const { user, signOut } = useAuth();
@@ -81,8 +58,7 @@ export function AdminLayout() {
         <p className="ml-8 hidden text-[0.95rem] md:block">
           Administración <span aria-hidden="true">/</span> {currentSectionLabel(pathname)}
         </p>
-        <StoreSearch />
-        <div className="ml-auto flex items-center gap-7 lg:ml-7">
+        <div className="ml-auto flex items-center gap-7">
           <div className="hidden h-10 w-px bg-paper md:block" />
           <ProfileMenu />
         </div>

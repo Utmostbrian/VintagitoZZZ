@@ -118,11 +118,4 @@ describe('Barra superior del panel', () => {
     const nav = await screen.findByRole('navigation', { name: 'Panel' });
     expect(within(nav).getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page');
   });
-
-  it('el buscador «Buscar en tu tienda…» lleva a Inventario con ?q=', async () => {
-    const user = userEvent.setup();
-    renderAdmin('/admin');
-    await user.type(await screen.findByRole('searchbox', { name: 'Buscar en tu tienda' }), 'jean azul{Enter}');
-    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/inventario?q=jean+azul'));
-  });
 });
