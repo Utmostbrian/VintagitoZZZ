@@ -102,7 +102,7 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
   it.each([
     ['Colecciones', '/catalogo', 'colecciones'],
     ['Colecciones', '/', 'colecciones'],
-    ['Contacto', '/catalogo', 'contacto'],
+    ['Redes sociales', '/catalogo', 'contacto'],
     ['Contáctanos', '/nosotros', 'contacto'],
   ])('«%s» desde %s baja con animación a #%s', async (name, from, sectionId) => {
     renderSite(from);
@@ -111,9 +111,9 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
 
-  it('«Contacto» conserva el filtro de la página actual', () => {
+  it('«Redes sociales» conserva el filtro de la página actual', () => {
     renderSite('/catalogo?tipo=chaquetas');
-    expect(footerLink('Contacto')).toHaveAttribute('href', '/catalogo?tipo=chaquetas#contacto');
+    expect(footerLink('Redes sociales')).toHaveAttribute('href', '/catalogo?tipo=chaquetas#contacto');
     expect(footerLink('Contáctanos')).toHaveAttribute('href', '/catalogo?tipo=chaquetas#contacto');
   });
 
@@ -122,7 +122,7 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
     renderSite('/catalogo');
     await userEvent.click(footerLink('Inicio'));
     expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: 'auto' });
-    await userEvent.click(footerLink('Contacto'));
+    await userEvent.click(footerLink('Redes sociales'));
     await vi.waitFor(() => expect(scrolledInto).toEqual([['contacto', 'auto']]));
   });
 
@@ -148,10 +148,10 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
   });
 
-  it('«Contacto» deja el foco en el enlace: ya está dentro del destino', async () => {
+  it('«Redes sociales» deja el foco en el enlace: ya está dentro del destino', async () => {
     renderSite('/catalogo');
-    await userEvent.click(footerLink('Contacto'));
+    await userEvent.click(footerLink('Redes sociales'));
     await vi.waitFor(() => expect(scrolledInto).toEqual([['contacto', 'smooth']]));
-    expect(footerLink('Contacto')).toHaveFocus();
+    expect(footerLink('Redes sociales')).toHaveFocus();
   });
 });

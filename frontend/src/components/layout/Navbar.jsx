@@ -192,7 +192,7 @@ export function Navbar() {
           <CollectionsItem />
           <li>
             <Link to={{ search, hash: '#contacto' }} state={SMOOTH_SCROLL_STATE} className={menuLinkClass('contact', false)}>
-              Contacto
+              Redes sociales
             </Link>
           </li>
         </ul>

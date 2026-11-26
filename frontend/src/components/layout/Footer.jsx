@@ -37,7 +37,7 @@ export function Footer() {
             <li><FooterLink to="/">Inicio</FooterLink></li>
             <li><FooterLink to="/catalogo">Catálogo</FooterLink></li>
             <li><FooterLink to="/#colecciones">Colecciones</FooterLink></li>
-            <li><FooterLink to={contactLink}>Contacto</FooterLink></li>
+            <li><FooterLink to={contactLink}>Redes sociales</FooterLink></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-about" className={`${columnClass} lg:w-[197.25px] lg:wf-cx-503.25`}>

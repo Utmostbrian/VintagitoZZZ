@@ -51,7 +51,7 @@ describe('Navbar', () => {
   it.each([
     ['Inicio', { pathname: '/', hash: '' }],
     ['Catálogo', { pathname: '/catalogo', hash: '' }],
-    ['Contacto', { pathname: '/catalogo', search: '?tipo=jeans', hash: '#contacto' }],
+    ['Redes sociales', { pathname: '/catalogo', search: '?tipo=jeans', hash: '#contacto' }],
   ])('«%s» navega con desplazamiento animado, como el pie', async (name, destination) => {
     const router = renderNavbar('/catalogo?tipo=jeans');
     await userEvent.click(within(menu()).getByRole('link', { name }));
