@@ -35,6 +35,16 @@ describe('CatalogPage (P-02)', () => {
     );
   });
 
+  it('el carrito de la tarjeta agrega la prenda y abre su ficha para avisarle a la persona (hot fix 26/11/2026)', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const product = db.products.find((item) => item.estado_stock === 'disponible');
+    await user.click(screen.getByRole('button', { name: `Agregar ${product.titulo} al carrito` }));
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    expect(within(dialog).getByRole('button', { name: 'Ya está en el carrito' })).toBeDisabled();
+  });
+
   it('solo tiene los controles del wireframe: «Todo», Categorías y estilos, sin panel ni conteo (cambio 7)', async () => {
     renderCatalog();
     await waitFor(() => expect(cards().length).toBeGreaterThan(0));

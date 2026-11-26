@@ -13,11 +13,21 @@ const openProduct = (product) =>
 describe('ProductModal (P-03)', () => {
   it('abre la ficha con ?prenda y oculta los campos que la prenda no tiene (RF-04)', async () => {
     const product = available();
+    Object.assign(product, { talla_etiqueta: null, condicion: null, medidas_cm: null });
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    expect(within(dialog).getByRole('button', { name: 'Llevar al Carrito' })).toBeEnabled();
+    expect(within(dialog).getByRole('button', { name: 'Llevar al carrito' })).toBeEnabled();
     expect(within(dialog).queryByText(/talla/i)).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/largo/i)).not.toBeInTheDocument();
+  });
+
+  it('con más de tres fotos las miniaturas siguen en una fila de tres a la vista (hot fix 26/11/2026)', async () => {
+    const product = available();
+    product.imagenes = [...product.imagenes, ...product.imagenes.map((image) => `${image}-extra`)];
+    openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    const thumbnails = within(dialog).getByRole('button', { name: 'Ver foto 1' }).closest('ul');
+    expect(thumbnails).toHaveClass('grid-flow-col', 'auto-cols-[calc((100%-4rem)/3)]', 'overflow-x-auto');
   });
 
   it('muestra talla, estado y medidas cuando están cargados (RF-04)', async () => {
@@ -45,19 +55,23 @@ describe('ProductModal (P-03)', () => {
 
   // Columnas fluidas (24/11/2026): la ventana se estira y la foto y los datos reparten el ancho como en el SVG (496 y
   // 421 px). Las fotos y la columna de datos guardan su alto del wireframe para que la tarjeta mida sus 992 px.
-  it('desde lg la foto y los datos reparten el ancho de la ventana y conservan el alto del wireframe', async () => {
+  it('desde lg la ficha entra entera en la pantalla: todo se mide en px del wireframe y foto y miniaturas guardan su proporción', async () => {
     const product = available();
     product.imagenes = [product.imagenes[0], product.imagenes[0], product.imagenes[0]];
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     const photo = within(dialog).getByRole('img', { name: `${product.titulo}, foto 1` });
     const layout = photo.closest('.grid');
-    expect(layout).toHaveClass('lg:grid-cols-[496fr_421fr]');
-    expect(photo).toHaveClass('lg:h-[647px]', 'lg:aspect-auto');
+    expect(dialog).toHaveClass('lg:w-[calc(1076*var(--wf-px))]');
+    expect(dialog.className).toMatch(/lg:\[--wf-px:min\(.*var\(--viewport-height\).*\)\]/);
+    expect(layout).toHaveClass('lg:grid-cols-[calc(496*var(--wf-px))_1fr]', 'lg:pt-[calc(78*var(--wf-px))]', 'lg:pb-[calc(84.5*var(--wf-px))]');
+    expect(photo).toHaveClass('aspect-[496/647]');
+    expect(photo.className).not.toMatch(/lg:h-|aspect-auto/);
     expect(photo).toHaveAttribute('sizes', expect.stringMatching(/^\(min-width: 1024px\) 54vw,/));
     const thumbnail = within(dialog).getByRole('button', { name: 'Ver foto 1' }).querySelector('img');
-    expect(thumbnail).toHaveClass('lg:h-[141px]', 'lg:aspect-auto');
-    expect(layout.lastElementChild).toHaveClass('lg:h-[760px]');
+    expect(thumbnail).toHaveClass('aspect-[144/141]');
+    expect(thumbnail.className).not.toMatch(/lg:h-|aspect-auto/);
+    expect(layout.lastElementChild).toHaveClass('lg:h-[calc(760*var(--wf-px))]');
   });
 
   it('una prenda reservada muestra su estado y no se puede llevar al carrito (RF-04)', async () => {
@@ -66,7 +80,7 @@ describe('ProductModal (P-03)', () => {
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     expect(within(dialog).getByText('Reservada')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Llevar al Carrito' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Llevar al carrito' })).not.toBeInTheDocument();
   });
 
   it('lleva la prenda al carrito una sola vez y registra view_item y add_to_cart (RF-07, RF-25)', async () => {
@@ -74,7 +88,7 @@ describe('ProductModal (P-03)', () => {
     const user = userEvent.setup();
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    await user.click(within(dialog).getByRole('button', { name: 'Llevar al Carrito' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Llevar al carrito' }));
     expect(within(dialog).getByRole('button', { name: 'Ya está en el carrito' })).toBeDisabled();
     expect(JSON.parse(localStorage.getItem('vtz-carrito')).map((entry) => entry.id)).toEqual([product._id]);
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toEqual(expect.arrayContaining(['view_item', 'add_to_cart'])));

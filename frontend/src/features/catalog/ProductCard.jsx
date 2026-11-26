@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { StockBadge } from '@/components/ui/Badge';
 import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
@@ -30,9 +30,13 @@ const PHOTO_HEIGHT = 287;
 // Desde lg la tarjeta ocupa una de las cuatro columnas fluidas: poco menos de un cuarto de la ventana.
 const IMAGE_SIZES = '(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw';
 
-/** Tarjeta de prenda de los wireframes CATÁLOGO y Colección: foto, estado, título, precio y carrito. */
+/**
+ * Tarjeta de prenda de los wireframes CATÁLOGO y Colección: foto, estado, título, precio y carrito. El carrito agrega la
+ * prenda y abre su ficha para que la persona vea lo que llevó; quien pasa `onAdd` (el carrito) avisa a su manera.
+ */
 export function ProductCard({ product, listName, position, variant = 'catalog', onAdd }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { inCart, addToCart } = useAddToCart(product);
   const available = product.estado_stock === 'disponible';
   const card = CARD_VARIANTS[variant];
@@ -67,6 +71,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
           onClick={(event) => {
             onAdd?.(event.currentTarget);
             addToCart();
+            if (!onAdd) navigate(href);
           }}
           disabled={!available || inCart}
           aria-label={inCart ? `${product.titulo} ya está en el carrito` : `Agregar ${product.titulo} al carrito`}
