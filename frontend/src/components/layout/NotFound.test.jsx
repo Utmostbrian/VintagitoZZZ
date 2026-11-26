@@ -16,14 +16,14 @@ describe('NotFound', () => {
     expect(screen.getByText('Lamentamos el inconveniente, inténtelo de nuevo más tarde')).toBeInTheDocument();
   });
 
-  it('el único control es el enlace «Volver al inicio» a la tienda, con la caja del SVG (234 × 60, radio 20)', () => {
+  it('el único control es el enlace «Volver al inicio» a la tienda, con la caja del SVG (234 × 60) y el radio común de botones', () => {
     renderNotFound();
 
     const back = screen.getByRole('link', { name: 'Volver al inicio' });
     expect(screen.getAllByRole('link')).toEqual([back]);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
     expect(back).toHaveAttribute('href', '/');
-    expect(back).toHaveClass('h-[60px]', 'w-[234px]', 'rounded-[20px]!', 'text-[30px]!', 'font-bold', 'lg:mt-[66.6px]');
+    expect(back).toHaveClass('h-[60px]', 'w-[234px]', 'rounded-button', 'text-[30px]!', 'font-bold', 'lg:mt-[66.6px]');
   });
 
   it('el gato de error es decorativo y desde lg ocupa la caja del SVG (552 × 552 en x = 30, y = 139)', () => {

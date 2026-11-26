@@ -41,7 +41,7 @@ export function NotFound() {
         <Button
           as={Link}
           to="/"
-          className="mt-8 h-[60px] w-[234px] rounded-[20px]! px-0! font-sans! text-[30px]! font-bold lg:mt-[66.6px] lg:ml-px"
+          className="mt-8 h-[60px] w-[234px] px-0! font-sans! text-[30px]! font-bold lg:mt-[66.6px] lg:ml-px"
         >
           Volver al inicio
         </Button>

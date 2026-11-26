@@ -24,7 +24,7 @@ function useUnsavedChangesWarning(dirty) {
 }
 
 const EDITOR_COLUMN = 'lg:px-8';
-const LEAVE_BUTTON_CLASS = 'min-h-12.25 w-40.25 rounded-xl! font-sans text-[1.6rem]! font-bold';
+const LEAVE_BUTTON_CLASS = 'min-h-12.25 w-40.25 font-sans text-[1.6rem]! font-bold';
 
 function LeaveDialog({ blocker, onSave }) {
   const saveAndLeave = async () => {
@@ -105,7 +105,7 @@ function SiteEditorForm({ initial, styles }) {
           <Button
             onClick={save}
             size="sm"
-            className="mt-1.5 rounded-md! px-1! font-sans font-semibold lg:pointer-fine:min-h-9.5 lg:pointer-fine:w-33.75"
+            className="mt-1.5 px-1! font-sans font-semibold lg:pointer-fine:min-h-9.5 lg:pointer-fine:w-33.75"
           >
             Guardar cambios
           </Button>

@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/Button';
 import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 import { hasAnsweredCookieNotice, saveCookieDecision, startAnalyticsIfAccepted } from '@/lib/analytics';
 
-const BUTTON_CLASSES = 'h-[53px] flex-1 rounded-[22px]! px-0! text-[26px]! lg:flex-none';
+const BUTTON_CLASSES = 'h-[53px] flex-1 px-0! text-[26px]! lg:flex-none';
 
 /**
  * Mientras el aviso fijo está abierto, el documento reserva su alto al pie: el navegador sube el control

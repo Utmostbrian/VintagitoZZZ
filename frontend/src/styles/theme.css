@@ -73,8 +73,9 @@
   --color-social-caption-dark: #bbbbbb;
   --color-social-divider: #dcdcdc;
 
-  /* Radios: tarjetas de producto rectas; paneles y modales muy redondeados; botones en píldora. */
+  /* Radios: tarjetas de producto rectas; paneles y modales muy redondeados; todos los botones con 12 px. */
   --radius-badge: 4px;
+  --radius-button: 12px;
   --radius-panel: 8px;
   --radius-card: 16px;
   --radius-cart: 45px;
@@ -252,4 +253,10 @@
   --clip-favorite-near-right: path('M266 17C266 6.87 257.2 -1.01 247.13 0.1L15.13 25.83C6.51 26.79 0 34.07 0 42.73V354.71C0 363.19 6.25 370.38 14.66 371.55L246.66 403.82C256.88 405.24 266 397.3 266 386.98V17Z');
   --clip-favorite-far-left: path('M0 17C0 6.87 8.8 -1.02 18.87 0.1L344.87 36.2C353.48 37.15 360 44.43 360 53.09V485.21C360 493.7 353.74 500.88 345.34 502.05L19.34 547.32C9.12 548.74 0 540.8 0 530.49V17Z');
   --clip-favorite-far-right: path('M360 17C360 6.87 351.2 -1.02 341.13 0.1L15.13 36.2C6.52 37.15 0 44.43 0 53.09V485.21C0 493.7 6.26 500.88 14.66 502.05L340.66 547.32C350.88 548.74 360 540.8 360 530.49V17Z');
+}
+
+/* Fuera de capa para ganarle a cualquier rounded-* de las utilidades: ningún botón queda con otro radio. */
+button,
+[role='button'] {
+  border-radius: var(--radius-button);
 }

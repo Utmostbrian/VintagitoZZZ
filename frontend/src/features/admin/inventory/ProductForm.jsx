@@ -247,7 +247,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
             <Button
               type="submit"
               disabled={status.busy || status.uploading}
-              className="mt-[11px] h-[65px] w-[253px] rounded-[10px]! px-0 pb-1 font-sans! text-2xl! font-semibold"
+              className="mt-[11px] h-[65px] w-[253px] px-0 pb-1 font-sans! text-2xl! font-semibold"
             >
               Guardar cambios
             </Button>

@@ -65,7 +65,7 @@ function CallToCatalog({ title, text }) {
           to="/catalogo"
           variant="inverse"
           size="lg"
-          className="mt-8 md:min-h-[58px] md:min-w-[277px] md:rounded-[25.35px] lg:mt-[63.5px] lg:pr-[43.5px] lg:text-[31.75px]"
+          className="mt-8 md:min-h-[58px] md:min-w-[277px] lg:mt-[63.5px] lg:pr-[43.5px] lg:text-[31.75px]"
         >
           Ver Catálogo
         </Button>

@@ -5,7 +5,7 @@ import { Presence } from '@/components/ui/Presence';
 import { AddProductDialog } from '../inventory/AddProductDialog';
 
 const ACTION_CLASS =
-  'flex min-h-[73px] w-full items-center justify-center gap-3 rounded-[20px] border-2 border-ink px-4 font-heading text-[1.35rem] text-ink hover:bg-paper lg:justify-start';
+  'flex min-h-[73px] w-full items-center justify-center gap-3 rounded-button border-2 border-ink px-4 font-heading text-[1.35rem] text-ink hover:bg-paper lg:justify-start';
 // Ícono, caja y sangría de cada acceso tal como los dibuja el wireframe 01 (no comparten medidas).
 const QUICK_LINKS = [
   { label: 'Editar mi página', to: '/admin/mi-pagina', icon: 'layout-action', iconSize: 'size-[29.7px]', placement: 'lg:pl-[26px] lg:gap-[15px]' },

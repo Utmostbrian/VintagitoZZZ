@@ -7,7 +7,7 @@ import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { ImageUploadField } from './ImageUploadField';
 
 const FIELD_CLASS = 'h-11 w-full rounded-[9.5px] border border-field-border bg-receipt px-4 lg:pointer-fine:h-10';
-const ACTION_CLASS = 'w-34.5 rounded-[13px]! font-sans text-2xl! font-semibold lg:pointer-fine:min-h-10.5';
+const ACTION_CLASS = 'w-34.5 font-sans text-2xl! font-semibold lg:pointer-fine:min-h-10.5';
 
 function validate({ upload, altText, card }) {
   if (!upload && !card.cloudinary_public_id) return 'Sube la imagen de la tarjeta.';
