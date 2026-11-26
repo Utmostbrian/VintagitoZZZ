@@ -27,6 +27,14 @@ describe('CatalogPage (P-02)', () => {
     await waitFor(() => expect(cards()).toHaveLength(db.products.filter(listed).length));
   });
 
+  it('cada prenda crece con el mismo zoom de Nuestras Categorías bajo el cursor o el foco de teclado (hot feature 26/11/2026)', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    cards().forEach((card) =>
+      expect(card.closest('li')).toHaveClass('transition-transform', 'pointer-fine:hover:scale-108', 'has-focus-visible:scale-108'),
+    );
+  });
+
   it('solo tiene los controles del wireframe: «Todo», Categorías y estilos, sin panel ni conteo (cambio 7)', async () => {
     renderCatalog();
     await waitFor(() => expect(cards().length).toBeGreaterThan(0));

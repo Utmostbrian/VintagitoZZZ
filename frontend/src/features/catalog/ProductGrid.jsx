@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { HOVER_GROW_CLASS } from '@/components/ui/hoverGrow';
 import { CARD_FRAME } from './pageContainer';
 import { ProductCard } from './ProductCard';
 
@@ -7,6 +8,8 @@ const GRID_VARIANTS = {
   catalog: `${CARD_FRAME.catalog} lg:grid-cols-4 lg:gap-x-[76px]`,
   collection: `${CARD_FRAME.collection} lg:grid-cols-4 lg:gap-x-[79px]`,
 };
+// Hot feature (26/11/2026): solo el catálogo reutiliza el zoom de Nuestras Categorías.
+const CARD_HOVER = { catalog: HOVER_GROW_CLASS, collection: '' };
 
 /** Pide la página siguiente cuando el final de la grilla entra en pantalla (RF-05: scroll infinito). */
 function useLoadMoreOnScroll(pages) {
@@ -51,7 +54,7 @@ export function ProductGrid({ pages, listName, variant, search }) {
     <>
       <ul className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:gap-y-[75px] ${GRID_VARIANTS[variant]}`}>
         {pages.items.map((product, index) => (
-          <li key={product._id}>
+          <li key={product._id} className={CARD_HOVER[variant]}>
             <ProductCard product={product} listName={listName} position={index + 1} variant={variant} />
           </li>
         ))}
