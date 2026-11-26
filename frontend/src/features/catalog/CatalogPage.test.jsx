@@ -59,7 +59,8 @@ describe('CatalogPage (P-02)', () => {
     const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).closest('.border-2');
     expect(allTitle).toHaveClass('lg:ml-[90px]');
     expect(selectBox).toHaveClass('lg:absolute', 'lg:left-[88px]');
-    expect(styles).toHaveClass('lg:ml-[calc((100%-390px)/4+182px)]', 'lg:mr-[60px]', 'lg:justify-between');
+    expect(styles).toHaveClass('lg:ml-[calc((100%-390px)/4+182px)]', 'lg:mr-[60px]', 'lg:gap-x-[28px]');
+    expect(styles).not.toHaveClass('lg:justify-between');
     [allTitle, selectBox, styles].forEach((element) => expect(element.className).not.toMatch(/wf-cx|lg:w-\[calc/));
   });
 

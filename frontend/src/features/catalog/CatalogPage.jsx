@@ -37,8 +37,9 @@ export default function CatalogPage() {
           />
           {site.data && (
             // Empieza 20 px a la derecha del borde de la segunda tarjeta (86 + una columna + 76); cada columna mide (100% − 390 px) / 4.
+            // Entre píldoras quedan 28 px fijos como en el wireframe; con justify-between se separaban en pantallas anchas.
             <div
-              className="flex flex-wrap gap-3 lg:relative lg:-top-[2px] lg:mr-[60px] lg:ml-[calc((100%-390px)/4+182px)] lg:justify-between"
+              className="flex flex-wrap gap-3 lg:relative lg:-top-[2px] lg:mr-[60px] lg:ml-[calc((100%-390px)/4+182px)] lg:gap-x-[28px]"
               aria-label="Estilos"
               role="group"
             >
