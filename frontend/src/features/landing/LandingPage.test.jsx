@@ -527,18 +527,18 @@ describe('LandingPage (P-01)', () => {
       expect(parseFloat(start.height)).toBeCloseTo(centerHeight * LIVE_PULL.scaleY);
     });
 
-    it('la prenda destacada va agrandada con el zoom de las tarjetas y lo pasa a la siguiente (hot feature 26/11/2026)', async () => {
+    it('la prenda destacada crece un 30 % con la transición de las tarjetas y lo pasa a la siguiente (hot feature 26/11/2026)', async () => {
       const user = userEvent.setup();
       const { carousel, featured } = await renderCarousel();
       const strokeOf = (product) => photoOf(cardOf(carousel, product)).parentElement;
-      expect(strokeOf(featured[0])).toHaveClass('transition-transform', 'scale-108');
+      expect(strokeOf(featured[0])).toHaveClass('transition-transform', 'scale-130');
       expect(strokeOf(featured[1])).toHaveClass('transition-transform');
-      expect(strokeOf(featured[1])).not.toHaveClass('scale-108');
+      expect(strokeOf(featured[1])).not.toHaveClass('scale-130');
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
-      expect(strokeOf(featured[1])).toHaveClass('scale-108');
-      expect(strokeOf(featured[0])).not.toHaveClass('scale-108');
+      expect(strokeOf(featured[1])).toHaveClass('scale-130');
+      expect(strokeOf(featured[0])).not.toHaveClass('scale-130');
     });
 
     it('las cartas no cambian de lugar en el DOM al avanzar ni al retroceder: mover un nodo corta la transición de su recorte', async () => {

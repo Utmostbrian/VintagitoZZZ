@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
-import { GROW_TRANSITION_CLASS, GROWN_CLASS } from '@/components/ui/hoverGrow';
+import { GROW_TRANSITION_CLASS } from '@/components/ui/hoverGrow';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
@@ -68,11 +68,13 @@ function useCarouselScale() {
 const IMAGE_STROKE_CLASS =
   'block size-full [filter:drop-shadow(3px_0_0_var(--color-ink))_drop-shadow(-3px_0_0_var(--color-ink))_drop-shadow(0_3px_0_var(--color-ink))_drop-shadow(0_-3px_0_var(--color-ink))]';
 
-// Hot feature (26/11/2026): la prenda destacada va agrandada con el zoom de las tarjetas. La escala va en el trazo y no
-// en la carta, para no alterar las cajas que mide la FLIP.
+// Hot feature (26/11/2026): la prenda destacada crece un 30 %, como en la captura del responsable, con la subida suave
+// de las tarjetas. La escala va en el trazo y no en la carta, para no alterar las cajas que mide la FLIP.
+const FEATURED_GROWN_CLASS = 'scale-130';
+
 function FeaturedImage({ product, featured }) {
   return (
-    <span className={`${IMAGE_STROKE_CLASS} ${GROW_TRANSITION_CLASS} ${featured ? GROWN_CLASS : ''}`}>
+    <span className={`${IMAGE_STROKE_CLASS} ${GROW_TRANSITION_CLASS} ${featured ? FEATURED_GROWN_CLASS : ''}`}>
       <span data-card-clip className="block size-full overflow-hidden rounded-(--radius-card) lg:rounded-none lg:[clip-path:var(--card-clip)]">
         <ResponsiveImage
           source={product.imagenes[0]}
