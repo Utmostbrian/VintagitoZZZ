@@ -514,3 +514,9 @@ En la sección «¡Nuestras Redes!» del inicio, al tocar las imágenes de las p
 - `frontend/src/features/landing/LandingPage.test.jsx`: el test de enlaces de redes ahora verifica que cada publicación lleve a `post.url` en lugar de `/?prenda=<slug>`.
 
 Commit: `fix(redes): publicaciones de ¡Nuestras Redes! redirigen a Instagram y TikTok y se agrandan sus íconos`
+
+## Vite para tunnel tryflare (26/11/2026)
+
+- `frontend/vite.config.js`: agrega `host: true` y `allowedHosts: true` en `server` para permitir el levantamiento de tunnel con tryflare.
+
+Commit: `fix(dev): permite host y allowedHosts en vite.config para tunnel con tryflare`
