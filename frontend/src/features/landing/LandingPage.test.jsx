@@ -43,6 +43,15 @@ describe('LandingPage (P-01)', () => {
     }
   });
 
+  it('cada categoría crece con una transición suave solo bajo el cursor o el foco de teclado (hot feature 26/11/2026)', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
+    const type = db.types.find((item) => item.slug === db.site.categorias_portada[0].tipo);
+    const card = await within(categories).findByRole('link', { name: new RegExp(type.nombre) });
+    expect(card).toHaveClass('transition-transform', 'pointer-fine:hover:scale-120', 'focus-visible:scale-120');
+    expect(card).not.toHaveClass('scale-120');
+  });
+
   // Pedido del responsable (23/11/2026): desde lg la portada ocupa todo el ancho y cada pieza lleva su centro a la
   // fracción del wireframe de 1440 px, sin un lienzo centrado.
   it('desde lg cada bloque de la portada ocupa todo el ancho y el título se centra en la x del wireframe', async () => {

@@ -9,12 +9,16 @@ import { listGarmentTypes } from '@/services/productService';
 // Desde lg cada tarjeta ocupa una de las cuatro columnas fluidas: alrededor de un quinto de la ventana.
 const CARD_IMAGE_SIZES = '(min-width: 1024px) 21vw, 50vw';
 
+// Hot feature (26/11/2026): con el cursor encima la tarjeta crece un 20 % sobre sus vecinas, con una subida suave.
+const CARD_HOVER_CLASS =
+  'transition-transform duration-300 ease-out pointer-fine:hover:z-10 pointer-fine:hover:scale-120 focus-visible:z-10 focus-visible:scale-120';
+
 function CategoryCard({ card, type }) {
   return (
     <li>
       <Link
         to={`/catalogo?tipo=${type.slug}`}
-        className="group relative block aspect-266/342 overflow-hidden border-4 border-ink"
+        className={`group relative block aspect-266/342 overflow-hidden border-4 border-ink ${CARD_HOVER_CLASS}`}
       >
         <ResponsiveImage
           source={card.cloudinary_public_id}
@@ -22,7 +26,7 @@ function CategoryCard({ card, type }) {
           width={266}
           height={342}
           sizes={CARD_IMAGE_SIZES}
-          className="size-full object-cover transition-transform group-hover:scale-105"
+          className="size-full object-cover"
         />
         <span className="absolute inset-0 flex flex-col items-center justify-end gap-2 bg-linear-to-b from-transparent to-scrim pb-3 text-paper lg:gap-[8px] lg:pb-[14px]">
           <span className="font-heading text-xl leading-none md:text-[30px]">{type.nombre}</span>
