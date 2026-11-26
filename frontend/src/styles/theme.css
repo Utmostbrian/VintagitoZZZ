@@ -160,6 +160,15 @@
     display: none;
   }
 
+  /* Sin barra de desplazamiento del sistema en el carrusel de marcas (deslizar sin mostrar scrollbar). */
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
   a[href],
   button:not(:disabled),
   summary,

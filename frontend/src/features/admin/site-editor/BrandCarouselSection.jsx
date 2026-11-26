@@ -119,7 +119,7 @@ export function BrandCarouselSection({ brands, onChange }) {
     >
       <div className="relative">
         <ScrollArrow label="Ver marcas anteriores" icon="chevron-left" onClick={() => scrollBy(-1)} className="-left-2.5 -translate-x-1/2" />
-        <ul ref={scroller} aria-label="Marcas del carrusel" className="flex snap-x gap-6.5 overflow-x-auto py-1">
+        <ul ref={scroller} aria-label="Marcas del carrusel" className="flex snap-x gap-6.5 overflow-x-auto py-1 no-scrollbar">
           {brands.map((brand, index) => (
             <li
               key={brand.key}
