@@ -58,8 +58,7 @@ export function AdminLayout() {
         <p className="ml-8 hidden text-[0.95rem] md:block">
           Administración <span aria-hidden="true">/</span> {currentSectionLabel(pathname)}
         </p>
-        <div className="ml-auto flex items-center gap-7">
-          <div className="hidden h-10 w-px bg-paper md:block" />
+        <div className="ml-auto flex items-center">
           <ProfileMenu />
         </div>
       </header>
