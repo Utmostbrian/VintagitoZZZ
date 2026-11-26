@@ -2,13 +2,13 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
+import { GROW_TRANSITION_CLASS, GROWN_CLASS } from '@/components/ui/hoverGrow';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
 import { carouselSlots, isParked, VISIBLE_REACH } from './carouselSlots';
-import { scalePath } from './scalePath';
 
 const FEATURED_LIST = 'destacados';
 
@@ -16,8 +16,6 @@ const FEATURED_LIST = 'destacados';
 export const FEATURED_AUTOPLAY_MS = 2500;
 export const FEATURED_TRANSITION_MS = 600;
 export const FEATURED_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
-const CARD_TILT_DEG = 5;
-export const CARD_DIP_SCALE = 0.96;
 
 // Bajo lg: tarjeta central con una vecina asomando a cada lado. Desde lg: las cinco cajas, recortes, sombras y
 // desenfoques del SVG Home (tarjeta central de 266×342 que arranca 127 px a la izquierda del centro); las extremas se
@@ -70,9 +68,11 @@ function useCarouselScale() {
 const IMAGE_STROKE_CLASS =
   'block size-full [filter:drop-shadow(3px_0_0_var(--color-ink))_drop-shadow(-3px_0_0_var(--color-ink))_drop-shadow(0_3px_0_var(--color-ink))_drop-shadow(0_-3px_0_var(--color-ink))]';
 
-function FeaturedImage({ product }) {
+// Hot feature (26/11/2026): la prenda destacada va agrandada con el zoom de las tarjetas. La escala va en el trazo y no
+// en la carta, para no alterar las cajas que mide la FLIP.
+function FeaturedImage({ product, featured }) {
   return (
-    <span className={IMAGE_STROKE_CLASS}>
+    <span className={`${IMAGE_STROKE_CLASS} ${GROW_TRANSITION_CLASS} ${featured ? GROWN_CLASS : ''}`}>
       <span data-card-clip className="block size-full overflow-hidden rounded-(--radius-card) lg:rounded-none lg:[clip-path:var(--card-clip)]">
         <ResponsiveImage
           source={product.imagenes[0]}
@@ -87,59 +87,49 @@ function FeaturedImage({ product }) {
   );
 }
 
-// getBoundingClientRect cuenta el translate que ubica las cartas bajo lg; se mide respecto del carril para que el
-// scroll no cuente y se divide por el zoom de la escala, que el transform vuelve a aplicar.
+// Esquina y tamaño en px CSS: getBoundingClientRect cuenta el translate que ubica las cartas bajo lg; se mide respecto
+// del carril para que el scroll no cuente y se divide por el zoom de la escala, que el navegador vuelve a aplicar.
 function layoutBox(element) {
   const card = element.getBoundingClientRect();
   const track = element.parentElement.getBoundingClientRect();
   const zoom = element.currentCSSZoom ?? 1;
   return {
-    x: (card.left - track.left + card.width / 2) / zoom,
-    y: (card.top - track.top + card.height / 2) / zoom,
-    width: card.width,
-    height: card.height,
+    x: (card.left - track.left) / zoom,
+    y: (card.top - track.top) / zoom,
+    width: card.width / zoom,
+    height: card.height / zoom,
   };
 }
 
-// Caja que se veía cuando el cambio interrumpe otro: el transform en curso ya se mide sobre la caja nueva, así que su
-// desplazamiento y su escala se trasladan a la caja de reposo anterior.
+// Caja que se veía cuando el cambio interrumpe otro: el translate en curso ya se mide sobre la caja nueva, así que se
+// traslada a la caja de reposo anterior; el tamaño animado ya es el que se veía.
 function visualBox(restBefore, live, rest) {
-  return {
-    x: restBefore.x + live.x - rest.x,
-    y: restBefore.y + live.y - rest.y,
-    width: (restBefore.width * live.width) / rest.width,
-    height: (restBefore.height * live.height) / rest.height,
-  };
+  return { x: restBefore.x + live.x - rest.x, y: restBefore.y + live.y - rest.y, width: live.width, height: live.height };
 }
 
-// FLIP: cada carta arranca dibujada en su caja anterior y vuelve a la del wireframe solo con transform, así el
-// giro y la escala existen durante el cambio y en reposo no queda ninguna transformación. La que se estaciona se
-// desvanece quieta donde estaba; la que llega de estacionada o salta más de un lugar aparece con un fundido.
+// FLIP: cada carta arranca en su caja anterior y llega a la del wireframe moviéndose con translate y cambiando su
+// tamaño real, sin scale: el trazo de 3 px y el recorte nunca se estiran. La que se estaciona se desvanece quieta donde
+// estaba; la que llega de estacionada o salta más de un lugar aparece con un fundido.
 function cardKeyframes(before, after, offset) {
   const measured = before.box.width > 0 && after.width > 0;
-  const dx = before.box.x - after.x;
-  const dy = before.box.y - after.y;
-  const scaleX = before.box.width / after.width;
-  const scaleY = before.box.height / after.height;
-  const start = `translate(${dx}px, ${dy}px) scale(${scaleX}, ${scaleY})`;
+  const start = `translate(${before.box.x - after.x}px, ${before.box.y - after.y}px)`;
   if (isParked(offset)) return isParked(before.offset) || !measured ? null : fadeOutInPlace(start);
   if (isParked(before.offset) || Math.abs(offset - before.offset) > 1 || !measured) return FADE_IN;
-  const tilt = offset === 0 ? 0 : Math.sign(offset - before.offset) * CARD_TILT_DEG;
-  const dip = (scale) => ((scale + 1) / 2) * CARD_DIP_SCALE;
-  const halfway = `translate(${dx / 2}px, ${dy / 2}px) rotate(${tilt}deg) scale(${dip(scaleX)}, ${dip(scaleY)})`;
-  return [{ transform: start }, { transform: halfway, offset: 0.5 }, { transform: 'none' }];
+  return [
+    { transform: start, width: `${before.box.width}px`, height: `${before.box.height}px` },
+    { transform: 'none', width: `${after.width}px`, height: `${after.height}px` },
+  ];
 }
+const resizes = (keyframes) => keyframes?.[0].width !== undefined;
 
 const CARD_TIMING = { duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING };
 const clipOf = (card) => card.querySelector('[data-card-clip]');
 
-// El recorte anterior se lleva a la caja nueva con la escala inversa de la FLIP: así nunca sobresale de la caja y el
-// trazo que lo sigue no se corta a mitad del cambio.
-function animateClip(clip, fromPath, fromBox, toBox) {
+// El recorte acompaña a la caja, que cambia de tamaño con la misma curva: pasa de su forma anterior a la nueva.
+function animateClip(clip, fromPath) {
   const toPath = getComputedStyle(clip).clipPath;
   if (!fromPath?.startsWith('path(') || !toPath.startsWith('path(') || fromPath === toPath) return;
-  const startPath = scalePath(fromPath, toBox.width / fromBox.width, toBox.height / fromBox.height);
-  clip.animate?.([{ clipPath: startPath }, { clipPath: toPath }], CARD_TIMING);
+  clip.animate?.([{ clipPath: fromPath }, { clipPath: toPath }], CARD_TIMING);
 }
 
 function useCardTransitions(slots, reducedMotion) {
@@ -165,7 +155,7 @@ function useCardTransitions(slots, reducedMotion) {
         const origin = live ? visualBox(before.box, live, box) : before.box;
         const keyframes = cardKeyframes({ offset: before.offset, box: origin }, box, offset);
         if (keyframes) element.animate?.(keyframes, CARD_TIMING);
-        if (keyframes?.length === 3) animateClip(clip, before.clipPath, origin, box);
+        if (resizes(keyframes)) animateClip(clip, before.clipPath);
       }
       current.set(id, { box, offset, clipPath });
     }
@@ -262,7 +252,7 @@ function FeaturedCarousel({ products }) {
           const slotClass = parked ? `${SLOT_CLASSES[Math.sign(offset) * VISIBLE_REACH]} ${PARKED_CLASS}` : SLOT_CLASSES[offset];
           return (
             <div key={id} ref={registerCard(id)} inert={parked} className={`${SLOT_BASE_CLASS} ${slotClass}`}>
-              <FeaturedImage product={product} />
+              <FeaturedImage product={product} featured={offset === 0} />
               {offset === 0 ? (
                 <Link
                   ref={centerLinkRef}

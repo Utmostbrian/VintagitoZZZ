@@ -6,7 +6,7 @@ import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { imageUrl } from '@/utils/cloudinary';
 import { BrandStrip } from './BrandStrip';
-import { CARD_DIP_SCALE, FEATURED_AUTOPLAY_MS, FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
+import { FEATURED_AUTOPLAY_MS, FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
 import { renderCatalogRoute } from '@/features/catalog/testing';
 
@@ -314,11 +314,10 @@ describe('LandingPage (P-01)', () => {
       return { carousel, featured };
     };
 
-    const transformAt = (keyframes, offset) => keyframes.find((frame) => frame.offset === offset)?.transform ?? '';
-    const tiltOf = (transform) => Number(transform.match(/rotate\((-?[\d.]+)deg\)/)?.[1] ?? 0);
-    const scaleOf = (transform) => transform.match(/scale\(([\d.]+), ([\d.]+)\)/)?.slice(1).map(Number) ?? [1, 1];
+    const translateOf = (transform) => transform.match(/^translate\((-?[\d.]+)px, (-?[\d.]+)px\)$/)?.slice(1).map(Number);
 
-    it('gira y achica cada carta a mitad del cambio con la curva y la duración de la carta, y en reposo no deja transformación', async () => {
+    // Pedido del 26/11/2026: sin giro ni achique a mitad del cambio, y sin scale, que estiraba el trazo de 3 px.
+    it('cada carta se desliza a su caja nueva con translate y su tamaño real, con la curva y la duración de la carta, y en reposo no deja transformación', async () => {
       const user = userEvent.setup();
       const animate = vi.fn();
       Element.prototype.animate = animate;
@@ -329,27 +328,19 @@ describe('LandingPage (P-01)', () => {
 
       expect(within(carousel).getByRole('link', { name: featured[1].titulo }).parentElement).toBe(incomingCard);
       const incomingMove = animate.mock.calls[animate.mock.contexts.indexOf(incomingCard)];
-      expect(incomingMove[0][0].transform).toMatch(/^translate\(303px, -7px\) /);
-      const moves = animate.mock.calls
-        .map(([keyframes], index) => ({ keyframes, card: animate.mock.contexts[index] }))
-        .filter(({ keyframes }) => keyframes.at(-1).transform === 'none');
+      expect(incomingMove[0]).toEqual([
+        { transform: 'translate(303px, -38px)', width: '266px', height: '404px' },
+        { transform: 'none', width: '266px', height: '342px' },
+      ]);
+      const moves = animate.mock.calls.filter(([keyframes]) => keyframes.at(-1).transform === 'none');
       expect(moves.length).toBeGreaterThanOrEqual(3);
       for (const [keyframes, options] of animate.mock.calls) {
         expect(options).toEqual({ duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING });
-        const animated = new Set(keyframes.flatMap((frame) => Object.keys(frame)).filter((key) => key !== 'offset'));
-        expect([...animated].every((key) => key === 'transform' || key === 'opacity')).toBe(true);
-        const restingFrames = [{ transform: 'none' }, { opacity: 1 }, { transform: keyframes[0].transform, opacity: 0 }];
-        expect(restingFrames).toContainEqual(keyframes.at(-1));
-      }
-      for (const { keyframes, card } of moves) {
-        const [fromX, fromY] = scaleOf(keyframes[0].transform);
-        const [halfwayX, halfwayY] = scaleOf(transformAt(keyframes, 0.5));
-        expect(halfwayX).toBeCloseTo(((fromX + 1) / 2) * CARD_DIP_SCALE);
-        expect(halfwayY).toBeCloseTo(((fromY + 1) / 2) * CARD_DIP_SCALE);
-        const tilt = Math.abs(tiltOf(transformAt(keyframes, 0.5)));
-        const [minTilt, maxTilt] = card.querySelector('[aria-current]') ? [0, 0] : [4, 6];
-        expect(tilt).toBeGreaterThanOrEqual(minTilt);
-        expect(tilt).toBeLessThanOrEqual(maxTilt);
+        const animated = new Set(keyframes.flatMap((frame) => Object.keys(frame)));
+        expect([...animated].every((key) => ['transform', 'opacity', 'width', 'height'].includes(key))).toBe(true);
+        expect(keyframes.map((frame) => frame.transform ?? '').join()).not.toMatch(/scale|rotate/);
+        const last = keyframes.at(-1);
+        expect(last.transform === 'none' || last.opacity !== undefined).toBe(true);
       }
       for (const control of within(carousel).getAllByRole('link').concat(within(carousel).getAllByRole('button'))) {
         expect(control.parentElement.style.transform).toBe('');
@@ -414,7 +405,7 @@ describe('LandingPage (P-01)', () => {
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
-      expect(keyframesOf(animate, incomingCard)[0].transform).toMatch(/^translate\(606px, -14px\) /);
+      expect(keyframesOf(animate, incomingCard)[0].transform).toBe('translate(606px, -76px)');
     });
 
     // fireEvent no pasa el puntero por el carrusel: entre las dos medidas no hay otro render que vuelva a medir.
@@ -428,7 +419,7 @@ describe('LandingPage (P-01)', () => {
 
       fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
-      expect(keyframesOf(animate, incomingCard)[0].transform).toMatch(/^translate\(303px, -7px\) /);
+      expect(keyframesOf(animate, incomingCard)[0].transform).toBe('translate(303px, -38px)');
     });
 
     it('vuelve a medir las cartas cuando cambia el tamaño de la ventana, así el cambio siguiente no arranca de las cajas viejas', async () => {
@@ -441,7 +432,7 @@ describe('LandingPage (P-01)', () => {
       resizeWindow({ width: windowSize.width / 2 });
       fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
-      expect(keyframesOf(animate, incomingCard)[0].transform).toMatch(/^translate\(151.5px, -3.5px\) /);
+      expect(keyframesOf(animate, incomingCard)[0].transform).toBe('translate(151.5px, -19px)');
     });
 
     it('si el ancho cambia a mitad de un cambio termina la animación y el siguiente arranca de la caja de reposo nueva', async () => {
@@ -457,7 +448,7 @@ describe('LandingPage (P-01)', () => {
       fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }));
 
       expect(firstAnimation.finish).toHaveBeenCalled();
-      expect(keyframesOf(animate, card)[0].transform).toMatch(/^translate\(151.5px, -3.5px\) /);
+      expect(keyframesOf(animate, card)[0].transform).toBe('translate(151.5px, -19px)');
     });
 
     // En el móvil la barra de direcciones cambia solo el alto al hacer scroll; las cajas dependen solo del ancho.
@@ -502,7 +493,7 @@ describe('LandingPage (P-01)', () => {
       running.clear();
       fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }));
 
-      expect(keyframesOf(animate, card)[0].transform).toMatch(/^translate\(303px, -7px\) scale\(1, /);
+      expect(keyframesOf(animate, card)[0]).toEqual({ transform: 'translate(303px, -38px)', width: '266px', height: '404px' });
     });
 
     it('un cambio a mitad de otro cancela la animación en curso y arranca desde donde se ve la carta', async () => {
@@ -516,11 +507,28 @@ describe('LandingPage (P-01)', () => {
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }));
 
       expect(firstAnimation.cancel).toHaveBeenCalled();
-      const [scaleX, scaleY] = scaleOf(keyframesOf(animate, card)[0].transform);
-      expect(keyframesOf(animate, card)[0].transform).toMatch(/^translate\(343px, 3px\) /);
-      expect(scaleX).toBeCloseTo(LIVE_PULL.scaleX);
-      const [nearHeight, centerHeight] = [SLOT_LEFT.nearRight, SLOT_LEFT.center].map((slotClass) => WIREFRAME_BOXES[slotClass][3]);
-      expect(scaleY).toBeCloseTo((nearHeight * LIVE_PULL.scaleY) / centerHeight);
+      // Arranca donde se veía: la caja de reposo anterior más el desvío y el tamaño que tenía la carta animada.
+      const [, , centerWidth, centerHeight] = WIREFRAME_BOXES[SLOT_LEFT.center];
+      const start = keyframesOf(animate, card)[0];
+      const [dx, dy] = translateOf(start.transform);
+      expect(dx).toBeCloseTo(303 + LIVE_PULL.x - (centerWidth * (LIVE_PULL.scaleX - 1)) / 2);
+      expect(dy).toBeCloseTo(-38 + LIVE_PULL.y - (centerHeight * (LIVE_PULL.scaleY - 1)) / 2);
+      expect(parseFloat(start.width)).toBeCloseTo(centerWidth * LIVE_PULL.scaleX);
+      expect(parseFloat(start.height)).toBeCloseTo(centerHeight * LIVE_PULL.scaleY);
+    });
+
+    it('la prenda destacada va agrandada con el zoom de las tarjetas y lo pasa a la siguiente (hot feature 26/11/2026)', async () => {
+      const user = userEvent.setup();
+      const { carousel, featured } = await renderCarousel();
+      const strokeOf = (product) => photoOf(cardOf(carousel, product)).parentElement;
+      expect(strokeOf(featured[0])).toHaveClass('transition-transform', 'scale-108');
+      expect(strokeOf(featured[1])).toHaveClass('transition-transform');
+      expect(strokeOf(featured[1])).not.toHaveClass('scale-108');
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+
+      expect(strokeOf(featured[1])).toHaveClass('scale-108');
+      expect(strokeOf(featured[0])).not.toHaveClass('scale-108');
     });
 
     it('las cartas no cambian de lugar en el DOM al avanzar ni al retroceder: mover un nodo corta la transición de su recorte', async () => {
@@ -569,7 +577,7 @@ describe('LandingPage (P-01)', () => {
       expect(entering).not.toHaveClass('opacity-0');
       expect(leaving).toHaveAttribute('inert');
       expect(keyframesOf(animate, entering)).toEqual([{ opacity: 0 }, { opacity: 1 }]);
-      const leftInPlace = 'translate(-1330px, 5px) scale(1, 1)';
+      const leftInPlace = 'translate(-1330px, 5px)';
       expect(keyframesOf(animate, leaving)).toEqual([
         { transform: leftInPlace, opacity: 1 },
         { transform: leftInPlace, opacity: 0 },
