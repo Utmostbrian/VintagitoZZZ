@@ -124,7 +124,7 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
       hideClose
       className="relative"
       classNames={{
-        frame: `max-w-[1015px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:212.5px] lg:[--dialog-right:212.5px] lg:[--dialog-top:calc((var(--viewport-height)_-_var(--dialog-height))/2)] lg:[--dialog-height:441px]`,
+        frame: `max-w-[1015px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:312px] lg:[--dialog-right:113px] lg:[--dialog-height:441px]`,
         box: 'sm:rounded-[13.5px]',
         title: 'px-4 pt-5 text-lg leading-none font-bold sm:pl-4.25',
       }}

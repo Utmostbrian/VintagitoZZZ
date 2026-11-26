@@ -1,12 +1,13 @@
 /**
- * Marco de las ventanas del panel desde lg: se ancla a los bordes izquierdo, derecho y superior de su rect en el SVG
- * de 1440 px y se estira con la ventana. Cada diálogo fija `--dialog-left`, `--dialog-right`, `--dialog-top` y
- * `--dialog-height` con su rect; si la ventana es más baja que el dibujo, sube hasta que la ventana entra completa.
+ * Marco de las ventanas del panel desde lg: conserva el ancho de su rect en el SVG de 1440 px (`--dialog-left` y
+ * `--dialog-right`) y se estira con la ventana, pero va centrado en ella en ambos ejes (pedido del 26/11/2026).
+ * `--dialog-height` es el alto del dibujo; si la ventana es más baja, sube hasta que entra completa.
  */
 export const WIREFRAME_DIALOG_FRAME = [
-  'lg:absolute lg:top-(--dialog-offset-top) lg:right-(--dialog-right) lg:left-(--dialog-left)',
+  'lg:absolute lg:top-(--dialog-offset-top) lg:right-(--dialog-inset) lg:left-(--dialog-inset)',
   'lg:w-auto lg:max-w-none',
+  'lg:[--dialog-inset:calc((var(--dialog-left)_+_var(--dialog-right))/2)]',
   'lg:[--modal-max-height:calc(var(--viewport-height)_-_var(--dialog-offset-top)_-_var(--dialog-gap))]',
   'lg:[--dialog-gap:24px]',
-  'lg:[--dialog-offset-top:max(var(--dialog-gap),min(var(--dialog-top),var(--viewport-height)_-_var(--dialog-height)_-_var(--dialog-gap)))]',
+  'lg:[--dialog-offset-top:max(var(--dialog-gap),(var(--viewport-height)_-_var(--dialog-height))/2)]',
 ].join(' ');

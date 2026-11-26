@@ -19,7 +19,7 @@ const NEW_PRODUCT_PUBLICATION = 'publicada';
 // Huella del formulario en sus wireframes: PATA.png de 219.338 px girada 24.9954° sobre la esquina del diálogo.
 export const FORM_PAW = '[--paw-top:-82.05px] [--paw-right:-73.22px]';
 // Rect del diálogo en el wireframe P-10 «Añadir_editar_producto» (lienzo de 1440 con la barra lateral).
-const INVENTORY_FRAME = `sm:max-w-[849px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:394px] lg:[--dialog-right:197px] lg:[--dialog-top:209px] lg:[--dialog-height:780px] ${FORM_PAW}`;
+const INVENTORY_FRAME = `sm:max-w-[849px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:394px] lg:[--dialog-right:197px] lg:[--dialog-height:780px] ${FORM_PAW}`;
 
 const toNumberOrNull = (value) => (value === '' ? null : Number(value));
 

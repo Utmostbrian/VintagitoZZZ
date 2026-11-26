@@ -37,7 +37,7 @@ function LeaveDialog({ blocker, onSave }) {
       title="¿Estás seguro de salir?"
       hideClose
       classNames={{
-        frame: `max-w-[491px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:581px] lg:[--dialog-right:368px] lg:[--dialog-top:382px] lg:[--dialog-height:247px]`,
+        frame: `max-w-[491px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:581px] lg:[--dialog-right:368px] lg:[--dialog-height:247px]`,
         box: 'sm:rounded-[28.5px]',
         title: 'px-6 pt-5 text-4xl leading-none font-bold sm:px-10',
       }}

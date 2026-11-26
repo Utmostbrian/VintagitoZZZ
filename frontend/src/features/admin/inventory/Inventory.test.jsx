@@ -281,19 +281,18 @@ describe('Inventario: tabla de productos', () => {
     const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
     await waitFor(() => expect(productRows(table)).toHaveLength(1));
     await user.click(table.getByRole('button', { name: `Eliminar ${target.titulo}` }));
-    expectWireframePlacement(screen.getByRole('dialog', { name: '¿Eliminar producto?' }), { left: 586, right: 363, top: 447, height: 247 });
+    expectWireframePlacement(screen.getByRole('dialog', { name: '¿Eliminar producto?' }), { left: 586, right: 363, height: 247 });
     await user.keyboard('{Escape}');
 
     const form = await openAddForm(user);
     expect(screen.getByRole('dialog', { name: 'Añadir prenda' }).querySelector('form')).toHaveClass('lg:grid-cols-[378fr_338fr]');
     // Al estirarse a lo ancho, la foto conserva el alto del SVG para que la ventana no crezca más que el dibujo.
     expect(screen.getByRole('dialog', { name: 'Añadir prenda' }).querySelector('.aspect-\\[378\\/491\\]')).toHaveClass('lg:aspect-auto', 'lg:h-[491px]');
-    expectWireframePlacement(screen.getByRole('dialog', { name: 'Añadir prenda' }), { left: 394, right: 197, top: 209, height: 780 });
+    expectWireframePlacement(screen.getByRole('dialog', { name: 'Añadir prenda' }), { left: 394, right: 197, height: 780 });
     await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
     expectWireframePlacement(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }), {
       left: 358,
       right: 159,
-      top: 357,
       height: 406,
     });
     expect(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }).querySelector('.aspect-\\[420\\/155\\]')).toHaveClass('lg:aspect-auto', 'lg:h-[155px]');

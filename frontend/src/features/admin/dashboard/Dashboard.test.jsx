@@ -139,7 +139,7 @@ describe('Dashboard (P-09, RF-27)', () => {
     await renderDashboard();
     await user.click(screen.getByRole('button', { name: 'Añadir producto' }));
     const form = within(await screen.findByRole('dialog', { name: 'Añadir prenda' }));
-    expectWireframePlacement(screen.getByRole('dialog', { name: 'Añadir prenda' }), { left: 387, right: 204, top: 434, height: 780 });
+    expectWireframePlacement(screen.getByRole('dialog', { name: 'Añadir prenda' }), { left: 387, right: 204, height: 780 });
     await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Short desde Inicio');
     await user.click(form.getByRole('button', { name: 'Categoría' }));
     await user.click(form.getByRole('radio', { name: db.types[0].nombre }));

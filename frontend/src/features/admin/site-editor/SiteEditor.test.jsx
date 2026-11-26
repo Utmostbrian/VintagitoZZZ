@@ -455,24 +455,17 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
     await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
     const collection = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
-    expectWireframePlacement(collection, { left: 367, right: 150, top: 335, height: 406 });
+    expectWireframePlacement(collection, { left: 367, right: 150, height: 406 });
     expect(collection.parentElement.className).not.toMatch(/lg:p[lrx]-\[/);
     await user.keyboard('{Escape}');
 
     await user.click(within(screen.getByRole('list', { name: 'Productos destacados' })).getAllByRole('button', { name: 'Editar' })[0]);
-    // Pedido del responsable (26/11/2026): este diálogo va centrado en la ventana, no en su rect del SVG.
-    expect(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' })).toHaveClass(
-      'lg:absolute',
-      'lg:[--dialog-left:212.5px]',
-      'lg:[--dialog-right:212.5px]',
-      'lg:[--dialog-top:calc((var(--viewport-height)_-_var(--dialog-height))/2)]',
-      'lg:[--dialog-height:441px]',
-    );
+    expectWireframePlacement(screen.getByRole('dialog', { name: 'Seleccionar producto destacado' }), { left: 312, right: 113, height: 441 });
     await user.keyboard('{Escape}');
 
     await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
     await user.click(screen.getByRole('link', { name: 'Ir a inventario' }));
-    expectWireframePlacement(screen.getByRole('dialog', { name: '¿Estás seguro de salir?' }), { left: 581, right: 368, top: 382, height: 247 });
+    expectWireframePlacement(screen.getByRole('dialog', { name: '¿Estás seguro de salir?' }), { left: 581, right: 368, height: 247 });
   });
 
   it('desde lg las tarjetas de portada, destacados y marcas llenan las seis columnas del wireframe', async () => {

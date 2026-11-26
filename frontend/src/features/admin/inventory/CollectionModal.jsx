@@ -7,7 +7,7 @@ import { ImageUploadField } from './ImageUploadField';
 import { uploadImages } from './uploadImages';
 
 // Rect del diálogo en el wireframe P-10 «Añadir colección» (lienzo de 1440 con la barra lateral).
-const COLLECTION_FRAME = `sm:max-w-[923px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:358px] lg:[--dialog-right:159px] lg:[--dialog-top:357px] lg:[--dialog-height:406px] [--radius-modal:30px]`;
+const COLLECTION_FRAME = `sm:max-w-[923px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:358px] lg:[--dialog-right:159px] lg:[--dialog-height:406px] [--radius-modal:30px]`;
 const FIELD_CLASS = 'min-h-11 w-full rounded-[9.5px] border border-line bg-receipt px-4 text-base lg:min-h-[39px]';
 const ACTION_CLASS = 'w-[138px] lg:pointer-fine:h-[42px] lg:pointer-fine:min-h-0 px-0 font-sans! text-2xl! font-semibold';
 

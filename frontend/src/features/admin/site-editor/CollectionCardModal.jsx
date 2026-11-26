@@ -110,7 +110,7 @@ export function CollectionCardModal({ card, styles, usedSlugs, onApply, onClose 
       title="Editar presentación de la colección"
       hideClose
       classNames={{
-        frame: `max-w-[923px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:367px] lg:[--dialog-right:150px] lg:[--dialog-top:335px] lg:[--dialog-height:406px]`,
+        frame: `max-w-[923px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:367px] lg:[--dialog-right:150px] lg:[--dialog-height:406px]`,
         box: 'sm:rounded-[28.5px]',
         title: 'px-6 pt-6 sm:pt-6.5 text-3xl leading-none font-bold sm:pl-7.5 sm:text-[31px]',
       }}

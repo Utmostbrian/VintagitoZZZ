@@ -130,10 +130,11 @@ describe('Modal', () => {
     expect(dialog.parentElement).toHaveClass('lg:px-0');
   });
 
-  // Ventana emergente: la tarjeta de 1076 px empieza en x 184 y termina a 177 px del borde derecho del SVG de 1440.
-  it('el marco es relativo y por defecto guarda los márgenes del wireframe sin centrarse como caja fija', () => {
+  // La tarjeta de 1076 px del SVG de 1440 conserva su ancho, centrada en ambos ejes (pedido del 26/11/2026).
+  it('el marco es relativo y por defecto conserva el ancho del wireframe, centrado', () => {
     const { dialog } = renderModal();
-    expect(dialog).toHaveClass('relative', 'lg:ml-[184px]', 'lg:mr-[177px]', 'lg:w-auto', 'lg:min-w-0', 'lg:flex-1', 'lg:self-start');
+    expect(dialog).toHaveClass('relative', 'lg:mx-[180.5px]', 'lg:w-auto', 'lg:min-w-0', 'lg:flex-1');
+    expect(dialog.className).not.toMatch(/self-start/);
     expect(dialog.className).not.toMatch(/max-w-\[1079px\]|wf-dialog/);
   });
   it('cerrar un modal encima de otro mantiene bloqueado el scroll de la página', () => {
