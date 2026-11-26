@@ -383,12 +383,13 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     }
   });
 
-  it('el buscador del selector muestra foco con el mismo contorno que los demás buscadores del panel', async () => {
+  // Pedido del responsable (26/11/2026): el buscador del selector no dibuja contorno al enfocarlo.
+  it('el buscador del selector no dibuja contorno al enfocarlo', async () => {
     const { user } = renderEditor();
     const featured = await screen.findByRole('list', { name: 'Productos destacados' });
     await user.click(within(featured).getAllByRole('button', { name: 'Editar' })[0]);
     const search = within(screen.getByRole('dialog')).getByRole('searchbox', { name: 'Buscar por nombre o SKU' });
-    expect(search.closest('label')).toHaveClass('focus-within:outline-3', 'focus-within:outline-ink');
+    expect(search.closest('label').className).not.toMatch(/focus-within:outline/);
   });
 
   it('Guardar cambios se dibuja activo aunque no haya cambios, como en el wireframe', async () => {
