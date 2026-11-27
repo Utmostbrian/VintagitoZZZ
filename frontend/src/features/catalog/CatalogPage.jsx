@@ -43,7 +43,7 @@ export default function CatalogPage() {
               role="group"
             >
               {site.data.styles.map((style) => (
-                <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)}>
+                <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)} className="rounded-[20px]">
                   {style.nombre}
                 </Chip>
               ))}
