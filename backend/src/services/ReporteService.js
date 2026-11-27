@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Order, Product, Customer } from '@vintagitozzz/database';
+import { Order, Product, Customer, BusinessDocument } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { DAY_MS } from '../utils/time.js';
 
@@ -20,8 +20,10 @@ class ReporteService {
         return this._reporteAntiguedad(filtros);
       case 'segmentos':
         return this._reporteSegmentos();
+      case 'finanzas':
+        return this._reporteFinanzas(filtros);
       default:
-        throw AppError.badRequest(`Tipo de reporte desconocido: ${tipo}`);
+        throw AppError.notFound(`Tipo de reporte desconocido: ${tipo}`);
     }
   }
 
@@ -286,6 +288,234 @@ class ReporteService {
     ]);
   }
 
+  async _reporteFinanzas(filtros) {
+    if (!filtros.desde || !filtros.hasta) {
+      throw AppError.unprocessable('Indica desde y hasta');
+    }
+    const from = filtros.desde ? new Date(`${filtros.desde}T00:00:00.000Z`) : null;
+    const to = filtros.hasta ? new Date(`${filtros.hasta}T23:59:59.999Z`) : null;
+    if (!from || !to || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || from > to) {
+      throw AppError.unprocessable('Indica desde y hasta');
+    }
+
+    const length = to - from + 1;
+    const previous = { from: new Date(from.getTime() - length), to: new Date(from.getTime() - 1) };
+
+    const [orders, documents] = await Promise.all([
+      Order.find({
+        estado_flujo: { $in: ['pagado', 'entregado'] },
+        fecha_pago: { $gte: previous.from, $lte: to },
+      }).lean(),
+      BusinessDocument.find({
+        monto: { $gt: 0 },
+        fecha_documento: { $gte: previous.from, $lte: to },
+      }).lean(),
+    ]);
+
+    const isWithin = (value, range) => Boolean(value) && new Date(value) >= range.from && new Date(value) <= range.to;
+    const soldOrders = (range) => orders.filter((order) => isWithin(order.fecha_pago, range));
+    const expenses = (range) => documents.filter((doc) => doc.monto > 0 && isWithin(doc.fecha_documento, range));
+
+    const sum = (values) => values.reduce((total, value) => total + value, 0);
+    const toDay = (date) => new Date(date).toISOString().slice(0, 10);
+    const column = (clave, etiqueta, formato = 'texto') => ({ clave, etiqueta, formato });
+    const summary = (clave, etiqueta, valor, formato = 'numero') => ({ clave, etiqueta, valor, formato });
+
+    function totals(range) {
+      const sold = soldOrders(range);
+      const income = sum(sold.map((order) => order.total));
+      const spent = sum(expenses(range).map((doc) => doc.monto));
+      return { ingresos: income, gastos: spent, ganancia_neta: income - spent, pedidos: sold.length };
+    }
+
+    const WEEK_DAYS = 7;
+    function weeklySeries(range) {
+      const days = Math.round((range.to - range.from) / DAY_MS);
+      const weekCount = Math.max(1, Math.floor(days / WEEK_DAYS));
+      return Array.from({ length: weekCount }, (_, index) => {
+        const week = {
+          from: new Date(range.from.getTime() + index * WEEK_DAYS * DAY_MS),
+          to: index === weekCount - 1
+            ? range.to
+            : new Date(range.from.getTime() + (index + 1) * WEEK_DAYS * DAY_MS - 1),
+        };
+        const { ingresos, gastos } = totals(week);
+        return { desde: toDay(week.from), hasta: toDay(week.to), ingresos, gastos };
+      });
+    }
+
+    function expensesByCategory(range) {
+      const amounts = new Map();
+      expenses(range).forEach(({ categoria, monto }) => {
+        const cat = categoria || 'Sin categoría';
+        amounts.set(cat, (amounts.get(cat) ?? 0) + monto);
+      });
+      return [...amounts].map(([categoria, monto]) => ({ categoria, monto })).sort((a, b) => b.monto - a.monto);
+    }
+
+    function movements(range) {
+      const income = soldOrders(range).map((order) => ({
+        fecha: toDay(order.fecha_pago),
+        tipo: 'Ingreso',
+        concepto: `Pedido ${order.codigo_orden}`,
+        categoria: order.origen,
+        monto: order.total,
+      }));
+      const spending = expenses(range).map((document) => ({
+        fecha: toDay(document.fecha_documento),
+        tipo: 'Gasto',
+        concepto: document.notas || document.nombre_original,
+        categoria: document.categoria,
+        monto: document.monto,
+      }));
+      return [...income, ...spending].sort((a, b) => a.fecha.localeCompare(b.fecha));
+    }
+
+    const currentRange = { from, to };
+    const current = totals(currentRange);
+    const prev = totals(previous);
+
+    return {
+      titulo: 'Finanzas',
+      kpis: Object.fromEntries(Object.keys(current).map((key) => [key, { valor: current[key], anterior: prev[key] }])),
+      serie: weeklySeries(currentRange),
+      gastos_por_categoria: expensesByCategory(currentRange),
+      columnas: [
+        column('fecha', 'Fecha', 'fecha'),
+        column('tipo', 'Tipo'),
+        column('concepto', 'Concepto'),
+        column('categoria', 'Categoría'),
+        column('monto', 'Monto', 'moneda'),
+      ],
+      filas: movements(currentRange),
+      resumen: [
+        summary('ingresos', 'Ingresos', current.ingresos, 'moneda'),
+        summary('gastos', 'Gastos', current.gastos, 'moneda'),
+        summary('ganancia_neta', 'Ganancia neta', current.ganancia_neta, 'moneda'),
+        summary('pedidos', 'Pedidos', current.pedidos),
+      ],
+    };
+  }
+
+  async resumenDashboard(query = {}) {
+    const from = Date.parse(query.desde);
+    const to = Date.parse(query.hasta);
+    if (Number.isNaN(from) || Number.isNaN(to) || from >= to) {
+      throw AppError.unprocessable('El periodo no es válido', { campos: ['desde', 'hasta'] });
+    }
+
+    const range = { from, to };
+    const previous = { from: range.from - (range.to - range.from), to: range.from };
+
+    const [orders, products] = await Promise.all([
+      Order.find({}).lean(),
+      Product.find({}).lean(),
+    ]);
+
+    const ordersMap = new Map(orders.map((o) => [String(o._id), o]));
+
+    const time = (iso) => (iso ? new Date(iso).getTime() : null);
+    const toIso = (instant) => new Date(instant).toISOString();
+
+    const inRange = (iso, r) => {
+      const instant = time(iso);
+      return instant !== null && instant >= r.from && instant < r.to;
+    };
+
+    const soldStates = new Set(['pagado', 'entregado']);
+    const soldItems = (r) =>
+      orders
+        .filter((order) => soldStates.has(order.estado_flujo) && inRange(order.fecha_pago, r))
+        .flatMap((order) => order.items || []);
+
+    const sumBy = (items, amount) => items.reduce((total, item) => total + amount(item), 0);
+    const salesAmount = (r) => sumBy(soldItems(r), (item) => item.precio_unitario || 0);
+
+    const profit = (r) => {
+      const items = soldItems(r);
+      const withCost = items.filter((item) => item.costo_unitario !== null && item.costo_unitario !== undefined);
+      return {
+        valor: sumBy(withCost, (item) => (item.precio_unitario || 0) - (item.costo_unitario || 0)),
+        sinCosto: items.length - withCost.length,
+      };
+    };
+
+    const reservedSince = (product) => {
+      if (product.estado_stock !== 'reservada') return null;
+      return time(ordersMap.get(String(product.reservado_orden))?.createdAt) ?? 0;
+    };
+
+    const isAvailableAt = (product, instant) => {
+      const publishedAt = time(product.fecha_publicacion);
+      const soldAt = time(product.fecha_venta);
+      const reservedAt = reservedSince(product);
+      return (
+        product.estado_publicacion === 'publicada'
+        && publishedAt !== null
+        && publishedAt <= instant
+        && (soldAt === null || soldAt > instant)
+        && (reservedAt === null || reservedAt > instant)
+      );
+    };
+
+    const availableAt = (instant) => products.filter((product) => isAvailableAt(product, instant));
+    const agedAt = (instant) =>
+      availableAt(instant).filter((product) => instant - time(product.fecha_publicacion) > 60 * DAY_MS).length;
+
+    const pendingOrdersAt = (instant) =>
+      orders.filter((order) => order.estado_flujo === 'pendiente' && time(order.createdAt) <= instant).length;
+
+    const sellThrough = (r) => {
+      const soldCount = soldItems(r).length;
+      const stocked = products.filter(
+        (product) =>
+          time(product.fecha_publicacion) < r.to
+          && (time(product.fecha_venta) === null || time(product.fecha_venta) >= r.from),
+      ).length;
+      return stocked ? Math.round((soldCount / stocked) * 1000) / 10 : 0;
+    };
+
+    const weeklySales = (r) => {
+      const weeks = [];
+      const WEEK_MS = 7 * DAY_MS;
+      for (let f = r.from; f < r.to; f += WEEK_MS) {
+        const week = { from: f, to: Math.min(f + WEEK_MS, r.to) };
+        weeks.push({ desde: toIso(week.from), hasta: toIso(week.to), monto: salesAmount(week) });
+      }
+      return weeks;
+    };
+
+    const inventoryDistribution = () => {
+      const counts = { disponibles: 0, reservadas: 0, vendidas: 0 };
+      const keyByStock = { disponible: 'disponibles', reservada: 'reservadas', vendida: 'vendidas' };
+      products.forEach((product) => {
+        const stock = product.estado_stock || 'disponible';
+        if (counts[keyByStock[stock]] !== undefined) {
+          counts[keyByStock[stock]] += 1;
+        }
+      });
+      return { ...counts, total: products.length };
+    };
+
+    const currentProfit = profit(range);
+    const prevProfit = profit(previous);
+
+    return {
+      periodo: { desde: toIso(range.from), hasta: toIso(range.to) },
+      periodo_anterior: { desde: toIso(previous.from), hasta: toIso(previous.to) },
+      kpis: {
+        ventas: { valor: salesAmount(range), anterior: salesAmount(previous) },
+        ganancia: { valor: currentProfit.valor, anterior: prevProfit.valor, prendas_sin_costo: currentProfit.sinCosto },
+        pedidos_pendientes: { valor: pendingOrdersAt(range.to), anterior: pendingOrdersAt(previous.to) },
+        prendas_disponibles: { valor: availableAt(range.to).length, anterior: availableAt(previous.to).length },
+        sell_through: { valor: sellThrough(range), anterior: sellThrough(previous) },
+        prendas_antiguas: { valor: agedAt(range.to), anterior: agedAt(previous.to), umbral_dias: 60 },
+      },
+      ventas_semanales: weeklySales(range),
+      inventario: inventoryDistribution(),
+    };
+  }
+
   async resumenKpi(_periodo) {
     const ahora = new Date();
     const inicioMesActual = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
@@ -330,57 +560,88 @@ class ReporteService {
 
   async exportarCsv(tipo, filtros = {}) {
     const datos = await this.generar(tipo, filtros);
-    if (!datos || datos.length === 0) {
-      return 'Sin datos para exportar';
+    if (!datos) {
+      return '\uFEFFSin datos para exportar';
+    }
+
+    const DELIMITER = ';';
+    const BOM = '\uFEFF';
+    const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+
+    const escapeCell = (value) => {
+      if (value === null || value === undefined) return '';
+      if (typeof value === 'number') return String(value);
+      const text = FORMULA_PREFIX.test(value) ? `'${value}` : String(value);
+      return /[";\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    };
+
+    if (datos.columnas && Array.isArray(datos.filas)) {
+      const headerLine = datos.columnas.map((col) => escapeCell(col.etiqueta)).join(DELIMITER);
+      const rowLines = datos.filas.map((row) =>
+        datos.columnas.map((col) => escapeCell(row[col.clave])).join(DELIMITER),
+      );
+      return BOM + [headerLine, ...rowLines].join('\r\n');
     }
 
     const registros = Array.isArray(datos) ? datos : [datos];
+    if (registros.length === 0) {
+      return BOM + 'Sin datos para exportar';
+    }
     const cabeceras = Object.keys(registros[0]);
-
-    const lineas = [cabeceras.join(';')];
+    const lineas = [cabeceras.map(escapeCell).join(DELIMITER)];
     for (const fila of registros) {
       const valores = cabeceras.map((campo) => {
         const val = fila[campo];
-        return typeof val === 'object' ? JSON.stringify(val) : String(val);
+        return escapeCell(typeof val === 'object' ? JSON.stringify(val) : val);
       });
-      lineas.push(valores.join(';'));
+      lineas.push(valores.join(DELIMITER));
     }
 
-    return '\uFEFF' + lineas.join('\r\n'); // BOM para apertura limpia en Excel
+    return BOM + lineas.join('\r\n');
   }
 
   async importarVentas(lineasCsv = '') {
-    const lineas = lineasCsv.split('\n').filter((l) => l.trim().length > 0);
+    const lineas = lineasCsv.split(/\r?\n/).filter((l) => l.trim().length > 0);
     if (lineas.length <= 1) {
       throw AppError.badRequest('Archivo CSV vacio o sin filas');
     }
 
-    const cabecera = lineas[0].split(';').map((c) => c.trim().toLowerCase());
+    const cabecera = lineas[0].split(/[;,]/).map((c) => c.trim().toLowerCase().replaceAll('"', ''));
     const fallidas = [];
     let importadas = 0;
 
     for (let i = 1; i < lineas.length; i++) {
-      const fila = lineas[i].split(';').map((v) => v.trim());
+      const fila = lineas[i].split(/[;,]/).map((v) => v.trim().replaceAll('"', ''));
       try {
         const registro = {};
         cabecera.forEach((campo, idx) => {
           registro[campo] = fila[idx];
         });
 
+        const titulo = registro.prenda || registro.titulo || registro.producto || registro.descripcion || 'Prenda historica importada';
+        const precio = Number(registro.precio || registro.monto || registro.total || registro.precio_unitario) || 0;
+        const costo = (registro.costo !== undefined && registro.costo !== null && registro.costo !== '')
+          ? Number(registro.costo)
+          : null;
+        const fecha = registro.fecha ? new Date(registro.fecha) : new Date();
+        const sku = registro.sku || null;
+        const talla = registro.talla || null;
+
         const nuevaOrden = new Order({
-          codigo_orden: `IMP-${Date.now()}-${i}`,
+          codigo_orden: registro.codigo_orden || `IMP-${Date.now()}-${i}`,
           items: [
             {
-              titulo: registro.prenda || 'Prenda historica importada',
-              precio_unitario: Number(registro.precio) || 0,
-              costo_unitario: Number(registro.costo) || 0,
+              titulo,
+              sku,
+              talla,
+              precio_unitario: precio,
+              costo_unitario: costo,
             },
           ],
-          total: Number(registro.precio) || 0,
+          total: precio,
           estado_flujo: 'pagado',
-          fecha_pago: registro.fecha ? new Date(registro.fecha) : new Date(),
+          fecha_pago: fecha,
           origen: 'importado',
-          idempotency_key: `import-${Date.now()}-${i}`,
         });
 
         await nuevaOrden.save();

@@ -19,6 +19,18 @@ class DocumentoService {
       resourceType: archivo.detectedMime === 'application/pdf' ? 'raw' : 'image',
     });
 
+    let monto = null;
+    let categoria = null;
+    if (datos.monto !== undefined && datos.monto !== null && datos.monto !== '') {
+      monto = Number(datos.monto);
+      if (Number.isNaN(monto) || monto <= 0) {
+        throw AppError.unprocessable('El monto debe ser un número mayor a 0', { campos: ['monto'] });
+      }
+      if (datos.categoria) {
+        categoria = String(datos.categoria).trim();
+      }
+    }
+
     const nuevoDocumento = new BusinessDocument({
       tipo: datos.tipo || 'otro',
       cloudinary_public_id: resultadoCloudinary.public_id,
@@ -29,6 +41,8 @@ class DocumentoService {
       pedido_id: datos.pedido_id || null,
       product_id: datos.product_id || null,
       notas: datos.notas || '',
+      monto,
+      categoria,
       subido_por: usuarioId,
     });
 

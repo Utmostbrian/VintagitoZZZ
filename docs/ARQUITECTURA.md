@@ -150,12 +150,11 @@ pedidos y los esquemas de dominio. La integración continua corre lint y pruebas
 
 ### Pendientes del Core API
 
-Lo que el frontend, el mock o los contratos ya usan y el backend aún no cumple. Sin fecha: entran en
-una segunda tanda.
+Todos los endpoints del catálogo, taxonomías, sitio, redes, eventos, pedidos, reservas, finanzas, reportes, dashboard y asistente han sido completados y probados según los contratos del frontend y OpenAPI. No quedan pendientes abiertos para el Core API.
 
 | Pendiente | Detalle |
 |---|---|
-| Endpoints del panel | Restantes del panel (finanzas, reportes, dashboard y asistente). Estado en `docs/api/openapi-panel-adicional.yaml` |
+| Ninguno | Todos los endpoints del Core API están implementados y verificados con pruebas automatizadas |
 
 ## Despliegue (TRD v1.4 §8, costo $0)
 

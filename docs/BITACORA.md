@@ -560,3 +560,14 @@ Implementación del Bloque 3 según el contrato del frontend y la documentación
 - Ganancia y costos: prendas sin costo no se asignan a 0 (`null` en lugar de 0) evitando inflar la ganancia neta.
 - `reservaJob`: liberación de reservas cancela órdenes expiradas y asegura que no queden pendientes infinitamente si otra persona re-reserva una prenda; además el cambio de estado solo altera prendas de la orden correspondiente.
 - Suite de pruebas completa en `backend/test/orders.test.js` (8 tests pasando, 157 tests totales en verde).
+
+## Core API: Bloque 4 - Finanzas, reportes, dashboard y asistente (26/11/2026)
+
+Implementación del Bloque 4 según el contrato del frontend y la documentación (Issue #49):
+- Política de contraseñas única: unificada a mínimo 8 caracteres con mayúscula y minúscula compartida por `@vintagitozzz/database`, `backend` y `frontend` (Issue #49).
+- `POST /api/admin/documentos`: recibe archivo en el campo `archivo` (o `documento`), valida y persiste `monto` (mayor que 0) y `categoria` en `BusinessDocument`.
+- `GET /api/admin/reportes/:tipo`: soporta el reporte `finanzas` calculando KPIs, serie semanal de ingresos/gastos, gastos por categoría, movimientos de filas y resumen. Respuesta 404 (`NO_ENCONTRADO`) para reportes desconocidos (en vez de 400). Exportación CSV con BOM UTF-8, delimitador `;` y nombre `finanzas-<desde>_<hasta>.csv` con sanitización de inyección de fórmulas.
+- `POST /api/admin/importar/ventas`: soporta importación de CSV de ventas históricas sin requerir `cliente_id`, `product_id` ni `sku` (campo `sku` nullable en `orderItemSchema`), y omite la clave `idempotency_key` para cumplir con el índice parcial único.
+- `GET /api/admin/dashboard`: acepta rango con `desde` y `hasta` (422 ante periodo inválido) y entrega la estructura de resumen consumida por el panel (`periodo`, `periodo_anterior`, `kpis` con ventas, ganancia excluyendo sin costo, pedidos pendientes, prendas disponibles, sell-through y prendas antiguas >60 días, `ventas_semanales` e `inventario`).
+- `POST /api/admin/asistente`: valida mensaje obligatorio no vacío (422), responde 503 `IA_NO_DISPONIBLE` si `FEATURE_ASISTENTE` está inactivo, rechaza consultas sobre datos personales de clientes (RNF-07) listando las 11 consultas disponibles, y responde a las consultas del catálogo cerrado con texto y tabla estructurada según el contrato.
+- Suite de pruebas completa en `backend/test/adminFinance.test.js` (16 tests pasando, 173 tests totales en verde en backend).
