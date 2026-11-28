@@ -2,7 +2,7 @@ import { useSite } from '@/context/SiteContext';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
 import { CategorySelect } from './CategorySelect';
-import { Chip } from './Chip';
+import { StyleChip } from './StyleChip';
 import { CATALOG_BOX } from './pageContainer';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
@@ -43,9 +43,13 @@ export default function CatalogPage() {
               role="group"
             >
               {site.data.styles.map((style) => (
-                <Chip key={style.slug} selected={query.estilo?.includes(style.slug) ?? false} onClick={() => toggle('estilo', style.slug)}>
+                <StyleChip
+                  key={style.slug}
+                  selected={query.estilo?.includes(style.slug) ?? false}
+                  onClick={() => toggle('estilo', style.slug)}
+                >
                   {style.nombre}
-                </Chip>
+                </StyleChip>
               ))}
             </div>
           )}
