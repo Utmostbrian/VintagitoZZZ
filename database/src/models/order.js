@@ -7,7 +7,7 @@ const orderItemSchema = new Schema(
   {
     product_id: nullable(ObjectId, { ref: 'Product' }),
     titulo: requiredString,
-    sku: requiredString,
+    sku: nullable(String),
     talla: nullable(String),
     precio_unitario: { type: Number, required: true, min: 0 },
     costo_unitario: nullable(Number, { min: 0 }),

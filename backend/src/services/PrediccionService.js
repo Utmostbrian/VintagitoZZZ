@@ -76,6 +76,36 @@ class PrediccionService {
       clearTimeout(timeout);
     }
   }
+
+  /**
+   * Health check del microservicio externo de IA (TRD §4).
+   */
+  async verificarSalud() {
+    if (!config.IA_SERVICE_URL) {
+      return { disponible: false, motivo: 'IA_SERVICE_URL no configurada' };
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), config.AI_TIMEOUT_MS);
+
+    try {
+      const respuesta = await fetch(`${config.IA_SERVICE_URL}/health`, {
+        method: 'GET',
+        signal: controller.signal,
+      });
+
+      if (!respuesta.ok) {
+        return { disponible: false, status: respuesta.status, motivo: respuesta.statusText };
+      }
+
+      const info = await respuesta.json().catch(() => ({}));
+      return { disponible: true, ...info };
+    } catch (error) {
+      return { disponible: false, motivo: error.message };
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
 }
 
 export default new PrediccionService();

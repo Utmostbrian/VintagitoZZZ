@@ -1,0 +1,237 @@
+import { Writable } from 'node:stream';
+import { hashPassword, Product, SiteContent, SocialLink, SocialPost, User, Style, Coleccion, GarmentType } from '@vintagitozzz/database';
+import { startMemoryDb } from '@vintagitozzz/database/testing';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import app from '../src/app.js';
+import cloudinary from '../src/config/cloudinary.js';
+import { signAccessToken } from '../src/utils/jwt.js';
+
+let memoryDb;
+let adminToken;
+
+const PNG_BUFFER = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
+  0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
+  0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4, 0x89, 0x00, 0x00, 0x00,
+  0x0a, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
+  0x05, 0x00, 0x01, 0x0d, 0x0a, 0x2d, 0xb4, 0x00, 0x00, 0x00, 0x00, 0x49,
+  0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+]);
+
+vi.spyOn(cloudinary.uploader, 'upload_stream').mockImplementation((options, callback) => {
+  const stream = new Writable({
+    write(_chunk, _encoding, next) {
+      next();
+    },
+    final(done) {
+      callback(null, {
+        public_id: `${options.folder}/${options.public_id}`,
+        resource_type: options.resource_type || 'image',
+      });
+      done();
+    },
+  });
+  return stream;
+});
+
+beforeAll(async () => {
+  memoryDb = await startMemoryDb();
+
+  const passwordHash = await hashPassword('ClaveAdminSite123');
+  const adminUser = await User.create({
+    email: 'admin-site@vintagitozzz.test',
+    nombre: 'Admin Site',
+    rol: 'admin',
+    password_hash: passwordHash,
+    telefono: '59170000010',
+  });
+
+  adminToken = signAccessToken({ id: adminUser.id, email: adminUser.email, rol: adminUser.rol });
+
+  // Sembrado de contenido de sitio
+  await SiteContent.create([
+    {
+      bloque: 'portada',
+      cloudinary_public_id: 'site/portada-test',
+      texto_alternativo: 'Portada vintage',
+      titulo: 'Bienvenido',
+    },
+    {
+      bloque: 'marcas',
+      items: [
+        { nombre: 'Nike', imagen: '/assets/nike.webp', orden: 1 },
+        { nombre: 'Adidas', imagen: '/assets/adidas.webp', orden: 2 },
+      ],
+    },
+    {
+      bloque: 'categorias_portada',
+      items: [
+        { tipo: 'camisetas', cloudinary_public_id: 'products/cam-1', orden: 1 },
+      ],
+    },
+    {
+      bloque: 'colecciones_portada',
+      items: [
+        { estilo: 'vintage', cloudinary_public_id: 'products/col-1', orden: 1, visible: true },
+        { estilo: 'oculta', cloudinary_public_id: 'products/col-2', orden: 2, visible: false },
+      ],
+    },
+  ]);
+
+  await SocialLink.create([
+    {
+      plataforma: 'instagram',
+      usuario: 'vintagitozzz',
+      url: 'https://instagram.com/vintagitozzz',
+      lema: 'Moda retro auténtica',
+      visible: true,
+      orden: 1,
+    },
+    {
+      plataforma: 'tiktok',
+      usuario: 'vintagitozzz_oculto',
+      url: 'https://tiktok.com/@vintagitozzz_oculto',
+      lema: 'Videos inéditos',
+      visible: false,
+      orden: 2,
+    },
+  ]);
+});
+
+afterAll(async () => {
+  await memoryDb?.stop();
+});
+
+describe('Bloque 2: Sitio, redes y eventos', () => {
+  it('GET /api/sitio responde completo con cloudinary_public_id y listas ordenadas', async () => {
+    const res = await request(app).get('/api/sitio');
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('moneda');
+    expect(res.body).toHaveProperty('bloques');
+    expect(res.body).toHaveProperty('marcas');
+    expect(res.body).toHaveProperty('categorias_portada');
+    expect(res.body).toHaveProperty('colecciones_portada');
+    expect(res.body).toHaveProperty('perfiles');
+
+    // El campo de imagen debe ser cloudinary_public_id, no public_id
+    expect(res.body.bloques.portada).toHaveProperty('cloudinary_public_id');
+    expect(res.body.bloques.portada).not.toHaveProperty('public_id');
+
+    // Solo colecciones y perfiles visibles en público
+    expect(res.body.colecciones_portada).toHaveLength(1);
+    expect(res.body.colecciones_portada[0].estilo).toBe('vintage');
+    expect(res.body.perfiles).toHaveLength(1);
+    expect(res.body.perfiles[0].usuario).toBe('vintagitozzz');
+  });
+
+  it('GET /api/admin/sitio y PATCH /api/admin/sitio (Mi página)', async () => {
+    const resGet = await request(app)
+      .get('/api/admin/sitio')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(resGet.status).toBe(200);
+    expect(resGet.body).toHaveProperty('limites_portada');
+    expect(resGet.body).toHaveProperty('marcas');
+    expect(resGet.body).toHaveProperty('colecciones_portada');
+
+    const resPatch = await request(app)
+      .patch('/api/admin/sitio')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        marcas: [{ nombre: 'Puma', imagen: '/assets/puma.webp' }],
+      });
+
+    expect(resPatch.status).toBe(200);
+    expect(resPatch.body.marcas).toHaveLength(1);
+    expect(resPatch.body.marcas[0].nombre).toBe('Puma');
+  });
+
+  it('PUT /api/admin/sitio/imagenes/:bloque recibe archivo y texto_alternativo', async () => {
+    const res = await request(app)
+      .put('/api/admin/sitio/imagenes/catalogo')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .attach('archivo', PNG_BUFFER, 'banner.png')
+      .field('texto_alternativo', 'Nuevo banner de catálogo');
+
+    expect(res.status).toBe(200);
+    expect(res.body.bloque).toBe('catalogo');
+    expect(res.body.cloudinary_public_id).toMatch(/^site\//);
+    expect(res.body.texto_alternativo).toBe('Nuevo banner de catálogo');
+  });
+
+  it('/api/admin/redes/perfiles lista perfiles ocultos y guarda lema/usuario', async () => {
+    const resList = await request(app)
+      .get('/api/admin/redes/perfiles')
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(resList.status).toBe(200);
+    // Debe listar ambos perfiles: visible y oculto
+    expect(resList.body.length).toBeGreaterThanOrEqual(2);
+
+    const resCreate = await request(app)
+      .post('/api/admin/redes/perfiles')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        url: 'https://instagram.com/vintagitozzz_extra',
+        lema: 'Extra vintage',
+        visible: false,
+      });
+
+    expect(resCreate.status).toBe(201);
+    expect(resCreate.body.usuario).toBe('vintagitozzz_extra');
+    expect(resCreate.body.lema).toBe('Extra vintage');
+    expect(resCreate.body.visible).toBe(false);
+  });
+
+  it('GET /api/social/publicaciones devuelve product_ids como array de IDs, no objetos', async () => {
+    const [style, collection, garmentType] = await Promise.all([
+      Style.findOne(),
+      Coleccion.findOne(),
+      GarmentType.findOne(),
+    ]);
+
+    const prenda = await Product.create({
+      sku: 'VTZ-SOC-01',
+      slug: 'prenda-social-01',
+      titulo: 'Prenda de Post Social',
+      precio: 100,
+      estado_stock: 'disponible',
+      estado_publicacion: 'publicada',
+      estilo_id: style._id,
+      coleccion_id: collection._id,
+      tipo_id: garmentType._id,
+    });
+
+    await SocialPost.create({
+      plataforma: 'instagram',
+      url: 'https://instagram.com/p/test123',
+      origen: 'manual',
+      fecha: new Date(),
+      product_ids: [prenda._id],
+    });
+
+    const res = await request(app).get('/api/social/publicaciones');
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body)).toBe(true);
+    const post = res.body.find((p) => p.url === 'https://instagram.com/p/test123');
+    expect(post).toBeDefined();
+    expect(Array.isArray(post.product_ids)).toBe(true);
+    expect(post.product_ids[0]).toBe(prenda._id.toString());
+  });
+
+  it('POST /api/eventos acepta los 5 eventos enviados por el frontend (RF-25) sin dar 422', async () => {
+    const eventos = [
+      { tipo: 'view_item_list', lista: 'catalogo', product_ids: ['prd-1', 'prd-2'] },
+      { tipo: 'select_item', product_id: '507f1f77bcf86cd799439011', lista: 'catalogo', posicion: 1 },
+      { tipo: 'view_item', product_id: '507f1f77bcf86cd799439011', precio: 150 },
+      { tipo: 'add_to_cart', product_id: '507f1f77bcf86cd799439011', precio: 150 },
+      { tipo: 'begin_checkout', prendas: ['507f1f77bcf86cd799439011'], total: 150 },
+    ];
+
+    for (const evento of eventos) {
+      const res = await request(app).post('/api/eventos').send(evento);
+      expect(res.status).toBe(204);
+    }
+  });
+});

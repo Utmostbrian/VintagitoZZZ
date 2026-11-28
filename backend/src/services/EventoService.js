@@ -1,15 +1,30 @@
+import mongoose from 'mongoose';
 import { Event } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import logger from '../config/logger.js';
 
 class EventoService {
   async registrar(datos) {
+    const productId = mongoose.isValidObjectId(datos.product_id)
+      ? new mongoose.Types.ObjectId(datos.product_id)
+      : null;
+
+    const filtros = {
+      ...(datos.filtros || {}),
+      ...(datos.lista && { lista: datos.lista }),
+      ...(datos.posicion !== undefined && { posicion: datos.posicion }),
+      ...(datos.precio !== undefined && { precio: datos.precio }),
+      ...(datos.prendas && { prendas: datos.prendas }),
+      ...(datos.total !== undefined && { total: datos.total }),
+      ...(datos.product_ids && { product_ids: datos.product_ids }),
+    };
+
     const nuevoEvento = new Event({
       tipo: datos.tipo,
-      product_id: datos.product_id || null,
+      product_id: productId,
       sesion: datos.sesion || 'anonima',
-      filtros: datos.filtros || {},
-      utm: datos.utm || {},
+      filtros: Object.keys(filtros).length > 0 ? filtros : null,
+      utm: datos.utm || null,
     });
 
     await nuevoEvento.save();

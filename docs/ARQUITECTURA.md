@@ -150,16 +150,20 @@ pedidos y los esquemas de dominio. La integración continua corre lint y pruebas
 
 ### Pendientes del Core API
 
-Lo que el frontend, el mock o los contratos ya usan y el backend aún no cumple. Sin fecha: entran en
-una segunda tanda.
+Todos los endpoints del catálogo, taxonomías, sitio, redes, eventos, pedidos, reservas, finanzas, reportes, dashboard y asistente han sido completados y probados según los contratos del frontend y OpenAPI. Las brechas de integridad de datos y concurrencia (#52) han sido cerradas y verificadas con pruebas automatizadas.
 
 | Pendiente | Detalle |
 |---|---|
-| `GET /api/sitio` | Hoy devuelve `bloques` y `redes_sociales`; faltan marcas, destacados y colecciones de portada |
-| `GET /api/productos` | Alinear los items y los filtros con la forma que espera el frontend |
-| `POST /api/eventos` | Alinear con lo que envía el frontend |
-| Endpoints del panel | Unos 20; entre ellos `GET` y `PATCH /api/admin/sitio` y `POST /api/admin/productos/imagenes`. Estado de cada uno del contrato adicional en `docs/api/openapi-panel-adicional.yaml` |
-| Carpetas de Cloudinary por ambiente | El servidor sube a `CLOUDINARY_FOLDER` más la subcarpeta `site`, `products` o `documents` y guarda el `public_id` completo; el modelo de datos y el frontend esperan el `public_id` relativo (`products/<archivo>`) |
+| Ninguno | Todos los endpoints y salvaguardas de integridad del Core API están implementados y verificados con pruebas automatizadas |
+
+### Salvaguardas de integridad y concurrencia (Issue #52)
+
+- **Ciclo de vida de pedidos**: Las transiciones de estado (`cambiarEstado`) y extensiones de reserva (`extender`) se ejecutan dentro de transacciones de MongoDB. Antes de confirmar o pagar, se comprueba estrictamente que cada prenda mantenga `reservado_orden: orden._id`, evitando que órdenes antiguas modifiquen nuevas reservas. Las transiciones registran `historial_estados` y aplican concurrencia optimista contra cambios simultáneos.
+- **Idempotencia bajo concurrencia**: Si dos peticiones simultáneas con la misma `Idempotency-Key` compiten, la segunda recupera la orden generada y responde 200 con el mismo recurso. Si una clave existente es reutilizada con datos distintos, se rechaza con 409 (`IDEMPOTENCIA_CONFLICTO`) sin crear órdenes duplicadas.
+- **Reportes precisos**: `dias_hasta_venta` calcula la mediana estadística (`mediana_dias`) en lugar del promedio y admite los filtros de estilo, colección y tipo. `sell_through` contabiliza únicamente prendas con `estado_publicacion: 'publicada'` (excluyendo borradores y programadas).
+- **Validación Zod y asignación masiva**: Rutas administrativas incorporan validación Zod en body y query. En creación y edición de productos se aplica una lista blanca estricta de campos editables, protegiendo `costo` (solo editable por admin) y campos de stock/SKU.
+- **Cloudinary y eliminación segura**: Las imágenes procesan la eliminación de metadatos EXIF (segmentos APP1 de JPEG) y se envían con `strip_profile`. En `DocumentoService.eliminar`, si Cloudinary falla, el registro local en MongoDB se preserva para reintentos y se propaga el error (502).
+- **Confiabilidad de Jobs y Microservicio de IA**: Se implementó bloqueo distribuido en `job_locks` en MongoDB para evitar corridas simultáneas entre réplicas. Al iniciar el servidor se ejecutan de inmediato las revisiones de reservas expiradas y publicaciones programadas para mitigar suspensiones en Render Free. Para `ai-service`, se documenta su condición de microservicio externo (FastAPI gestionado en repositorio separado), incorporando health check `verificarSalud()` y degradación elegante con HTTP 503 ante indisponibilidad.
 
 ## Despliegue (TRD v1.4 §8, costo $0)
 

@@ -37,10 +37,31 @@ export async function verificarDisponibilidad(req, res, next) {
   }
 }
 
+export async function listarAdmin(req, res, next) {
+  try {
+    const rol = req.user?.rol || 'admin';
+    const resultado = await ProductoService.listarAdmin(req.query, rol);
+    res.status(200).json(resultado);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function obtenerAdmin(req, res, next) {
+  try {
+    const rol = req.user?.rol || 'admin';
+    const prenda = await ProductoService.obtenerAdmin(req.params.id, rol);
+    res.status(200).json(prenda);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function crear(req, res, next) {
   try {
-    const archivos = req.files || [];
-    const prenda = await ProductoService.crear(req.body, archivos);
+    const archivos = req.files || (req.file ? [req.file] : []);
+    const rol = req.user?.rol || 'admin';
+    const prenda = await ProductoService.crear(req.body, archivos, rol);
     res.status(201).json(prenda);
   } catch (error) {
     next(error);
@@ -49,9 +70,28 @@ export async function crear(req, res, next) {
 
 export async function editar(req, res, next) {
   try {
-    const archivos = req.files || [];
-    const prenda = await ProductoService.editar(req.params.id, req.body, archivos);
+    const archivos = req.files || (req.file ? [req.file] : []);
+    const rol = req.user?.rol || 'admin';
+    const prenda = await ProductoService.editar(req.params.id, req.body, archivos, rol);
     res.status(200).json(prenda);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function eliminar(req, res, next) {
+  try {
+    await ProductoService.eliminar(req.params.id);
+    res.status(204).send();
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function subirImagen(req, res, next) {
+  try {
+    const publicId = await ProductoService.subirImagen(req.file);
+    res.status(201).json({ public_id: publicId });
   } catch (error) {
     next(error);
   }

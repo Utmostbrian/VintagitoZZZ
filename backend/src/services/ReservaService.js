@@ -12,14 +12,14 @@ class ReservaService {
     const contador = await Counter.findOneAndUpdate(
       { _id: idContador },
       { $inc: { seq: 1 } },
-      { new: true, upsert: true, session },
+      { returnDocument: 'after', upsert: true, session },
     );
 
     const padSeq = String(contador.seq).padStart(3, '0');
     return `ORD-${anio}-${padSeq}`;
   }
 
-  // Regla de negocio: todo o nada; si falla una sola prenda, se revierte y devuelve 409.
+  // Regla de negocio: todo o nada; si falla una sola prenda, se revierte y devuelve 409 con details.ids.
   async reservar(datos, idempotencyKey) {
     const { ids, nombre, telefono, utm, ga_client_id } = datos;
 
@@ -41,16 +41,16 @@ class ReservaService {
           },
           $setOnInsert: { origen_utm: utm || {}, segmento: 'nuevo' },
         },
-        { upsert: true, session, new: true },
+        { upsert: true, session, returnDocument: 'after' },
       );
 
       const itemsReservados = [];
       const ordenId = new mongoose.Types.ObjectId();
 
-      // Actualizacion condicional atomica: cada prenda es una unidad unica
+      // Actualización condicional atómica: cada prenda es una unidad única
       for (const id of ids) {
         if (!mongoose.isValidObjectId(id)) {
-          throw AppError.badRequest(`ID de prenda invalido: ${id}`);
+          throw AppError.badRequest(`ID de prenda inválido: ${id}`);
         }
 
         const prenda = await Product.findOneAndUpdate(
@@ -69,15 +69,15 @@ class ReservaService {
               reservado_orden: ordenId,
             },
           },
-          { session, new: true },
+          { session, returnDocument: 'after' },
         ).select('+costo');
 
         if (!prenda) {
           throw new AppError(
             409,
-            'PRENDA_NO_DISPONIBLE',
-            'Una o mas prendas de tu carrito ya no se encuentran disponibles',
-            { ids_en_conflicto: [id] },
+            'NO_DISPONIBLE',
+            'Algunas prendas ya no están disponibles',
+            { ids: [id] },
           );
         }
 
@@ -87,7 +87,7 @@ class ReservaService {
           sku: prenda.sku,
           talla: prenda.talla_etiqueta ?? null,
           precio_unitario: prenda.precio,
-          costo_unitario: prenda.costo || 0,
+          costo_unitario: prenda.costo != null ? prenda.costo : null,
         });
       }
 
@@ -99,7 +99,7 @@ class ReservaService {
 
       const codigoOrden = await this.siguienteCodigo(session);
 
-      const nuevaOrden = new Order({
+      const orden = new Order({
         _id: ordenId,
         codigo_orden: codigoOrden,
         cliente_id: cliente._id,
@@ -110,7 +110,7 @@ class ReservaService {
           {
             estado: 'pendiente',
             fecha: ahora,
-            actor: 'cliente',
+            actor: 'web',
           },
         ],
         reserva_expira: expiraHasta,
@@ -120,11 +120,10 @@ class ReservaService {
         idempotency_key: idempotencyKey,
       });
 
-      await nuevaOrden.save({ session });
-
+      await orden.save({ session });
       await session.commitTransaction();
 
-      return { orden: nuevaOrden, cliente };
+      return { orden, cliente };
     } catch (error) {
       await session.abortTransaction();
       throw error;
@@ -133,75 +132,48 @@ class ReservaService {
     }
   }
 
-  // Tambien cancela los pedidos pendientes asociados.
-  async liberarVencidas() {
-    const ahora = new Date();
+  async extender(codigo, minutosExtension) {
+    if (!minutosExtension || minutosExtension <= 0) {
+      throw AppError.badRequest('Minutos de extension invalidos');
+    }
 
-    const prendasVencidas = await Product.find({
-      estado_stock: 'reservada',
-      reservado_hasta: { $lt: ahora },
-    }).lean();
+    const session = await mongoose.startSession();
+    try {
+      session.startTransaction();
 
-    if (prendasVencidas.length === 0) return { liberadas: 0, ordenesCanceladas: 0 };
+      const orden = await Order.findOne({ codigo_orden: codigo }).session(session);
+      if (!orden) {
+        throw AppError.notFound(`Pedido ${codigo} no encontrado`);
+      }
 
-    const idsPrendas = prendasVencidas.map((p) => p._id);
-    const ordenesIds = [
-      ...new Set(prendasVencidas.map((p) => p.reservado_orden).filter(Boolean)),
-    ];
+      if (orden.estado_flujo !== 'pendiente') {
+        throw AppError.conflict('Solo se pueden extender reservas de pedidos pendientes');
+      }
 
-    await Product.updateMany(
-      { _id: { $in: idsPrendas } },
-      {
-        $set: {
-          estado_stock: 'disponible',
-          reservado_hasta: null,
-          reservado_orden: null,
-        },
-      },
-    );
+      const ahora = new Date();
+      const baseFecha = (orden.reserva_expira && orden.reserva_expira > ahora)
+        ? orden.reserva_expira
+        : ahora;
 
-    if (ordenesIds.length > 0) {
-      await Order.updateMany(
-        { _id: { $in: ordenesIds }, estado_flujo: 'pendiente' },
-        {
-          $set: { estado_flujo: 'cancelado' },
-          $push: {
-            historial_estados: {
-              estado: 'cancelado',
-              fecha: ahora,
-              actor: 'sistema_expiracion',
-            },
-          },
-        },
+      const nuevaExpiracion = new Date(baseFecha.getTime() + minutosExtension * MINUTE_MS);
+      orden.reserva_expira = nuevaExpiracion;
+
+      const productIds = (orden.items || []).map((i) => i.product_id).filter(Boolean);
+      await Product.updateMany(
+        { _id: { $in: productIds }, reservado_orden: orden._id },
+        { $set: { reservado_hasta: nuevaExpiracion } },
+        { session },
       );
+
+      await orden.save({ session });
+      await session.commitTransaction();
+      return orden;
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
     }
-
-    return {
-      liberadas: idsPrendas.length,
-      ordenesCanceladas: ordenesIds.length,
-    };
-  }
-
-  async extender(codigoOrden, minutos) {
-    const orden = await Order.findOne({ codigo_orden: codigoOrden });
-    if (!orden) throw AppError.notFound('Pedido no encontrado');
-
-    if (orden.estado_flujo !== 'pendiente') {
-      throw AppError.conflict('Solo se puede extender la reserva de pedidos pendientes');
-    }
-
-    const nuevaExpiracion = new Date(Date.now() + minutos * MINUTE_MS);
-    // historial_estados registra solo cambios de estado (ORDER_STATES); extender no cambia el estado.
-    orden.reserva_expira = nuevaExpiracion;
-    await orden.save();
-
-    const productIds = orden.items.map((i) => i.product_id);
-    await Product.updateMany(
-      { _id: { $in: productIds } },
-      { $set: { reservado_hasta: nuevaExpiracion } },
-    );
-
-    return orden;
   }
 }
 

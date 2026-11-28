@@ -1,6 +1,7 @@
 import { BusinessDocument } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import cloudinary from '../config/cloudinary.js';
+import logger from '../config/logger.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 
 class DocumentoService {
@@ -19,6 +20,18 @@ class DocumentoService {
       resourceType: archivo.detectedMime === 'application/pdf' ? 'raw' : 'image',
     });
 
+    let monto = null;
+    let categoria = null;
+    if (datos.monto !== undefined && datos.monto !== null && datos.monto !== '') {
+      monto = Number(datos.monto);
+      if (Number.isNaN(monto) || monto <= 0) {
+        throw AppError.unprocessable('El monto debe ser un número mayor a 0', { campos: ['monto'] });
+      }
+      if (datos.categoria) {
+        categoria = String(datos.categoria).trim();
+      }
+    }
+
     const nuevoDocumento = new BusinessDocument({
       tipo: datos.tipo || 'otro',
       cloudinary_public_id: resultadoCloudinary.public_id,
@@ -29,6 +42,8 @@ class DocumentoService {
       pedido_id: datos.pedido_id || null,
       product_id: datos.product_id || null,
       notas: datos.notas || '',
+      monto,
+      categoria,
       subido_por: usuarioId,
     });
 
@@ -84,12 +99,17 @@ class DocumentoService {
     if (!doc) throw AppError.notFound('Documento no encontrado');
 
     try {
-      await cloudinary.uploader.destroy(doc.cloudinary_public_id, {
+      const res = await cloudinary.uploader.destroy(doc.cloudinary_public_id, {
         type: 'authenticated',
         resource_type: doc.resource_type,
       });
-    } catch {
-      // Si Cloudinary falla, igual se borra el registro en BD
+
+      if (res && res.result && res.result !== 'ok' && res.result !== 'not found') {
+        throw new Error(`Cloudinary devolvió: ${res.result}`);
+      }
+    } catch (error) {
+      logger.error({ err: error, id, public_id: doc.cloudinary_public_id }, 'Error al eliminar archivo en Cloudinary');
+      throw AppError.badGateway('No fue posible eliminar el archivo en Cloudinary. El documento permanece para reintento.');
     }
 
     await BusinessDocument.findByIdAndDelete(id);

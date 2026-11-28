@@ -9,6 +9,24 @@ export async function obtener(req, res, next) {
   }
 }
 
+export async function obtenerAdmin(req, res, next) {
+  try {
+    const contenido = await SitioService.obtenerAdmin();
+    res.status(200).json(contenido);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function editarAdmin(req, res, next) {
+  try {
+    const actualizado = await SitioService.editarAdmin(req.body);
+    res.status(200).json(actualizado);
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function cambiarImagen(req, res, next) {
   try {
     const { bloque } = req.params;
