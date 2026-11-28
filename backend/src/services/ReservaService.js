@@ -137,31 +137,43 @@ class ReservaService {
       throw AppError.badRequest('Minutos de extension invalidos');
     }
 
-    const orden = await Order.findOne({ codigo_orden: codigo });
-    if (!orden) {
-      throw AppError.notFound(`Pedido ${codigo} no encontrado`);
+    const session = await mongoose.startSession();
+    try {
+      session.startTransaction();
+
+      const orden = await Order.findOne({ codigo_orden: codigo }).session(session);
+      if (!orden) {
+        throw AppError.notFound(`Pedido ${codigo} no encontrado`);
+      }
+
+      if (orden.estado_flujo !== 'pendiente') {
+        throw AppError.conflict('Solo se pueden extender reservas de pedidos pendientes');
+      }
+
+      const ahora = new Date();
+      const baseFecha = (orden.reserva_expira && orden.reserva_expira > ahora)
+        ? orden.reserva_expira
+        : ahora;
+
+      const nuevaExpiracion = new Date(baseFecha.getTime() + minutosExtension * MINUTE_MS);
+      orden.reserva_expira = nuevaExpiracion;
+
+      const productIds = (orden.items || []).map((i) => i.product_id).filter(Boolean);
+      await Product.updateMany(
+        { _id: { $in: productIds }, reservado_orden: orden._id },
+        { $set: { reservado_hasta: nuevaExpiracion } },
+        { session },
+      );
+
+      await orden.save({ session });
+      await session.commitTransaction();
+      return orden;
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
     }
-
-    if (orden.estado_flujo !== 'pendiente') {
-      throw AppError.conflict('Solo se pueden extender reservas de pedidos pendientes');
-    }
-
-    const ahora = new Date();
-    const baseFecha = (orden.reserva_expira && orden.reserva_expira > ahora)
-      ? orden.reserva_expira
-      : ahora;
-
-    const nuevaExpiracion = new Date(baseFecha.getTime() + minutosExtension * MINUTE_MS);
-    orden.reserva_expira = nuevaExpiracion;
-
-    const productIds = orden.items.map((i) => i.product_id);
-    await Product.updateMany(
-      { _id: { $in: productIds }, reservado_orden: orden._id },
-      { $set: { reservado_hasta: nuevaExpiracion } },
-    );
-
-    await orden.save();
-    return orden;
   }
 }
 

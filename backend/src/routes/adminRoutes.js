@@ -13,10 +13,20 @@ import * as sitioController from '../controllers/sitioController.js';
 
 import { authenticate, authorize } from '../middlewares/auth.js';
 import { assistantLimiter } from '../middlewares/rateLimit.js';
-import { validate } from '../middlewares/validate.js';
+import { validate, validateQuery } from '../middlewares/validate.js';
 import { uploadDocument, uploadProductImages, uploadSalesCsv, uploadSingleProductImage, uploadSiteImage } from '../middlewares/upload.js';
 import { asistenteSchema } from '../schemas/asistenteSchemas.js';
 import { cambiarImagenSchema } from '../schemas/sitioSchemas.js';
+import { crearProductoSchema, editarProductoSchema, listarProductosQuerySchema } from '../schemas/productoSchemas.js';
+import { cambiarEstadoPedidoSchema, listarPedidosQuerySchema } from '../schemas/pedidoSchemas.js';
+import {
+  crearColeccionSchema,
+  crearEstiloSchema,
+  crearTipoSchema,
+  editarColeccionSchema,
+  editarEstiloSchema,
+  editarTipoSchema,
+} from '../schemas/taxonomiaSchemas.js';
 
 const staffOnly = authorize(...ROLES);
 const adminOnly = authorize('admin');
@@ -25,7 +35,7 @@ const router = Router();
 
 router.use(authenticate);
 
-router.get('/productos', staffOnly, productoController.listarAdmin);
+router.get('/productos', staffOnly, validateQuery(listarProductosQuerySchema), productoController.listarAdmin);
 router.get('/productos/:id', staffOnly, productoController.obtenerAdmin);
 router.post(
   '/productos/imagenes',
@@ -37,35 +47,37 @@ router.post(
   '/productos',
   staffOnly,
   uploadProductImages,
+  validate(crearProductoSchema),
   productoController.crear,
 );
 router.patch(
   '/productos/:id',
   staffOnly,
   uploadProductImages,
+  validate(editarProductoSchema),
   productoController.editar,
 );
 router.delete('/productos/:id', staffOnly, productoController.eliminar);
 
 router.get('/estilos', staffOnly, taxonomiaController.listarEstilosAdmin);
-router.post('/estilos', staffOnly, taxonomiaController.crearEstilo);
-router.patch('/estilos/:id', staffOnly, taxonomiaController.editarEstilo);
+router.post('/estilos', staffOnly, validate(crearEstiloSchema), taxonomiaController.crearEstilo);
+router.patch('/estilos/:id', staffOnly, validate(editarEstiloSchema), taxonomiaController.editarEstilo);
 router.delete('/estilos/:id', adminOnly, taxonomiaController.eliminarEstilo);
 
 router.get('/colecciones', staffOnly, taxonomiaController.listarColeccionesAdmin);
-router.post('/colecciones', staffOnly, taxonomiaController.crearColeccion);
-router.patch('/colecciones/:id', staffOnly, taxonomiaController.editarColeccion);
+router.post('/colecciones', staffOnly, validate(crearColeccionSchema), taxonomiaController.crearColeccion);
+router.patch('/colecciones/:id', staffOnly, validate(editarColeccionSchema), taxonomiaController.editarColeccion);
 router.delete('/colecciones/:id', adminOnly, taxonomiaController.eliminarColeccion);
 
 router.get('/tipos', staffOnly, taxonomiaController.listarTiposAdmin);
-router.post('/tipos', staffOnly, taxonomiaController.crearTipo);
-router.patch('/tipos/:id', staffOnly, taxonomiaController.editarTipo);
+router.post('/tipos', staffOnly, validate(crearTipoSchema), taxonomiaController.crearTipo);
+router.patch('/tipos/:id', staffOnly, validate(editarTipoSchema), taxonomiaController.editarTipo);
 router.delete('/tipos/:id', adminOnly, taxonomiaController.eliminarTipo);
 
 router.get('/dashboard', adminOnly, reporteController.dashboard);
 
-router.get('/pedidos', adminOnly, pedidoController.listar);
-router.patch('/pedidos/:codigo', adminOnly, pedidoController.cambiarEstado);
+router.get('/pedidos', adminOnly, validateQuery(listarPedidosQuerySchema), pedidoController.listar);
+router.patch('/pedidos/:codigo', adminOnly, validate(cambiarEstadoPedidoSchema), pedidoController.cambiarEstado);
 
 router.get('/clientes', adminOnly, clienteController.listar);
 router.get('/clientes/:id', adminOnly, clienteController.obtener);

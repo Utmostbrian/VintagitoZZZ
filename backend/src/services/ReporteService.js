@@ -15,7 +15,7 @@ class ReporteService {
       case 'sell_through':
         return this._reporteSellThrough(filtros);
       case 'dias_hasta_venta':
-        return this._reporteDiasHastaVenta();
+        return this._reporteDiasHastaVenta(filtros);
       case 'antiguedad':
         return this._reporteAntiguedad(filtros);
       case 'segmentos':
@@ -139,12 +139,25 @@ class ReporteService {
     return Product.aggregate(pipeline);
   }
 
-  async _reporteSellThrough(filtros) {
-    const match = {};
+  async _reporteSellThrough(filtros = {}) {
+    const match = {
+      estado_publicacion: 'publicada',
+      fecha_publicacion: { $ne: null },
+    };
+
     if (filtros.desde || filtros.hasta) {
-      match.createdAt = {};
-      if (filtros.desde) match.createdAt.$gte = new Date(filtros.desde);
-      if (filtros.hasta) match.createdAt.$lte = new Date(filtros.hasta);
+      match.fecha_publicacion = { $ne: null };
+      if (filtros.desde) match.fecha_publicacion.$gte = new Date(filtros.desde);
+      if (filtros.hasta) match.fecha_publicacion.$lte = new Date(filtros.hasta);
+    }
+    if (filtros.estilo && mongoose.isValidObjectId(filtros.estilo)) {
+      match.estilo_id = new mongoose.Types.ObjectId(filtros.estilo);
+    }
+    if (filtros.coleccion && mongoose.isValidObjectId(filtros.coleccion)) {
+      match.coleccion_id = new mongoose.Types.ObjectId(filtros.coleccion);
+    }
+    if (filtros.tipo && mongoose.isValidObjectId(filtros.tipo)) {
+      match.tipo_id = new mongoose.Types.ObjectId(filtros.tipo);
     }
 
     const pipeline = [
@@ -166,16 +179,20 @@ class ReporteService {
           as: 'coleccion',
         },
       },
-      { $unwind: '$coleccion' },
+      { $unwind: { path: '$coleccion', preserveNullAndEmptyArrays: true } },
       {
         $project: {
           _id: 0,
           coleccion_id: '$_id',
-          coleccion_nombre: '$coleccion.nombre',
+          coleccion_nombre: { $ifNull: ['$coleccion.nombre', 'Sin colección'] },
           publicadas: 1,
           vendidas: 1,
           sell_through_porcentaje: {
-            $multiply: [{ $divide: ['$vendidas', '$publicadas'] }, 100],
+            $cond: [
+              { $gt: ['$publicadas', 0] },
+              { $round: [{ $multiply: [{ $divide: ['$vendidas', '$publicadas'] }, 100] }, 1] },
+              0,
+            ],
           },
         },
       },
@@ -184,12 +201,27 @@ class ReporteService {
     return Product.aggregate(pipeline);
   }
 
-  async _reporteDiasHastaVenta() {
+  async _reporteDiasHastaVenta(filtros = {}) {
     const match = {
       estado_stock: 'vendida',
       fecha_publicacion: { $ne: null },
       fecha_venta: { $ne: null },
     };
+
+    if (filtros.desde || filtros.hasta) {
+      match.fecha_venta = { $ne: null };
+      if (filtros.desde) match.fecha_venta.$gte = new Date(filtros.desde);
+      if (filtros.hasta) match.fecha_venta.$lte = new Date(filtros.hasta);
+    }
+    if (filtros.estilo && mongoose.isValidObjectId(filtros.estilo)) {
+      match.estilo_id = new mongoose.Types.ObjectId(filtros.estilo);
+    }
+    if (filtros.coleccion && mongoose.isValidObjectId(filtros.coleccion)) {
+      match.coleccion_id = new mongoose.Types.ObjectId(filtros.coleccion);
+    }
+    if (filtros.tipo && mongoose.isValidObjectId(filtros.tipo)) {
+      match.tipo_id = new mongoose.Types.ObjectId(filtros.tipo);
+    }
 
     const pipeline = [
       { $match: match },
@@ -208,7 +240,6 @@ class ReporteService {
         $group: {
           _id: '$estilo_id',
           dias: { $push: '$dias_hasta_venta' },
-          promedio_dias: { $avg: '$dias_hasta_venta' },
         },
       },
       {
@@ -219,17 +250,35 @@ class ReporteService {
           as: 'estilo',
         },
       },
-      { $unwind: '$estilo' },
-      {
-        $project: {
-          _id: 0,
-          estilo_nombre: '$estilo.nombre',
-          promedio_dias: { $round: ['$promedio_dias', 1] },
-        },
-      },
+      { $unwind: { path: '$estilo', preserveNullAndEmptyArrays: true } },
     ];
 
-    return Product.aggregate(pipeline);
+    const grupos = await Product.aggregate(pipeline);
+
+    return grupos.map((g) => {
+      const diasValidos = (g.dias || [])
+        .map((d) => (typeof d === 'number' && !Number.isNaN(d) ? d : 0))
+        .sort((a, b) => a - b);
+
+      let mediana = 0;
+      if (diasValidos.length > 0) {
+        const mid = Math.floor(diasValidos.length / 2);
+        mediana = diasValidos.length % 2 !== 0
+          ? diasValidos[mid]
+          : (diasValidos[mid - 1] + diasValidos[mid]) / 2;
+      }
+
+      const promedio = diasValidos.length > 0
+        ? diasValidos.reduce((acc, v) => acc + v, 0) / diasValidos.length
+        : 0;
+
+      return {
+        estilo_nombre: g.estilo?.nombre || 'General',
+        mediana_dias: Math.round(mediana * 10) / 10,
+        promedio_dias: Math.round(promedio * 10) / 10,
+        total_prendas: diasValidos.length,
+      };
+    });
   }
 
   async _reporteAntiguedad(_filtros) {

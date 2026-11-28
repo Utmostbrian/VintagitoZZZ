@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Order, Product } from '@vintagitozzz/database';
 import ReservaService from './ReservaService.js';
 import WhatsAppService from './WhatsAppService.js';
@@ -26,6 +27,24 @@ function withoutItemCosts(order) {
   return sanitized;
 }
 
+function validarMismoContenido(pedidoExistente, datos) {
+  const existingIds = (pedidoExistente.items || [])
+    .map((i) => i.product_id?._id?.toString() ?? i.product_id?.toString() ?? '')
+    .filter(Boolean)
+    .sort();
+  const requestedIds = [...(datos.ids || [])].map((id) => id?.toString?.() ?? String(id)).sort();
+
+  if (existingIds.length !== requestedIds.length) {
+    return false;
+  }
+  for (let idx = 0; idx < existingIds.length; idx++) {
+    if (existingIds[idx] !== requestedIds[idx]) {
+      return false;
+    }
+  }
+  return true;
+}
+
 class PedidoService {
   async crear(datos, idempotencyKey) {
     if (!idempotencyKey) {
@@ -37,6 +56,14 @@ class PedidoService {
       .lean();
 
     if (pedidoExistente) {
+      if (!validarMismoContenido(pedidoExistente, datos)) {
+        throw new AppError(
+          409,
+          'IDEMPOTENCIA_CONFLICTO',
+          'La clave de idempotencia ya fue utilizada con una solicitud distinta',
+        );
+      }
+
       const link = pedidoExistente.mensaje_whatsapp
         ? WhatsAppService.construirEnlaceDesdeTexto(pedidoExistente.mensaje_whatsapp)
         : WhatsAppService.construirEnlace(pedidoExistente, pedidoExistente.cliente_id?.nombre);
@@ -49,98 +76,189 @@ class PedidoService {
       };
     }
 
-    const { orden, cliente } = await ReservaService.reservar(datos, idempotencyKey);
+    try {
+      const { orden, cliente } = await ReservaService.reservar(datos, idempotencyKey);
 
-    const mensajeWhatsApp = WhatsAppService.construirTextoMensaje(orden, cliente.nombre);
-    orden.mensaje_whatsapp = mensajeWhatsApp;
-    await orden.save();
+      const mensajeWhatsApp = WhatsAppService.construirTextoMensaje(orden, cliente.nombre);
+      orden.mensaje_whatsapp = mensajeWhatsApp;
+      await orden.save();
 
-    const enlaceWhatsApp = WhatsAppService.construirEnlace(orden, cliente.nombre);
+      const enlaceWhatsApp = WhatsAppService.construirEnlace(orden, cliente.nombre);
 
-    return {
-      pedido: withoutItemCosts(orden),
-      whatsapp_url: enlaceWhatsApp,
-      enlace_whatsapp: enlaceWhatsApp,
-      idempotente: false,
-    };
+      return {
+        pedido: withoutItemCosts(orden),
+        whatsapp_url: enlaceWhatsApp,
+        enlace_whatsapp: enlaceWhatsApp,
+        idempotente: false,
+      };
+    } catch (error) {
+      // Concurrencia: si dos peticiones simultáneas con la misma clave compiten,
+      // una puede lanzar duplicate key (11000), WriteConflict (112) o conflicto de reserva mientras la otra commitea.
+      let pedidoGanador = await Order.findOne({ idempotency_key: idempotencyKey })
+        .populate('cliente_id', 'nombre')
+        .lean();
+
+      if (!pedidoGanador && (error?.code === 11000 || error?.code === 112 || error?.name === 'MongoServerError' || error?.status === 409)) {
+        await new Promise((r) => setTimeout(r, 80));
+        pedidoGanador = await Order.findOne({ idempotency_key: idempotencyKey })
+          .populate('cliente_id', 'nombre')
+          .lean();
+      }
+
+      if (pedidoGanador) {
+        if (!validarMismoContenido(pedidoGanador, datos)) {
+          throw new AppError(
+            409,
+            'IDEMPOTENCIA_CONFLICTO',
+            'La clave de idempotencia ya fue utilizada con una solicitud distinta',
+          );
+        }
+
+        const link = pedidoGanador.mensaje_whatsapp
+          ? WhatsAppService.construirEnlaceDesdeTexto(pedidoGanador.mensaje_whatsapp)
+          : WhatsAppService.construirEnlace(pedidoGanador, pedidoGanador.cliente_id?.nombre);
+
+        return {
+          pedido: withoutItemCosts(pedidoGanador),
+          whatsapp_url: link,
+          enlace_whatsapp: link,
+          idempotente: true,
+        };
+      }
+      throw error;
+    }
   }
 
-  // Sigue el diagrama de transiciones válidas de estado.
+  // Sigue el diagrama de transiciones válidas de estado y garantiza atomicidad con transacción.
   async cambiarEstado(codigo, nuevoEstado, actor) {
-    const orden = await Order.findOne({ codigo_orden: codigo });
-    if (!orden) {
-      throw AppError.notFound(`Pedido ${codigo} no encontrado`);
-    }
+    const session = await mongoose.startSession();
+    try {
+      session.startTransaction();
 
-    const estadoActual = orden.estado_flujo;
-
-    const transicionesValidas = {
-      pendiente: ['confirmado', 'cancelado'],
-      confirmado: ['pagado', 'cancelado'],
-      pagado: ['entregado'],
-      entregado: [],
-      cancelado: [],
-    };
-
-    if (!transicionesValidas[estadoActual] || !transicionesValidas[estadoActual].includes(nuevoEstado)) {
-      throw new AppError(
-        409,
-        'TRANSICION_INVALIDA',
-        `No es posible pasar del estado '${estadoActual}' a '${nuevoEstado}'`,
-      );
-    }
-
-    const ahora = new Date();
-    orden.estado_flujo = nuevoEstado;
-    orden.historial_estados.push({
-      estado: nuevoEstado,
-      fecha: ahora,
-      actor,
-    });
-
-    const productIds = orden.items.map((i) => i.product_id);
-
-    if (nuevoEstado === 'confirmado') {
-      orden.reserva_expira = null;
-      // Solo actualiza prendas que pertenezcan a esta orden
-      await Product.updateMany(
-        { _id: { $in: productIds }, $or: [{ reservado_orden: orden._id }, { reservado_orden: null }] },
-        { $set: { reservado_hasta: null } },
-      );
-    } else if (nuevoEstado === 'pagado') {
-      orden.fecha_pago = ahora;
-      await Product.updateMany(
-        { _id: { $in: productIds }, $or: [{ reservado_orden: orden._id }, { reservado_orden: null }] },
-        {
-          $set: {
-            estado_stock: 'vendida',
-            fecha_venta: ahora,
-            reservado_hasta: null,
-            reservado_orden: null,
-          },
-        },
-      );
-
-      try {
-        await EventoService.enviarCompra(orden);
-      } catch {
-        // Un fallo de GA4 no debe interrumpir el cambio de estado
+      const orden = await Order.findOne({ codigo_orden: codigo }).session(session);
+      if (!orden) {
+        throw AppError.notFound(`Pedido ${codigo} no encontrado`);
       }
-    } else if (nuevoEstado === 'cancelado') {
-      await Product.updateMany(
-        { _id: { $in: productIds }, reservado_orden: orden._id },
+
+      const estadoActual = orden.estado_flujo;
+
+      const transicionesValidas = {
+        pendiente: ['confirmado', 'cancelado'],
+        confirmado: ['pagado', 'cancelado'],
+        pagado: ['entregado'],
+        entregado: [],
+        cancelado: [],
+      };
+
+      if (!transicionesValidas[estadoActual] || !transicionesValidas[estadoActual].includes(nuevoEstado)) {
+        throw new AppError(
+          409,
+          'TRANSICION_INVALIDA',
+          `No es posible pasar del estado '${estadoActual}' a '${nuevoEstado}'`,
+        );
+      }
+
+      const productIds = (orden.items || []).map((i) => i.product_id).filter(Boolean);
+      const ahora = new Date();
+
+      if (nuevoEstado === 'confirmado' || nuevoEstado === 'pagado') {
+        // Comprobar que CADA prenda continúa asociada al pedido mediante reservado_orden
+        // Una acción sobre un pedido viejo no debe modificar una reserva nueva.
+        const prendasAsociadas = await Product.find({
+          _id: { $in: productIds },
+          reservado_orden: orden._id,
+        }).session(session);
+
+        if (prendasAsociadas.length !== productIds.length) {
+          throw new AppError(
+            409,
+            'CONFLICTO_INVENTARIO',
+            'Una o más prendas ya no están reservadas por este pedido',
+          );
+        }
+
+        if (nuevoEstado === 'confirmado') {
+          orden.reserva_expira = null;
+          await Product.updateMany(
+            { _id: { $in: productIds }, reservado_orden: orden._id },
+            { $set: { reservado_hasta: null } },
+            { session },
+          );
+        } else if (nuevoEstado === 'pagado') {
+          orden.fecha_pago = ahora;
+          await Product.updateMany(
+            { _id: { $in: productIds }, reservado_orden: orden._id },
+            {
+              $set: {
+                estado_stock: 'vendida',
+                fecha_venta: ahora,
+                reservado_hasta: null,
+                reservado_orden: null,
+              },
+            },
+            { session },
+          );
+        }
+      } else if (nuevoEstado === 'cancelado') {
+        // Solo libera prendas asociadas explícitamente a este pedido
+        await Product.updateMany(
+          { _id: { $in: productIds }, reservado_orden: orden._id },
+          {
+            $set: {
+              estado_stock: 'disponible',
+              reservado_hasta: null,
+              reservado_orden: null,
+            },
+          },
+          { session },
+        );
+      }
+
+      // Concurrencia optimista: asegurar que otra solicitud no haya cambiado el estado en medio
+      const ordenActualizada = await Order.findOneAndUpdate(
+        { _id: orden._id, estado_flujo: estadoActual },
         {
           $set: {
-            estado_stock: 'disponible',
-            reservado_hasta: null,
-            reservado_orden: null,
+            estado_flujo: nuevoEstado,
+            reserva_expira: nuevoEstado === 'confirmado' ? null : orden.reserva_expira,
+            fecha_pago: nuevoEstado === 'pagado' ? ahora : orden.fecha_pago,
+          },
+          $push: {
+            historial_estados: {
+              estado: nuevoEstado,
+              fecha: ahora,
+              actor,
+            },
           },
         },
+        { session, returnDocument: 'after' },
       );
-    }
 
-    await orden.save();
-    return orden;
+      if (!ordenActualizada) {
+        throw new AppError(
+          409,
+          'CONFLICTO_CONCURRENCIA',
+          'El pedido fue modificado por otra solicitud simultánea',
+        );
+      }
+
+      await session.commitTransaction();
+
+      if (nuevoEstado === 'pagado') {
+        try {
+          await EventoService.enviarCompra(ordenActualizada);
+        } catch {
+          // Un fallo de GA4 no debe interrumpir el cambio de estado
+        }
+      }
+
+      return ordenActualizada;
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
   }
 
   async listar(filtros = {}) {

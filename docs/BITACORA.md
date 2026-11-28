@@ -571,3 +571,43 @@ Implementación del Bloque 4 según el contrato del frontend y la documentación
 - `GET /api/admin/dashboard`: acepta rango con `desde` y `hasta` (422 ante periodo inválido) y entrega la estructura de resumen consumida por el panel (`periodo`, `periodo_anterior`, `kpis` con ventas, ganancia excluyendo sin costo, pedidos pendientes, prendas disponibles, sell-through y prendas antiguas >60 días, `ventas_semanales` e `inventario`).
 - `POST /api/admin/asistente`: valida mensaje obligatorio no vacío (422), responde 503 `IA_NO_DISPONIBLE` si `FEATURE_ASISTENTE` está inactivo, rechaza consultas sobre datos personales de clientes (RNF-07) listando las 11 consultas disponibles, y responde a las consultas del catálogo cerrado con texto y tabla estructurada según el contrato.
 - Suite de pruebas completa en `backend/test/adminFinance.test.js` (16 tests pasando, 173 tests totales en verde en backend).
+
+## Core API: Integridad de datos y preparación para producción (27/11/2026)
+
+Implementación y resolución de todas las brechas de integridad identificadas en el Issue #52:
+- **Transacciones y ciclo de vida de pedidos**: `PedidoService.cambiarEstado` y `ReservaService.extender` ejecutados en transacciones de MongoDB. Verificación estricta de que cada prenda mantenga `reservado_orden: orden._id` antes de confirmar o pagar, impidiendo que acciones de pedidos antiguos modifiquen reservas nuevas. Concurrencia optimista sobre el estado de la orden y registro en `historial_estados`.
+- **Idempotencia bajo concurrencia**: Soporte para peticiones concurrentes idénticas recuperando la orden ganadora con 200 en vez de un 409 genérico. Detección y rechazo con 409 (`IDEMPOTENCIA_CONFLICTO`) cuando se reutiliza una clave existente con parámetros distintos, sin crear pedidos secundarios.
+- **Reportes estadísticos**: `ReporteService._reporteDiasHastaVenta` calcula la mediana de días (`mediana_dias`) y admite filtros por fechas y taxonomías. `ReporteService._reporteSellThrough` calcula el porcentaje únicamente sobre prendas con `estado_publicacion: 'publicada'` (excluyendo borradores y programadas).
+- **Validación Zod y protección de modelos**: Integración de esquemas Zod en rutas administrativas (`adminRoutes.js`) y lista blanca estricta de campos editables en `ProductoService`, protegiendo `costo` (solo editable por admin) y campos críticos de inventario.
+- **Cloudinary y eliminación segura de documentos**: Eliminación en memoria de metadatos EXIF (segmentos APP1 de JPEG) y parámetro `strip_profile` en subidas. En `DocumentoService.eliminar`, ante fallos de Cloudinary el registro en MongoDB se preserva para reintentos y se propaga el error (502).
+- **Confiabilidad de Jobs y Microservicio de IA**: Implementación de bloqueo distribuido en `job_locks` (MongoDB) para evitar ejecuciones concurrentes entre instancias. Ejecución inmediata al inicio de la aplicación para mitigar períodos de suspensión en Render Free. Método `verificarSalud()` en `PrediccionService` y documentación de la arquitectura del microservicio de IA externo.
+- Suite de pruebas de regresión completa en `backend/test/integrityIssue52.test.js` (12 tests pasando, 188 tests totales en verde en el workspace backend).
+
+## Core API: Integridad de datos, concurrencia y preparación para producción (27/11/2026)
+
+Resolución completa de las tareas de integridad y preparación para producción (Issue #52):
+- **Integridad del ciclo de vida de pedidos (P0)**:
+  - Transacciones atómicas de MongoDB en `PedidoService.cambiarEstado` y `ReservaService.extender`.
+  - Verificación estricta de pertenencia de inventario: antes de confirmar o pagar, se comprueba que cada prenda conserve `reservado_orden: orden._id`. Si una prenda fue re-reservada o liberada, la transición se rechaza con 409 `CONFLICTO_INVENTARIO`.
+  - Cancelación segura: cancelar un pedido antiguo únicamente libera prendas que todavía tengan asociado `reservado_orden` a ese pedido, sin tocar reservas nuevas.
+  - Concurrencia optimista sobre el estado de la orden contra solicitudes concurrentes duplicadas.
+- **Idempotencia bajo concurrencia (P0)**:
+  - Recuperación resiliente en `POST /api/pedidos`: ante colisiones de clave por concurrencia en el índice único parcial o bloqueo de reserva, la solicitud secundaria recupera el pedido creado y responde 200/201 con la misma orden.
+  - Detección de cargas inconsistentes: reutilizar una `Idempotency-Key` existente con prendas o datos diferentes responde 409 `IDEMPOTENCIA_CONFLICTO` sin generar una segunda orden.
+- **Reportes y métricas (P1)**:
+  - `dias_hasta_venta`: calcula la mediana matemática exacta (`mediana_dias`) en lugar del promedio simple, aceptando filtros de periodo, estilo, colección y tipo.
+  - `sell_through`: calcula las ventas estrictamente sobre prendas con `estado_publicacion: 'publicada'`, excluyendo borradores y publicaciones programadas.
+- **Validación de entradas y protección contra asignación masiva (P1)**:
+  - Esquemas Zod incorporados para parámetros, query y body en rutas administrativas (pedidos, productos, taxonomías, reportes).
+  - Lista blanca estricta de campos editables en `ProductoService.editar` y `crear`; campos de estado de stock, SKU y reservado protegidos, y `costo` restringido exclusivamente al rol `admin`.
+- **Controles de archivos y Cloudinary (P1)**:
+  - Eliminación de metadatos EXIF de imágenes (segmento APP1 en buffers JPEG mediante `stripExif`) antes del almacenamiento en Cloudinary (TRD §4.7), complementado con `strip_profile` e `image_metadata: false`.
+  - Resiliencia en `DocumentoService.eliminar`: ante fallos de conexión o errores en Cloudinary, el registro en MongoDB no se elimina y se propaga un error 502, dejando el documento recuperable para reintento.
+- **Confiabilidad de Jobs e integración de IA (P1)**:
+  - Implementación de bloqueo distribuido en MongoDB (`job_locks`) para prevenir ejecuciones duplicadas en entornos con múltiples réplicas.
+  - Ejecución inmediata al arranque del servidor de la limpieza de reservas y publicación programada para mitigar suspensión en Render Free.
+  - Documentación de la integración externa de `ai-service` (microservicio FastAPI de Brian Serrudo), health check `verificarSalud()` y degradación tolerante a fallos.
+- **Suite de pruebas de regresión y cobertura**:
+  - Nuevas pruebas de integración y concurrencia en `backend/test/integrityIssue52.test.js` (12 tests nuevos).
+  - 188 / 188 pruebas pasando en verde en `@vintagitozzz/backend`.
+  - Linter en 0 errores en todos los workspaces.

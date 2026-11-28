@@ -29,3 +29,17 @@ export const crearProductoSchema = z.object({
 });
 
 export const editarProductoSchema = crearProductoSchema.partial();
+
+export const listarProductosQuerySchema = z.object({
+  estilo: z.string().optional(),
+  coleccion: z.string().optional(),
+  tipo: z.string().optional(),
+  talla: z.string().optional(),
+  estado: z.string().optional(),
+  precio_min: z.coerce.number().min(0).optional(),
+  precio_max: z.coerce.number().min(0).optional(),
+  q: z.string().optional(),
+  orden: z.enum(['recientes', 'precio_asc', 'precio_desc']).optional(),
+  cursor: z.string().optional(),
+  limite: z.coerce.number().int().positive().max(60).optional(),
+});

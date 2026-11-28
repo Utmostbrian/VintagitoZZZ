@@ -507,18 +507,35 @@ class ProductoService {
       prenda.fecha_publicacion = new Date();
     }
 
-    const safeChanges = { ...datos };
-    delete safeChanges.sku;
-    delete safeChanges.estado_stock;
-    delete safeChanges.reservado_hasta;
-    delete safeChanges.reservado_orden;
-    delete safeChanges._id;
+    const camposPermitidos = [
+      'titulo',
+      'descripcion',
+      'precio',
+      'talla_etiqueta',
+      'medidas_cm',
+      'condicion',
+      'detalles_uso',
+      'destacado',
+      'estado_publicacion',
+      'publicar_en',
+      'coleccion_id',
+      'tipo_id',
+    ];
 
-    if (rol !== 'admin') {
-      delete safeChanges.costo;
+    if (rol === 'admin' && datos.costo !== undefined) {
+      prenda.costo = datos.costo;
     }
 
-    Object.assign(prenda, safeChanges);
+    camposPermitidos.forEach((campo) => {
+      if (datos[campo] !== undefined) {
+        prenda[campo] = datos[campo];
+      }
+    });
+
+    if (datos.imagenes && Array.isArray(datos.imagenes)) {
+      prenda.imagenes = datos.imagenes;
+    }
+
     await prenda.save();
 
     const resultado = prenda.toObject();

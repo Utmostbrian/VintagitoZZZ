@@ -1,11 +1,31 @@
 import { AppError } from '../utils/AppError.js';
 
-/** Valida y normaliza el cuerpo con un esquema de zod; los errores llegan a errorHandler. */
-export function validate(schema) {
+/**
+ * Valida y normaliza el origen indicado (body, query, params) con un esquema de zod;
+ * los errores llegan a errorHandler.
+ */
+export function validate(schema, source = 'body') {
   return (req, _res, next) => {
-    req.body = schema.parse(req.body);
-    next();
+    try {
+      const parsed = schema.parse(req[source]);
+      if (source === 'body') {
+        req.body = parsed;
+      } else if (req[source] && typeof req[source] === 'object') {
+        Object.assign(req[source], parsed);
+      }
+      next();
+    } catch (err) {
+      next(err);
+    }
   };
+}
+
+export function validateParams(schema) {
+  return validate(schema, 'params');
+}
+
+export function validateQuery(schema) {
+  return validate(schema, 'query');
 }
 
 function hasOperatorKey(value) {
