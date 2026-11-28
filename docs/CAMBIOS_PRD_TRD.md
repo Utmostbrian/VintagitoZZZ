@@ -1,13 +1,13 @@
-# Cambios propuestos al PRD y al TRD (sobre la v1.4)
+# Cambios y decisiones vigentes del PRD y del TRD (sobre la v1.4)
 
-Este documento junta los cambios que salieron durante la construcción del frontend y de la base de datos, y que deben
-pasar a la próxima versión del PRD y del TRD. Cada cambio indica la sección afectada, qué dice hoy
-el documento, qué se propone y por qué. Hasta que el equipo los apruebe, el código sigue lo que
-está escrito aquí.
+Este documento registra las decisiones y cambios que surgieron durante la construcción y la
+alineación del frontend, Core API y base de datos. Cada entrada indica la sección afectada y su
+estado vigente. Las decisiones identificadas como supuestos siguen sujetas a confirmación del cliente;
+las implementaciones se verifican contra el código y las pruebas del repositorio.
 
 | # | Documento y sección | Cambio | Estado |
 |---|---|---|---|
-| 1 | TRD §4 (contratos de API) | Endpoints del panel que piden los wireframes y no están en el TRD | Mock completo; Core API: autenticación implementada, el resto pendiente |
+| 1 | TRD §4 (contratos de API) | Endpoints del panel que piden los wireframes y no están en el TRD | Auth, dashboard, documentos y finanzas implementados; sitio e imágenes adicionales pendientes |
 | 2 | TRD §4 y §8, PRD (recuperar contraseña) | Envío del código de recuperación por correo con Brevo | Implementado en el Core API |
 | 3 | PRD P-01 (portada) | «Algunos de Nuestros Favoritos» y la franja de marcas como carruseles en loop | Implementado |
 | 4 | TRD §8 (control de versiones) | Rama de integración `dev` en lugar de `develop` | Aplicado en el repositorio |
@@ -20,7 +20,7 @@ está escrito aquí.
 | 11 | TRD §3 (`site_content`, `social_links`, `social_posts`) | Campos que trae `seed/site.json` y el TRD no lista | Implementado en `database/` |
 | 12 | TRD §3 (índices de `products`) | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado en `database/` |
 | 13 | TRD §8 (entornos) y PRD §6 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
-| 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 | Reporte implementado en el mock; `monto`, `categoria` e índice de gastos en `database/` |
+| 14 | TRD §3 (`documents`) y §4 (reportes) | `monto` y `categoria` en `documents` y reporte `finanzas` para P-11 | Implementado en database, Core API y mock |
 | 15 | PRD P-01 (portada) y cambio 3 | Los carruseles no llevan botón de pausa ni de reproducir | Implementado el 23/11/2026 |
 | 16 | PRD (carrito) y barra superior pública | El ícono del carrito no muestra el número de prendas | Implementado el 23/11/2026 |
 | 17 | PRD P-01 (portada) y cambio 3 | «Algunos de Nuestros Favoritos» cambia cada 2,5 s con transición de cartas | Implementado el 23/11/2026 |
@@ -280,16 +280,17 @@ catálogo supera el p95 de 120 ms (TRD §7), la alternativa es un M0 en `us-east
 **Hoy:** el TRD no define de dónde salen los gastos ni qué devuelve el reporte que alimenta los
 KPIs, el gráfico, la dona y la tabla de reportes del wireframe SUPER_ADMIN 05.
 
-**Propuesta** (contrato en [`docs/api/openapi-panel-adicional.yaml`](api/openapi-panel-adicional.yaml)):
+**Implementación vigente** (contrato en [`docs/api/openapi-panel-adicional.yaml`](api/openapi-panel-adicional.yaml)):
 
 - `documents` suma `monto` y `categoria`: los gastos del reporte son los documentos con monto.
 - Nuevo reporte `finanzas` con KPIs y su período anterior, serie semanal y gastos por categoría.
-- CSV con BOM UTF-8 y separador «;», que Excel en español abre sin pasos extra.
+- `POST /api/admin/documentos` recibe el archivo en `archivo`; valida y persiste monto y categoría juntos, además de fecha.
+- `GET /api/admin/reportes/finanzas` devuelve KPIs, comparación con el período anterior, serie semanal, categorías, detalle y resumen.
+- CSV con BOM UTF-8 y separador «;»; los valores que pueden iniciar fórmulas se neutralizan.
 
-**Estado en el Core API:** pendiente. `POST /api/admin/documentos` no guarda `monto` ni `categoria` y
-recibe el archivo en el campo `documento`; `GET /api/admin/reportes/:tipo` no tiene el tipo `finanzas`
-(existen `ventas`, `ganancia`, `inventario`, `sell_through`, `dias_hasta_venta`, `antiguedad` y
-`segmentos`). El CSV sí usa BOM y «;».
+**Estado en el Core API:** implementado. El middleware y el cliente usan el campo `archivo`; los gastos
+se guardan en `BusinessDocument` y el reporte agrega pedidos pagados/entregados y documentos con monto.
+El rango del reporte usa días inclusivos (`desde`/`hasta`) y el período anterior de igual duración.
 
 **Por qué:** sin estos campos el wireframe de Finanzas no se puede llenar con datos del servidor.
 La bandeja de pedidos, la ficha de cliente, la biblioteca de documentos y la importación de ventas
@@ -438,17 +439,15 @@ corre 4 px a la izquierda al abrirse; acá no se mueve.
 
 ## 20. Inicio con 3 indicadores (23/11/2026)
 
-**Hoy:** RF-27 pide seis KPI en el dashboard (ventas, ganancia, pedidos pendientes, prendas disponibles,
-sell-through y prendas con más de 60 días), cada uno con su variación frente al período anterior.
+**Regla vigente para RF-27:** tres KPI visibles y devueltos por `GET /api/admin/dashboard`:
+ventas totales, promedio por período semanal y mejor período con su parte del total.
 
-**Cambio (regla de fidelidad del responsable, cambio 7):** el wireframe SUPER ADMIN 01 · Inicio dibuja
-tres indicadores en una franja: «Ventas totales» (total del período), «Promedio por período» (total
-entre las semanas del período) y «Mejor período» (la semana con más ventas y su parte del total). Ninguno
-muestra variación. Los tres se calculan con la serie semanal que ya devuelve `GET /api/admin/dashboard`.
+El wireframe SUPER ADMIN 01 · Inicio dibuja estos tres indicadores en una franja. Ninguno muestra
+variación frente al período anterior. El promedio incluye el número de períodos utilizados; cuando el
+rango no completa una semana, esa última fracción cuenta como un período.
 
-**Lo que no cambia:** el contrato sigue devolviendo `kpis` con los seis valores y su período anterior,
-porque el criterio de aceptación «Los KPI del dashboard coinciden con Finanzas» los usa. Quitar `kpis`
-del contrato queda pendiente de decisión del responsable.
+La definición previa de seis KPI, sus variaciones y la comparación con Finanzas queda supersedida por
+esta resolución. Finanzas conserva su propio contrato de cuatro KPI y período anterior (cambio 14).
 
 El selector de período usa texto de 12 px con 13 px de margen interior para que «Últimos 30 días» entre
 completo en la caja de 116 × 40 del wireframe.
@@ -1101,3 +1100,11 @@ Chromium). Sin desplazamiento horizontal a 360, 390, 1024,
   resto de botones públicos; bajo lg mide 60 px.
 - La tabla de medición es la de la primera versión; el botón se agregó como fix rápido, sin medición con
   Playwright.
+
+## 42. Moneda de v1 (24/11/2026)
+
+BOB (bolivianos) es el supuesto operativo de v1, coherente con el locale `es-BO` y la configuración
+actual del frontend; la confirmación final del cliente sigue pendiente. `frontend/.env.example` y
+`backend/.env.example` declaran BOB para dev/staging. Antes de producción se confirma un único código
+ISO 4217 y se alinean `VITE_CURRENCY_CODE` y `CURRENCY_CODE`; si el cliente elige otra moneda, ambas
+variables se actualizan antes de habilitar ventas. Los importes se persisten como valores numéricos.

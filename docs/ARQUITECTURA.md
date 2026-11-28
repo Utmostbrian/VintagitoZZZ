@@ -62,6 +62,9 @@ Los wireframes del panel incluyen pantallas que el TRD no lista. Su contrato com
 |---|---|---|
 | Olvidaste tu contraseña / Código / Cambia tu contraseña | `POST /api/auth/recuperar`, `POST /api/auth/recuperar/verificar`, `POST /api/auth/recuperar/cambiar` | Implementado |
 | Perfil del administrador (nombre, correo, contraseña) | `PATCH /api/auth/perfil` | Implementado |
+| Inicio del panel, 3 KPI del RF-27 | `GET /api/admin/dashboard` | Implementado |
+| Finanzas del panel, KPI, serie y detalle | `GET /api/admin/reportes/finanzas` | Implementado |
+| Comprobantes y gastos | `POST /api/admin/documentos` | Implementado; archivo `archivo`, monto y categoría opcionales en pareja |
 | Mi página: carrusel de marcas, destacados y colecciones de portada | `GET` y `PATCH /api/admin/sitio` | Pendiente |
 | Inventario: subir fotos de una prenda | `POST /api/admin/productos/imagenes` | Pendiente (hoy las fotos viajan en `POST` y `PATCH /api/admin/productos`) |
 
