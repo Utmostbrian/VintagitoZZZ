@@ -2,12 +2,28 @@ import path from 'node:path';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { buildRobotsTxt } from './scripts/deployConfig.js';
 
 // El seed vive en la raíz del monorepo para que backend y frontend lean los mismos datos.
 const seedDir = path.resolve(import.meta.dirname, '../seed');
 
+// robots.txt se genera en el build porque su línea Sitemap necesita la URL pública del entorno (VITE_SITE_URL).
+function robotsTxt() {
+  let siteUrl;
+  return {
+    name: 'robots-txt',
+    apply: 'build',
+    configResolved(config) {
+      siteUrl = config.env.VITE_SITE_URL;
+    },
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: buildRobotsTxt(siteUrl) });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), robotsTxt()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
