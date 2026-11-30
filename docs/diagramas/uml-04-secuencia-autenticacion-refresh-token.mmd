@@ -32,20 +32,23 @@ sequenceDiagram
     Note over UI, Ctrl: Transcurridos 15 minutos (Expiración de Access Token)
     UI->>Ctrl: POST /api/auth/refresh (Cookie enviada automáticamente)
     activate Ctrl
-    Ctrl->>Svc: rotarRefreshToken(tokenDeCookie)
+    Ctrl->>Svc: AuthService.refresh(refreshToken)
     activate Svc
-    Svc->>DB: RefreshToken.findOne({token_hash})
-    alt Token ya revocado (Detección de Reutilización / Ataque)
-        Svc->>DB: RefreshToken.updateMany({user_id}, {revocado_en: now})
-        Svc-->>Ctrl: Error 401 TOKEN_REUTILIZADO
-        Ctrl-->>UI: HTTP 401 (Cierra todas las sesiones)
-        UI-->>Admin: Expulsa a pantalla de Login
-    else Token válido y vigente
-        Svc->>DB: Marcar token actual como revocado
-        Svc->>DB: Crear nuevo RefreshToken
+    Svc->>DB: RefreshToken.findOneAndUpdate({token_hash, revocado_en: null, expira_en > now}, {revocado_en: now, reemplazado_por})
+    alt Token vigente
+        Svc->>DB: Crear nuevo RefreshToken (_id = reemplazado_por)
         Svc-->>Ctrl: Nuevo AccessToken + Nuevo RefreshToken
-        deactivate Svc
-        Ctrl-->>UI: HTTP 200 {accessToken} + Set-Cookie: nuevo refresh_token
-        deactivate Ctrl
+        Ctrl-->>UI: HTTP 200 {access_token, usuario} + Set-Cookie: nuevo refresh_token
         UI->>UI: Actualiza estado en memoria sin parpadeo visual
+    else Token no vigente (rotado, revocado o vencido)
+        Svc->>DB: RefreshToken.findOne({token_hash, reemplazado_por != null})
+        opt Fue rotado y pasaron más de REFRESH_REUSE_GRACE_MS (10 s por defecto)
+            Svc->>DB: revokeAllSessions: RefreshToken.updateMany({user_id, revocado_en: null}, {revocado_en: now})
+        end
+        Note over Svc,DB: Rotado dentro del margen, revocado por logout o cambio de contraseña, o vencido: solo se rechaza
+        Svc-->>Ctrl: Error 401 SESION_VENCIDA
+        Ctrl-->>UI: HTTP 401
+        UI-->>Admin: Pide iniciar sesión de nuevo
     end
+    deactivate Svc
+    deactivate Ctrl

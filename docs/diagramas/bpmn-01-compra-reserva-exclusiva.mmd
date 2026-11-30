@@ -31,7 +31,7 @@ flowchart TB
             direction LR
             t_iniciaTx["Iniciar Sesión Transaccional en MongoDB"]
             gw_stockLibre{"¿Prenda en estado 'disponible'?"}
-            t_bloqueaPrenda["Actualizar estado a 'reservada' (TTL 30 min)"]
+            t_bloqueaPrenda["Actualizar estado a 'reservada' (RESERVA_MINUTOS, 30 min por defecto)"]
             t_creaOrden["Crear Orden en estado 'pendiente'"]
             t_calculaTotal["Auditar Precios y Calcular Total"]
             t_commitTx["Commit de la Transacción"]
@@ -40,17 +40,20 @@ flowchart TB
             t_genLinkWA["Construir Parámetros de Enlace WhatsApp"]
             t_resp201["Retornar HTTP 201 con Datos y Enlace"]
             t_registrarEvento["Registrar evento en el sistema"]
-            t_timer30m["Evento Temporizador: Transcurridos 30 min"]
-            gw_pagoConfirmado{"¿Orden Pagada?"}
-            t_liberarStock["Revertir Prenda a 'disponible'"]
+            t_jobReserva["reservaJob (cada minuto): revisa pedidos con reserva_expira vencida"]
+            gw_siguePendiente{"¿El pedido sigue 'pendiente'?"}
+            t_cancelaPedido["Cancelar pedido y devolver prenda a 'disponible'"]
+            endEvent_Expired((Fin: Reserva Vencida))
         end
 
         subgraph LANE_STAFF["Carril: Administrador / Ventas"]
             direction LR
             t_recibeWA["Recibir Mensaje con Código de Pedido"]
+            t_confirmarPedido["Confirmar pedido en el Panel: 'pendiente' → 'confirmado' (reserva_expira = null)"]
             t_verificarBanca["Verificar Transferencia Bancaria / QR"]
-            t_marcarPagado["Actualizar Orden a 'pagada' en el Panel"]
+            t_marcarPagado["Marcar pedido 'pagado' en el Panel (prenda 'vendida')"]
             t_empaquetar["Empaquetar y Despachar Prenda Única"]
+            t_marcarEntregado["Marcar pedido 'entregado'"]
         end
     end
 
@@ -91,13 +94,16 @@ flowchart TB
 
     %% Cliente -> Staff
     t_coordinarPago --> t_recibeWA
-    t_recibeWA --> t_verificarBanca
+    t_recibeWA --> t_confirmarPedido
+    t_confirmarPedido --> t_verificarBanca
     t_verificarBanca --> t_marcarPagado
     t_marcarPagado --> t_empaquetar
-    t_empaquetar --> endEvent_Ok
+    t_empaquetar --> t_marcarEntregado
+    t_marcarEntregado --> endEvent_Ok
 
-    %% Temporizador de expiración de reserva
-    t_bloqueaPrenda -.-> t_timer30m
-    t_timer30m --> gw_pagoConfirmado
-    gw_pagoConfirmado -- "No" --> t_liberarStock
-    gw_pagoConfirmado -- "Sí" --> endEvent_Ok
+    %% Vencimiento de la reserva: solo afecta a pedidos que siguen pendientes
+    t_creaOrden -.-> t_jobReserva
+    t_jobReserva --> gw_siguePendiente
+    gw_siguePendiente -- "Sí (vencida)" --> t_cancelaPedido
+    t_cancelaPedido --> endEvent_Expired
+    gw_siguePendiente -- "No ('confirmado', sin vencimiento)" --> t_verificarBanca

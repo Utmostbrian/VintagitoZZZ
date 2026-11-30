@@ -73,7 +73,8 @@
         }
         @media print {
             body { max-width: 100%; padding: 0; }
-            .mermaid { page-break-inside: avoid; }
+            .mermaid { page-break-inside: avoid; overflow: visible; padding: 8px; }
+            .mermaid svg { width: auto; height: auto; max-width: 100%; max-height: 9in; }
             h1, h2 { page-break-before: always; }
         }
     </style>
@@ -146,7 +147,7 @@
 <br>
 <h3>1.2 El Dominio de Negocio: VintagitoZZZ</h3>
 <p>VintagitoZZZ es una tienda de moda vintage exclusiva cuyo valor diferencial radica en la venta de **prendas únicas (stock unitario: 1 unidad por SKU)**. Esta particularidad condiciona toda la arquitectura técnica:</p>
-<p>1. **Riesgo crítico de sobreventa (*Overbooking*):** Dos clientes no pueden comprar la misma prenda en simultáneo. Requiere un mecanismo de reserva transaccional atómica con tiempo de expiración (TTL de 15 minutos).</p>
+<p>1. **Riesgo crítico de sobreventa (*Overbooking*):** Dos clientes no pueden comprar la misma prenda en simultáneo. Requiere un mecanismo de reserva transaccional atómica con tiempo de expiración (variable `RESERVA_MINUTOS`, 30 minutos por defecto).</p>
 <p>2. **Cierre de venta asistido:** El checkout formaliza el pedido y genera un enlace parametrizado a **WhatsApp** (`wa.me`) para coordinar el pago por transferencia bancaria / QR y la entrega física en Bolivia.</p>
 <p>3. **Gestión integral del negocio:** Un panel administrativo privado (Backoffice) que centraliza el inventario curado, control de gastos con comprobantes cifrados, reportes contables con protección contra inyección CSV, entrenamiento de modelos de pronóstico y personalización del escaparate web en tiempo real.</p>
 <br>
@@ -163,7 +164,7 @@
 <tr><td>:--:</td><td>:---</td><td>:---:</td><td>:---</td></tr>
 <tr><td>**P-01**</td><td>*Tratándose de prendas vintage de pieza única (stock = 1), ¿qué sucede visual y operativamente si el usuario intenta agregar más de una unidad al carrito?*</td><td>Diseño / Negocio</td><td>**Regla de negocio oculta y UX:** Definir si existe selector de cantidad. Se determinó que cada botón es binario («Llevar al Carrito») y queda deshabilitado tras agregarse.</td></tr>
 <tr><td>**P-02**</td><td>*¿Qué comportamiento debe tener la interfaz si dos compradores tienen la misma prenda única en su carrito y uno presiona «Confirmar Compra» primero?*</td><td>Diseño / Sistemas</td><td>**Concurrencia y manejo de conflictos:** Descubrir el estado visual del error. El backend debe responder HTTP 409 (*Conflict*) y la interfaz debe remover la prenda con aviso accesible (`role="status"`).</td></tr>
-<tr><td>**P-03**</td><td>*¿Cuánto tiempo se mantiene bloqueada una prenda mientras el comprador se contacta por WhatsApp para pagar antes de considerarse abandonada?*</td><td>Negocio / Backend</td><td>**Regla de reserva temporal:** Define el TTL de reserva (15 minutos). Permite programar un cron job en el servidor que libere el stock si no se confirma el pago.</td></tr>
+<tr><td>**P-03**</td><td>*¿Cuánto tiempo se mantiene bloqueada una prenda mientras el comprador se contacta por WhatsApp para pagar antes de considerarse abandonada?*</td><td>Negocio / Backend</td><td>**Regla de reserva temporal:** Define la duración de la reserva con la variable `RESERVA_MINUTOS` (30 minutos por defecto). Un job del servidor (`reservaJob`, cada minuto) cancela los pedidos que siguen en `pendiente` con la reserva vencida y libera sus prendas; al pasar el pedido a `confirmado` la reserva deja de vencer.</td></tr>
 <tr><td>**P-04**</td><td>*En la pantalla de acceso administrativo («Olvidaste tu contraseña»), ¿cómo se entrega el código de 6 dígitos al usuario? ¿Requiere SMS o Correo?*</td><td>Cliente / Backend</td><td>**Restricción de infraestructura y costos:** SMS internacional a Bolivia (+591) requiere gateways de pago. Se definió el uso de API transaccional gratuita de Brevo vía correo electrónico.</td></tr>
 <tr><td>**P-05**</td><td>*¿Qué sucede exactamente en la interfaz de usuario si un administrador introduce una clave errónea más de 5 veces consecutivas?*</td><td>Diseño / Seguridad</td><td>**Requerimiento No Funcional de Seguridad (RNF-08):** Detección de ataques de fuerza bruta. El sistema debe bloquear la combinación IP/correo por 15 minutos y mostrar un mensaje neutral sin revelar existencia de cuentas.</td></tr>
 <tr><td>**P-06**</td><td>*¿De dónde provienen exactamente las imágenes y textos del catálogo visual y las portadas de colecciones? ¿Son estáticas o editables por el cliente?*</td><td>Diseño / Datos</td><td>**Modelo de datos y CMS:** Clarificar si las imágenes residen en assets locales o en la nube. Se definió integración con Cloudinary (URLs con transformaciones `f_auto,q_auto,w_<ancho>`) y colecciones editables en BD.</td></tr>
@@ -171,7 +172,7 @@
 <tr><td>**P-08**</td><td>*¿Cómo debe responder el catálogo ante clientes con conexiones lentas en dispositivos móviles (3G/4G rural)?*</td><td>Diseño / RNF</td><td>**Rendimiento y Usabilidad (RNF-01, RNF-02):** Implementación de carga infinita optimizada, miniaturas livianas en WebP y tiempos de respuesta de API inferiores a 300 ms.</td></tr>
 <tr><td>**P-09**</td><td>*¿Por qué en los wireframes no aparecen botones de «Pausa» o «Play» en los carruseles de la portada («Favoritos» y «Marcas»)?*</td><td>Diseño / UX</td><td>**Restricción de interfaz (UI):** El equipo de diseño exigió estética minimalista pura. El carrusel debe autoavanzar cada 2,5 s y detenerse únicamente ante el puntero del mouse (*hover*), foco de teclado o modo `prefers-reduced-motion`.</td></tr>
 <tr><td>**P-10**</td><td>*Al subir comprobantes y facturas en el módulo de Finanzas, ¿estos documentos son públicos o privados?*</td><td>Negocio / Seguridad</td><td>**Seguridad y Privacidad (RNF-07):** Son documentos contables confidenciales. Deben guardarse en Cloudinary como `type: authenticated`, descargables solo mediante URLs firmadas temporales de 5 minutos generadas por el backend.</td></tr>
-<tr><td>**P-11**</td><td>*En el checkout de WhatsApp, ¿se envían los datos personales del cliente (nombre, dirección) en el enlace público `wa.me`?*</td><td>Cliente / Seguridad</td><td>**Protección de Datos Personales:** Por privacidad, el enlace solo contiene el código de orden y los SKU; los datos personales se almacenan exclusivamente en la BD interna para evitar exposición en URLs compartibles.</td></tr>
+<tr><td>**P-11**</td><td>*En el checkout de WhatsApp, ¿se envían los datos personales del cliente (nombre, dirección) en el enlace público `wa.me`?*</td><td>Cliente / Seguridad</td><td>**Protección de Datos Personales:** El servidor arma el texto del enlace (`WhatsAppService.construirTextoMensaje`) con el nombre del cliente, el código del pedido, los títulos de las prendas (con su talla) y el total. No lleva el teléfono del cliente ni una dirección. El nombre queda en la URL `wa.me`, en el historial del navegador y en el chat.</td></tr>
 <tr><td>**P-12**</td><td>*¿Qué requisitos de visualización aplican cuando la tienda se visualiza en pantallas ultra-anchas o monitores de escritorio de alta resolución?*</td><td>Diseño / UI</td><td>**Adaptabilidad y Escala:** Se estableció la regla de diseño con factor de escala 0,67 desde resoluciones `lg` (1024 px) y ajuste proporcional sin franjas muertas ni desbordes horizontales.</td></tr>
 </table>
 <br>
@@ -181,7 +182,7 @@
 <br>
 <p>1. **Gestión de Stock Unitario:** Una prenda vintage no admite multiplicador de unidades. Una vez agregada al carrito, su estado pasa a validarse en tiempo real antes de cerrar la orden.</p>
 <p>2. **Reserva Idempotente:** El backend genera un identificador de idempotencia (`idempotency_key`) para evitar dobles cobros o dobles pedidos en caso de reconexiones de red del cliente.</p>
-<p>3. **Política de Seguridad en Acceso:** Se rechaza el almacenamiento de contraseñas o tokens en claro. Toda contraseña se procesa con **Argon2id**. Las sesiones utilizan JSON Web Tokens (JWT) con rotación estricta de *Refresh Tokens* almacenados en cookies `HttpOnly; SameSite=Strict; Secure`.</p>
+<p>3. **Política de Seguridad en Acceso:** Se rechaza el almacenamiento de contraseñas o tokens en claro. Toda contraseña se procesa con **Argon2id**. Las sesiones utilizan JSON Web Tokens (JWT) con rotación estricta de *Refresh Tokens* almacenados en una cookie `HttpOnly` limitada a `/api/auth`, con `SameSite` configurable (`COOKIE_SAME_SITE`) y `Secure` (`COOKIE_SECURE`). En el despliegue Vercel + Render, con frontend y API en dominios distintos, va `SameSite=None; Secure`.</p>
 <p>4. **Fidelidad Estricta al Prototipo:** El cliente aprobó la regla de oro: la interfaz construida debe coincidir con precisión de ±1 px con los wireframes en SVG, suprimiendo cualquier elemento no contemplado gráficamente (ej. toasts flotantes, botones de reproducción).</p>
 <br>
 <hr>
@@ -198,18 +199,18 @@
 <tr><td>**RF-04**</td><td>Inspección de ficha detallada de prenda en modal</td><td>Cliente</td><td>Apertura de ventana emergente con galería de fotos, medidas en centímetros, estado de conservación y botón de compra.</td></tr>
 <tr><td>**RF-05**</td><td>Navegación paginada mediante scroll infinito</td><td>Cliente</td><td>Consumo eficiente de la API en bloques de 12 productos evitando sobrecarga de memoria en el navegador.</td></tr>
 <tr><td>**RF-06**</td><td>Gestión del carrito de compras local</td><td>Cliente</td><td>Almacenamiento de ítems en `localStorage` preservando la sesión del carrito sin exigir login previo al comprador.</td></tr>
-<tr><td>**RF-07**</td><td>Validación de disponibilidad y reserva atómica</td><td>Cliente / API</td><td>Reserva temporal (15 min) en base de datos bajo transacción MongoDB con nivel de aislamiento de lectura.</td></tr>
+<tr><td>**RF-07**</td><td>Validación de disponibilidad y reserva atómica</td><td>Cliente / API</td><td>Reserva temporal (`RESERVA_MINUTOS`, 30 min por defecto) en base de datos bajo transacción MongoDB con nivel de aislamiento de lectura.</td></tr>
 <tr><td>**RF-08**</td><td>Notificación accesible de pérdida de disponibilidad</td><td>Cliente</td><td>Si una prenda en el carrito es reservada por otro usuario, se remueve y se emite alerta accesible ARIA (`role="status"`).</td></tr>
 <tr><td>**RF-09**</td><td>Generación de pedido y enlace a WhatsApp</td><td>Cliente / API</td><td>Creación del registro en `orders`, cálculo de total auditado en backend y generación de URL `https://wa.me/591...?text=...`.</td></tr>
 <tr><td>**RF-10**</td><td>Autenticación administrativa segura</td><td>Administrador</td><td>Inicio de sesión con correo y contraseña. Bloqueo automático de 15 minutos tras 5 fallos consecutivos (anti-brute force).</td></tr>
 <tr><td>**RF-11**</td><td>Renovación automática de sesión (*Token Refresh*)</td><td>Frontend / API</td><td>Intercambio silencioso de Refresh Token por nuevo Access Token JWT sin interrumpir el trabajo del administrador.</td></tr>
-<tr><td>**RF-12**</td><td>Recuperación de credenciales vía código OTP</td><td>Administrador</td><td>Envío de código de 6 dígitos por Brevo Mail. Código vence a los 10 minutos y se invalida tras 5 intentos erróneos.</td></tr>
+<tr><td>**RF-12**</td><td>Recuperación de credenciales vía código OTP</td><td>Administrador</td><td>Envío de código de 6 dígitos por Brevo Mail. El código vence a los `RESET_CODE_TTL_MIN` minutos (10 por defecto) y deja de aceptarse tras `RESET_CODE_MAX_INTENTOS` verificaciones (5 por defecto).</td></tr>
 <tr><td>**RF-13**</td><td>Actualización de perfil administrativo</td><td>Administrador</td><td>Modificación de nombre, correo y clave (esta última requiere validar la contraseña actual).</td></tr>
 <tr><td>**RF-14**</td><td>Registro de nuevas prendas de vestir</td><td>Curador / Admin</td><td>Formulario multipart con subida de 1 a 6 fotos, verificación de magic bytes (JPEG/PNG/WebP), precio y estilo.</td></tr>
-<tr><td>**RF-15**</td><td>Edición y retiro de prendas de catálogo</td><td>Curador / Admin</td><td>Actualización de datos y cambio de estado (`borrador`, `publicada`, `archivada`).</td></tr>
+<tr><td>**RF-15**</td><td>Edición y retiro de prendas de catálogo</td><td>Curador / Admin</td><td>Actualización de datos y del estado de publicación (`borrador`, `programada`, `publicada`). El retiro es `DELETE /api/admin/productos/:id`, que borra la prenda y responde 409 si figura en algún pedido.</td></tr>
 <tr><td>**RF-16**</td><td>Administración de taxonomías (estilos y tipos)</td><td>Administrador</td><td>Creación y renombrado de estilos y tipos, manteniendo historial de slugs previos para evitar enlaces rotos.</td></tr>
 <tr><td>**RF-17**</td><td>Panel de control (Dashboard) con KPIs en tiempo real</td><td>Administrador</td><td>Visualización de ingresos totales, ventas del mes, balance neto y dona gráfica de disponibilidad de inventario.</td></tr>
-<tr><td>**RF-18**</td><td>Bandeja de control de pedidos</td><td>Administrador</td><td>Listado de órdenes con filtros por estado (`pendiente`, `pagado`, `cancelado`) y cambio manual de estado.</td></tr>
+<tr><td>**RF-18**</td><td>Bandeja de control de pedidos</td><td>Administrador</td><td>Listado de órdenes con filtro por estado (`pendiente`, `confirmado`, `pagado`, `entregado`, `cancelado`) y cambio manual según `ORDER_TRANSITIONS`: pendiente → confirmado o cancelado; confirmado → pagado o cancelado; pagado → entregado. Las ventas cuentan los pedidos `pagado` y `entregado` (`SOLD_ORDER_STATES`).</td></tr>
 <tr><td>**RF-19**</td><td>Directorio de clientes recurrentes</td><td>Administrador</td><td>Vista consolidada de clientes, historial de compras y consentimiento de tratamiento de datos según RNF-07.</td></tr>
 <tr><td>**RF-20**</td><td>Carga y resguardo de documentos contables</td><td>Administrador</td><td>Subida de comprobantes y recibos con monto y categoría, alojados de forma autenticada en Cloudinary.</td></tr>
 <tr><td>**RF-21**</td><td>Generación y exportación de reportes financieros</td><td>Administrador</td><td>Emisión de reportes por rango de fechas en formato JSON estructurado y CSV sanitizado (separador `;` y BOM UTF-8).</td></tr>
@@ -233,9 +234,9 @@
 <tr><td>**RNF-03**</td><td>**Adaptabilidad y Responsividad**</td><td>La interfaz debe operar perfectamente desde pantallas móviles de **360 px** hasta monitores ultra-wide de **2560 px** sin presentar barra de desplazamiento horizontal.</td></tr>
 <tr><td>**RNF-04**</td><td>**Usabilidad y Accesibilidad (A11y)**</td><td>Cumplimiento del estándar **WCAG 2.1 Nivel AA**: navegación accesible por teclado, contrastes mínimos de color 4.5:1, etiquetas ARIA en modales y soporte para lectores de pantalla.</td></tr>
 <tr><td>**RNF-05**</td><td>**Seguridad (Cifrado de Credenciales)**</td><td>Las contraseñas se almacenan mediante derivación de claves con **Argon2id** (mínimo 12 caracteres, mayúscula, minúscula y número en el backend).</td></tr>
-<tr><td>**RNF-06**</td><td>**Seguridad (Gestión de Sesiones)**</td><td>Tokens de acceso JWT con vigencia de 15 minutos en memoria volátil; Refresh Tokens en cookies cifradas con atributos `HttpOnly`, `SameSite=Strict` y `Secure`. Detección automática de reutilización de tokens con revocación inmediata de sesiones.</td></tr>
+<tr><td>**RNF-06**</td><td>**Seguridad (Gestión de Sesiones)**</td><td>Tokens de acceso JWT con vigencia de 15 minutos en memoria volátil; Refresh Token en cookie `HttpOnly` (la base solo guarda su hash), con `SameSite` según `COOKIE_SAME_SITE` y `Secure` según `COOKIE_SECURE`; en Vercel + Render va `SameSite=None; Secure`. Si llega un refresh token ya rotado después de `REFRESH_REUSE_GRACE_MS` (10 s por defecto), se revocan todas las sesiones del usuario.</td></tr>
 <tr><td>**RNF-07**</td><td>**Seguridad y Privacidad de Datos**</td><td>Cumplimiento de normativas de privacidad: los eventos de navegación no almacenan identificadores persistentes. Comprobantes contables alojados con acceso firmado temporal en CDN.</td></tr>
-<tr><td>**RNF-08**</td><td>**Resiliencia y Protección Anti-Abuso**</td><td>Limitador de tasa (*Rate Limiting*) en rutas de autenticación (máximo 5 intentos por ventana de 15 minutos por IP/correo) y 60 peticiones/minuto en rutas públicas.</td></tr>
+<tr><td>**RNF-08**</td><td>**Resiliencia y Protección Anti-Abuso**</td><td>Limitador de tasa (*Rate Limiting*) por variables de entorno (valor por defecto entre paréntesis): login, `LOGIN_MAX_INTENTOS` (5) intentos fallidos por IP y correo en `LOGIN_BLOQUEO_MIN` (15) minutos; login y recuperación de contraseña, `AUTH_RATE_LIMIT` (10) peticiones por IP en esa misma ventana; `POST /api/pedidos`, `ORDERS_RATE_LIMIT_PER_MIN` (10) por minuto; `POST /api/eventos`, `EVENTS_RATE_LIMIT_PER_MIN` (60) por minuto; asistente IA, `ASSISTANT_RATE_LIMIT_PER_MIN` (20) por minuto y usuario.</td></tr>
 <tr><td>**RNF-09**</td><td>**Integridad Transaccional (ACID)**</td><td>El proceso de checkout y reserva de prendas únicas debe ejecutarse bajo una sesión transaccional en el Replica Set de MongoDB, garantizando consistencia absoluta ante colisiones.</td></tr>
 <tr><td>**RNF-10**</td><td>**Costo de Operación Cero ($0 MVP)**</td><td>La infraestructura se apoya estrictamente en capas gratuitas: Vercel (Frontend), Render (Core API Node.js), MongoDB Atlas M0 (Base de datos AWS São Paulo), Cloudinary Free (Medios) y Brevo Free (300 correos/día).</td></tr>
 </table>
@@ -250,34 +251,34 @@
 <br>
 <table>
 <tr><th>Requisito Formal</th><th>Pantalla / Prototipo (Diseño)</th><th>Tarea en BPMN</th><th>Clase y Método Backend (UML)</th></tr>
-<tr><td>**RF-01** (Catálogo por estilo)</td><td>`CATÁLOGO` / `Colección <Estilo>`</td><td>Consultar catálogo filtrado</td><td>`ProductoController.listar()` → `ProductoService.listarPublicos()`</td></tr>
-<tr><td>**RF-02** (Filtro por tipo)</td><td>Desplegable «Categorías» en `CATÁLOGO`</td><td>Seleccionar categoría</td><td>`TaxonomiaController.listarTipos()` → `TaxonomiaService.obtener()`</td></tr>
-<tr><td>**RF-03** (Búsqueda predictiva)</td><td>Buscador en barra superior</td><td>Ejecutar búsqueda textual</td><td>`ProductoController.listar()` (`Product.find({$text: ...})`)</td></tr>
-<tr><td>**RF-04** (Ficha de prenda)</td><td>Modal `Ventana emergente`</td><td>Inspeccionar detalle de prenda</td><td>`ProductoController.obtener()` → `ProductoService.obtenerPorSlug()`</td></tr>
-<tr><td>**RF-05** (Scroll infinito)</td><td>Grilla de tarjetas en `CATÁLOGO`</td><td>Solicitar siguiente página</td><td>`ProductoService.listarPublicos(pagina, limite)`</td></tr>
-<tr><td>**RF-06** (Carrito local)</td><td>Tarjeta «Producto» en `CARRITO`</td><td>Actualizar estado del carrito</td><td>*Frontend Context*: `useCart.addItem()` / `localStorage`</td></tr>
-<tr><td>**RF-07** (Reserva atómica)</td><td>Ticket «Resumen» en `CARRITO`</td><td>Bloquear prenda en BD</td><td>`PedidoController.crear()` → `ReservaService.crearReserva(session)`</td></tr>
-<tr><td>**RF-08** (Alerta no disponible)</td><td>Alerta accesible en `CARRITO`</td><td>Notificar conflicto de stock</td><td>`ReservaService` retorna `409 Conflict` → `CartPage.handleConflict()`</td></tr>
-<tr><td>**RF-09** (Generar orden WhatsApp)</td><td>Botón «Confirmar Compra» en `CARRITO`</td><td>Despachar orden y URL wa.me</td><td>`PedidoService.crearPedido()` + `WhatsAppService.generarEnlace()`</td></tr>
-<tr><td>**RF-10** (Login administrativo)</td><td>`01 · Inicio _ soyadmin`</td><td>Validar credenciales admin</td><td>`AuthController.login()` → `AuthService.login(email, pass)`</td></tr>
-<tr><td>**RF-11** (Rotación Refresh Token)</td><td>Modal de sesión en segundo plano</td><td>Renovar tokens JWT</td><td>`AuthController.refresh()` → `AuthService.rotarRefreshToken()`</td></tr>
-<tr><td>**RF-12** (Recuperar contraseña)</td><td>`Olvidaste tu contraseña` / `Código`</td><td>Despachar y validar OTP</td><td>`PasswordRecoveryService.solicitarCodigo()` / `BrevoMailService.send()`</td></tr>
-<tr><td>**RF-13** (Editar perfil admin)</td><td>`01 · Inicio _ soyadmin` (Menú perfil)</td><td>Actualizar datos y clave</td><td>`AuthController.updateProfile()` → `AuthService.cambiarPerfil()`</td></tr>
-<tr><td>**RF-14** (Registrar prenda)</td><td>`04 · Inventario _ Añadir_editar_producto`</td><td>Cargar fotos y metadata</td><td>`ProductoController.crear()` → `ProductoService.crear(upload)`</td></tr>
-<tr><td>**RF-15** (Editar/Eliminar prenda)</td><td>`04 · Inventario _ Eliminar producto`</td><td>Modificar estado de stock</td><td>`ProductoController.editar()` / `eliminar()` en `ProductoService`</td></tr>
-<tr><td>**RF-16** (Gestión de colecciones)</td><td>`04 · Inventario _ Añadir colección`</td><td>Crear nueva taxonomía</td><td>`TaxonomiaController.crearColeccion()` → `TaxonomiaService.guardar()`</td></tr>
-<tr><td>**RF-17** (Dashboard con KPIs)</td><td>`01 · Inicio` (Dashboard Panel)</td><td>Calcular métricas de negocio</td><td>`ReporteController.dashboard()` → `ReporteService.obtenerKpis()`</td></tr>
-<tr><td>**RF-18** (Control de pedidos)</td><td>`03 · Bandeja de Pedidos`</td><td>Cambiar estado de orden</td><td>`PedidoController.cambiarEstado()` → `PedidoService.actualizar()`</td></tr>
-<tr><td>**RF-19** (Directorio de clientes)</td><td>`05 · Directorio de Clientes`</td><td>Consultar histórico cliente</td><td>`ClienteController.listar()` → `ClienteService.obtenerTodos()`</td></tr>
-<tr><td>**RF-20** (Carga de comprobantes)</td><td>`06 · Finanzas _ Subir documento`</td><td>Almacenar documento privado</td><td>`DocumentoController.subir()` → `DocumentoService.guardarAuth()`</td></tr>
-<tr><td>**RF-21** (Reportes financieros)</td><td>`06 · Finanzas _ Exportar reporte`</td><td>Compilar ingresos y gastos</td><td>`ReporteController.generar()` → `ReporteService.exportarCsv()`</td></tr>
-<tr><td>**RF-22** (Importar ventas CSV)</td><td>`06 · Finanzas _ Importar ventas`</td><td>Parsear y persistir ventas</td><td>`ReporteController.importarVentas()` → `ReporteService.parseCsv()`</td></tr>
-<tr><td>**RF-23** (Predicción de demanda)</td><td>`04 · Inventario _ Pronóstico`</td><td>Consultar modelo analítico</td><td>`PrediccionController.consultar()` → `PrediccionService.calcular()`</td></tr>
-<tr><td>**RF-24** (Chatbot Asistente IA)</td><td>`07 · Asistente IA`</td><td>Procesar prompt analítico</td><td>`AsistenteController.responder()` → `AsistenteService.consultarIA()`</td></tr>
-<tr><td>**RF-25** (Analítica web ética)</td><td>Cualquier vista pública (Landing/Catálogo)</td><td>Despachar telemetría</td><td>`EventoController.registrar()` → `EventoService.registrarEvento()`</td></tr>
-<tr><td>**RF-26** (Configurar Mi Página)</td><td>`02 · Mi página _ Elegir colección`</td><td>Guardar layout de portada</td><td>`SitioController.guardar()` → `SitioService.actualizarPortada()`</td></tr>
-<tr><td>**RF-27** (Publicaciones de redes)</td><td>`08 · Redes Sociales`</td><td>Enlazar posts con productos</td><td>`SocialController.crearPublicacion()` → `SocialService.vincular()`</td></tr>
-<tr><td>**RF-28** (Aviso de cookies)</td><td>Modal `cookies`</td><td>Persistir consentimiento</td><td>`BrowsingNotice.jsx` → `localStorage.set('cookie_consent')`</td></tr>
+<tr><td>**RF-01** (Catálogo por estilo)</td><td>`CATÁLOGO` / `Colección <Estilo>`</td><td>Consultar catálogo filtrado</td><td>`productoController.listar()` → `ProductoService.listar(filtros)`</td></tr>
+<tr><td>**RF-02** (Filtro por tipo)</td><td>Desplegable «Categorías» en `CATÁLOGO`</td><td>Seleccionar categoría</td><td>`taxonomiaController.listarTipos()` → `GarmentType.find()` (no hay servicio de taxonomías)</td></tr>
+<tr><td>**RF-03** (Búsqueda predictiva)</td><td>Buscador en barra superior</td><td>Ejecutar búsqueda textual</td><td>`productoController.listar()` → `ProductoService.listar({q})` (`$text`)</td></tr>
+<tr><td>**RF-04** (Ficha de prenda)</td><td>Modal `Ventana emergente`</td><td>Inspeccionar detalle de prenda</td><td>`productoController.obtener()` → `ProductoService.obtener(id)`</td></tr>
+<tr><td>**RF-05** (Scroll infinito)</td><td>Grilla de tarjetas en `CATÁLOGO`</td><td>Solicitar siguiente página</td><td>`ProductoService.listar(filtros)` (página y límite en `filtros`)</td></tr>
+<tr><td>**RF-06** (Carrito local)</td><td>Tarjeta «Producto» en `CARRITO`</td><td>Actualizar estado del carrito</td><td>*Frontend Context*: `useCart().add(id)` / `localStorage` (`vtz-carrito`)</td></tr>
+<tr><td>**RF-07** (Reserva atómica)</td><td>Ticket «Resumen» en `CARRITO`</td><td>Bloquear prenda en BD</td><td>`pedidoController.crear()` → `PedidoService.crear()` → `ReservaService.reservar(datos, idempotencyKey)`</td></tr>
+<tr><td>**RF-08** (Alerta no disponible)</td><td>Alerta accesible en `CARRITO`</td><td>Notificar conflicto de stock</td><td>`ReservaService.reservar()` lanza 409 `NO_DISPONIBLE` → `useOrderSubmission` (`removeMany` y aviso)</td></tr>
+<tr><td>**RF-09** (Generar orden WhatsApp)</td><td>Botón «Confirmar Compra» en `CARRITO`</td><td>Despachar orden y URL wa.me</td><td>`PedidoService.crear()` + `WhatsAppService.construirEnlace()`</td></tr>
+<tr><td>**RF-10** (Login administrativo)</td><td>`01 · Inicio _ soyadmin`</td><td>Validar credenciales admin</td><td>`authController.login()` → `AuthService.login({email, password})`</td></tr>
+<tr><td>**RF-11** (Rotación Refresh Token)</td><td>Modal de sesión en segundo plano</td><td>Renovar tokens JWT</td><td>`authController.refresh()` → `AuthService.refresh(refreshToken)`</td></tr>
+<tr><td>**RF-12** (Recuperar contraseña)</td><td>`Olvidaste tu contraseña` / `Código`</td><td>Despachar y validar OTP</td><td>`PasswordRecoveryService.requestCode()` / `verifyCode()` / `changePassword()` + `mailService.sendMail()`</td></tr>
+<tr><td>**RF-13** (Editar perfil admin)</td><td>`01 · Inicio _ soyadmin` (Menú perfil)</td><td>Actualizar datos y clave</td><td>`authController.updateProfile()` → `AuthService.updateProfile()`</td></tr>
+<tr><td>**RF-14** (Registrar prenda)</td><td>`04 · Inventario _ Añadir_editar_producto`</td><td>Cargar fotos y metadata</td><td>`productoController.crear()` → `ProductoService.crear(datos, archivos)`</td></tr>
+<tr><td>**RF-15** (Editar/Eliminar prenda)</td><td>`04 · Inventario _ Eliminar producto`</td><td>Modificar estado de stock</td><td>`productoController.editar()` / `eliminar()` → `ProductoService.editar()` / `eliminar()`</td></tr>
+<tr><td>**RF-16** (Gestión de colecciones)</td><td>`04 · Inventario _ Añadir colección`</td><td>Crear nueva taxonomía</td><td>`taxonomiaController.crearColeccion()` → modelo `Coleccion` (no hay servicio de taxonomías)</td></tr>
+<tr><td>**RF-17** (Dashboard con KPIs)</td><td>`01 · Inicio` (Dashboard Panel)</td><td>Calcular métricas de negocio</td><td>`reporteController.dashboard()` → `ReporteService.resumenKpi()`</td></tr>
+<tr><td>**RF-18** (Control de pedidos)</td><td>`03 · Bandeja de Pedidos`</td><td>Cambiar estado de orden</td><td>`pedidoController.cambiarEstado()` → `PedidoService.cambiarEstado(codigo, nuevoEstado, actor)`</td></tr>
+<tr><td>**RF-19** (Directorio de clientes)</td><td>`05 · Directorio de Clientes`</td><td>Consultar histórico cliente</td><td>`clienteController.listar()` → modelo `Customer` (no hay `ClienteService`)</td></tr>
+<tr><td>**RF-20** (Carga de comprobantes)</td><td>`06 · Finanzas _ Subir documento`</td><td>Almacenar documento privado</td><td>`documentoController.subir()` → `DocumentoService.subir()`</td></tr>
+<tr><td>**RF-21** (Reportes financieros)</td><td>`06 · Finanzas _ Exportar reporte`</td><td>Compilar ingresos y gastos</td><td>`reporteController.generar()` → `ReporteService.generar()` / `exportarCsv()`</td></tr>
+<tr><td>**RF-22** (Importar ventas CSV)</td><td>`06 · Finanzas _ Importar ventas`</td><td>Parsear y persistir ventas</td><td>`reporteController.importarVentas()` → `ReporteService.importarVentas()`</td></tr>
+<tr><td>**RF-23** (Predicción de demanda)</td><td>`04 · Inventario _ Pronóstico`</td><td>Consultar modelo analítico</td><td>`prediccionController.consultar()` → `PrediccionService.consultar()`</td></tr>
+<tr><td>**RF-24** (Chatbot Asistente IA)</td><td>`07 · Asistente IA`</td><td>Procesar prompt analítico</td><td>`asistenteController.responder()` → `AsistenteService.responder()`</td></tr>
+<tr><td>**RF-25** (Analítica web ética)</td><td>Cualquier vista pública (Landing/Catálogo)</td><td>Despachar telemetría</td><td>`eventoController.registrar()` → `EventoService.registrar()`</td></tr>
+<tr><td>**RF-26** (Configurar Mi Página)</td><td>`02 · Mi página _ Elegir colección`</td><td>Guardar layout de portada</td><td>`sitioController.editarAdmin()` → `SitioService.editarAdmin()`</td></tr>
+<tr><td>**RF-27** (Publicaciones de redes)</td><td>`08 · Redes Sociales`</td><td>Enlazar posts con productos</td><td>`socialController.vincularPrendas()` → `SocialService.vincular()`</td></tr>
+<tr><td>**RF-28** (Aviso de cookies)</td><td>Modal `cookies`</td><td>Persistir consentimiento</td><td>`BrowsingNotice.jsx` → `saveCookieDecision()` (`localStorage` `vtz-cookies-aceptadas`)</td></tr>
 </table>
 <br>
 <hr>
@@ -316,93 +317,99 @@
 <p>Este proceso ilustra el flujo crítico de adquisición, modelando el control de concurrencia y la prevención de sobreventa.</p>
 <br>
 <div class="mermaid">
-<p>flowchart TD</p>
-<p>    subgraph POOL_VENTA["PROCESO: COMPRA Y RESERVA DE PRENDA VINTAGE (BPMN 2.0)"]</p>
-<p>        subgraph LANE_CLIENTE["Carril: Cliente (Comprador)"]</p>
-<p>            startEvent((Inicio: Navega en Catálogo))</p>
-<p>            t_selPrenda["Seleccionar Prenda y Ficha Técnica"]</p>
-<p>            t_clickCarrito["Hacer clic en 'Llevar al Carrito'"]</p>
-<p>            t_irCheckout["Ingresar a Carrito y Revisar Ticket"]</p>
-<p>            t_clickComprar["Hacer clic en 'Confirmar Compra'"]</p>
-<p>            t_redirWhatsApp["Abrir WhatsApp con Enlace Generado"]</p>
-<p>            t_coordinarPago["Enviar Comprobante de Pago por Chat"]</p>
-<p>            endEvent_Ok((Fin: Prenda Comprada))</p>
-<p>            endEvent_Conflict((Fin: Prenda No Disponible))</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_FRONTEND["Carril: Frontend Web (React SPA)"]</p>
-<p>            t_addLocal["Almacenar ID en localStorage"]</p>
-<p>            t_validaVisual["Renderizar Resumen del Pedido"]</p>
-<p>            t_postPedido["Enviar POST /api/pedidos con Idempotency-Key"]</p>
-<p>            t_mostrarConflicto["Remover Prenda y Mostrar Alerta 409"]</p>
-<p>            t_abrirEnlaceWA["Redirigir a wa.me/591...?text=..."]</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_BACKEND["Carril: Backend Core API (Express + MongoDB)"]</p>
-<p>            t_iniciaTx["Iniciar Sesión Transaccional en MongoDB"]</p>
-<p>            gw_stockLibre{"¿Prenda en estado 'disponible'?"}</p>
-<p>            t_bloqueaPrenda["Actualizar estado a 'reservada' (TTL 15 min)"]</p>
-<p>            t_creaOrden["Crear Orden en estado 'pendiente'"]</p>
-<p>            t_calculaTotal["Auditar Precios y Calcular Total"]</p>
-<p>            t_commitTx["Commit de la Transacción"]</p>
-<p>            t_abortTx["Rollback de Transacción"]</p>
-<p>            t_resp409["Retornar HTTP 409 Conflict"]</p>
-<p>            t_genLinkWA["Construir Parámetros de Enlace WhatsApp"]</p>
-<p>            t_resp201["Retornar HTTP 201 con Datos y Enlace"]</p>
-<p>            t_timer15m["Evento Temporizador: Transcurridos 15 min"]</p>
-<p>            gw_pagoConfirmado{"¿Orden Pagada?"}</p>
-<p>            t_liberarStock["Revertir Prenda a 'disponible'"]</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_STAFF["Carril: Administrador / Ventas"]</p>
-<p>            t_recibeWA["Recibir Mensaje con Código de Pedido"]</p>
-<p>            t_verificarBanca["Verificar Transferencia Bancaria / QR"]</p>
-<p>            t_marcarPagado["Actualizar Orden a 'pagada' en el Panel"]</p>
-<p>            t_empaquetar["Empaquetar y Despachar Prenda Única"]</p>
-<p>        end</p>
-<p>    end</p>
-<br>
-<p>    %% Flujo Cliente -> Frontend</p>
-<p>    startEvent --> t_selPrenda</p>
-<p>    t_selPrenda --> t_clickCarrito</p>
-<p>    t_clickCarrito --> t_addLocal</p>
-<p>    t_addLocal --> t_irCheckout</p>
-<p>    t_irCheckout --> t_validaVisual</p>
-<p>    t_validaVisual --> t_clickComprar</p>
-<p>    t_clickComprar --> t_postPedido</p>
-<br>
-<p>    %% Frontend -> Backend</p>
-<p>    t_postPedido --> t_iniciaTx</p>
-<p>    t_iniciaTx --> gw_stockLibre</p>
-<p>    gw_stockLibre -- "No (Ya reservada)" --> t_abortTx</p>
-<p>    t_abortTx --> t_resp409</p>
-<p>    t_resp409 --> t_mostrarConflicto</p>
-<p>    t_mostrarConflicto --> endEvent_Conflict</p>
-<br>
-<p>    gw_stockLibre -- "Sí (Disponible)" --> t_bloqueaPrenda</p>
-<p>    t_bloqueaPrenda --> t_creaOrden</p>
-<p>    t_creaOrden --> t_calculaTotal</p>
-<p>    t_calculaTotal --> t_commitTx</p>
-<p>    t_commitTx --> t_genLinkWA</p>
-<p>    t_genLinkWA --> t_resp201</p>
-<br>
-<p>    %% Backend -> Frontend -> Cliente</p>
-<p>    t_resp201 --> t_abrirEnlaceWA</p>
-<p>    t_abrirEnlaceWA --> t_redirWhatsApp</p>
-<p>    t_redirWhatsApp --> t_coordinarPago</p>
-<br>
-<p>    %% Cliente -> Staff</p>
-<p>    t_coordinarPago --> t_recibeWA</p>
-<p>    t_recibeWA --> t_verificarBanca</p>
-<p>    t_verificarBanca --> t_marcarPagado</p>
-<p>    t_marcarPagado --> t_empaquetar</p>
-<p>    t_empaquetar --> endEvent_Ok</p>
-<br>
-<p>    %% Temporizador de expiración de reserva</p>
-<p>    t_bloqueaPrenda -.-> t_timer15m</p>
-<p>    t_timer15m --> gw_pagoConfirmado</p>
-<p>    gw_pagoConfirmado -- "No" --> t_liberarStock</p>
-<p>    gw_pagoConfirmado -- "Sí" --> endEvent_Ok</p>
+flowchart TD
+    subgraph POOL_VENTA["PROCESO: COMPRA Y RESERVA DE PRENDA VINTAGE (BPMN 2.0)"]
+        subgraph LANE_CLIENTE["Carril: Cliente (Comprador)"]
+            startEvent((Inicio: Navega en Catálogo))
+            t_selPrenda["Seleccionar Prenda y Ficha Técnica"]
+            t_clickCarrito["Hacer clic en 'Llevar al Carrito'"]
+            t_irCheckout["Ingresar a Carrito y Revisar Ticket"]
+            t_clickComprar["Hacer clic en 'Confirmar Compra'"]
+            t_redirWhatsApp["Abrir WhatsApp con Enlace Generado"]
+            t_coordinarPago["Enviar Comprobante de Pago por Chat"]
+            endEvent_Ok((Fin: Prenda Comprada))
+            endEvent_Conflict((Fin: Prenda No Disponible))
+        end
+
+        subgraph LANE_FRONTEND["Carril: Frontend Web (React SPA)"]
+            t_addLocal["Almacenar ID en localStorage"]
+            t_validaVisual["Renderizar Resumen del Pedido"]
+            t_postPedido["Enviar POST /api/pedidos con Idempotency-Key"]
+            t_mostrarConflicto["Remover Prenda y Mostrar Alerta 409"]
+            t_abrirEnlaceWA["Redirigir a wa.me/591...?text=..."]
+        end
+
+        subgraph LANE_BACKEND["Carril: Backend Core API (Express + MongoDB)"]
+            t_iniciaTx["Iniciar Sesión Transaccional en MongoDB"]
+            gw_stockLibre{"¿Prenda en estado 'disponible'?"}
+            t_bloqueaPrenda["Actualizar estado a 'reservada' (RESERVA_MINUTOS, 30 min por defecto)"]
+            t_creaOrden["Crear Orden en estado 'pendiente'"]
+            t_calculaTotal["Auditar Precios y Calcular Total"]
+            t_commitTx["Commit de la Transacción"]
+            t_abortTx["Rollback de Transacción"]
+            t_resp409["Retornar HTTP 409 Conflict"]
+            t_genLinkWA["Construir Parámetros de Enlace WhatsApp"]
+            t_resp201["Retornar HTTP 201 con Datos y Enlace"]
+            t_jobReserva["reservaJob (cada minuto): revisa pedidos con reserva_expira vencida"]
+            gw_siguePendiente{"¿El pedido sigue 'pendiente'?"}
+            t_cancelaPedido["Cancelar pedido y devolver prenda a 'disponible'"]
+            endEvent_Expired((Fin: Reserva Vencida))
+        end
+
+        subgraph LANE_STAFF["Carril: Administrador / Ventas"]
+            t_recibeWA["Recibir Mensaje con Código de Pedido"]
+            t_confirmarPedido["Confirmar pedido en el Panel: 'pendiente' → 'confirmado' (reserva_expira = null)"]
+            t_verificarBanca["Verificar Transferencia Bancaria / QR"]
+            t_marcarPagado["Marcar pedido 'pagado' en el Panel (prenda 'vendida')"]
+            t_empaquetar["Empaquetar y Despachar Prenda Única"]
+            t_marcarEntregado["Marcar pedido 'entregado'"]
+        end
+    end
+
+    %% Flujo Cliente -&gt; Frontend
+    startEvent --&gt; t_selPrenda
+    t_selPrenda --&gt; t_clickCarrito
+    t_clickCarrito --&gt; t_addLocal
+    t_addLocal --&gt; t_irCheckout
+    t_irCheckout --&gt; t_validaVisual
+    t_validaVisual --&gt; t_clickComprar
+    t_clickComprar --&gt; t_postPedido
+
+    %% Frontend -&gt; Backend
+    t_postPedido --&gt; t_iniciaTx
+    t_iniciaTx --&gt; gw_stockLibre
+    gw_stockLibre -- "No (Ya reservada)" --&gt; t_abortTx
+    t_abortTx --&gt; t_resp409
+    t_resp409 --&gt; t_mostrarConflicto
+    t_mostrarConflicto --&gt; endEvent_Conflict
+
+    gw_stockLibre -- "Sí (Disponible)" --&gt; t_bloqueaPrenda
+    t_bloqueaPrenda --&gt; t_creaOrden
+    t_creaOrden --&gt; t_calculaTotal
+    t_calculaTotal --&gt; t_commitTx
+    t_commitTx --&gt; t_genLinkWA
+    t_genLinkWA --&gt; t_resp201
+
+    %% Backend -&gt; Frontend -&gt; Cliente
+    t_resp201 --&gt; t_abrirEnlaceWA
+    t_abrirEnlaceWA --&gt; t_redirWhatsApp
+    t_redirWhatsApp --&gt; t_coordinarPago
+
+    %% Cliente -&gt; Staff
+    t_coordinarPago --&gt; t_recibeWA
+    t_recibeWA --&gt; t_confirmarPedido
+    t_confirmarPedido --&gt; t_verificarBanca
+    t_verificarBanca --&gt; t_marcarPagado
+    t_marcarPagado --&gt; t_empaquetar
+    t_empaquetar --&gt; t_marcarEntregado
+    t_marcarEntregado --&gt; endEvent_Ok
+
+    %% Vencimiento de la reserva: solo afecta a pedidos que siguen pendientes
+    t_creaOrden -.-&gt; t_jobReserva
+    t_jobReserva --&gt; gw_siguePendiente
+    gw_siguePendiente -- "Sí (vencida)" --&gt; t_cancelaPedido
+    t_cancelaPedido --&gt; endEvent_Expired
+    gw_siguePendiente -- "No ('confirmado', sin vencimiento)" --&gt; t_verificarBanca
 </div>
 <br>
 <hr>
@@ -411,71 +418,71 @@
 <p>Modela la entrada de nuevas prendas vintage, validación de archivos multimedia en Cloudinary y publicación en el catálogo.</p>
 <br>
 <div class="mermaid">
-<p>flowchart TD</p>
-<p>    subgraph POOL_INVENTARIO["PROCESO: CURADURÍA Y PUBLICACIÓN DE PRENDA (BPMN 2.0)"]</p>
-<p>        subgraph LANE_CURADOR["Carril: Curador de Moda / Administrador"]</p>
-<p>            startCuracion((Inicio: Nueva Prenda en Tienda))</p>
-<p>            t_medirPrenda["Medir Prenda, Evaluar Condición y Talla"]</p>
-<p>            t_tomarFotos["Tomar de 1 a 6 Fotografías Detalladas"]</p>
-<p>            t_abrirPanel["Ingresar a 'Inventario' en el Backoffice"]</p>
-<p>            t_llenarForm["Llenar Datos: Título, Precio, Estilo, Tipo"]</p>
-<p>            t_adjuntarFotos["Adjuntar Archivos de Imagen"]</p>
-<p>            t_clickGuardar["Hacer clic en 'Guardar y Publicar'"]</p>
-<p>            endCuracion((Fin: Prenda Publicada en Catálogo))</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_PANEL_UI["Carril: Frontend Panel (React)"]</p>
-<p>            t_validaCliente["Validación Previa en Cliente (Zod Form)"]</p>
-<p>            t_crearFormData["Construir multipart/form-data"]</p>
-<p>            t_enviarPost["Enviar POST /api/admin/productos con Token"]</p>
-<p>            t_mostrarExito["Renderizar Tarjeta y Cerrar Modal"]</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_BACKEND_INV["Carril: Backend Core API"]</p>
-<p>            t_validaAuth["Verificar Token JWT y Rol ('admin'/'curador')"]</p>
-<p>            t_validaMagic["Analizar Magic Bytes de Imágenes (Sin EXIF)"]</p>
-<p>            gw_formatoValido{"¿Imágenes Válidas?"}</p>
-<p>            t_respErrorFormato["Retornar HTTP 415 Formato Inválido"]</p>
-<p>            t_despachaCloudinary["Despachar Stream a Cloudinary"]</p>
-<p>            t_generaSlug["Generar Slug Único en Base a Título"]</p>
-<p>            t_insertaBD["Insertar en Colección 'products' en MongoDB"]</p>
-<p>            t_actualizaIndices["Actualizar Índices Compuestos de Catálogo"]</p>
-<p>            t_resp201Inv["Retornar HTTP 201 Created"]</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_CLOUDINARY["Carril: CDN Cloudinary"]</p>
-<p>            t_recibeUpload["Recibir Imagen en Carpeta 'products'"]</p>
-<p>            t_transforma["Crear Variantes WebP (f_auto, q_auto)"]</p>
-<p>            t_retornaPublicId["Retornar public_id Relativo"]</p>
-<p>        end</p>
-<p>    end</p>
-<br>
-<p>    startCuracion --> t_medirPrenda</p>
-<p>    t_medirPrenda --> t_tomarFotos</p>
-<p>    t_tomarFotos --> t_abrirPanel</p>
-<p>    t_abrirPanel --> t_llenarForm</p>
-<p>    t_llenarForm --> t_adjuntarFotos</p>
-<p>    t_adjuntarFotos --> t_clickGuardar</p>
-<p>    t_clickGuardar --> t_validaCliente</p>
-<p>    t_validaCliente --> t_crearFormData</p>
-<p>    t_crearFormData --> t_enviarPost</p>
-<br>
-<p>    t_enviarPost --> t_validaAuth</p>
-<p>    t_validaAuth --> t_validaMagic</p>
-<p>    t_validaMagic --> gw_formatoValido</p>
-<p>    gw_formatoValido -- "No" --> t_respErrorFormato</p>
-<p>    gw_formatoValido -- "Sí" --> t_despachaCloudinary</p>
-<br>
-<p>    t_despachaCloudinary --> t_recibeUpload</p>
-<p>    t_recibeUpload --> t_transforma</p>
-<p>    t_transforma --> t_retornaPublicId</p>
-<p>    t_retornaPublicId --> t_generaSlug</p>
-<br>
-<p>    t_generaSlug --> t_insertaBD</p>
-<p>    t_insertaBD --> t_actualizaIndices</p>
-<p>    t_actualizaIndices --> t_resp201Inv</p>
-<p>    t_resp201Inv --> t_mostrarExito</p>
-<p>    t_mostrarExito --> endCuracion</p>
+flowchart TD
+    subgraph POOL_INVENTARIO["PROCESO: CURADURÍA Y PUBLICACIÓN DE PRENDA (BPMN 2.0)"]
+        subgraph LANE_CURADOR["Carril: Curador de Moda / Administrador"]
+            startCuracion((Inicio: Nueva Prenda en Tienda))
+            t_medirPrenda["Medir Prenda, Evaluar Condición y Talla"]
+            t_tomarFotos["Tomar de 1 a 6 Fotografías Detalladas"]
+            t_abrirPanel["Ingresar a 'Inventario' en el Backoffice"]
+            t_llenarForm["Llenar Datos: Título, Precio, Estilo, Tipo"]
+            t_adjuntarFotos["Adjuntar Archivos de Imagen"]
+            t_clickGuardar["Hacer clic en 'Guardar y Publicar'"]
+            endCuracion((Fin: Prenda Publicada en Catálogo))
+        end
+
+        subgraph LANE_PANEL_UI["Carril: Frontend Panel (React)"]
+            t_validaCliente["Validación Previa en Cliente (Zod Form)"]
+            t_crearFormData["Construir multipart/form-data"]
+            t_enviarPost["Enviar POST /api/admin/productos con Token"]
+            t_mostrarExito["Renderizar Tarjeta y Cerrar Modal"]
+        end
+
+        subgraph LANE_BACKEND_INV["Carril: Backend Core API"]
+            t_validaAuth["Verificar Token JWT y Rol ('admin'/'curador')"]
+            t_validaMagic["Analizar Magic Bytes de Imágenes (Sin EXIF)"]
+            gw_formatoValido{"¿Imágenes Válidas?"}
+            t_respErrorFormato["Retornar HTTP 415 Formato Inválido"]
+            t_despachaCloudinary["Despachar Stream a Cloudinary"]
+            t_generaSlug["Generar Slug Único en Base a Título"]
+            t_insertaBD["Insertar en Colección 'products' en MongoDB"]
+            t_actualizaIndices["Actualizar Índices Compuestos de Catálogo"]
+            t_resp201Inv["Retornar HTTP 201 Created"]
+        end
+
+        subgraph LANE_CLOUDINARY["Carril: CDN Cloudinary"]
+            t_recibeUpload["Recibir Imagen en Carpeta 'products'"]
+            t_transforma["Crear Variantes WebP (f_auto, q_auto)"]
+            t_retornaPublicId["Retornar public_id Relativo"]
+        end
+    end
+
+    startCuracion --&gt; t_medirPrenda
+    t_medirPrenda --&gt; t_tomarFotos
+    t_tomarFotos --&gt; t_abrirPanel
+    t_abrirPanel --&gt; t_llenarForm
+    t_llenarForm --&gt; t_adjuntarFotos
+    t_adjuntarFotos --&gt; t_clickGuardar
+    t_clickGuardar --&gt; t_validaCliente
+    t_validaCliente --&gt; t_crearFormData
+    t_crearFormData --&gt; t_enviarPost
+
+    t_enviarPost --&gt; t_validaAuth
+    t_validaAuth --&gt; t_validaMagic
+    t_validaMagic --&gt; gw_formatoValido
+    gw_formatoValido -- "No" --&gt; t_respErrorFormato
+    gw_formatoValido -- "Sí" --&gt; t_despachaCloudinary
+
+    t_despachaCloudinary --&gt; t_recibeUpload
+    t_recibeUpload --&gt; t_transforma
+    t_transforma --&gt; t_retornaPublicId
+    t_retornaPublicId --&gt; t_generaSlug
+
+    t_generaSlug --&gt; t_insertaBD
+    t_insertaBD --&gt; t_actualizaIndices
+    t_actualizaIndices --&gt; t_resp201Inv
+    t_resp201Inv --&gt; t_mostrarExito
+    t_mostrarExito --&gt; endCuracion
 </div>
 <br>
 <hr>
@@ -484,75 +491,76 @@
 <p>Modela la recuperación segura de acceso administrativo mediante código OTP temporal y token de reseteo.</p>
 <br>
 <div class="mermaid">
-<p>flowchart TD</p>
-<p>    subgraph POOL_RECOVERY["PROCESO: RECUPERACIÓN DE CONTRASEÑA (BPMN 2.0)"]</p>
-<p>        subgraph LANE_USER_AUTH["Carril: Administrador"]</p>
-<p>            startRec((Inicio: Olvido de Clave))</p>
-<p>            t_ingresaCorreo["Ingresar Correo en 'Olvidaste tu contraseña'"]</p>
-<p>            t_revisaEmail["Revisar Bandeja de Correo Electrónico"]</p>
-<p>            t_digitaCodigo["Digitar Código OTP de 6 Dígitos"]</p>
-<p>            t_digitaNuevaClave["Ingresar Nueva Contraseña (Min. 12 car.)"]</p>
-<p>            endRecOk((Fin: Sesión Recuperada))</p>
-<p>            endRecFail((Fin: Proceso Cancelado / Bloqueado))</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_FRONT_AUTH["Carril: Frontend Autenticación"]</p>
-<p>            t_postSolicitud["POST /api/auth/recuperar"]</p>
-<p>            t_postVerifica["POST /api/auth/recuperar/verificar"]</p>
-<p>            t_postCambio["POST /api/auth/recuperar/cambiar"]</p>
-<p>            t_muestraError["Mostrar Mensaje de Error"]</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_CORE_AUTH["Carril: Backend Core API"]</p>
-<p>            t_buscaUser["Buscar Usuario en Colección 'users'"]</p>
-<p>            t_genOtp["Generar Código Aleatorio de 6 Dígitos"]</p>
-<p>            t_hashArgon["Calcular Hash Argon2id del Código"]</p>
-<p>            t_guardarOtp["Guardar en 'password_resets' (TTL 10m, Intentos=5)"]</p>
-<p>            t_retorna202["Retornar HTTP 202 Accepted (Respuesta Ciega)"]</p>
-<p>            t_validaOtp["Comparar Código con Hash y Descontar Intento"]</p>
-<p>            gw_otpValido{"¿Código Válido y Vigente?"}</p>
-<p>            t_invalidaOtp["Invalidar Registro de Reseteo"]</p>
-<p>            t_emiteResetToken["Emitir JWT 'reset_token' (10 min)"]</p>
-<p>            t_validaPolitica["Validar Complejidad de Contraseña (12 car.)"]</p>
-<p>            t_actualizaPassword["Actualizar password_hash en 'users'"]</p>
-<p>            t_revocaTokens["Revocar Todos los Refresh Tokens Activos"]</p>
-<p>            t_retorna204["Retornar HTTP 204 No Content"]</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_BREVO["Carril: Pasarela Externa Brevo Mail"]</p>
-<p>            t_apiBrevo["Llamar API REST de Brevo (Transactional Email)"]</p>
-<p>            t_entregaBuzon["Entregar Correo con Plantilla Oficial"]</p>
-<p>        end</p>
-<p>    end</p>
-<br>
-<p>    startRec --> t_ingresaCorreo</p>
-<p>    t_ingresaCorreo --> t_postSolicitud</p>
-<p>    t_postSolicitud --> t_buscaUser</p>
-<p>    t_buscaUser --> t_genOtp</p>
-<p>    t_genOtp --> t_hashArgon</p>
-<p>    t_hashArgon --> t_guardarOtp</p>
-<p>    t_guardarOtp --> t_apiBrevo</p>
-<p>    t_guardarOtp --> t_retorna202</p>
-<br>
-<p>    t_apiBrevo --> t_entregaBuzon</p>
-<p>    t_entregaBuzon --> t_revisaEmail</p>
-<p>    t_revisaEmail --> t_digitaCodigo</p>
-<p>    t_digitaCodigo --> t_postVerifica</p>
-<br>
-<p>    t_postVerifica --> t_validaOtp</p>
-<p>    t_validaOtp --> gw_otpValido</p>
-<p>    gw_otpValido -- "No (Erróneo o Expirado)" --> t_invalidaOtp</p>
-<p>    t_invalidaOtp --> t_muestraError</p>
-<p>    t_muestraError --> endRecFail</p>
-<br>
-<p>    gw_otpValido -- "Sí" --> t_emiteResetToken</p>
-<p>    t_emiteResetToken --> t_digitaNuevaClave</p>
-<p>    t_digitaNuevaClave --> t_postCambio</p>
-<p>    t_postCambio --> t_validaPolitica</p>
-<p>    t_validaPolitica --> t_actualizaPassword</p>
-<p>    t_actualizaPassword --> t_revocaTokens</p>
-<p>    t_revocaTokens --> t_retorna204</p>
-<p>    t_retorna204 --> endRecOk</p>
+flowchart TD
+    subgraph POOL_RECOVERY["PROCESO: RECUPERACIÓN DE CONTRASEÑA (BPMN 2.0)"]
+        subgraph LANE_USER_AUTH["Carril: Administrador"]
+            startRec((Inicio: Olvido de Clave))
+            t_ingresaCorreo["Ingresar Correo en 'Olvidaste tu contraseña'"]
+            t_revisaEmail["Revisar Bandeja de Correo Electrónico"]
+            t_digitaCodigo["Digitar Código OTP de 6 Dígitos"]
+            t_digitaNuevaClave["Ingresar Nueva Contraseña (Min. 12 car.)"]
+            endRecOk((Fin: Sesión Recuperada))
+            endRecFail((Fin: Proceso Cancelado / Bloqueado))
+        end
+
+        subgraph LANE_FRONT_AUTH["Carril: Frontend Autenticación"]
+            t_postSolicitud["POST /api/auth/recuperar"]
+            t_postVerifica["POST /api/auth/recuperar/verificar"]
+            t_postCambio["POST /api/auth/recuperar/cambiar"]
+            t_muestraError["Mostrar Mensaje de Error"]
+        end
+
+        subgraph LANE_CORE_AUTH["Carril: Backend Core API"]
+            t_buscaUser["Buscar Usuario en Colección 'users'"]
+            t_genOtp["Generar Código Aleatorio de 6 Dígitos"]
+            t_hashArgon["Calcular Hash Argon2id del Código"]
+            t_guardarOtp["Guardar en 'password_resets' (vence en RESET_CODE_TTL_MIN, 10 min por defecto; intentos = 0)"]
+            t_retorna202["Retornar HTTP 202 Accepted (Respuesta Ciega)"]
+            t_validaOtp["Sumar 1 a 'intentos' y Comparar Código con Hash"]
+            gw_otpValido{"¿Código correcto, vigente y con intentos &lt; RESET_CODE_MAX_INTENTOS?"}
+            t_rechazaOtp["Responder 401 CODIGO_INVALIDO: 'El código no es válido o venció' (el registro no se invalida)"]
+            t_emiteResetToken["Emitir JWT 'reset_token' (10 min)"]
+            t_validaPolitica["Validar Complejidad de Contraseña (12 car.)"]
+            t_actualizaPassword["Actualizar password_hash en 'users'"]
+            t_revocaTokens["Revocar Todos los Refresh Tokens Activos"]
+            t_retorna204["Retornar HTTP 204 No Content"]
+        end
+
+        subgraph LANE_BREVO["Carril: Pasarela Externa Brevo Mail"]
+            t_apiBrevo["Llamar API REST de Brevo (Transactional Email)"]
+            t_entregaBuzon["Entregar Correo con Plantilla Oficial"]
+        end
+    end
+
+    startRec --&gt; t_ingresaCorreo
+    t_ingresaCorreo --&gt; t_postSolicitud
+    t_postSolicitud --&gt; t_buscaUser
+    t_buscaUser --&gt; t_genOtp
+    t_genOtp --&gt; t_hashArgon
+    t_hashArgon --&gt; t_guardarOtp
+    t_guardarOtp --&gt; t_apiBrevo
+    t_guardarOtp --&gt; t_retorna202
+
+    t_apiBrevo --&gt; t_entregaBuzon
+    t_entregaBuzon --&gt; t_revisaEmail
+    t_revisaEmail --&gt; t_digitaCodigo
+    t_digitaCodigo --&gt; t_postVerifica
+
+    t_postVerifica --&gt; t_validaOtp
+    t_validaOtp --&gt; gw_otpValido
+    gw_otpValido -- "No (Erróneo, Vencido o Sin Intentos)" --&gt; t_rechazaOtp
+    t_rechazaOtp --&gt; t_muestraError
+    t_muestraError -. "Reintentar o pedir otro código" .-&gt; t_digitaCodigo
+    t_muestraError --&gt; endRecFail
+
+    gw_otpValido -- "Sí" --&gt; t_emiteResetToken
+    t_emiteResetToken --&gt; t_digitaNuevaClave
+    t_digitaNuevaClave --&gt; t_postCambio
+    t_postCambio --&gt; t_validaPolitica
+    t_validaPolitica --&gt; t_actualizaPassword
+    t_actualizaPassword --&gt; t_revocaTokens
+    t_revocaTokens --&gt; t_retorna204
+    t_retorna204 --&gt; endRecOk
 </div>
 <br>
 <hr>
@@ -561,56 +569,56 @@
 <p>Modela la incorporación de gastos operativos mediante comprobantes y la generación del balance financiero exportable en CSV seguro.</p>
 <br>
 <div class="mermaid">
-<p>flowchart TD</p>
-<p>    subgraph POOL_FINANZAS["PROCESO: REGISTRO DE GASTOS Y BALANCE FINANCIERO (BPMN 2.0)"]</p>
-<p>        subgraph LANE_CONTADOR["Carril: Administrador / Finanzas"]</p>
-<p>            startFin((Inicio: Factura de Gasto Operativo))</p>
-<p>            t_subirRecibo["Adjuntar Documento Digital (PDF/PNG)"]</p>
-<p>            t_ingresarMonto["Ingresar Monto (> 0) y Categoría del Gasto"]</p>
-<p>            t_solicitarBalance["Consultar Pestaña 'Finanzas'"]</p>
-<p>            t_exportarCsv["Hacer clic en 'Descargar CSV'"]</p>
-<p>            endFin((Fin: Reporte Contable Descargado))</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_FRONT_FIN["Carril: Frontend Finanzas"]</p>
-<p>            t_enviaDoc["POST /api/admin/documentos (Multipart)"]</p>
-<p>            t_getReporte["GET /api/admin/reportes/finanzas?desde=...&hasta=..."]</p>
-<p>            t_getCsv["GET /api/admin/reportes/finanzas?formato=csv"]</p>
-<p>            t_descargaArchivo["Iniciar Descarga de Archivo en Navegador"]</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_CORE_FIN["Carril: Backend Core API"]</p>
-<p>            t_authStaff["Verificar Permisos de Administrador"]</p>
-<p>            t_subeAuthCloud["Enviar a Cloudinary como 'authenticated'"]</p>
-<p>            t_guardaDocBD["Guardar en 'documents' (monto, categoria, public_id)"]</p>
-<p>            t_agregaVentas["Sumar Ingresos de 'orders' en Estado 'pagada'"]</p>
-<p>            t_agregaGastos["Sumar Gastos de 'documents' en Rango de Fechas"]</p>
-<p>            t_calculaNeto["Calcular Ganancia Neta = Ingresos - Gastos"]</p>
-<p>            t_formateaCsv["Sanitizar Celdas (Evitar =,+,-,@), Agregar BOM UTF-8 y ';'"]</p>
-<p>        end</p>
-<br>
-<p>        subgraph LANE_CLOUD_AUTH["Carril: Cloudinary Authenticated"]</p>
-<p>            t_almacenaSeguro["Almacenar Archivo Cifrado sin Acceso Público"]</p>
-<p>        end</p>
-<p>    end</p>
-<br>
-<p>    startFin --> t_subirRecibo</p>
-<p>    t_subirRecibo --> t_ingresarMonto</p>
-<p>    t_ingresarMonto --> t_enviaDoc</p>
-<p>    t_enviaDoc --> t_authStaff</p>
-<p>    t_authStaff --> t_subeAuthCloud</p>
-<p>    t_subeAuthCloud --> t_almacenaSeguro</p>
-<p>    t_almacenaSeguro --> t_guardaDocBD</p>
-<br>
-<p>    t_solicitarBalance --> t_getReporte</p>
-<p>    t_getReporte --> t_agregaVentas</p>
-<p>    t_agregaVentas --> t_agregaGastos</p>
-<p>    t_agregaGastos --> t_calculaNeto</p>
-<br>
-<p>    t_exportarCsv --> t_getCsv</p>
-<p>    t_getCsv --> t_formateaCsv</p>
-<p>    t_formateaCsv --> t_descargaArchivo</p>
-<p>    t_descargaArchivo --> endFin</p>
+flowchart TD
+    subgraph POOL_FINANZAS["PROCESO: REGISTRO DE GASTOS Y BALANCE FINANCIERO (BPMN 2.0)"]
+        subgraph LANE_CONTADOR["Carril: Administrador / Finanzas"]
+            startFin((Inicio: Factura de Gasto Operativo))
+            t_subirRecibo["Adjuntar Documento Digital (PDF/PNG)"]
+            t_ingresarMonto["Ingresar Monto (&gt; 0) y Categoría del Gasto"]
+            t_solicitarBalance["Consultar Pestaña 'Finanzas'"]
+            t_exportarCsv["Hacer clic en 'Descargar CSV'"]
+            endFin((Fin: Reporte Contable Descargado))
+        end
+
+        subgraph LANE_FRONT_FIN["Carril: Frontend Finanzas"]
+            t_enviaDoc["POST /api/admin/documentos (Multipart)"]
+            t_getReporte["GET /api/admin/reportes/finanzas?desde=...&amp;hasta=..."]
+            t_getCsv["GET /api/admin/reportes/finanzas?formato=csv"]
+            t_descargaArchivo["Iniciar Descarga de Archivo en Navegador"]
+        end
+
+        subgraph LANE_CORE_FIN["Carril: Backend Core API"]
+            t_authStaff["Verificar Permisos de Administrador"]
+            t_subeAuthCloud["Enviar a Cloudinary como 'authenticated'"]
+            t_guardaDocBD["Guardar en 'documents' (monto, categoria, public_id)"]
+            t_agregaVentas["Sumar Ingresos de 'orders' en Estado 'pagado' o 'entregado' (SOLD_ORDER_STATES)"]
+            t_agregaGastos["Sumar Gastos de 'documents' en Rango de Fechas"]
+            t_calculaNeto["Calcular Ganancia Neta = Ingresos - Gastos"]
+            t_formateaCsv["Sanitizar Celdas (Evitar =,+,-,@), Agregar BOM UTF-8 y ';'"]
+        end
+
+        subgraph LANE_CLOUD_AUTH["Carril: Cloudinary Authenticated"]
+            t_almacenaSeguro["Almacenar Archivo Cifrado sin Acceso Público"]
+        end
+    end
+
+    startFin --&gt; t_subirRecibo
+    t_subirRecibo --&gt; t_ingresarMonto
+    t_ingresarMonto --&gt; t_enviaDoc
+    t_enviaDoc --&gt; t_authStaff
+    t_authStaff --&gt; t_subeAuthCloud
+    t_subeAuthCloud --&gt; t_almacenaSeguro
+    t_almacenaSeguro --&gt; t_guardaDocBD
+
+    t_solicitarBalance --&gt; t_getReporte
+    t_getReporte --&gt; t_agregaVentas
+    t_agregaVentas --&gt; t_agregaGastos
+    t_agregaGastos --&gt; t_calculaNeto
+
+    t_exportarCsv --&gt; t_getCsv
+    t_getCsv --&gt; t_formateaCsv
+    t_formateaCsv --&gt; t_descargaArchivo
+    t_descargaArchivo --&gt; endFin
 </div>
 <br>
 <hr>
@@ -621,63 +629,63 @@
 <p>Define el límite del sistema (*System Boundary*), los actores humanos y externos, y los casos de uso principales con sus relaciones `<<include>>` y `<<extend>>`.</p>
 <br>
 <div class="mermaid">
-<p>flowchart LR</p>
-<p>    subgraph ACTORES["Actores del Sistema"]</p>
-<p>        Cliente["fa:fa-user Cliente (Visitante / Comprador)"]</p>
-<p>        Admin["fa:fa-user-tie Administrador General"]</p>
-<p>        Curador["fa:fa-user-tag Curador de Prendas"]</p>
-<p>        Brevo["fa:fa-envelope Brevo Email API (Externo)"]</p>
-<p>        Gemini["fa:fa-robot Gemini AI Engine (Externo)"]</p>
-<p>    end</p>
-<br>
-<p>    subgraph SISTEMA["LÍMITE DEL SISTEMA: VINTAGITOZZZ CORE"]</p>
-<p>        UC01["CU-01: Explorar Catálogo y Filtrar"]</p>
-<p>        UC02["CU-02: Ver Detalle de Prenda (Modal)"]</p>
-<p>        UC03["CU-03: Gestionar Carrito de Compras"]</p>
-<p>        UC04["CU-04: Realizar Pedido y Checkout"]</p>
-<p>        UC05["CU-05: Reservar Prenda en Exclusividad"]</p>
-<p>        UC06["CU-06: Generar Enlace a WhatsApp"]</p>
-<p>        UC07["CU-07: Iniciar Sesión en Backoffice"]</p>
-<p>        UC08["CU-08: Recuperar Contraseña vía OTP"]</p>
-<p>        UC09["CU-09: Despachar Código Transaccional"]</p>
-<p>        UC10["CU-10: Curar y Publicar Prenda de Ropa"]</p>
-<p>        UC11["CU-11: Subir Fotos a Cloudinary"]</p>
-<p>        UC12["CU-12: Gestionar Estados de Pedidos"]</p>
-<p>        UC13["CU-13: Auditar Finanzas y Gastos"]</p>
-<p>        UC14["CU-14: Consultar Asistente Virtual IA"]</p>
-<p>        UC15["CU-15: Personalizar Portada (Mi Página)"]</p>
-<p>    end</p>
-<br>
-<p>    %% Relaciones Cliente</p>
-<p>    Cliente --> UC01</p>
-<p>    Cliente --> UC02</p>
-<p>    Cliente --> UC03</p>
-<p>    Cliente --> UC04</p>
-<br>
-<p>    %% Include / Extend Cliente</p>
-<p>    UC04 -. include .-> UC05</p>
-<p>    UC04 -. include .-> UC06</p>
-<p>    UC01 -. extend .-> UC02</p>
-<br>
-<p>    %% Relaciones Admin y Curador</p>
-<p>    Admin --> UC07</p>
-<p>    Admin --> UC08</p>
-<p>    Admin --> UC10</p>
-<p>    Admin --> UC12</p>
-<p>    Admin --> UC13</p>
-<p>    Admin --> UC14</p>
-<p>    Admin --> UC15</p>
-<br>
-<p>    Curador --> UC07</p>
-<p>    Curador --> UC10</p>
-<br>
-<p>    %% Include de Backend</p>
-<p>    UC10 -. include .-> UC11</p>
-<p>    UC08 -. include .-> UC09</p>
-<br>
-<p>    %% Relaciones Sistemas Externos</p>
-<p>    UC09 --> Brevo</p>
-<p>    UC14 --> Gemini</p>
+flowchart LR
+    subgraph ACTORES["Actores del Sistema"]
+        Cliente["fa:fa-user Cliente (Visitante / Comprador)"]
+        Admin["fa:fa-user-tie Administrador General"]
+        Curador["fa:fa-user-tag Curador de Prendas"]
+        Brevo["fa:fa-envelope Brevo Email API (Externo)"]
+        Gemini["fa:fa-robot Gemini AI Engine (Externo)"]
+    end
+
+    subgraph SISTEMA["LÍMITE DEL SISTEMA: VINTAGITOZZZ CORE"]
+        UC01["CU-01: Explorar Catálogo y Filtrar"]
+        UC02["CU-02: Ver Detalle de Prenda (Modal)"]
+        UC03["CU-03: Gestionar Carrito de Compras"]
+        UC04["CU-04: Realizar Pedido y Checkout"]
+        UC05["CU-05: Reservar Prenda en Exclusividad"]
+        UC06["CU-06: Generar Enlace a WhatsApp"]
+        UC07["CU-07: Iniciar Sesión en Backoffice"]
+        UC08["CU-08: Recuperar Contraseña vía OTP"]
+        UC09["CU-09: Despachar Código Transaccional"]
+        UC10["CU-10: Curar y Publicar Prenda de Ropa"]
+        UC11["CU-11: Subir Fotos a Cloudinary"]
+        UC12["CU-12: Gestionar Estados de Pedidos"]
+        UC13["CU-13: Auditar Finanzas y Gastos"]
+        UC14["CU-14: Consultar Asistente Virtual IA"]
+        UC15["CU-15: Personalizar Portada (Mi Página)"]
+    end
+
+    %% Relaciones Cliente
+    Cliente --&gt; UC01
+    Cliente --&gt; UC02
+    Cliente --&gt; UC03
+    Cliente --&gt; UC04
+
+    %% Include / Extend Cliente
+    UC04 -. include .-&gt; UC05
+    UC04 -. include .-&gt; UC06
+    UC01 -. extend .-&gt; UC02
+
+    %% Relaciones Admin y Curador
+    Admin --&gt; UC07
+    Admin --&gt; UC08
+    Admin --&gt; UC10
+    Admin --&gt; UC12
+    Admin --&gt; UC13
+    Admin --&gt; UC14
+    Admin --&gt; UC15
+
+    Curador --&gt; UC07
+    Curador --&gt; UC10
+
+    %% Include de Backend
+    UC10 -. include .-&gt; UC11
+    UC08 -. include .-&gt; UC09
+
+    %% Relaciones Sistemas Externos
+    UC09 --&gt; Brevo
+    UC14 --&gt; Gemini
 </div>
 <br>
 <hr>
@@ -686,169 +694,178 @@
 <p>Modela las entidades de base de datos (Mongoose), sus atributos tipados, los controladores y las clases de servicio con la lógica de negocio.</p>
 <br>
 <div class="mermaid">
-<p>classDiagram</p>
-<p>    direction TB</p>
-<br>
-<p>    %% Modelos del Dominio</p>
-<p>    class Product {</p>
-<p>        +ObjectId _id</p>
-<p>        +String sku</p>
-<p>        +String slug</p>
-<p>        +String titulo</p>
-<p>        +String descripcion</p>
-<p>        +Number precio</p>
-<p>        +Number costo</p>
-<p>        +String estado_stock</p>
-<p>        +String estado_publicacion</p>
-<p>        +String estilo</p>
-<p>        +String tipo</p>
-<p>        +String talla</p>
-<p>        +String condicion</p>
-<p>        +Array~String~ imagenes</p>
-<p>        +Date fecha_publicacion</p>
-<p>        +Date reservada_hasta</p>
-<p>    }</p>
-<br>
-<p>    class Order {</p>
-<p>        +ObjectId _id</p>
-<p>        +String codigo_orden</p>
-<p>        +Array~OrderItem~ items</p>
-<p>        +Number total</p>
-<p>        +String estado</p>
-<p>        +String idempotency_key</p>
-<p>        +CustomerSnapshot cliente</p>
-<p>        +Date paid_at</p>
-<p>        +Date createdAt</p>
-<p>    }</p>
-<br>
-<p>    class User {</p>
-<p>        +ObjectId _id</p>
-<p>        +String nombre</p>
-<p>        +String email</p>
-<p>        +String password_hash</p>
-<p>        +String rol</p>
-<p>        +Date ultimo_acceso</p>
-<p>    }</p>
-<br>
-<p>    class PasswordReset {</p>
-<p>        +ObjectId _id</p>
-<p>        +ObjectId user_id</p>
-<p>        +String codigo_hash</p>
-<p>        +Number intentos</p>
-<p>        +Date expira_en</p>
-<p>        +Date usado_en</p>
-<p>    }</p>
-<br>
-<p>    class RefreshToken {</p>
-<p>        +ObjectId _id</p>
-<p>        +ObjectId user_id</p>
-<p>        +String token_hash</p>
-<p>        +Date expira_en</p>
-<p>        +Date revocado_en</p>
-<p>        +String reemplazado_por</p>
-<p>    }</p>
-<br>
-<p>    class BusinessDocument {</p>
-<p>        +ObjectId _id</p>
-<p>        +String tipo</p>
-<p>        +Number monto</p>
-<p>        +String categoria</p>
-<p>        +String cloudinary_public_id</p>
-<p>        +Date createdAt</p>
-<p>    }</p>
-<br>
-<p>    %% Controladores</p>
-<p>    class ProductoController {</p>
-<p>        +listar(req, res)</p>
-<p>        +obtener(req, res)</p>
-<p>        +crear(req, res)</p>
-<p>        +editar(req, res)</p>
-<p>        +verificarDisponibilidad(req, res)</p>
-<p>    }</p>
-<br>
-<p>    class PedidoController {</p>
-<p>        +crear(req, res)</p>
-<p>        +listar(req, res)</p>
-<p>        +cambiarEstado(req, res)</p>
-<p>    }</p>
-<br>
-<p>    class AuthController {</p>
-<p>        +login(req, res)</p>
-<p>        +refresh(req, res)</p>
-<p>        +logout(req, res)</p>
-<p>        +requestRecoveryCode(req, res)</p>
-<p>        +verifyRecoveryCode(req, res)</p>
-<p>        +changeRecoveredPassword(req, res)</p>
-<p>        +updateProfile(req, res)</p>
-<p>    }</p>
-<br>
-<p>    class ReporteController {</p>
-<p>        +dashboard(req, res)</p>
-<p>        +generar(req, res)</p>
-<p>        +importarVentas(req, res)</p>
-<p>    }</p>
-<br>
-<p>    %% Clases de Servicio</p>
-<p>    class ProductoService {</p>
-<p>        +listarPublicos(filtros, paginacion)</p>
-<p>        +obtenerPorSlug(slug)</p>
-<p>        +crear(datosPrenda, archivos)</p>
-<p>        +editar(id, datosPrenda)</p>
-<p>    }</p>
-<br>
-<p>    class ReservaService {</p>
-<p>        +crearReserva(items, session)</p>
-<p>        +liberarReservasVencidas()</p>
-<p>    }</p>
-<br>
-<p>    class PedidoService {</p>
-<p>        +crearPedido(datosPedido, session)</p>
-<p>        +cambiarEstado(codigo, nuevoEstado)</p>
-<p>        +listar(filtros)</p>
-<p>    }</p>
-<br>
-<p>    class AuthService {</p>
-<p>        +login(email, password)</p>
-<p>        +rotarRefreshToken(tokenHash)</p>
-<p>        +cambiarPerfil(userId, datos)</p>
-<p>    }</p>
-<br>
-<p>    class PasswordRecoveryService {</p>
-<p>        +solicitarCodigo(email)</p>
-<p>        +verificarCodigo(email, codigo)</p>
-<p>        +cambiarPassword(resetToken, nuevaPassword)</p>
-<p>    }</p>
-<br>
-<p>    class ReporteService {</p>
-<p>        +obtenerDashboard()</p>
-<p>        +generarReporte(tipo, rangoFechas)</p>
-<p>        +exportarCsv(datosReporte)</p>
-<p>    }</p>
-<br>
-<p>    class WhatsAppService {</p>
-<p>        +generarEnlace(orden)</p>
-<p>    }</p>
-<br>
-<p>    %% Relaciones</p>
-<p>    Product "1" <-- "0..*" Order : contiene</p>
-<p>    User "1" <-- "0..*" RefreshToken : posee</p>
-<p>    User "1" <-- "0..*" PasswordReset : solicita</p>
-<br>
-<p>    ProductoController ..> ProductoService : invoca</p>
-<p>    PedidoController ..> ReservaService : invoca</p>
-<p>    PedidoController ..> PedidoService : invoca</p>
-<p>    PedidoController ..> WhatsAppService : invoca</p>
-<p>    AuthController ..> AuthService : invoca</p>
-<p>    AuthController ..> PasswordRecoveryService : invoca</p>
-<p>    ReporteController ..> ReporteService : invoca</p>
-<br>
-<p>    ProductoService ..> Product : persiste</p>
-<p>    PedidoService ..> Order : persiste</p>
-<p>    ReservaService ..> Product : actualiza stock</p>
-<p>    AuthService ..> User : consulta</p>
-<p>    AuthService ..> RefreshToken : rota</p>
-<p>    PasswordRecoveryService ..> PasswordReset : administra</p>
-<p>    ReporteService ..> BusinessDocument : calcula</p>
+classDiagram
+    direction TB
+
+    %% Modelos del Dominio
+    class Product {
+        +ObjectId _id
+        +String sku
+        +String slug
+        +String titulo
+        +String descripcion
+        +Number precio
+        +Number costo
+        +String estado_stock
+        +String estado_publicacion
+        +ObjectId estilo_id
+        +ObjectId tipo_id
+        +String talla_etiqueta
+        +Number condicion
+        +Array~String~ imagenes
+        +Date fecha_publicacion
+        +Date reservado_hasta
+        +ObjectId reservado_orden
+    }
+
+    class Order {
+        +ObjectId _id
+        +String codigo_orden
+        +Array~OrderItem~ items
+        +Number total
+        +String estado_flujo
+        +String idempotency_key
+        +ObjectId cliente_id
+        +Date reserva_expira
+        +Date fecha_pago
+        +Date createdAt
+    }
+
+    class User {
+        +ObjectId _id
+        +String nombre
+        +String email
+        +String password_hash
+        +String rol
+        +Boolean activo
+    }
+
+    class PasswordReset {
+        +ObjectId _id
+        +ObjectId user_id
+        +String codigo_hash
+        +Number intentos
+        +Date expira_en
+        +Date usado_en
+    }
+
+    class RefreshToken {
+        +ObjectId _id
+        +ObjectId user_id
+        +String token_hash
+        +Date expira_en
+        +Date revocado_en
+        +ObjectId reemplazado_por
+    }
+
+    class BusinessDocument {
+        +ObjectId _id
+        +String tipo
+        +Number monto
+        +String categoria
+        +String cloudinary_public_id
+        +Date createdAt
+    }
+
+    %% Controladores
+    class ProductoController {
+        +listar(req, res)
+        +obtener(req, res)
+        +crear(req, res)
+        +editar(req, res)
+        +eliminar(req, res)
+        +verificarDisponibilidad(req, res)
+    }
+
+    class PedidoController {
+        +crear(req, res)
+        +listar(req, res)
+        +cambiarEstado(req, res)
+    }
+
+    class AuthController {
+        +login(req, res)
+        +refresh(req, res)
+        +logout(req, res)
+        +requestRecoveryCode(req, res)
+        +verifyRecoveryCode(req, res)
+        +changeRecoveredPassword(req, res)
+        +updateProfile(req, res)
+    }
+
+    class ReporteController {
+        +dashboard(req, res)
+        +generar(req, res)
+        +importarVentas(req, res)
+    }
+
+    %% Clases de Servicio
+    class ProductoService {
+        +listar(filtros)
+        +obtener(id)
+        +crear(datos, archivos)
+        +editar(id, datos, archivos)
+        +eliminar(id)
+    }
+
+    class ReservaService {
+        +reservar(datos, idempotencyKey)
+        +extender(codigo, minutosExtension)
+    }
+
+    class PedidoService {
+        +crear(datos, idempotencyKey)
+        +cambiarEstado(codigo, nuevoEstado, actor)
+        +listar(filtros)
+    }
+
+    class AuthService {
+        +login(credentials)
+        +refresh(refreshToken)
+        +logout(refreshToken)
+        +updateProfile(userId, changes)
+    }
+
+    class PasswordRecoveryService {
+        +requestCode(email)
+        +verifyCode(email, codigo)
+        +changePassword(reset_token, password)
+    }
+
+    class ReporteService {
+        +resumenKpi(filtros)
+        +generar(tipo, filtros)
+        +exportarCsv(tipo, filtros)
+        +importarVentas(lineasCsv)
+    }
+
+    class WhatsAppService {
+        +construirTextoMensaje(pedido, nombreCliente)
+        +construirEnlace(pedido, nombreCliente)
+    }
+
+    %% Relaciones
+    Product "1" &lt;-- "0..*" Order : contiene
+    User "1" &lt;-- "0..*" RefreshToken : posee
+    User "1" &lt;-- "0..*" PasswordReset : solicita
+
+    ProductoController ..&gt; ProductoService : invoca
+    PedidoController ..&gt; ReservaService : invoca
+    PedidoController ..&gt; PedidoService : invoca
+    PedidoService ..&gt; ReservaService : invoca
+    PedidoService ..&gt; WhatsAppService : invoca
+    AuthController ..&gt; AuthService : invoca
+    AuthController ..&gt; PasswordRecoveryService : invoca
+    ReporteController ..&gt; ReporteService : invoca
+
+    ProductoService ..&gt; Product : persiste
+    PedidoService ..&gt; Order : persiste
+    ReservaService ..&gt; Product : actualiza stock
+    ReservaService ..&gt; Order : crea
+    AuthService ..&gt; User : consulta
+    AuthService ..&gt; RefreshToken : rota
+    PasswordRecoveryService ..&gt; PasswordReset : administra
+    ReporteService ..&gt; BusinessDocument : calcula
 </div>
 <br>
 <hr>
@@ -856,48 +873,45 @@
 <h3>5.3 UML-03: Diagrama de Secuencia - Reserva Atómica y Checkout Concurrente</h3>
 <br>
 <div class="mermaid">
-<p>sequenceDiagram</p>
-<p>    autonumber</p>
-<p>    actor Cliente as Comprador (Browser)</p>
-<p>    participant UI as Frontend React (CartPage)</p>
-<p>    participant Ctrl as PedidoController</p>
-<p>    participant ResSvc as ReservaService</p>
-<p>    participant PedSvc as PedidoService</p>
-<p>    participant WASvc as WhatsAppService</p>
-<p>    participant DB as MongoDB ReplicaSet (Atlas)</p>
-<br>
-<p>    Cliente->>UI: Clic en "Confirmar Compra"</p>
-<p>    UI->>Ctrl: POST /api/pedidos {items, cliente, idempotency_key}</p>
-<p>    activate Ctrl</p>
-<p>    Ctrl->>DB: Iniciar Sesión Transaccional (session.startTransaction())</p>
-<p>    Ctrl->>ResSvc: crearReserva(items, session)</p>
-<p>    activate ResSvc</p>
-<p>    ResSvc->>DB: Product.findOne({_id, estado_stock: 'disponible'}).session(session)</p>
-<p>    alt Prenda ya reservada o vendida (Stock = 0)</p>
-<p>        DB-->>ResSvc: null (No encontrada como disponible)</p>
-<p>        ResSvc-->>Ctrl: Error 409 CONFLICT ("Prenda no disponible")</p>
-<p>        Ctrl->>DB: session.abortTransaction()</p>
-<p>        Ctrl-->>UI: HTTP 409 Conflict {error: "PRENDA_AGOTADA"}</p>
-<p>        UI-->>Cliente: Remueve prenda y muestra alerta ARIA en pantalla</p>
-<p>    else Prenda disponible</p>
-<p>        DB-->>ResSvc: Documento Product encontrado</p>
-<p>        ResSvc->>DB: Product.updateOne({_id}, {estado_stock: 'reservada', reservada_hasta: +15min}).session(session)</p>
-<p>        ResSvc-->>Ctrl: Reserva confirmada exitosamente</p>
-<p>        deactivate ResSvc</p>
-<p>        Ctrl->>PedSvc: crearPedido(datosPedido, session)</p>
-<p>        activate PedSvc</p>
-<p>        PedSvc->>DB: Order.create([ordenData], {session})</p>
-<p>        DB-->>PedSvc: Orden guardada (Estado: 'pendiente')</p>
-<p>        PedSvc-->>Ctrl: Instancia de Orden creada</p>
-<p>        deactivate PedSvc</p>
-<p>        Ctrl->>DB: session.commitTransaction()</p>
-<p>        Ctrl->>WASvc: generarEnlace(orden)</p>
-<p>        WASvc-->>Ctrl: URL https://wa.me/591...?text=...</p>
-<p>        Ctrl-->>UI: HTTP 201 Created {orden, whatsapp_url}</p>
-<p>        deactivate Ctrl</p>
-<p>        UI->>UI: Limpiar carrito local (localStorage.removeItem('cart'))</p>
-<p>        UI-->>Cliente: Redirige automáticamente a la aplicación de WhatsApp</p>
-<p>    end</p>
+sequenceDiagram
+    autonumber
+    actor Cliente as Comprador (Browser)
+    participant UI as Frontend React (useOrderSubmission)
+    participant Ctrl as pedidoController
+    participant PedSvc as PedidoService
+    participant ResSvc as ReservaService
+    participant WASvc as WhatsAppService
+    participant DB as MongoDB ReplicaSet (Atlas)
+
+    Cliente-&gt;&gt;UI: Clic en "Confirmar Compra"
+    UI-&gt;&gt;Ctrl: POST /api/pedidos con cabecera Idempotency-Key&lt;br/&gt;{ids, nombre, telefono, consentimiento:{aceptado:true}, utm?, ga_client_id?}
+    Ctrl-&gt;&gt;PedSvc: PedidoService.crear(datos, idempotencyKey)
+    PedSvc-&gt;&gt;DB: Order.findOne({idempotency_key})
+    Note over PedSvc,DB: Si la clave ya existe con las mismas prendas, devuelve ese pedido (HTTP 200)
+    PedSvc-&gt;&gt;ResSvc: ReservaService.reservar(datos, idempotencyKey)
+    ResSvc-&gt;&gt;DB: session.startTransaction()
+    ResSvc-&gt;&gt;DB: Customer.findOneAndUpdate({telefono}, ..., {upsert:true, session})
+    Note over ResSvc,DB: Filtro por prenda: estado_publicacion='publicada' AND (estado_stock='disponible' OR (estado_stock='reservada' AND reservado_hasta &lt; ahora))
+    ResSvc-&gt;&gt;DB: Product.findOneAndUpdate(filtro, {$set: {estado_stock:'reservada', reservado_hasta, reservado_orden}}, {session})
+    alt Una prenda no cumple el filtro (no publicada, reservada vigente o vendida)
+        DB--&gt;&gt;ResSvc: null
+        ResSvc-&gt;&gt;DB: session.abortTransaction()
+        ResSvc--&gt;&gt;Ctrl: AppError 409 NO_DISPONIBLE con details {ids:[id]}
+        Ctrl--&gt;&gt;UI: HTTP 409 {error:{codigo:"NO_DISPONIBLE", mensaje:"Algunas prendas ya no están disponibles", detalles:{ids}}}
+        UI--&gt;&gt;Cliente: Quita esas prendas del carrito y lo anuncia con role="status"
+    else Todas las prendas reservadas
+        DB--&gt;&gt;ResSvc: Documentos Product actualizados
+        ResSvc-&gt;&gt;DB: Order.save({session}) con estado_flujo 'pendiente' y reserva_expira = ahora + RESERVA_MINUTOS
+        ResSvc-&gt;&gt;DB: session.commitTransaction()
+        ResSvc--&gt;&gt;PedSvc: {orden, cliente}
+        PedSvc-&gt;&gt;WASvc: construirTextoMensaje(orden, nombre) y construirEnlace(orden, nombre)
+        WASvc--&gt;&gt;PedSvc: URL https://wa.me/{WHATSAPP_BUSINESS_PHONE}?text=...
+        PedSvc-&gt;&gt;DB: orden.save() con mensaje_whatsapp
+        PedSvc--&gt;&gt;Ctrl: {pedido, whatsapp_url, enlace_whatsapp, idempotente:false}
+        Ctrl--&gt;&gt;UI: HTTP 201 Created
+        UI-&gt;&gt;UI: Vacía el carrito local (clear() sobre localStorage 'vtz-carrito')
+        UI--&gt;&gt;Cliente: Abre whatsapp_url en otra pestaña
+    end
 </div>
 <br>
 <hr>
@@ -905,57 +919,60 @@
 <h3>5.4 UML-04: Diagrama de Secuencia - Autenticación y Rotación Segura de Refresh Token</h3>
 <br>
 <div class="mermaid">
-<p>sequenceDiagram</p>
-<p>    autonumber</p>
-<p>    actor Admin as Administrador</p>
-<p>    participant UI as Panel Admin (React AuthContext)</p>
-<p>    participant Ctrl as AuthController</p>
-<p>    participant Svc as AuthService</p>
-<p>    participant DB as MongoDB (User / RefreshToken)</p>
-<br>
-<p>    Admin->>UI: Introduce Email y Contraseña</p>
-<p>    UI->>Ctrl: POST /api/auth/login {email, password}</p>
-<p>    activate Ctrl</p>
-<p>    Ctrl->>Svc: login(email, password)</p>
-<p>    activate Svc</p>
-<p>    Svc->>DB: User.findOne({email}).select('+password_hash')</p>
-<p>    DB-->>Svc: Documento User</p>
-<p>    Svc->>Svc: argon2.verify(user.password_hash, password)</p>
-<p>    alt Credenciales Incorrectas</p>
-<p>        Svc-->>Ctrl: Error 401 NO_AUTORIZADO</p>
-<p>        Ctrl-->>UI: HTTP 401 {error: "Credenciales inválidas"}</p>
-<p>        UI-->>Admin: Muestra error y cuenta intento fallido (máx. 5)</p>
-<p>    else Credenciales Válidas</p>
-<p>        Svc->>Svc: Generar JWT Access Token (15 min)</p>
-<p>        Svc->>Svc: Generar Random Refresh Token (32 bytes)</p>
-<p>        Svc->>DB: RefreshToken.create({user_id, token_hash: sha256(token)})</p>
-<p>        Svc-->>Ctrl: {accessToken, refreshToken}</p>
-<p>        deactivate Svc</p>
-<p>        Ctrl-->>UI: HTTP 200 {accessToken} + Set-Cookie: refresh_token (HttpOnly)</p>
-<p>        deactivate Ctrl</p>
-<p>        UI-->>Admin: Permite acceso a Dashboard</p>
-<p>    end</p>
-<br>
-<p>    Note over UI, Ctrl: Transcurridos 15 minutos (Expiración de Access Token)</p>
-<p>    UI->>Ctrl: POST /api/auth/refresh (Cookie enviada automáticamente)</p>
-<p>    activate Ctrl</p>
-<p>    Ctrl->>Svc: rotarRefreshToken(tokenDeCookie)</p>
-<p>    activate Svc</p>
-<p>    Svc->>DB: RefreshToken.findOne({token_hash})</p>
-<p>    alt Token ya revocado (Detección de Reutilización / Ataque)</p>
-<p>        Svc->>DB: RefreshToken.updateMany({user_id}, {revocado_en: now})</p>
-<p>        Svc-->>Ctrl: Error 401 TOKEN_REUTILIZADO</p>
-<p>        Ctrl-->>UI: HTTP 401 (Cierra todas las sesiones)</p>
-<p>        UI-->>Admin: Expulsa a pantalla de Login</p>
-<p>    else Token válido y vigente</p>
-<p>        Svc->>DB: Marcar token actual como revocado</p>
-<p>        Svc->>DB: Crear nuevo RefreshToken</p>
-<p>        Svc-->>Ctrl: Nuevo AccessToken + Nuevo RefreshToken</p>
-<p>        deactivate Svc</p>
-<p>        Ctrl-->>UI: HTTP 200 {accessToken} + Set-Cookie: nuevo refresh_token</p>
-<p>        deactivate Ctrl</p>
-<p>        UI->>UI: Actualiza estado en memoria sin parpadeo visual</p>
-<p>    end</p>
+sequenceDiagram
+    autonumber
+    actor Admin as Administrador
+    participant UI as Panel Admin (React AuthContext)
+    participant Ctrl as AuthController
+    participant Svc as AuthService
+    participant DB as MongoDB (User / RefreshToken)
+
+    Admin-&gt;&gt;UI: Introduce Email y Contraseña
+    UI-&gt;&gt;Ctrl: POST /api/auth/login {email, password}
+    activate Ctrl
+    Ctrl-&gt;&gt;Svc: login(email, password)
+    activate Svc
+    Svc-&gt;&gt;DB: User.findOne({email}).select('+password_hash')
+    DB--&gt;&gt;Svc: Documento User
+    Svc-&gt;&gt;Svc: argon2.verify(user.password_hash, password)
+    alt Credenciales Incorrectas
+        Svc--&gt;&gt;Ctrl: Error 401 NO_AUTORIZADO
+        Ctrl--&gt;&gt;UI: HTTP 401 {error: "Credenciales inválidas"}
+        UI--&gt;&gt;Admin: Muestra error y cuenta intento fallido (máx. 5)
+    else Credenciales Válidas
+        Svc-&gt;&gt;Svc: Generar JWT Access Token (15 min)
+        Svc-&gt;&gt;Svc: Generar Random Refresh Token (32 bytes)
+        Svc-&gt;&gt;DB: RefreshToken.create({user_id, token_hash: sha256(token)})
+        Svc--&gt;&gt;Ctrl: {accessToken, refreshToken}
+        deactivate Svc
+        Ctrl--&gt;&gt;UI: HTTP 200 {accessToken} + Set-Cookie: refresh_token (HttpOnly)
+        deactivate Ctrl
+        UI--&gt;&gt;Admin: Permite acceso a Dashboard
+    end
+
+    Note over UI, Ctrl: Transcurridos 15 minutos (Expiración de Access Token)
+    UI-&gt;&gt;Ctrl: POST /api/auth/refresh (Cookie enviada automáticamente)
+    activate Ctrl
+    Ctrl-&gt;&gt;Svc: AuthService.refresh(refreshToken)
+    activate Svc
+    Svc-&gt;&gt;DB: RefreshToken.findOneAndUpdate({token_hash, revocado_en: null, expira_en &gt; now}, {revocado_en: now, reemplazado_por})
+    alt Token vigente
+        Svc-&gt;&gt;DB: Crear nuevo RefreshToken (_id = reemplazado_por)
+        Svc--&gt;&gt;Ctrl: Nuevo AccessToken + Nuevo RefreshToken
+        Ctrl--&gt;&gt;UI: HTTP 200 {access_token, usuario} + Set-Cookie: nuevo refresh_token
+        UI-&gt;&gt;UI: Actualiza estado en memoria sin parpadeo visual
+    else Token no vigente (rotado, revocado o vencido)
+        Svc-&gt;&gt;DB: RefreshToken.findOne({token_hash, reemplazado_por != null})
+        opt Fue rotado y pasaron más de REFRESH_REUSE_GRACE_MS (10 s por defecto)
+            Svc-&gt;&gt;DB: revokeAllSessions: RefreshToken.updateMany({user_id, revocado_en: null}, {revocado_en: now})
+        end
+        Note over Svc,DB: Rotado dentro del margen, revocado por logout o cambio de contraseña, o vencido: solo se rechaza
+        Svc--&gt;&gt;Ctrl: Error 401 SESION_VENCIDA
+        Ctrl--&gt;&gt;UI: HTTP 401
+        UI--&gt;&gt;Admin: Pide iniciar sesión de nuevo
+    end
+    deactivate Svc
+    deactivate Ctrl
 </div>
 <br>
 <hr>
@@ -963,62 +980,69 @@
 <h3>5.5 UML-05: Diagrama de Secuencia - Recuperación de Contraseña Transaccional con Brevo</h3>
 <br>
 <div class="mermaid">
-<p>sequenceDiagram</p>
-<p>    autonumber</p>
-<p>    actor Admin as Administrador</p>
-<p>    participant UI as Vista Recuperación</p>
-<p>    participant Ctrl as AuthController</p>
-<p>    participant RecSvc as PasswordRecoveryService</p>
-<p>    participant Brevo as Brevo API (Mail)</p>
-<p>    participant DB as MongoDB</p>
-<br>
-<p>    Admin->>UI: Ingresa correo y presiona "Recibir Código"</p>
-<p>    UI->>Ctrl: POST /api/auth/recuperar {email}</p>
-<p>    activate Ctrl</p>
-<p>    Ctrl->>RecSvc: solicitarCodigo(email)</p>
-<p>    activate RecSvc</p>
-<p>    RecSvc->>DB: User.findOne({email})</p>
-<p>    DB-->>RecSvc: Usuario encontrado</p>
-<p>    RecSvc->>RecSvc: Generar OTP 6 dígitos (ej. 849201)</p>
-<p>    RecSvc->>RecSvc: Hash Argon2id(codigo)</p>
-<p>    RecSvc->>DB: PasswordReset.create({user_id, codigo_hash, expira_en: +10m, intentos: 5})</p>
-<p>    RecSvc->>Brevo: POST https://api.brevo.com/v3/smtp/email (Código en plantilla)</p>
-<p>    Brevo-->>RecSvc: 201 Queued</p>
-<p>    RecSvc-->>Ctrl: Código encolado</p>
-<p>    deactivate RecSvc</p>
-<p>    Ctrl-->>UI: HTTP 202 Accepted (Respuesta Ciega)</p>
-<p>    deactivate Ctrl</p>
-<p>    UI-->>Admin: Pasa a pantalla de verificación de código</p>
-<br>
-<p>    Note over Admin, UI: El usuario revisa su correo y obtiene el código</p>
-<p>    Admin->>UI: Ingresa código "849201"</p>
-<p>    UI->>Ctrl: POST /api/auth/recuperar/verificar {email, codigo: "849201"}</p>
-<p>    activate Ctrl</p>
-<p>    Ctrl->>RecSvc: verificarCodigo(email, "849201")</p>
-<p>    activate RecSvc</p>
-<p>    RecSvc->>DB: PasswordReset.findOne({user_id, expira_en: {$gt: now}})</p>
-<p>    DB-->>RecSvc: Registro de reseteo</p>
-<p>    RecSvc->>RecSvc: Verificar hash y restar intento</p>
-<p>    RecSvc->>RecSvc: Generar JWT reset_token (Vigencia 10 min)</p>
-<p>    RecSvc-->>Ctrl: {reset_token}</p>
-<p>    deactivate RecSvc</p>
-<p>    Ctrl-->>UI: HTTP 200 {reset_token}</p>
-<p>    deactivate Ctrl</p>
-<p>    UI-->>Admin: Abre formulario "Cambia tu contraseña"</p>
-<br>
-<p>    Admin->>UI: Ingresa nueva clave de 12 caracteres</p>
-<p>    UI->>Ctrl: POST /api/auth/recuperar/cambiar {reset_token, password}</p>
-<p>    activate Ctrl</p>
-<p>    Ctrl->>RecSvc: cambiarPassword(reset_token, password)</p>
-<p>    activate RecSvc</p>
-<p>    RecSvc->>RecSvc: Validar reset_token y política de complejidad</p>
-<p>    RecSvc->>DB: User.updateOne({_id}, {password_hash: nuevoHash})</p>
-<p>    RecSvc->>DB: RefreshToken.updateMany({user_id}, {revocado_en: now})</p>
-<p>    RecSvc-->>Ctrl: Éxito</p>
-<p>    deactivate RecSvc</p>
-<p>    Ctrl-->>UI: HTTP 204 No Content</p>
-<p>    deactivate Ctrl</p>
-<p>    UI-->>Admin: Redirige al Login con mensaje de éxito</p>
+sequenceDiagram
+    autonumber
+    actor Admin as Administrador
+    participant UI as Vista Recuperación
+    participant Ctrl as AuthController
+    participant RecSvc as PasswordRecoveryService
+    participant Brevo as Brevo API (Mail)
+    participant DB as MongoDB
+
+    Admin-&gt;&gt;UI: Ingresa correo y presiona "Recibir Código"
+    UI-&gt;&gt;Ctrl: POST /api/auth/recuperar {email}
+    activate Ctrl
+    Ctrl-)RecSvc: requestCode(email) (no espera el resultado)
+    Ctrl--&gt;&gt;UI: HTTP 202 Accepted (Respuesta Ciega)
+    deactivate Ctrl
+    UI--&gt;&gt;Admin: Pasa a pantalla de verificación de código
+    activate RecSvc
+    RecSvc-&gt;&gt;DB: User.findOne({email, activo: true})
+    DB--&gt;&gt;RecSvc: Usuario encontrado
+    RecSvc-&gt;&gt;DB: PasswordReset.updateMany (anula los códigos pendientes anteriores)
+    RecSvc-&gt;&gt;RecSvc: Generar OTP 6 dígitos (ej. 849201)
+    RecSvc-&gt;&gt;RecSvc: Hash Argon2id(codigo)
+    RecSvc-&gt;&gt;DB: PasswordReset.create({user_id, codigo_hash, expira_en: +RESET_CODE_TTL_MIN}) con intentos = 0
+    RecSvc-&gt;&gt;Brevo: mailService.sendMail: POST https://api.brevo.com/v3/smtp/email
+    Brevo--&gt;&gt;RecSvc: Respuesta 2xx (si no, sendMail lanza un error)
+    deactivate RecSvc
+
+    Note over Admin, UI: El usuario revisa su correo y obtiene el código
+    Admin-&gt;&gt;UI: Ingresa código "849201"
+    UI-&gt;&gt;Ctrl: POST /api/auth/recuperar/verificar {email, codigo: "849201"}
+    activate Ctrl
+    Ctrl-&gt;&gt;RecSvc: verifyCode({email, codigo: "849201"})
+    activate RecSvc
+    RecSvc-&gt;&gt;DB: PasswordReset.findOneAndUpdate({user_id, usado_en: null, expira_en &gt; now, intentos &lt; RESET_CODE_MAX_INTENTOS}, {$inc: {intentos: 1}})
+    DB--&gt;&gt;RecSvc: Registro más reciente, o null
+    RecSvc-&gt;&gt;RecSvc: Comparar codigo con codigo_hash
+    alt Registro encontrado y código correcto
+        RecSvc-&gt;&gt;RecSvc: Generar JWT reset_token (vigencia RESET_CODE_TTL_MIN)
+        RecSvc--&gt;&gt;Ctrl: {reset_token}
+        Ctrl--&gt;&gt;UI: HTTP 200 {reset_token}
+        UI--&gt;&gt;Admin: Abre formulario "Cambia tu contraseña"
+    else Código erróneo, vencido o sin intentos
+        RecSvc--&gt;&gt;Ctrl: Error 401 CODIGO_INVALIDO
+        Ctrl--&gt;&gt;UI: HTTP 401 "El código no es válido o venció"
+        UI--&gt;&gt;Admin: Muestra el aviso. Puede reintentar mientras intentos &lt; RESET_CODE_MAX_INTENTOS o pedir otro código
+    end
+    deactivate RecSvc
+    deactivate Ctrl
+
+    Admin-&gt;&gt;UI: Ingresa nueva clave de 12 caracteres
+    UI-&gt;&gt;Ctrl: POST /api/auth/recuperar/cambiar {reset_token, password}
+    activate Ctrl
+    Ctrl-&gt;&gt;RecSvc: changePassword({reset_token, password})
+    activate RecSvc
+    RecSvc-&gt;&gt;RecSvc: Validar reset_token y política de complejidad
+    RecSvc-&gt;&gt;DB: PasswordReset.findOneAndUpdate({_id, usado_en: null}, {usado_en: now})
+    RecSvc-&gt;&gt;DB: User.updateOne({_id}, {password_hash: nuevoHash})
+    RecSvc-&gt;&gt;DB: revokeAllSessions: RefreshToken.updateMany({user_id, revocado_en: null}, {revocado_en: now})
+    RecSvc--&gt;&gt;Ctrl: Éxito
+    deactivate RecSvc
+    Ctrl--&gt;&gt;UI: HTTP 204 No Content
+    deactivate Ctrl
+    UI--&gt;&gt;Admin: Redirige al Login con mensaje de éxito
 </div>
 <br>
 <hr>
@@ -1028,27 +1052,32 @@
 <p>Modela todas las transiciones permitidas para una prenda exclusiva en el sistema VintagitoZZZ:</p>
 <br>
 <div class="mermaid">
-<p>stateDiagram-v2</p>
-<p>    [*] --> Borrador : Curador crea registro sin fotos completas</p>
-<p>    Borrador --> Publicada : Se cargan fotos obligatorias, precio y estilo</p>
-<p>    Borrador --> Programada : Se fija fecha_publicacion futura</p>
-<br>
-<p>    Programada --> Publicada : Cron job de medianoche detecta fecha cumplida</p>
-<br>
-<p>    Publicada --> Reservada : Cliente hace checkout (Reserva atómica temporal)</p>
-<br>
-<p>    state Reservada {</p>
-<p>        [*] --> EnEsperaDePago</p>
-<p>        EnEsperaDePago --> Expirada : Transcurren 15 minutos sin confirmación</p>
-<p>    }</p>
-<br>
-<p>    Expirada --> Publicada : Cron job por minuto libera el stock automáticamente</p>
-<p>    Reservada --> Vendida : Administrador confirma recepción de pago vía WhatsApp</p>
-<br>
-<p>    Publicada --> Archivada : Retiro manual por desperfecto o curaduría</p>
-<p>    Vendida --> Archivada : Cierre contable de inventario</p>
-<br>
-<p>    Archivada --> [*]</p>
+stateDiagram-v2
+    direction LR
+
+    state "estado_publicacion" as Publicacion {
+        [*] --&gt; borrador
+        borrador --&gt; publicada : Publicar ahora
+        borrador --&gt; programada : Definir fecha futura (publicar_en)
+        programada --&gt; publicada : publicacionJob (cada minuto) con publicar_en cumplido
+    }
+
+    state "estado_stock" as Stock {
+        [*] --&gt; disponible
+        disponible --&gt; reservada : Pedido creado (RESERVA_MINUTOS, 30 min por defecto)
+        reservada --&gt; disponible : Pedido pendiente vencido (reservaJob) o pedido cancelado
+        reservada --&gt; vendida : Pedido marcado 'pagado'
+    }
+
+    note right of vendida
+        RF-05: estado_stock='vendida' saca la prenda del catálogo público por defecto.
+        estado_publicacion no cambia.
+    end note
+
+    note right of Publicacion
+        No hay estado 'archivada'. El retiro es DELETE /api/admin/productos/:id,
+        que borra la prenda y responde 409 si figura en algún pedido.
+    end note
 </div>
 <br>
 <hr>
@@ -1057,53 +1086,53 @@
 <p>Ilustra los artefactos de software, contenedores y los servicios en la nube utilizados:</p>
 <br>
 <div class="mermaid">
-<p>flowchart TB</p>
-<p>    subgraph CLIENT_TIER["CAPA DE PRESENTACIÓN (CLIENTE)"]</p>
-<p>        Browser["Navegador Web del Usuario (Brave, Chrome, Safari)"]</p>
-<p>        SPA["React SPA 19 + Tailwind CSS (Vite Build)"]</p>
-<p>        Browser --> SPA</p>
-<p>    end</p>
-<br>
-<p>    subgraph CLOUD_FRONTEND["HOSTING ESTATICO (VERCEL)"]</p>
-<p>        VercelCDN["Vercel Global Edge Network"]</p>
-<p>        SPA -.->|"Despliegue CI/CD rama dev"| VercelCDN</p>
-<p>    end</p>
-<br>
-<p>    subgraph CLOUD_BACKEND["CORE API ENGINE (RENDER CLOUD)"]</p>
-<p>        RenderService["Web Service Express 5 (Node.js 26 ESM)"]</p>
-<p>        Middlewares["Helmet | CORS | RateLimit | Auth JWT | Zod Validator"]</p>
-<p>        Controllers["Controladores de Dominio (Auth, Productos, Pedidos, Finanzas)"]</p>
-<p>        Services["Servicios de Negocio (Reserva, Pedido, Brevo, Cloudinary)"]</p>
-<p>        CronJobs["Node-Cron (Liberación reservas 1m, Recálculos 3am)"]</p>
-<br>
-<p>        RenderService --> Middlewares</p>
-<p>        Middlewares --> Controllers</p>
-<p>        Controllers --> Services</p>
-<p>        RenderService --> CronJobs</p>
-<p>    end</p>
-<br>
-<p>    subgraph DATA_TIER["CAPA DE PERSISTENCIA (MONGODB ATLAS)"]</p>
-<p>        MongoCluster["Cluster vintagitoZZZ (AWS sa-east-1 São Paulo)"]</p>
-<p>        DB_Dev[("vintagitozzz_dev")]</p>
-<p>        DB_Staging[("vintagitozzz_staging")]</p>
-<p>        MongoCluster --> DB_Dev</p>
-<p>        MongoCluster --> DB_Staging</p>
-<p>    end</p>
-<br>
-<p>    subgraph THIRD_PARTY["SERVICIOS EXTERNOS (SAAS)"]</p>
-<p>        CloudinaryCDN["Cloudinary Media Storage (Imágenes públicas y documentos autenticados)"]</p>
-<p>        BrevoSMTP["Brevo Transaccional (Envío de correos OTP)"]</p>
-<p>        WhatsAppAPI["WhatsApp Web / App (Canal de Venta Directo)"]</p>
-<p>        GeminiAPI["Google Gemini AI (Asistente Analítico)"]</p>
-<p>    end</p>
-<br>
-<p>    %% Conexiones entre capas</p>
-<p>    SPA ==>|"HTTPS REST JSON"| RenderService</p>
-<p>    Services ==>|"Mongoose Driver (TLS/SSL ReplicaSet)"| MongoCluster</p>
-<p>    Services ==>|"Cloudinary SDK (Upload/Signed URLs)"| CloudinaryCDN</p>
-<p>    Services ==>|"REST API HTTPS"| BrevoSMTP</p>
-<p>    Services ==>|"REST API HTTPS"| GeminiAPI</p>
-<p>    SPA -.->|"wa.me deep link"| WhatsAppAPI</p>
+flowchart TB
+    subgraph CLIENT_TIER["CAPA DE PRESENTACIÓN (CLIENTE)"]
+        Browser["Navegador Web del Usuario (Brave, Chrome, Safari)"]
+        SPA["React SPA 19 + Tailwind CSS (Vite Build)"]
+        Browser --&gt; SPA
+    end
+
+    subgraph CLOUD_FRONTEND["HOSTING ESTATICO (VERCEL)"]
+        VercelCDN["Vercel Global Edge Network"]
+        SPA -.-&gt;|"Despliegue CI/CD rama dev"| VercelCDN
+    end
+
+    subgraph CLOUD_BACKEND["CORE API ENGINE (RENDER CLOUD)"]
+        RenderService["Web Service Express 5 (Node.js 26 ESM)"]
+        Middlewares["Helmet | CORS | RateLimit | Auth JWT | Zod Validator"]
+        Controllers["Controladores de Dominio (Auth, Productos, Pedidos, Finanzas)"]
+        Services["Servicios de Negocio (Reserva, Pedido, Brevo, Cloudinary)"]
+        CronJobs["Node-Cron (Liberación reservas 1m, Recálculos 3am)"]
+
+        RenderService --&gt; Middlewares
+        Middlewares --&gt; Controllers
+        Controllers --&gt; Services
+        RenderService --&gt; CronJobs
+    end
+
+    subgraph DATA_TIER["CAPA DE PERSISTENCIA (MONGODB ATLAS)"]
+        MongoCluster["Cluster vintagitoZZZ (AWS sa-east-1 São Paulo)"]
+        DB_Dev[("vintagitozzz_dev")]
+        DB_Staging[("vintagitozzz_staging")]
+        MongoCluster --&gt; DB_Dev
+        MongoCluster --&gt; DB_Staging
+    end
+
+    subgraph THIRD_PARTY["SERVICIOS EXTERNOS (SAAS)"]
+        CloudinaryCDN["Cloudinary Media Storage (Imágenes públicas y documentos autenticados)"]
+        BrevoSMTP["Brevo Transaccional (Envío de correos OTP)"]
+        WhatsAppAPI["WhatsApp Web / App (Canal de Venta Directo)"]
+        GeminiAPI["Google Gemini AI (Asistente Analítico)"]
+    end
+
+    %% Conexiones entre capas
+    SPA ==&gt;|"HTTPS REST JSON"| RenderService
+    Services ==&gt;|"Mongoose Driver (TLS/SSL ReplicaSet)"| MongoCluster
+    Services ==&gt;|"Cloudinary SDK (Upload/Signed URLs)"| CloudinaryCDN
+    Services ==&gt;|"REST API HTTPS"| BrevoSMTP
+    Services ==&gt;|"REST API HTTPS"| GeminiAPI
+    SPA -.-&gt;|"wa.me deep link"| WhatsAppAPI
 </div>
 <br>
 <hr>
@@ -1129,7 +1158,7 @@
 <li>La prenda cambia inmediatamente a estado `reservada` en MongoDB.</li>
 <li>El carrito local en el navegador se limpia.</li>
 <li>El navegador abre automáticamente la pestaña de WhatsApp con el texto:</li>
-<p>    `"¡Hola VintagitoZZZ! Quiero coordinar el pago de mi orden #ORD-2026-XXXX por Bs 180..."`.</p>
+<p>    `"Hola, soy Carlos Mendoza. Pedido ORD-2026-NNN: título de la prenda (talla). Total: total del pedido."` (formato de `WhatsAppService.construirTextoMensaje`).</p>
 <br>
 <hr>
 <br>
@@ -1168,8 +1197,8 @@
 <p>  2. El Usuario B presiona «Confirmar Compra» en la marca de tiempo `T0 + 50ms` (casi simultáneamente).</p>
 <li>**Resultado Esperado:**</li>
 <li>La transacción de la sesión de MongoDB para el Usuario A adquiere el bloqueo atómico y procesa la reserva con éxito (HTTP 201).</li>
-<li>La transacción del Usuario B detecta que `estado_stock` ya no es `'disponible'`. El backend aborta la transacción y responde inmediatamente con código **HTTP 409 Conflict** (`{ error: { codigo: "PRENDA_NO_DISPONIBLE", mensaje: "La prenda ya ha sido reservada por otro cliente" } }`).</li>
-<li>En la interfaz del Usuario B, la prenda se elimina del carrito de forma reactiva y se emite un anuncio accesible con `role="status"` informando con cortesía: *"Lo sentimos, esta prenda única acaba de ser reservada por otro comprador"*. No se produce corrupción de datos ni sobreventa.</li>
+<li>La transacción del Usuario B no encuentra la prenda con el filtro de reserva (`estado_stock: 'disponible'` o reserva vencida). `ReservaService.reservar` aborta la transacción y responde **HTTP 409 Conflict** (`{ error: { codigo: "NO_DISPONIBLE", mensaje: "Algunas prendas ya no están disponibles", detalles: { ids: [...] } } }`).</li>
+<li>En la interfaz del Usuario B, la prenda se elimina del carrito de forma reactiva y se emite un anuncio accesible con `role="status"`: *"Ya no está disponible y la retiramos de tu carrito: título de la prenda."* No se produce corrupción de datos ni sobreventa.</li>
 <br>
 <hr>
 <br>
@@ -1179,14 +1208,14 @@
 <li>**Tipo:** Funcional / Caso Borde (Seguridad y Límites)</li>
 <li>**Precondición:** Se solicitó un código de recuperación para el correo `admin@vintagitozzz.com`. El código emitido fue `492018`.</li>
 <li>**Pasos de Ejecución:**</li>
-<p>  1. En la pantalla de verificación (`/recuperar/verificar`), el usuario introduce un código erróneo: `111111` (Intento 1).</p>
+<p>  1. En la pantalla de verificación (`/admin/recuperar/codigo`), el usuario introduce un código erróneo: `111111` (Intento 1).</p>
 <p>  2. Introduce sucesivamente: `222222` (Intento 2), `333333` (Intento 3), `444444` (Intento 4).</p>
 <p>  3. Introduce un quinto código erróneo: `555555` (Intento 5).</p>
 <p>  4. En el sexto intento, introduce el código correcto: `492018`.</p>
 <li>**Resultado Esperado:**</li>
-<li>Tras el quinto intento fallido, el backend actualiza el registro en `password_resets`, marcándolo como revocado y consumiendo su contador de intentos (`intentos: 0`).</li>
-<li>Al ingresar el código correcto en el paso 4, el backend responde **HTTP 401 Unauthorized** (`{ error: { codigo: "CODIGO_INVALIDO", mensaje: "El código ha superado el número máximo de intentos permitidos y ha sido anulado" } }`).</li>
-<li>La interfaz deshabilita los campos y obliga al usuario a reiniciar el proceso solicitando un nuevo código OTP, mitigando eficazmente ataques de fuerza bruta.</li>
+<li>Cada verificación suma 1 a `intentos` antes de comparar (empieza en 0). Los cinco códigos erróneos responden **HTTP 401** (`{ error: { codigo: "CODIGO_INVALIDO", mensaje: "El código no es válido o venció" } }`); un código erróneo no invalida el registro. Tras el quinto, `intentos` llega a `RESET_CODE_MAX_INTENTOS` (5 por defecto) y el registro deja de aceptarse.</li>
+<li>Al ingresar el código correcto en el paso 4, el backend responde lo mismo: **HTTP 401 Unauthorized** (`{ error: { codigo: "CODIGO_INVALIDO", mensaje: "El código no es válido o venció" } }`).</li>
+<li>La interfaz muestra ese mensaje en el aviso del formulario. Para continuar, el usuario pulsa «Reenviar» y recibe un código nuevo; pedirlo anula los códigos pendientes.</li>
 <br>
 <hr>
 <br>
@@ -1203,10 +1232,10 @@
 <p>  3. El interceptor de Axios / `apiClient` captura el 401 y despacha de manera transparente una petición `POST /api/auth/refresh` con `credentials: 'include'`.</p>
 <p>  4. El servidor verifica el hash de `RT_ORIGINAL`, lo invalida, emite `RT_NUEVO` en la cookie y retorna un nuevo Access Token.</p>
 <p>  5. El cliente reintenta la petición original `GET /api/admin/pedidos` con el nuevo token en la cabecera `Authorization: Bearer <nuevoToken>`.</p>
-<p>  6. **Simulación de Ataque:** Un script malicioso intenta reutilizar el token anterior `RT_ORIGINAL` enviando un `POST /api/auth/refresh`.</p>
+<p>  6. **Simulación de Ataque:** Un script malicioso intenta reutilizar el token anterior `RT_ORIGINAL` enviando un `POST /api/auth/refresh` cuando ya pasó `REFRESH_REUSE_GRACE_MS` (10 s por defecto) desde su rotación.</p>
 <li>**Resultado Esperado:**</li>
 <li>Los pasos 1 al 5 se ejecutan de manera transparente sin desconectar al usuario, renderizando los pedidos exitosamente (HTTP 200).</li>
-<li>En el paso 6, el servidor detecta que `RT_ORIGINAL` ya figura como revocado (`revocado_en != null`). El backend activa la defensa contra secuestro de sesión: revoca de inmediato **todos** los Refresh Tokens vinculados al usuario en la base de datos y responde HTTP 401. En el siguiente ciclo, la aplicación expulsa a la pantalla de login forzando reautenticación completa.</li>
+<li>En el paso 6, `AuthService.refresh` no encuentra `RT_ORIGINAL` vigente y comprueba que ya fue rotado (`reemplazado_por != null`). Como pasaron más de `REFRESH_REUSE_GRACE_MS`, revoca **todos** los Refresh Tokens activos del usuario y responde HTTP 401 (`SESION_VENCIDA`). Dentro de ese margen solo responde 401, sin cerrar la sesión que ganó la rotación (dos pestañas o doble efecto de React). Un token revocado por logout o por cambio de contraseña, o vencido, también solo se rechaza. Tras la revocación, renovar con `RT_NUEVO` responde 401 y hay que iniciar sesión de nuevo.</li>
 <br>
 <hr>
 <br>
@@ -1220,7 +1249,7 @@
 <h3>7.2 Viabilidad Técnica y Robustez del Sistema VintagitoZZZ</h3>
 <p>El sistema diseñado cumple rigurosamente con los 100 puntos de la rúbrica de evaluación:</p>
 <li>**Resiliencia Operativa:** El control de concurrencia mediante reservas atómicas en MongoDB resuelve el problema más crítico de una tienda vintage: la imposibilidad física de sobreventa de prendas de inventario unitario.</li>
-<li>**Seguridad en Profundidad:** La combinación de cookies `HttpOnly; SameSite=Strict`, derivación de claves con Argon2id, eliminación de metadatos EXIF en imágenes y desinfección contra inyección CSV garantiza un estándar de calidad apto para auditorías profesionales.</li>
+<li>**Seguridad en Profundidad:** La combinación de cookies `HttpOnly` con `SameSite` configurable (`COOKIE_SAME_SITE`, `None; Secure` en Vercel + Render), derivación de claves con Argon2id, eliminación de metadatos EXIF en imágenes y desinfección contra inyección CSV garantiza un estándar de calidad apto para auditorías profesionales.</li>
 <li>**Eficiencia Financiera (Costo $0):** Se demostró que es posible desplegar una arquitectura moderna y escalable aprovechando las capas gratuitas de Vercel, Render, Atlas, Cloudinary y Brevo, sin comprometer el rendimiento ni la seguridad.</li>
 <br>
 <h3>7.3 Recomendaciones para el Pase a Producción</h3>

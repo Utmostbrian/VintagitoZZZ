@@ -21,11 +21,11 @@ flowchart LR
             t_buscaUser["Buscar Usuario en Colección 'users'"]
             t_genOtp["Generar Código Aleatorio de 6 Dígitos"]
             t_hashArgon["Calcular Hash Argon2id del Código"]
-            t_guardarOtp["Guardar en 'password_resets' (TTL 10m, Intentos=5)"]
+            t_guardarOtp["Guardar en 'password_resets' (vence en RESET_CODE_TTL_MIN, 10 min por defecto; intentos = 0)"]
             t_retorna202["Retornar HTTP 202 Accepted (Respuesta Ciega)"]
-            t_validaOtp["Comparar Código con Hash y Descontar Intento"]
-            gw_otpValido{"¿Código Válido y Vigente?"}
-            t_invalidaOtp["Invalidar Registro de Reseteo"]
+            t_validaOtp["Sumar 1 a 'intentos' y Comparar Código con Hash"]
+            gw_otpValido{"¿Código correcto, vigente y con intentos < RESET_CODE_MAX_INTENTOS?"}
+            t_rechazaOtp["Responder 401 CODIGO_INVALIDO: 'El código no es válido o venció' (el registro no se invalida)"]
             t_emiteResetToken["Emitir JWT 'reset_token' (10 min)"]
             t_validaPolitica["Validar Complejidad de Contraseña (12 car.)"]
             t_actualizaPassword["Actualizar password_hash en 'users'"]
@@ -55,8 +55,9 @@ flowchart LR
 
     t_postVerifica --> t_validaOtp
     t_validaOtp --> gw_otpValido
-    gw_otpValido -- "No (Erróneo o Expirado)" --> t_invalidaOtp
-    t_invalidaOtp --> t_muestraError
+    gw_otpValido -- "No (Erróneo, Vencido o Sin Intentos)" --> t_rechazaOtp
+    t_rechazaOtp --> t_muestraError
+    t_muestraError -. "Reintentar o pedir otro código" .-> t_digitaCodigo
     t_muestraError --> endRecFail
 
     gw_otpValido -- "Sí" --> t_emiteResetToken

@@ -10,45 +10,52 @@ sequenceDiagram
     Admin->>UI: Ingresa correo y presiona "Recibir Código"
     UI->>Ctrl: POST /api/auth/recuperar {email}
     activate Ctrl
-    Ctrl->>RecSvc: solicitarCodigo(email)
-    activate RecSvc
-    RecSvc->>DB: User.findOne({email})
-    DB-->>RecSvc: Usuario encontrado
-    RecSvc->>RecSvc: Generar OTP 6 dígitos (ej. 849201)
-    RecSvc->>RecSvc: Hash Argon2id(codigo)
-    RecSvc->>DB: PasswordReset.create({user_id, codigo_hash, expira_en: +10m, intentos: 5})
-    RecSvc->>Brevo: POST https://api.brevo.com/v3/smtp/email (Código en plantilla)
-    Brevo-->>RecSvc: 201 Queued
-    RecSvc-->>Ctrl: Código encolado
-    deactivate RecSvc
+    Ctrl-)RecSvc: requestCode(email) (no espera el resultado)
     Ctrl-->>UI: HTTP 202 Accepted (Respuesta Ciega)
     deactivate Ctrl
     UI-->>Admin: Pasa a pantalla de verificación de código
+    activate RecSvc
+    RecSvc->>DB: User.findOne({email, activo: true})
+    DB-->>RecSvc: Usuario encontrado
+    RecSvc->>DB: PasswordReset.updateMany (anula los códigos pendientes anteriores)
+    RecSvc->>RecSvc: Generar OTP 6 dígitos (ej. 849201)
+    RecSvc->>RecSvc: Hash Argon2id(codigo)
+    RecSvc->>DB: PasswordReset.create({user_id, codigo_hash, expira_en: +RESET_CODE_TTL_MIN}) con intentos = 0
+    RecSvc->>Brevo: mailService.sendMail: POST https://api.brevo.com/v3/smtp/email
+    Brevo-->>RecSvc: Respuesta 2xx (si no, sendMail lanza un error)
+    deactivate RecSvc
 
     Note over Admin, UI: El usuario revisa su correo y obtiene el código
     Admin->>UI: Ingresa código "849201"
     UI->>Ctrl: POST /api/auth/recuperar/verificar {email, codigo: "849201"}
     activate Ctrl
-    Ctrl->>RecSvc: verificarCodigo(email, "849201")
+    Ctrl->>RecSvc: verifyCode({email, codigo: "849201"})
     activate RecSvc
-    RecSvc->>DB: PasswordReset.findOne({user_id, expira_en: {$gt: now}})
-    DB-->>RecSvc: Registro de reseteo
-    RecSvc->>RecSvc: Verificar hash y restar intento
-    RecSvc->>RecSvc: Generar JWT reset_token (Vigencia 10 min)
-    RecSvc-->>Ctrl: {reset_token}
+    RecSvc->>DB: PasswordReset.findOneAndUpdate({user_id, usado_en: null, expira_en > now, intentos < RESET_CODE_MAX_INTENTOS}, {$inc: {intentos: 1}})
+    DB-->>RecSvc: Registro más reciente, o null
+    RecSvc->>RecSvc: Comparar codigo con codigo_hash
+    alt Registro encontrado y código correcto
+        RecSvc->>RecSvc: Generar JWT reset_token (vigencia RESET_CODE_TTL_MIN)
+        RecSvc-->>Ctrl: {reset_token}
+        Ctrl-->>UI: HTTP 200 {reset_token}
+        UI-->>Admin: Abre formulario "Cambia tu contraseña"
+    else Código erróneo, vencido o sin intentos
+        RecSvc-->>Ctrl: Error 401 CODIGO_INVALIDO
+        Ctrl-->>UI: HTTP 401 "El código no es válido o venció"
+        UI-->>Admin: Muestra el aviso. Puede reintentar mientras intentos < RESET_CODE_MAX_INTENTOS o pedir otro código
+    end
     deactivate RecSvc
-    Ctrl-->>UI: HTTP 200 {reset_token}
     deactivate Ctrl
-    UI-->>Admin: Abre formulario "Cambia tu contraseña"
 
     Admin->>UI: Ingresa nueva clave de 12 caracteres
     UI->>Ctrl: POST /api/auth/recuperar/cambiar {reset_token, password}
     activate Ctrl
-    Ctrl->>RecSvc: cambiarPassword(reset_token, password)
+    Ctrl->>RecSvc: changePassword({reset_token, password})
     activate RecSvc
     RecSvc->>RecSvc: Validar reset_token y política de complejidad
+    RecSvc->>DB: PasswordReset.findOneAndUpdate({_id, usado_en: null}, {usado_en: now})
     RecSvc->>DB: User.updateOne({_id}, {password_hash: nuevoHash})
-    RecSvc->>DB: RefreshToken.updateMany({user_id}, {revocado_en: now})
+    RecSvc->>DB: revokeAllSessions: RefreshToken.updateMany({user_id, revocado_en: null}, {revocado_en: now})
     RecSvc-->>Ctrl: Éxito
     deactivate RecSvc
     Ctrl-->>UI: HTTP 204 No Content

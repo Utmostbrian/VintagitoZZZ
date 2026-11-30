@@ -4,24 +4,23 @@ stateDiagram-v2
     state "estado_publicacion" as Publicacion {
         [*] --> borrador
         borrador --> publicada : Publicar ahora
-        borrador --> programada : Definir fecha futura
-        programada --> publicada : Fecha cumplida
-        publicada --> archivada : Retiro manual por admin o curador
+        borrador --> programada : Definir fecha futura (publicar_en)
+        programada --> publicada : publicacionJob (cada minuto) con publicar_en cumplido
     }
 
     state "estado_stock" as Stock {
         [*] --> disponible
-        disponible --> reservada : Pedido aceptado (30 minutos)
-        reservada --> disponible : Reserva vencida o pedido cancelado
-        reservada --> vendida : Pago confirmado
+        disponible --> reservada : Pedido creado (RESERVA_MINUTOS, 30 min por defecto)
+        reservada --> disponible : Pedido pendiente vencido (reservaJob) o pedido cancelado
+        reservada --> vendida : Pedido marcado 'pagado'
     }
 
     note right of vendida
-        RF-05: estado_stock='vendida' saca la prenda del catálogo activo y la muestra en Archivo.
-        No cambia estado_publicacion a 'archivada'.
+        RF-05: estado_stock='vendida' saca la prenda del catálogo público por defecto.
+        estado_publicacion no cambia.
     end note
 
-    note right of archivada
-        Retirada manual del catálogo público.
-        Conserva historial y no marca vendida.
+    note right of Publicacion
+        No hay estado 'archivada'. El retiro es DELETE /api/admin/productos/:id,
+        que borra la prenda y responde 409 si figura en algún pedido.
     end note

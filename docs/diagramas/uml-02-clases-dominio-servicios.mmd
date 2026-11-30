@@ -22,17 +22,17 @@ class ProductoService {
   +verificarDisponibilidad(ids)
   +crear(datos, archivos)
   +editar(id, datos, archivos)
+  +eliminar(id)
 }
 
 class ReservaService {
   +siguienteCodigo(session)
-  +reservar(datos, idempotencyKey, session)
-  +liberarVencidas()
-  +extender(codigoOrden, minutos)
+  +reservar(datos, idempotencyKey)
+  +extender(codigo, minutosExtension)
 }
 
 class PedidoService {
-  +crear(datos, idempotencyKey, session)
+  +crear(datos, idempotencyKey)
   +cambiarEstado(codigo, nuevoEstado, actor)
   +listar(filtros)
 }
@@ -65,7 +65,8 @@ class ReporteService {
 class SocialService {
   +listarPublicaciones()
   +listarPerfiles()
-  +guardarPerfil(datos)
+  +crearPerfil(datos)
+  +editarPerfil(id, datos)
   +sincronizarInstagram()
   +vincular(publicacionId, productIds)
 }
@@ -108,7 +109,6 @@ class EstadoPublicacion {
   borrador
   programada
   publicada
-  archivada
 }
 class Customer
 class Order

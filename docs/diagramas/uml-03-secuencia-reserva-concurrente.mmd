@@ -1,38 +1,39 @@
 sequenceDiagram
     autonumber
     actor Cliente as Comprador (Browser)
-    participant UI as Frontend React (CartPage)
-    participant Ctrl as PedidoController
-    participant ResSvc as ReservaService
+    participant UI as Frontend React (useOrderSubmission)
+    participant Ctrl as pedidoController
     participant PedSvc as PedidoService
+    participant ResSvc as ReservaService
     participant WASvc as WhatsAppService
     participant DB as MongoDB ReplicaSet (Atlas)
 
     Cliente->>UI: Clic en "Confirmar Compra"
-    UI->>Ctrl: POST /api/pedidos {items, cliente, idempotency_key}
-    Ctrl->>DB: Iniciar Sesión Transaccional (session.startTransaction())
-    Ctrl->>ResSvc: ReservaService.reservar(datos, idempotencyKey, session)
-    Note over ResSvc,DB: Filtro de 4.1: estado_publicacion='publicada' AND (estado_stock='disponible' OR (estado_stock='reservada' AND reservado_hasta < ahora))
-    ResSvc->>DB: Product.findOneAndUpdate(filtro, {$set: {estado_stock:'reservada', reservado_hasta:hasta}}, {session})
-    alt Prenda no publicada, reservada vigente o vendida
-        DB-->>ResSvc: null (no coincide con el filtro)
-        ResSvc-->>Ctrl: Error 409 CONFLICT ("Prenda no disponible")
-        Ctrl->>DB: session.abortTransaction()
-        Ctrl-->>UI: HTTP 409 Conflict {error: "PRENDA_AGOTADA"}
-        UI-->>Cliente: Remueve prenda y muestra alerta ARIA en pantalla
-    else Prenda disponible
-        DB-->>ResSvc: Documento Product actualizado
-        ResSvc-->>Ctrl: Reserva confirmada exitosamente
-        Ctrl->>PedSvc: PedidoService.crear(datos, idempotencyKey, session)
-        activate PedSvc
-        PedSvc->>DB: Order.create([ordenData], {session})
-        DB-->>PedSvc: Orden guardada (Estado: 'pendiente')
-        PedSvc-->>Ctrl: Instancia de Orden creada
-        deactivate PedSvc
-        Ctrl->>DB: session.commitTransaction()
-        Ctrl->>WASvc: WhatsAppService.construirEnlace(pedido, nombreCliente)
-        WASvc-->>Ctrl: URL https://wa.me/591...?text=...
-        Ctrl-->>UI: HTTP 201 Created {orden, whatsapp_url}
-        UI->>UI: Limpiar carrito local (localStorage.removeItem('cart'))
-        UI-->>Cliente: Redirige automáticamente a la aplicación de WhatsApp
+    UI->>Ctrl: POST /api/pedidos con cabecera Idempotency-Key<br/>{ids, nombre, telefono, consentimiento:{aceptado:true}, utm?, ga_client_id?}
+    Ctrl->>PedSvc: PedidoService.crear(datos, idempotencyKey)
+    PedSvc->>DB: Order.findOne({idempotency_key})
+    Note over PedSvc,DB: Si la clave ya existe con las mismas prendas, devuelve ese pedido (HTTP 200)
+    PedSvc->>ResSvc: ReservaService.reservar(datos, idempotencyKey)
+    ResSvc->>DB: session.startTransaction()
+    ResSvc->>DB: Customer.findOneAndUpdate({telefono}, ..., {upsert:true, session})
+    Note over ResSvc,DB: Filtro por prenda: estado_publicacion='publicada' AND (estado_stock='disponible' OR (estado_stock='reservada' AND reservado_hasta < ahora))
+    ResSvc->>DB: Product.findOneAndUpdate(filtro, {$set: {estado_stock:'reservada', reservado_hasta, reservado_orden}}, {session})
+    alt Una prenda no cumple el filtro (no publicada, reservada vigente o vendida)
+        DB-->>ResSvc: null
+        ResSvc->>DB: session.abortTransaction()
+        ResSvc-->>Ctrl: AppError 409 NO_DISPONIBLE con details {ids:[id]}
+        Ctrl-->>UI: HTTP 409 {error:{codigo:"NO_DISPONIBLE", mensaje:"Algunas prendas ya no están disponibles", detalles:{ids}}}
+        UI-->>Cliente: Quita esas prendas del carrito y lo anuncia con role="status"
+    else Todas las prendas reservadas
+        DB-->>ResSvc: Documentos Product actualizados
+        ResSvc->>DB: Order.save({session}) con estado_flujo 'pendiente' y reserva_expira = ahora + RESERVA_MINUTOS
+        ResSvc->>DB: session.commitTransaction()
+        ResSvc-->>PedSvc: {orden, cliente}
+        PedSvc->>WASvc: construirTextoMensaje(orden, nombre) y construirEnlace(orden, nombre)
+        WASvc-->>PedSvc: URL https://wa.me/{WHATSAPP_BUSINESS_PHONE}?text=...
+        PedSvc->>DB: orden.save() con mensaje_whatsapp
+        PedSvc-->>Ctrl: {pedido, whatsapp_url, enlace_whatsapp, idempotente:false}
+        Ctrl-->>UI: HTTP 201 Created
+        UI->>UI: Vacía el carrito local (clear() sobre localStorage 'vtz-carrito')
+        UI-->>Cliente: Abre whatsapp_url en otra pestaña
     end
