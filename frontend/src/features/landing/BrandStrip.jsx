@@ -10,7 +10,7 @@ function BrandList({ brands, hidden = false, listRef }) {
       ref={listRef}
       aria-label={hidden ? undefined : 'Marcas'}
       aria-hidden={hidden || undefined}
-      className="flex shrink-0 animate-marquee items-center motion-reduce:animate-none max-lg:[zoom:calc(56/76)]"
+      className="flex shrink-0 animate-marquee items-center motion-reduce:animate-none"
     >
       {brands.map((brand) => (
         <li key={brand.nombre} className="flex shrink-0 pr-[29px]">
@@ -57,14 +57,14 @@ function useCopiesToFill() {
  * Desde lg el relleno inicial deja el primer logo en x=32 del lienzo y los separa 29 px, el promedio del SVG.
  * Cada logo trae al doble la caja, el recorte y el giro del SVG (scripts/assets/brand-logos.py); un logo
  * subido sin esa geometría queda dentro de la caja común de la franja (122×65, la mayor del SVG).
- * Bajo lg la lista se reduce en la proporción del alto de la franja móvil (h-14 frente a 76 px).
+ * Bajo lg la franja del lienzo de 892 px de «01 · Home — MÓVIL» tiene el mismo grosor y ángulo, con su propio largo y centro.
  */
 export function BrandStrip({ brands }) {
   const { stripRef, listRef, copies } = useCopiesToFill();
   return (
     <div
       ref={stripRef}
-      className="relative z-10 -mx-4 -mt-10 flex h-14 -rotate-[2.684deg] items-center overflow-hidden border-y-4 border-ink bg-paper hover:*:[animation-play-state:paused] lg:absolute lg:top-[602px] lg:mx-0 lg:mt-0 lg:h-[76px] lg:wf-w-1568 lg:wf-x-690 lg:-translate-x-1/2 lg:-translate-y-1/2 pl-[29px] lg:pl-[127px]"
+      className="absolute z-10 flex h-[76px] -translate-x-1/2 -translate-y-1/2 -rotate-[2.684deg] items-center overflow-hidden border-y-4 border-ink bg-paper hover:*:[animation-play-state:paused] max-lg:top-[478.7px] max-lg:left-[390.2px] max-lg:w-[1564.5px] max-lg:pl-[415px] lg:top-[602px] lg:wf-w-1568 lg:wf-x-690 lg:pl-[127px]"
     >
       <BrandList brands={brands} listRef={listRef} />
       {Array.from({ length: copies - 1 }, (_, index) => (

@@ -24,7 +24,7 @@ function SiteSections() {
 /** P-01 Landing (wireframe Alta_Fidelidad__Home): todo el contenido sale de GET /api/sitio y del catálogo. */
 export default function LandingPage() {
   return (
-    <div className="overflow-x-clip pb-10 lg:pb-0">
+    <div className="mobile-canvas overflow-x-clip max-lg:pb-[165.4px]">
       <SiteSections />
     </div>
   );

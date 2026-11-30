@@ -98,7 +98,7 @@ describe('LandingPage (P-01)', () => {
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     const socialList = social.querySelector(':scope > ul');
     expect(socialList).toHaveClass('lg:grid-cols-[644fr_652fr]', 'lg:gap-x-[41px]', 'lg:ml-[64px]', 'lg:mr-[39px]', 'lg:w-auto', 'lg:self-stretch');
-    for (const card of socialList.children) expect(`${card.className} ${card.firstElementChild?.nextElementSibling?.className}`).not.toMatch(/lg:absolute|lg:w-\[|lg:h-\[/);
+    for (const card of socialList.children) expect(`${card.className} ${card.firstElementChild?.nextElementSibling?.className}`).not.toMatch(/(?<!max-)lg:(absolute|w-\[|h-\[)/);
 
     const home = document.body.innerHTML;
     expect(home).not.toMatch(/repeat\(4,266px\)|lg:wf-cx-(720\.5|386|1075)\b/);
@@ -398,12 +398,9 @@ describe('LandingPage (P-01)', () => {
       expect(track).toHaveClass('lg:[zoom:var(--carousel-scale)]');
       // Las cartas extremas cuelgan 111,5 px bajo el carril: el margen completa lo que crecen al escalar y el título
       // siguiente queda a la distancia del SVG.
-      expect(track).toHaveClass('mt-[79px]', 'md:mt-[91px]', 'lg:mt-[calc(28px/var(--carousel-scale)+51px)]', 'lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))]');
+      expect(track).toHaveClass('lg:mt-[calc(28px/var(--carousel-scale)+51px)]', 'lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))]');
       expect(centerCard).toHaveClass(SLOT_LEFT.center);
       expect(cardOf(carousel, featured[1])).toHaveClass(SLOT_LEFT.nearRight);
-      // Bajo lg las laterales se asoman con translate; desde lg las coloca solo su left.
-      expect(cardOf(carousel, featured[1])).toHaveClass('translate-x-[118%]', 'lg:translate-x-0');
-      expect(cardOf(carousel, featured.at(-1))).toHaveClass('-translate-x-[118%]', 'lg:translate-x-0');
       expect(carousel.innerHTML).not.toMatch(/lg:wf-cx-(57|415|726|1029|1387)\b/);
       // La carta extrema izquierda arranca fuera de la pantalla en la misma proporción que en el SVG (123 de 360 px).
       expect(scale()).toBeCloseTo((1528 - 180) / 1260);
@@ -539,14 +536,14 @@ describe('LandingPage (P-01)', () => {
       const user = userEvent.setup();
       const { carousel, featured } = await renderCarousel();
       const strokeOf = (product) => photoOf(cardOf(carousel, product)).parentElement;
-      expect(strokeOf(featured[0])).toHaveClass('transition-transform', 'scale-130');
+      expect(strokeOf(featured[0])).toHaveClass('transition-transform', 'lg:scale-130');
       expect(strokeOf(featured[1])).toHaveClass('transition-transform');
-      expect(strokeOf(featured[1])).not.toHaveClass('scale-130');
+      expect(strokeOf(featured[1])).not.toHaveClass('lg:scale-130');
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
 
-      expect(strokeOf(featured[1])).toHaveClass('scale-130');
-      expect(strokeOf(featured[0])).not.toHaveClass('scale-130');
+      expect(strokeOf(featured[1])).toHaveClass('lg:scale-130');
+      expect(strokeOf(featured[0])).not.toHaveClass('lg:scale-130');
     });
 
     it('las cartas no cambian de lugar en el DOM al avanzar ni al retroceder: mover un nodo corta la transición de su recorte', async () => {
@@ -702,5 +699,147 @@ describe('LandingPage (P-01)', () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     expect(collections).toHaveAttribute('id', 'colecciones');
+  });
+});
+
+// jsdom no evalúa Tailwind: estas pruebas fijan las clases del lienzo de 892 px; la medida en navegador contra
+// «01 · Home — MÓVIL» va en la tabla de Playwright del PR.
+describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
+  const renderLanding = () => renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+  const mobileClasses = (element) => (element.getAttribute('class') ?? '').split(/\s+/).filter((name) => name.startsWith('md:'));
+
+  it('la portada se dibuja en el lienzo de 892 px, sin clases md: que la deformen entre 768 y 1023 px', async () => {
+    const { container } = renderLanding();
+    const hero = await screen.findByRole('region', { name: 'Portada' });
+    expect(hero.closest('.mobile-canvas')).not.toBeNull();
+    await screen.findByRole('region', { name: /Nuestras Redes/ });
+    for (const element of container.querySelectorAll('*')) expect(mobileClasses(element)).toEqual([]);
+  });
+
+  it('la portada mide 471 px bajo la barra y el gato y el nombre van en sus cajas del wireframe móvil', async () => {
+    renderLanding();
+    const hero = await screen.findByRole('region', { name: 'Portada' });
+    const mascot = hero.querySelector('img[src="/assets/mascot/logo-logosinfondo.webp"]');
+    expect(mascot.closest('.isolate')).toHaveClass('max-lg:h-[471px]');
+    expect(mascot).toHaveClass('absolute', 'max-lg:top-[21px]', 'max-lg:w-[415px]');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('absolute', 'max-lg:text-[40px]');
+    for (const element of hero.querySelectorAll('*')) expect(mobileClasses(element)).toEqual([]);
+  });
+
+  it('la franja de marcas tiene el grosor de 76 px del wireframe móvil y los logos su tamaño de escritorio', async () => {
+    renderLanding();
+    const list = await screen.findByRole('list', { name: 'Marcas' });
+    expect(list.parentElement).toHaveClass('absolute', 'max-lg:top-[478.7px]', 'h-[76px]');
+    expect(list.className).not.toMatch(/zoom/);
+  });
+
+  describe('carrusel de categorías', () => {
+    const renderCategories = async () => {
+      const { router } = renderLanding();
+      const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
+      await within(categories).findAllByRole('link', { name: /Ver más/ });
+      const cards = within(categories).getAllByRole('listitem');
+      return { categories, cards, router };
+    };
+
+    it('deja la primera al centro, la última asomando a la izquierda y la segunda a la derecha, en loop', async () => {
+      const { cards } = await renderCategories();
+      expect(cards[0]).toHaveClass('max-lg:left-[196px]', 'max-lg:w-[500px]', 'max-lg:h-[650px]');
+      expect(cards[1]).toHaveClass('max-lg:left-[751px]', 'max-lg:opacity-70');
+      expect(cards.at(-1)).toHaveClass('max-lg:left-[-313px]', 'max-lg:opacity-80');
+      for (const card of cards.slice(2, -1)) expect(card).toHaveClass('max-lg:invisible');
+    });
+
+    it('la barra de avance marca la categoría al centro y cada tramo la trae con el teclado', async () => {
+      const user = userEvent.setup();
+      const { categories, cards } = await renderCategories();
+      const steps = within(categories).getAllByRole('button', { name: /^Mostrar / });
+      expect(steps).toHaveLength(cards.length);
+      expect(steps[0]).toHaveAttribute('aria-pressed', 'true');
+
+      steps[2].focus();
+      await user.keyboard('{Enter}');
+
+      expect(steps[2]).toHaveAttribute('aria-pressed', 'true');
+      expect(steps[0]).toHaveAttribute('aria-pressed', 'false');
+      expect(cards[2]).toHaveClass('max-lg:left-[196px]');
+      expect(cards[2]).not.toHaveClass('max-lg:invisible');
+    });
+
+    it('al deslizar con el dedo pasa a la vecina y ese gesto no abre el catálogo', async () => {
+      const { categories, cards, router } = await renderCategories();
+      const list = cards[0].parentElement;
+      const link = within(cards[0]).getByRole('link');
+
+      fireEvent.pointerDown(link, { clientX: 600, pointerId: 1 });
+      fireEvent.pointerUp(link, { clientX: 300, pointerId: 1 });
+      fireEvent.click(link);
+
+      expect(router.state.location.pathname).toBe('/');
+      expect(cards[1]).toHaveClass('max-lg:left-[196px]');
+
+      fireEvent.pointerDown(list, { clientX: 300, pointerId: 1 });
+      fireEvent.pointerUp(list, { clientX: 600, pointerId: 1 });
+      expect(cards[0]).toHaveClass('max-lg:left-[196px]');
+      expect(within(categories).getAllByRole('button', { name: /^Mostrar / })[0]).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('un toque sin deslizar sigue abriendo el catálogo de la categoría', async () => {
+      const { cards, router } = await renderCategories();
+      const link = within(cards[0]).getByRole('link');
+      fireEvent.pointerDown(link, { clientX: 300, pointerId: 1 });
+      fireEvent.pointerUp(link, { clientX: 303, pointerId: 1 });
+      fireEvent.click(link);
+      await waitFor(() => expect(router.state.location.pathname).toBe('/catalogo'));
+    });
+  });
+
+  it('en favoritos las vecinas giran como en el wireframe y la central ya tiene su tamaño, sin crecer', async () => {
+    const featured = featuredProducts();
+    renderLanding();
+    const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+    const center = await within(carousel).findByRole('link', { name: featured[0].titulo });
+    const right = within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }).parentElement;
+    const left = within(carousel).getByRole('button', { name: `Ver ${featured.at(-1).titulo}` }).parentElement;
+
+    expect(center.parentElement.parentElement).toHaveClass('max-lg:w-[451px]', 'max-lg:h-[582px]');
+    expect(right).toHaveClass('max-lg:[--card-turn:8.303deg]');
+    expect(left).toHaveClass('max-lg:[--card-turn:-12.233deg]');
+    expect(right.querySelector('img').parentElement.parentElement).toHaveClass('rotate-(--card-turn)');
+  });
+
+  it('los títulos miden 70 px bajo lg, la bajada de Redes 50 px y «Ver catálogo» va en DM Sans de 40 px', async () => {
+    renderLanding();
+    await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const mobileSize = (element) => element.className.match(/(?:^|\s)(?:max-lg:)?text-\[(\d+(?:\.\d+)?)px\]/)?.[1];
+    for (const name of ['Nuestras Categorías', 'Nuestras Colecciones']) expect(mobileSize(screen.getByRole('heading', { level: 2, name }))).toBe('70');
+    const [favoriteIntro, favoriteName] = screen.getByRole('heading', { level: 2, name: /Favoritos/ }).children;
+    expect([mobileSize(favoriteIntro), mobileSize(favoriteName)]).toEqual(['70', '70']);
+    const [socialIntro, socialName] = screen.getByRole('heading', { level: 2, name: /Nuestras Redes/ }).children;
+    expect([mobileSize(socialIntro), mobileSize(socialName)]).toEqual(['50', '70']);
+    expect(mobileSize(screen.getByRole('heading', { level: 3, name: 'Instagram' }))).toBe('50');
+    expect(screen.getByRole('link', { name: 'Ver Catálogo' }).firstElementChild).toHaveClass('max-lg:font-sans', 'max-lg:font-semibold', 'max-lg:text-[40px]');
+  });
+
+  it('las colecciones son paralelogramos en cascada, sin rótulo visible, y el gato mide 447 px', async () => {
+    renderLanding();
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const cards = within(collections).getAllByRole('listitem');
+    expect(cards[0]).toHaveClass('max-lg:left-[573.2px]', 'max-lg:top-0');
+    expect(cards[1]).toHaveClass('max-lg:left-[299.8px]', 'max-lg:top-[73.6px]');
+    for (const card of cards) {
+      expect(within(card).getByRole('link')).toHaveClass('max-lg:[clip-path:var(--clip-collection-card)]');
+      expect(card.querySelector('.font-heading')).toHaveClass('max-lg:sr-only');
+    }
+    expect(collections.querySelector('img[src="/assets/mascot/gato-acostado.webp"]').closest('[aria-hidden]')).toHaveClass('max-lg:w-[447px]');
+  });
+
+  it('las redes son una fila que se desliza: Instagram entera y TikTok asomando 78 px más abajo', async () => {
+    renderLanding();
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    const [instagram, tiktok] = within(social).getAllByRole('article').map((card) => card.closest('li'));
+    expect(instagram.parentElement).toHaveClass('max-lg:flex', 'max-lg:snap-x', 'max-lg:overflow-x-auto');
+    expect(instagram).toHaveClass('max-lg:w-[636px]', 'max-lg:snap-start');
+    expect(tiktok).toHaveClass('max-lg:w-[509px]', 'max-lg:mt-[78px]');
   });
 });
