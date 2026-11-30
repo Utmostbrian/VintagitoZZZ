@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import config from '../config/env.js';
 import logger from '../config/logger.js';
 import { sincronizarInstagram } from './instagramJob.js';
+import { entrenarPrediccion } from './prediccionJob.js';
 import { publicarProductosProgramados } from './publicacionJob.js';
 import { liberarReservasExpiradas } from './reservaJob.js';
 import { recalcularSegmentos } from './segmentoJob.js';
@@ -16,6 +17,7 @@ const JOBS = [
   { name: 'recalcularSegmentos', schedule: '0 3 * * *', run: recalcularSegmentos },
   { name: 'sincronizarInstagram', schedule: '0 * * * *', run: sincronizarInstagram, enabled: hasInstagramToken },
   { name: 'renovarTokenInstagram', schedule: '0 2 * * 0', run: renovarTokenInstagram, enabled: hasInstagramToken },
+  { name: 'entrenarPrediccion', schedule: '0 4 * * 1', run: entrenarPrediccion, enabled: () => config.FEATURE_PREDICCION },
 ];
 
 /** Lock distribuido sobre MongoDB para evitar corridas simultáneas si hay varias instancias. */

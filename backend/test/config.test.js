@@ -5,6 +5,8 @@ import { parseEnv } from '../src/config/env.js';
 import { TEST_ENV } from './setupEnv.js';
 
 const withEnv = (overrides) => ({ ...TEST_ENV, ...overrides });
+const IA_SERVICE_URL = 'http://127.0.0.1:8000';
+const AI_SERVICE_TOKEN = 'token-sintetico-de-prueba-con-32-caracteres';
 
 describe('parseEnv', () => {
   it('acepta la configuración completa y convierte tipos', () => {
@@ -32,8 +34,22 @@ describe('parseEnv', () => {
   });
 
   it('exige IA_SERVICE_URL cuando una función de IA está activa', () => {
-    expect(() => parseEnv(withEnv({ FEATURE_ASISTENTE: 'true' }))).toThrow('IA_SERVICE_URL');
-    expect(parseEnv(withEnv({ FEATURE_ASISTENTE: 'true', IA_SERVICE_URL: 'http://127.0.0.1:8000' })).FEATURE_ASISTENTE).toBe(true);
+    expect(() => parseEnv(withEnv({ FEATURE_ASISTENTE: 'true', AI_SERVICE_TOKEN }))).toThrow('IA_SERVICE_URL');
+    expect(parseEnv(withEnv({ FEATURE_ASISTENTE: 'true', IA_SERVICE_URL, AI_SERVICE_TOKEN })).FEATURE_ASISTENTE).toBe(true);
+  });
+
+  it('exige AI_SERVICE_TOKEN de al menos 32 caracteres cuando una función de IA está activa', () => {
+    expect(() => parseEnv(withEnv({ FEATURE_PREDICCION: 'true', IA_SERVICE_URL }))).toThrow('AI_SERVICE_TOKEN');
+    expect(() => parseEnv(withEnv({ FEATURE_PREDICCION: 'true', IA_SERVICE_URL, AI_SERVICE_TOKEN: 'corto' })))
+      .toThrow('AI_SERVICE_TOKEN');
+    expect(parseEnv(withEnv({ FEATURE_PREDICCION: 'true', IA_SERVICE_URL, AI_SERVICE_TOKEN })).AI_SERVICE_TOKEN)
+      .toBe(AI_SERVICE_TOKEN);
+  });
+
+  it('usa el horizonte y la ventana de historial por defecto de la predicción', () => {
+    const config = parseEnv(TEST_ENV);
+    expect(config.FORECAST_HORIZON_WEEKS).toBe(4);
+    expect(config.FORECAST_HISTORY_WEEKS).toBe(52);
   });
 
   it('rechaza un teléfono de WhatsApp con caracteres que no son dígitos', () => {

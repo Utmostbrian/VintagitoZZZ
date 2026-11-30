@@ -191,7 +191,8 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | Credenciales de Cloudinary y carpeta raíz del ambiente |
 | `UPLOAD_MAX_MB`, `DOCS_MAX_MB` | Topes de subida de imágenes y de documentos |
 | `DOCS_URL_TTL_SEC` | Segundos de vigencia del enlace firmado de un documento privado |
-| `FEATURE_PREDICCION`, `FEATURE_ASISTENTE`, `IA_SERVICE_URL`, `AI_TIMEOUT_MS` | Funciones de IA; con alguna activa, `IA_SERVICE_URL` es obligatoria |
+| `FEATURE_PREDICCION`, `FEATURE_ASISTENTE`, `IA_SERVICE_URL`, `AI_SERVICE_TOKEN`, `AI_TIMEOUT_MS` | Funciones de IA; con alguna activa, `IA_SERVICE_URL` y `AI_SERVICE_TOKEN` (secreto compartido con el servicio de IA, 32 caracteres como mínimo) son obligatorias |
+| `FORECAST_HORIZON_WEEKS`, `FORECAST_HISTORY_WEEKS` | Semanas que predice el modelo y semanas de historial del dataset de entrenamiento |
 | `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `INSTAGRAM_ACCESS_TOKEN` | Opcionales: eventos de compra a GA4 y sincronización de Instagram |
 
 **Base de datos** (`database/.env`)

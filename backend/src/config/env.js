@@ -52,7 +52,10 @@ const envSchema = z.object({
   FEATURE_PREDICCION: booleanFlag.default(false),
   FEATURE_ASISTENTE: booleanFlag.default(false),
   IA_SERVICE_URL: z.url().optional(),
+  AI_SERVICE_TOKEN: z.string().min(32, 'debe tener al menos 32 caracteres').optional(),
   AI_TIMEOUT_MS: positiveInt.default(8000),
+  FORECAST_HORIZON_WEEKS: positiveInt.default(4),
+  FORECAST_HISTORY_WEEKS: positiveInt.default(52),
 
   GA4_MEASUREMENT_ID: z.string().optional(),
   GA4_API_SECRET: z.string().optional(),
@@ -62,8 +65,11 @@ const envSchema = z.object({
   if (env.COOKIE_SAME_SITE === 'none' && !env.COOKIE_SECURE) {
     context.addIssue({ code: 'custom', path: ['COOKIE_SECURE'], message: 'debe ser true cuando COOKIE_SAME_SITE es none' });
   }
-  if ((env.FEATURE_PREDICCION || env.FEATURE_ASISTENTE) && !env.IA_SERVICE_URL) {
-    context.addIssue({ code: 'custom', path: ['IA_SERVICE_URL'], message: 'es obligatoria con FEATURE_PREDICCION o FEATURE_ASISTENTE' });
+  const iaEnabled = env.FEATURE_PREDICCION || env.FEATURE_ASISTENTE;
+  for (const name of ['IA_SERVICE_URL', 'AI_SERVICE_TOKEN']) {
+    if (iaEnabled && !env[name]) {
+      context.addIssue({ code: 'custom', path: [name], message: 'es obligatoria con FEATURE_PREDICCION o FEATURE_ASISTENTE' });
+    }
   }
 });
 
