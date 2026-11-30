@@ -89,15 +89,17 @@ export async function crearEstilo(req, res, next) {
   }
 }
 
+// RF-16: el slug anterior sigue resolviendo y el SEO lo redirige con 301 al nuevo.
+function keepPreviousSlug(taxonomy, newSlug) {
+  if (newSlug && newSlug !== taxonomy.slug) taxonomy.slugs_previos.push(taxonomy.slug);
+}
+
 export async function editarEstilo(req, res, next) {
   try {
     const estilo = await Style.findById(req.params.id);
     if (!estilo) throw AppError.notFound('Estilo no encontrado');
 
-    if (req.body.slug && req.body.slug !== estilo.slug) {
-      estilo.slugs_previos.push(estilo.slug);
-    }
-
+    keepPreviousSlug(estilo, req.body.slug);
     Object.assign(estilo, req.body);
     await estilo.save();
     res.status(200).json(estilo);
@@ -169,6 +171,7 @@ export async function editarColeccion(req, res, next) {
       await Product.updateMany({ coleccion_id: req.params.id }, { estilo_id: req.body.estilo_id });
     }
 
+    keepPreviousSlug(col, req.body.slug);
     Object.assign(col, req.body);
     await col.save();
     res.status(200).json(col);
