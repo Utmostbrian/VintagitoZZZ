@@ -56,6 +56,7 @@ const envSchema = z.object({
 
   GA4_MEASUREMENT_ID: z.string().optional(),
   GA4_API_SECRET: z.string().optional(),
+  GA4_TIMEOUT_MS: positiveInt.default(3000),
   INSTAGRAM_ACCESS_TOKEN: z.string().optional(),
 }).superRefine((env, context) => {
   // Los navegadores descartan una cookie SameSite=None que no sea Secure.

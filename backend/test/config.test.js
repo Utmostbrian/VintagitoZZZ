@@ -36,6 +36,17 @@ describe('parseEnv', () => {
     expect(parseEnv(withEnv({ FEATURE_ASISTENTE: 'true', IA_SERVICE_URL: 'http://127.0.0.1:8000' })).FEATURE_ASISTENTE).toBe(true);
   });
 
+  it('deja GA4 apagado por defecto y espera 3000 ms a Measurement Protocol', () => {
+    const config = parseEnv(withEnv({}));
+    expect(config.GA4_MEASUREMENT_ID).toBeUndefined();
+    expect(config.GA4_API_SECRET).toBeUndefined();
+    expect(config.GA4_TIMEOUT_MS).toBe(3000);
+  });
+
+  it('rechaza un GA4_TIMEOUT_MS que no es un entero positivo', () => {
+    expect(() => parseEnv(withEnv({ GA4_TIMEOUT_MS: '0' }))).toThrow('GA4_TIMEOUT_MS');
+  });
+
   it('rechaza un teléfono de WhatsApp con caracteres que no son dígitos', () => {
     expect(() => parseEnv(withEnv({ WHATSAPP_BUSINESS_PHONE: '+591 7000' }))).toThrow('WHATSAPP_BUSINESS_PHONE');
   });
