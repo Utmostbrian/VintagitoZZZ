@@ -45,8 +45,10 @@ export default function ChangePasswordPage() {
 
   return (
     <AuthLayout title="Cambia tu contraseña">
-      <p className="mt-1.5 max-w-[350px] text-base leading-snug">
-        Crea una contraseña de al menos {MIN_PASSWORD_LENGTH} caracteres, combinando mayúsculas y minúsculas.
+      <p className="mt-1.5 max-w-[360px] text-base leading-snug">
+        Crea una contraseña de al menos {MIN_PASSWORD_LENGTH} caracteres,
+        <br />
+        combinando mayúsculas y minúsculas.
       </p>
       <form onSubmit={submit} className="mt-[23px] flex w-full max-w-[309px] flex-col items-center gap-[21px]">
         <PasswordInput label="Nueva contraseña" value={password} onChange={setPassword} />

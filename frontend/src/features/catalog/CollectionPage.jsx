@@ -3,7 +3,7 @@ import { NotFound } from '@/components/layout/NotFound';
 import { catalogPath } from '@/components/seo/paths';
 import { SeoHead } from '@/components/seo/SeoHead';
 import { useSite } from '@/context/SiteContext';
-import { CATALOG_BOX } from './pageContainer';
+import { CARD_FRAME, STATUS_TEXT } from './pageContainer';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
 
@@ -24,31 +24,20 @@ function CollectionSeo({ style, collection }) {
   );
 }
 
-/**
- * P-02 por estilo (/colecciones/:slug y /catalogo/:slug, wireframes «Colección …»): banner «Colección <Estilo>» con la
- * portada de su colección y sus prendas (RF-01). /catalogo/:slug/:collectionSlug muestra una sola colección del estilo.
- */
-export default function CollectionPage() {
-  const { slug, collectionSlug } = useParams();
-  const site = useSite();
-
-  if (site.status === 'loading') return <p role="status" className={`${CATALOG_BOX} py-16`}>Cargando colección…</p>;
-  if (site.status === 'error') {
+function CollectionContent({ status, style, collection }) {
+  if (status === 'loading') return <p role="status" className={`${CARD_FRAME.collection} py-16 ${STATUS_TEXT}`}>Cargando colección…</p>;
+  if (status === 'error') {
     return (
-      <p role="alert" className={`${CATALOG_BOX} py-16`}>
+      <p role="alert" className={`${CARD_FRAME.collection} py-16 ${STATUS_TEXT}`}>
         No pudimos cargar la colección. Revisa tu conexión y vuelve a abrir la página.
       </p>
     );
   }
 
-  const style = site.data.styles.find((item) => item.slug === slug);
-  const collection = collectionSlug ? style?.colecciones.find((item) => item.slug === collectionSlug) : undefined;
-  if (!style || (collectionSlug && !collection)) return <NotFound />;
   const banner = collection ?? style.colecciones.find((item) => item.portada);
-  const filters = collection ? { estilo: [slug], coleccion: [collectionSlug] } : { estilo: [slug] };
-
+  const filters = collection ? { estilo: [style.slug], coleccion: [collection.slug] } : { estilo: [style.slug] };
   return (
-    <div className={`${CATALOG_BOX} flex flex-col gap-12 pb-16 lg:gap-[74px] lg:pb-[92px]`}>
+    <div className="flex flex-col gap-[62px] pb-[124px] lg:gap-[74px] lg:pb-[92px]">
       <CollectionSeo style={style} collection={collection} />
       <PageBanner
         variant="collection"
@@ -56,7 +45,26 @@ export default function CollectionPage() {
         title="Colección"
         titleDetail={collection?.nombre ?? style.nombre}
       />
-      <ProductBrowser filters={filters} listName={`coleccion_${[slug, collectionSlug].filter(Boolean).join('_')}`} variant="collection" />
+      <ProductBrowser filters={filters} listName={`coleccion_${[style.slug, collection?.slug].filter(Boolean).join('_')}`} variant="collection" />
+    </div>
+  );
+}
+
+/**
+ * P-02 por estilo (/colecciones/:slug y /catalogo/:slug, wireframes «Colección …»): banner «Colección <Estilo>» con la
+ * portada de su colección y sus prendas (RF-01). /catalogo/:slug/:collectionSlug muestra una sola colección del estilo.
+ * La 404 queda fuera del lienzo móvil porque tiene su propia escala.
+ */
+export default function CollectionPage() {
+  const { slug, collectionSlug } = useParams();
+  const site = useSite();
+  const style = site.data?.styles.find((item) => item.slug === slug);
+  const collection = collectionSlug ? style?.colecciones.find((item) => item.slug === collectionSlug) : undefined;
+
+  if (site.status === 'success' && (!style || (collectionSlug && !collection))) return <NotFound />;
+  return (
+    <div className="mobile-canvas">
+      <CollectionContent status={site.status} style={style} collection={collection} />
     </div>
   );
 }

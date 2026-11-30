@@ -41,6 +41,31 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
+  // La caja mide 59 px del lienzo: 26 px reales a 390. El área táctil va en el texto porque el botón es absolute.
+  it('el texto de la caja lleva el área táctil de 44 px reales', () => {
+    render(<Harness />);
+    expect(combobox().firstElementChild).toHaveClass('tap-area');
+  });
+
+  // SVG Catálogo móvil: el triángulo mide 28,58 × 15,75 a 17,3 px del borde de arriba y 15,2 del derecho.
+  it('bajo lg el triángulo tiene la medida y el lugar del wireframe móvil', () => {
+    render(<Harness />);
+    expect(combobox().nextElementSibling).toHaveClass('top-[17.3px]', 'right-[15.2px]', 'h-[15.75px]', 'w-[28.58px]');
+  });
+
+  // Bajo lg la caja mide 302 del lienzo con texto de 35: un tipo de 19 caracteres («Chaquetas y abrigos») se partía y salía
+  // de la caja, y uno de 18 quedaba bajo el triángulo. Bajo lg el nombre va en una línea, cortado antes del triángulo, sin
+  // recortar el área táctil del tap-area; desde lg no cambia nada.
+  it('bajo lg un nombre largo queda en una línea dentro de la caja, sin llegar al triángulo', () => {
+    render(<Harness initialValue="chaquetas" />);
+    expect(combobox()).toHaveClass('max-lg:pr-[54px]');
+    const tapArea = combobox().firstElementChild;
+    expect(tapArea).toHaveClass('tap-area');
+    expect(tapArea.className).not.toMatch(/truncate|overflow/);
+    expect(tapArea.firstElementChild).toHaveClass('max-lg:block', 'max-lg:truncate');
+    expect(tapArea).toHaveTextContent('Chaquetas');
+  });
+
   it('muestra el nombre de la categoría elegida en la caja cerrada', () => {
     render(<Harness initialValue="pantalones" />);
     expect(combobox()).toHaveTextContent('Pantalones');
@@ -176,13 +201,20 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
-  // jsdom no calcula cajas: el área táctil se comprueba por su clase (mínimo de 44 px para toques).
-  it('la caja y cada fila de la lista miden 44 px o más', async () => {
+  // jsdom no calcula cajas: el contrato va por clases y la medida real, en el PR. Bajo lg la caja es la del wireframe
+  // Catálogo móvil, 302 × 59 con borde 3; desde lg, la de escritorio con borde 2. Las filas, pegadas, miden 62 px del
+  // lienzo: 25 px reales a 360 y 27 a 390. Con tap-area cada una tomaba 9–10 px de la de arriba (y la primera, de la caja),
+  // así que la fila entera es el objetivo y no se amplía.
+  it('la caja mide lo del wireframe y cada fila de la lista es su propio objetivo, sin pisar a la vecina', async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    expect(combobox()).toHaveClass('h-11', 'lg:h-12');
+    expect(combobox()).toHaveClass('h-[59px]', 'lg:h-12', 'text-[35px]');
+    expect(combobox().parentElement).toHaveClass('[--frame:3px]', 'lg:[--frame:2px]', 'border-(length:--frame)');
     await user.click(combobox());
-    screen.getAllByRole('option').forEach((option) => expect(option).toHaveClass('h-[62px]'));
+    screen.getAllByRole('option').forEach((option) => {
+      expect(option).toHaveClass('h-[62px]');
+      expect(option).not.toHaveClass('tap-area');
+    });
   });
 
   it('el triángulo gira al abrir, como el del desplegable de Colecciones', async () => {

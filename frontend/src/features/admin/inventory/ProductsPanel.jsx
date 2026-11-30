@@ -11,6 +11,7 @@ import { PAGE_SIZE } from './useProductPages';
 const PANEL_STOCK_LABELS = { ...STOCK_LABELS, vendida: 'Agotado' };
 const PUBLICATION_LABELS = { borrador: 'Borrador', programada: 'Programada' };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
+const ROW_ICON_CLASS = 'size-[15px] text-muted lg:translate-y-[2.5px]';
 // Caja de 24 px del wireframe; el ::before lleva el área táctil a 44 px de alto.
 const PAGE_BUTTON_CLASS =
   "relative min-h-11 min-w-11 rounded-(--radius-badge) px-2 lg:min-h-6 lg:min-w-6 lg:px-1.5 lg:before:absolute lg:before:inset-x-0 lg:before:-inset-y-2.5 lg:before:content-['']";
@@ -37,7 +38,7 @@ function SearchForm({ query, onSearch }) {
         onChange={(event) => setDraft({ query, text: event.target.value })}
         aria-label="Buscar por nombre o SKU"
         placeholder="Buscar por nombre o SKU..."
-        className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-strong"
+        className="min-w-0 flex-1 bg-transparent text-sm placeholder:text-strong lg:text-xs"
       />
     </form>
   );
@@ -50,11 +51,11 @@ function ProductRow({ product, taxonomies, onEdit, onDelete }) {
         <p className="text-[15px] leading-5 font-medium text-ink">{product.titulo}</p>
         <p className="text-[10px] text-muted">{product.sku}</p>
       </td>
-      <td className="pr-4">{nameById(taxonomies.types, product.tipo_id)}</td>
+      <td className="pr-4 text-ink">{nameById(taxonomies.types, product.tipo_id)}</td>
       <td className="pr-4">{nameById(taxonomies.collections, product.coleccion_id)}</td>
       <td className="pr-4 whitespace-nowrap">{formatPrice(product.precio)}</td>
       <td className="pr-4">
-        <span className="inline-block min-w-20 rounded-[5px] bg-canvas px-2 text-center text-[13px] leading-[25px] font-medium text-ink lg:translate-y-[1.5px]">{PANEL_STOCK_LABELS[product.estado_stock]}</span>
+        <span className="inline-block min-w-20 rounded-[5px] bg-canvas px-2 text-center text-xs leading-[25px] font-medium text-ink lg:translate-y-[1.5px]">{PANEL_STOCK_LABELS[product.estado_stock]}</span>
         {PUBLICATION_LABELS[product.estado_publicacion] && (
           <span className="mt-1 block text-xs text-muted">{PUBLICATION_LABELS[product.estado_publicacion]}</span>
         )}
@@ -62,10 +63,10 @@ function ProductRow({ product, taxonomies, onEdit, onDelete }) {
       <td>
         <div className="flex">
           <button type="button" onClick={() => onEdit(product)} aria-label={`Editar ${product.titulo}`} className={ACTION_CLASS}>
-            <Icon name="pencil" className="size-4" />
+            <Icon name="pencil" className={ROW_ICON_CLASS} />
           </button>
           <button type="button" onClick={() => onDelete(product)} aria-label={`Eliminar ${product.titulo}`} className={ACTION_CLASS}>
-            <Icon name="trash" className="size-4" />
+            <Icon name="trash" className={ROW_ICON_CLASS} />
           </button>
         </div>
       </td>
@@ -147,12 +148,12 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
   return (
     <section aria-labelledby="productos-titulo" className="rounded-(--radius-panel) bg-paper px-5 py-6 lg:py-[13px]">
       <div className="flex flex-wrap items-center gap-4 lg:-mr-0.5 lg:gap-x-2">
-        <h2 id="productos-titulo" ref={headingRef} tabIndex={-1} className="mr-auto text-lg font-semibold text-ink">
+        <h2 id="productos-titulo" ref={headingRef} tabIndex={-1} className="mr-auto text-base font-semibold text-strong">
           Productos
         </h2>
         <SearchForm query={pages.query} onSearch={pages.search} />
         <CategoryFilter types={taxonomies.types} selected={pages.typeSlugs} onChange={pages.setTypeSlugs} />
-        <button type="button" onClick={onAdd} className="min-h-11 rounded-[6px] bg-ink px-3 text-sm text-paper hover:bg-strong lg:w-32 lg:pointer-fine:min-h-10 lg:px-0 lg:text-[13px]">
+        <button type="button" onClick={onAdd} className="min-h-11 rounded-[6px] bg-ink px-3 text-sm text-paper hover:bg-strong lg:w-32 lg:pointer-fine:min-h-10 lg:px-0 lg:text-xs">
           + Añadir producto
         </button>
       </div>
@@ -162,8 +163,8 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
       )}
 
       <div className="mt-4 overflow-x-auto lg:mt-[13px]">
-        <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className="w-full min-w-[760px] lg:table-fixed text-left text-sm">
-          <thead className="text-xs text-strong uppercase">
+        <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className="w-full min-w-[760px] lg:table-fixed text-left text-sm lg:text-xs">
+          <thead className="text-xs text-strong uppercase lg:text-[10px]">
             <tr className="bg-canvas">
               <th scope="col" className="lg:w-[calc(364/1112*100%)] rounded-l-[4px] py-2 pl-12 font-medium">Producto</th>
               <th scope="col" className="lg:w-[calc(174/1112*100%)] font-medium">Categoría</th>

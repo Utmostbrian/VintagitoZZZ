@@ -34,13 +34,13 @@ describe('ProductModal (P-03)', () => {
     expect(thumbnails).toHaveClass('grid-flow-col', 'auto-cols-[calc((100%-4rem)/3)]', 'overflow-x-auto');
   });
 
-  it('muestra talla, estado y medidas cuando están cargados (RF-04)', async () => {
+  it('muestra talla, estado y medidas con los rótulos del wireframe Detalle de producto (RF-04)', async () => {
     const product = available();
     Object.assign(product, { talla_etiqueta: 'L - XL', condicion: 10, medidas_cm: { pecho: 69, largo: 74, cintura: null } });
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    expect(within(dialog).getByText('Talla L - XL')).toBeInTheDocument();
-    expect(within(dialog).getByText('Estado 10/10')).toBeInTheDocument();
+    expect(within(dialog).getByText('Talla: L - XL')).toBeInTheDocument();
+    expect(within(dialog).getByText('Estado: 10/10')).toBeInTheDocument();
     expect(within(dialog).getByText('Largo: 74 cm')).toBeInTheDocument();
     expect(within(dialog).getByText('Ancho: 69 cm')).toBeInTheDocument();
     expect(within(dialog).queryByText(/cintura/i)).not.toBeInTheDocument();

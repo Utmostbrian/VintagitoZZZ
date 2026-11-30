@@ -4,11 +4,8 @@ import { HOVER_REVEAL_CLASS } from '@/components/ui/hoverReveal';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
-import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
+import { COLLECTION_DIALOG } from '../wireframeDialog';
 import { ImageUploadField } from './ImageUploadField';
-
-const FIELD_CLASS = 'h-11 w-full rounded-[9.5px] border border-field-border bg-receipt px-4 lg:pointer-fine:h-10';
-const ACTION_CLASS = 'w-34.5 font-sans text-2xl! font-semibold lg:pointer-fine:min-h-10.5';
 
 function validate({ upload, altText, card }) {
   if (!upload && !card.cloudinary_public_id) return 'Sube la imagen de la tarjeta.';
@@ -50,9 +47,9 @@ function CollectionPicker({ styles, value, usedSlugs, onChange }) {
         aria-labelledby={`${labelId} ${valueId}`}
         onClick={() => setOpen(!open)}
         onKeyDown={closeList}
-        className={`group relative z-20 mt-1.5 flex items-center justify-between ${FIELD_CLASS}`}
+        className={`group relative z-20 mt-1.5 flex items-center justify-between ${COLLECTION_DIALOG.field}`}
       >
-        <span id={valueId} className="text-2xl font-semibold">
+        <span id={valueId} className={`text-2xl font-semibold ${open ? 'sr-only' : ''}`}>
           {current?.nombre}
         </span>
         <Icon name="chevron-down" className={`-mr-2 mt-1 size-3 text-strong ${HOVER_REVEAL_CLASS}`} />
@@ -111,16 +108,17 @@ export function CollectionCardModal({ card, styles, usedSlugs, onApply, onClose 
       title="Editar presentación de la colección"
       hideClose
       classNames={{
-        frame: `max-w-[923px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:367px] lg:[--dialog-right:150px] lg:[--dialog-height:406px]`,
-        box: 'sm:rounded-[28.5px]',
-        title: 'px-6 pt-6 sm:pt-6.5 text-3xl leading-none font-bold sm:pl-7.5 sm:text-[31px]',
+        frame: COLLECTION_DIALOG.frame,
+        box: COLLECTION_DIALOG.box,
+        title: 'px-6 pt-6 text-3xl leading-none font-bold sm:pt-[27px] sm:pl-7.5 sm:text-[31px]',
       }}
+      className="text-ink"
     >
-      <form onSubmit={apply} noValidate className="px-6 pb-13.5 sm:pr-9 sm:pl-7.5">
-        <p className="mt-2 text-lg sm:mt-1">Personaliza la imagen y el nombre de esta colección</p>
-        <h3 className="mt-6 text-xl font-semibold sm:mt-5.5 sm:text-[22px]/9 sm:font-bold sm:[font-variation-settings:'opsz'_14]">Imagen de tarjeta (página principal)</h3>
-        <div className="mt-6 grid gap-6 sm:mt-5.75 sm:grid-cols-[420fr_402fr] sm:gap-7.25">
-          <ImageUploadField file={upload} source={card.cloudinary_public_id} alt={altText} onSelect={setUpload} className="h-38.75 rounded-[15.4px]" />
+      <form onSubmit={apply} noValidate className={COLLECTION_DIALOG.form}>
+        <p className={COLLECTION_DIALOG.subtitle}>Personaliza la imagen y el nombre de esta colección</p>
+        <h3 className="mt-6 text-xl font-semibold sm:mt-5.75 sm:text-[22px]/9 sm:font-bold sm:[font-variation-settings:'opsz'_14]">Imagen de tarjeta (página principal)</h3>
+        <div className={COLLECTION_DIALOG.grid}>
+          <ImageUploadField file={upload} source={card.cloudinary_public_id} alt={altText} onSelect={setUpload} className={COLLECTION_DIALOG.image} />
           <div className="sm:-mt-2">
             <CollectionPicker styles={styles} value={styleSlug} usedSlugs={usedSlugs} onChange={setStyleSlug} />
             {upload && (
@@ -128,7 +126,7 @@ export function CollectionCardModal({ card, styles, usedSlugs, onApply, onClose 
                 <label htmlFor={altId} className="text-xl font-semibold">
                   Texto alternativo
                 </label>
-                <input id={altId} value={altText} onChange={(event) => setAltText(event.target.value)} className={`mt-1 text-xl ${FIELD_CLASS}`} />
+                <input id={altId} value={altText} onChange={(event) => setAltText(event.target.value)} className={`mt-1 text-xl ${COLLECTION_DIALOG.field}`} />
               </div>
             )}
             {error && (
@@ -136,11 +134,11 @@ export function CollectionCardModal({ card, styles, usedSlugs, onApply, onClose 
                 {error}
               </p>
             )}
-            <div className="mt-16 flex flex-wrap justify-end gap-5.5">
-              <Button type="submit" size="sm" className={ACTION_CLASS}>
+            <div className={COLLECTION_DIALOG.actions}>
+              <Button type="submit" size="sm" className={COLLECTION_DIALOG.action}>
                 Guardar
               </Button>
-              <Button variant="outline" size="sm" onClick={onClose} className={ACTION_CLASS}>
+              <Button variant="outline" size="sm" onClick={onClose} className={COLLECTION_DIALOG.action}>
                 Cancelar
               </Button>
             </div>

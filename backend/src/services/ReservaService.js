@@ -21,114 +21,112 @@ class ReservaService {
   }
 
   // Regla de negocio: todo o nada; si falla una sola prenda, se revierte y devuelve 409 con details.ids.
+  // withTransaction reintenta el WriteConflict de compras simultáneas; en el reintento la prenda ya no está libre y
+  // la respuesta es el 409 de arriba en vez de un 500.
   async reservar(datos, idempotencyKey) {
+    const session = await mongoose.startSession();
+    try {
+      return await session.withTransaction(() => this.reservarEnSesion(datos, idempotencyKey, session));
+    } finally {
+      await session.endSession();
+    }
+  }
+
+  async reservarEnSesion(datos, idempotencyKey, session) {
     const { ids, nombre, telefono, utm, ga_client_id } = datos;
 
     const ahora = new Date();
-    const reservaMinutos = config.RESERVA_MINUTOS;
-    const expiraHasta = new Date(ahora.getTime() + reservaMinutos * MINUTE_MS);
+    const expiraHasta = new Date(ahora.getTime() + config.RESERVA_MINUTOS * MINUTE_MS);
 
-    const session = await mongoose.startSession();
-
-    try {
-      session.startTransaction();
-
-      const cliente = await Customer.findOneAndUpdate(
-        { telefono },
-        {
-          $set: {
-            nombre,
-            consentimiento: { aceptado: true, fecha: ahora, version_aviso: config.PRIVACY_NOTICE_VERSION },
-          },
-          // telefono va también aquí para que runValidators le aplique el patrón del modelo al insertar.
-          $setOnInsert: { telefono, origen_utm: utm || {}, segmento: 'nuevo' },
+    const cliente = await Customer.findOneAndUpdate(
+      { telefono },
+      {
+        $set: {
+          nombre,
+          consentimiento: { aceptado: true, fecha: ahora, version_aviso: config.PRIVACY_NOTICE_VERSION },
         },
-        { upsert: true, session, returnDocument: 'after', runValidators: true },
-      );
+        // telefono va también aquí para que runValidators le aplique el patrón del modelo al insertar.
+        $setOnInsert: { telefono, origen_utm: utm || {}, segmento: 'nuevo' },
+      },
+      { upsert: true, session, returnDocument: 'after', runValidators: true },
+    );
 
-      const itemsReservados = [];
-      const ordenId = new mongoose.Types.ObjectId();
+    const itemsReservados = [];
+    const ordenId = new mongoose.Types.ObjectId();
 
-      // Actualización condicional atómica: cada prenda es una unidad única
-      for (const id of ids) {
-        if (!mongoose.isValidObjectId(id)) {
-          throw AppError.badRequest(`ID de prenda inválido: ${id}`);
-        }
-
-        const prenda = await Product.findOneAndUpdate(
-          {
-            _id: id,
-            estado_publicacion: 'publicada',
-            ...availableStockFilter(ahora),
-          },
-          {
-            $set: {
-              estado_stock: 'reservada',
-              reservado_hasta: expiraHasta,
-              reservado_orden: ordenId,
-            },
-          },
-          { session, returnDocument: 'after' },
-        ).select('+costo');
-
-        if (!prenda) {
-          throw new AppError(
-            409,
-            'NO_DISPONIBLE',
-            'Algunas prendas ya no están disponibles',
-            { ids: [id] },
-          );
-        }
-
-        itemsReservados.push({
-          product_id: prenda._id,
-          titulo: prenda.titulo,
-          sku: prenda.sku,
-          talla: prenda.talla_etiqueta ?? null,
-          precio_unitario: prenda.precio,
-          costo_unitario: prenda.costo != null ? prenda.costo : null,
-        });
+    // Actualización condicional atómica: cada prenda es una unidad única
+    for (const id of ids) {
+      if (!mongoose.isValidObjectId(id)) {
+        throw AppError.badRequest(`ID de prenda inválido: ${id}`);
       }
 
-      // El total se calcula en el servidor
-      const totalServidor = itemsReservados.reduce(
-        (acum, item) => acum + item.precio_unitario,
-        0,
-      );
-
-      const codigoOrden = await this.siguienteCodigo(session);
-
-      const orden = new Order({
-        _id: ordenId,
-        codigo_orden: codigoOrden,
-        cliente_id: cliente._id,
-        items: itemsReservados,
-        total: totalServidor,
-        estado_flujo: 'pendiente',
-        historial_estados: [
-          {
-            estado: 'pendiente',
-            fecha: ahora,
-            actor: 'web',
+      const prenda = await Product.findOneAndUpdate(
+        {
+          _id: id,
+          estado_publicacion: 'publicada',
+          ...availableStockFilter(ahora),
+        },
+        {
+          $set: {
+            estado_stock: 'reservada',
+            reservado_hasta: expiraHasta,
+            reservado_orden: ordenId,
           },
-        ],
-        reserva_expira: expiraHasta,
-        origen: 'web',
-        origen_utm: utm || {},
-        ga_client_id: ga_client_id || null,
-        idempotency_key: idempotencyKey,
+        },
+        { session, returnDocument: 'after' },
+      ).select('+costo');
+
+      if (!prenda) {
+        throw new AppError(
+          409,
+          'NO_DISPONIBLE',
+          'Algunas prendas ya no están disponibles',
+          { ids: [id] },
+        );
+      }
+
+      itemsReservados.push({
+        product_id: prenda._id,
+        titulo: prenda.titulo,
+        sku: prenda.sku,
+        talla: prenda.talla_etiqueta ?? null,
+        precio_unitario: prenda.precio,
+        costo_unitario: prenda.costo != null ? prenda.costo : null,
       });
-
-      await orden.save({ session });
-      await session.commitTransaction();
-
-      return { orden, cliente };
-    } catch (error) {
-      await session.abortTransaction();
-      throw error;
-    } finally {
-      session.endSession();
     }
+
+    // El total se calcula en el servidor
+    const totalServidor = itemsReservados.reduce(
+      (acum, item) => acum + item.precio_unitario,
+      0,
+    );
+
+    const codigoOrden = await this.siguienteCodigo(session);
+
+    const orden = new Order({
+      _id: ordenId,
+      codigo_orden: codigoOrden,
+      cliente_id: cliente._id,
+      items: itemsReservados,
+      total: totalServidor,
+      estado_flujo: 'pendiente',
+      historial_estados: [
+        {
+          estado: 'pendiente',
+          fecha: ahora,
+          actor: 'web',
+        },
+      ],
+      reserva_expira: expiraHasta,
+      origen: 'web',
+      origen_utm: utm || {},
+      ga_client_id: ga_client_id || null,
+      idempotency_key: idempotencyKey,
+    });
+
+    await orden.save({ session });
+
+    return { orden, cliente };
   }
 
   async extender(codigo, minutosExtension) {
