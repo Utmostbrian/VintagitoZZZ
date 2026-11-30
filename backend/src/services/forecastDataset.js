@@ -1,7 +1,7 @@
 import { Order, Product, SOLD_ORDER_STATES } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import { median } from '../utils/median.js';
-import { DAY_MS, WEEK_MS } from '../utils/time.js';
+import { DAY_MS, WEEK_MS, isoDay } from '../utils/time.js';
 import { itemProductStages } from './productTaxonomy.js';
 
 // Semanas ISO en UTC: el servicio de IA espera el lunes de cada semana (contrato de POST /forecast).
@@ -15,7 +15,6 @@ function mondayOf(date) {
 }
 
 const comboKey = (estiloId, tipoId) => `${estiloId}|${tipoId}`;
-const isoDay = (date) => date.toISOString().slice(0, 10);
 
 function weeklySales(window) {
   return Order.aggregate([
@@ -78,7 +77,8 @@ function groupByCombo(groups) {
   const byCombo = new Map();
   for (const group of groups) {
     const key = comboKey(group._id.estilo_id, group._id.tipo_id);
-    byCombo.set(key, [...(byCombo.get(key) ?? []), group]);
+    if (!byCombo.has(key)) byCombo.set(key, []);
+    byCombo.get(key).push(group);
   }
   return byCombo;
 }
@@ -97,10 +97,10 @@ export async function buildForecastDataset(now = new Date()) {
     `${comboKey(group._id.estilo_id, group._id.tipo_id)}|${isoDay(group._id.semana)}`, group,
   ]));
   const stockByCombo = groupByCombo(stock);
-  const combos = new Set([...groupByCombo(sales).keys(), ...stockByCombo.keys()]);
+  const combos = [...new Set([...groupByCombo(sales).keys(), ...stockByCombo.keys()])].sort();
   const rows = [];
   for (let week = firstDataWeek(window, sales, stock); week < end; week = new Date(week.getTime() + WEEK_MS)) {
-    for (const combo of [...combos].sort()) {
+    for (const combo of combos) {
       const [estiloId, tipoId] = combo.split('|');
       const sale = salesByWeek.get(`${combo}|${isoDay(week)}`);
       rows.push({

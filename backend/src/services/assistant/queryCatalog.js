@@ -3,8 +3,8 @@ import { z } from 'zod';
 import PrediccionService from '../PrediccionService.js';
 import { PRODUCT_DIMENSIONS } from '../productTaxonomy.js';
 import ReporteService from '../ReporteService.js';
+import { isoDay } from '../../utils/time.js';
 
-const isoDay = (date) => date.toISOString().slice(0, 10);
 const today = () => isoDay(new Date());
 const column = (etiqueta, formato = 'texto') => ({ etiqueta, formato });
 

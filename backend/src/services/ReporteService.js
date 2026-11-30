@@ -1,5 +1,6 @@
 import { Order, Product, Customer, BusinessDocument } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
+import { median } from '../utils/median.js';
 import { DAY_MS } from '../utils/time.js';
 import { PRODUCT_DIMENSIONS, itemTaxonomyStages, taxonomyMatch } from './productTaxonomy.js';
 
@@ -246,16 +247,8 @@ class ReporteService {
 
     return grupos.map((g) => {
       const diasValidos = (g.dias || [])
-        .map((d) => (typeof d === 'number' && !Number.isNaN(d) ? d : 0))
-        .sort((a, b) => a - b);
-
-      let mediana = 0;
-      if (diasValidos.length > 0) {
-        const mid = Math.floor(diasValidos.length / 2);
-        mediana = diasValidos.length % 2 !== 0
-          ? diasValidos[mid]
-          : (diasValidos[mid - 1] + diasValidos[mid]) / 2;
-      }
+        .map((d) => (typeof d === 'number' && !Number.isNaN(d) ? d : 0));
+      const mediana = median(diasValidos);
 
       const promedio = diasValidos.length > 0
         ? diasValidos.reduce((acc, v) => acc + v, 0) / diasValidos.length
