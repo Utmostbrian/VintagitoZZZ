@@ -1,8 +1,8 @@
 const VARIANTS = {
-  primary: 'bg-ink text-paper hover:bg-strong',
-  outline: 'border-2 border-ink bg-paper text-ink hover:bg-canvas',
-  inverse: 'bg-paper text-ink hover:bg-canvas',
-  ghostOnDark: 'border-2 border-paper bg-ink text-paper hover:bg-strong',
+  primary: 'bg-ink text-paper hover:bg-strong active:bg-strong',
+  outline: 'border-2 border-ink bg-paper text-ink hover:bg-canvas active:bg-canvas',
+  inverse: 'bg-paper text-ink hover:bg-canvas active:bg-canvas',
+  ghostOnDark: 'border-2 border-paper bg-ink text-paper hover:bg-strong active:bg-strong',
 };
 
 const SIZES = {

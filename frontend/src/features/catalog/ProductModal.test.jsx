@@ -22,6 +22,8 @@ describe('ProductModal (P-03)', () => {
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     expect(within(dialog).getByRole('button', { name: /Llevar al carrito/ })).toBeEnabled();
+    // El fondo que da el cursor también responde al dedo, que no tiene hover.
+    expect(within(dialog).getByRole('button', { name: /Llevar al carrito/ })).toHaveClass('hover:bg-strong', 'active:bg-strong');
     expect(within(dialog).queryByText(/talla/i)).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/largo/i)).not.toBeInTheDocument();
   });

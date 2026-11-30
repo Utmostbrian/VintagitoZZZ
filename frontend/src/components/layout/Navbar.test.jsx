@@ -405,6 +405,8 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
 
     await user.click(back);
     expect(within(mobileMenu()).getByRole('button', { name: 'Colecciones' })).toHaveFocus();
+    // Como el submenú y los desplegables de escritorio, la lista principal entra subiendo al abrir y al volver.
+    expect(within(mobileMenu()).getAllByRole('list')[0]).toHaveClass('starting:translate-y-2', 'starting:opacity-0');
   });
 
   it('la fila de volver del submenú es una franja recta como en «Hamburguesa Colecciones»', async () => {
