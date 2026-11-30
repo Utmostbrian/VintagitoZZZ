@@ -106,6 +106,13 @@ describe('IndexNow al cambiar prendas publicadas', () => {
     await vi.waitFor(() => expect(notifiedUrls(fetchMock)).toEqual([productUrl(product._id), productUrl(product._id)]));
   });
 
+  it('avisa al publicar un borrador desde la edición', async () => {
+    const draft = await createProduct({ estado_publicacion: 'borrador' });
+    const fetchMock = stubFetch();
+    await ProductoService.editar(String(draft._id), { estado_publicacion: 'publicada' });
+    await vi.waitFor(() => expect(notifiedUrls(fetchMock)).toEqual([productUrl(draft._id)]));
+  });
+
   it('avisa al eliminar una prenda publicada', async () => {
     const product = await createProduct();
     const fetchMock = stubFetch();
