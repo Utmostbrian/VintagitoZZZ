@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { salesKpis } from '@vintagitozzz/database/dashboard-kpis';
 import { WEEK_MS } from '@/lib/time';
-import { salesKpis } from '@/mocks/handlers/admin/dashboard';
 import { KpiStrip } from './KpiStrip';
 
 const START = Date.UTC(2026, 9, 5);

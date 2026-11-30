@@ -5,6 +5,7 @@ import {
   Order,
   Product,
   BusinessDocument,
+  DASHBOARD_PERIOD_MESSAGE,
   Customer,
   Style,
   Coleccion,
@@ -283,7 +284,7 @@ describe('Dashboard: GET /api/admin/dashboard', () => {
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(res.status).toBe(422);
-    expect(res.body.error.codigo).toBe('DATOS_INVALIDOS');
+    expect(res.body.error).toMatchObject({ codigo: 'DATOS_INVALIDOS', mensaje: DASHBOARD_PERIOD_MESSAGE });
   });
 
   it('calcula los tres KPI, ventas semanales e inventario con periodo válido', async () => {

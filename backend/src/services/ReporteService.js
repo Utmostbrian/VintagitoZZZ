@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import {
   BusinessDocument,
   Customer,
+  DASHBOARD_PERIOD_MESSAGE,
   INVENTORY_AGE_BUCKETS_DAYS,
   INVENTORY_REVIEW_AFTER_DAYS,
   Order,
@@ -25,7 +26,7 @@ function dashboardRange(filtros) {
     || !Number.isFinite(to.getTime())
     || from >= to
   ) {
-    throw AppError.unprocessable('El período del dashboard no es válido', { campos: ['desde', 'hasta'] });
+    throw AppError.unprocessable(DASHBOARD_PERIOD_MESSAGE, { campos: ['desde', 'hasta'] });
   }
   return { from, to };
 }

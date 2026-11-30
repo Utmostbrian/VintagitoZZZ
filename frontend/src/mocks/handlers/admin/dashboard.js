@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
-import { salesKpis } from '@vintagitozzz/database/dashboard-kpis';
+import { DASHBOARD_PERIOD_MESSAGE, salesKpis } from '@vintagitozzz/database/dashboard-kpis';
 import { WEEK_MS } from '@/lib/time';
 import { db, SOLD_STATES } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { requireRole } from '../auth';
-
-export { salesKpis };
 
 /**
  * KPI del dashboard (RF-27, TRD 4 «GET /api/admin/dashboard») con las reglas de reportes del PRD
@@ -64,7 +62,7 @@ export const dashboardHandlers = [
     const denied = requireRole([ROLES.admin]);
     if (denied) return denied;
     const range = parseRange(new URL(request.url));
-    if (!range) return errorResponse(422, 'DATOS_INVALIDOS', 'El periodo no es válido', { campos: ['desde', 'hasta'] });
+    if (!range) return errorResponse(422, 'DATOS_INVALIDOS', DASHBOARD_PERIOD_MESSAGE, { campos: ['desde', 'hasta'] });
     return HttpResponse.json(dashboardSummary(range));
   }),
 ];

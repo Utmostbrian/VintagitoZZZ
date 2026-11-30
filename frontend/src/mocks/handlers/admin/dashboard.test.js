@@ -1,3 +1,4 @@
+import { DASHBOARD_PERIOD_MESSAGE } from '@vintagitozzz/database/dashboard-kpis';
 import { afterEach, describe, expect, it } from 'vitest';
 import { env } from '@/lib/env';
 
@@ -31,7 +32,7 @@ describe('GET /api/admin/dashboard (mock, RF-27, TRD 4)', () => {
   it('responde 422 si el periodo no es válido', async () => {
     const { status, body } = await dashboardAsAdmin({ desde: 'ayer', hasta: PERIOD.hasta });
     expect(status).toBe(422);
-    expect(body.error.codigo).toBe('DATOS_INVALIDOS');
+    expect(body.error).toMatchObject({ codigo: 'DATOS_INVALIDOS', mensaje: DASHBOARD_PERIOD_MESSAGE });
   });
 
   // Cálculo a mano sobre seed/orders.dev.json y seed/catalog.json (35 prendas publicadas el 2026-10-01).
