@@ -78,9 +78,9 @@ describe('CatalogPage (P-02)', () => {
     expect(grid).toHaveClass('grid-cols-2', 'ml-[56px]', 'mr-[53px]', 'gap-x-[79px]', 'gap-y-[67px]', 'lg:gap-y-[75px]');
     expect(grid.className).not.toMatch(/(^|\s)sm:/);
     const [photo, body] = [card.querySelector('a'), card.lastElementChild];
-    expect(photo).toHaveClass('border-3', 'lg:border-2', 'aspect-[352/385]', 'lg:aspect-[263/287]');
-    expect(body).toHaveClass('h-[178px]', 'lg:h-[111px]', 'border-3', 'lg:border-2');
-    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('max-lg:line-clamp-2', 'lg:truncate');
+    expect(photo).toHaveClass('max-lg:in-[.mobile-canvas]:border-3', 'border-2', 'max-lg:in-[.mobile-canvas]:aspect-[352/385]', 'aspect-[263/287]');
+    expect(body).toHaveClass('max-lg:in-[.mobile-canvas]:h-[178px]', 'h-[111px]', 'max-lg:in-[.mobile-canvas]:border-3', 'border-2');
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('max-lg:in-[.mobile-canvas]:line-clamp-2', 'max-lg:in-[.mobile-canvas]:whitespace-normal', 'truncate');
   });
 
   // El SVG móvil dibuja el título a 22 px en renglones de 29 y estira el carrito de escritorio a 39,4 × 36,7.
@@ -88,8 +88,8 @@ describe('CatalogPage (P-02)', () => {
     renderCatalog();
     await waitFor(() => expect(cards().length).toBeGreaterThan(0));
     const card = cards()[0];
-    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('text-[22px]', 'leading-[29px]');
-    expect(within(card).getByRole('button').querySelector('[aria-hidden]')).toHaveClass('w-[39.4px]', 'aspect-[28.96/25.13]', 'max-lg:scale-y-[1.073]');
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('max-lg:in-[.mobile-canvas]:text-[22px]', 'max-lg:in-[.mobile-canvas]:leading-[29px]');
+    expect(within(card).getByRole('button').querySelector('[aria-hidden]')).toHaveClass('max-lg:in-[.mobile-canvas]:w-[39.4px]', 'aspect-[28.96/25.13]', 'max-lg:in-[.mobile-canvas]:scale-y-[1.073]');
   });
 
   // Carrito (64 px del lienzo) y «Filtrar» (65 px de alto) miden menos de 30 px reales a 390. El área del carrito va en

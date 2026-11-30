@@ -100,6 +100,24 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(screen.getByRole('form', { name: 'Tus datos' }).parentElement).toBe(layout);
   });
 
+  // El carrito no usa el lienzo de 892 px: bajo lg las recomendadas guardan las medidas de escritorio. Con las del lienzo,
+  // a 390 px la etiqueta «Disponible» medía 198 × 45 y abría scroll horizontal.
+  it('las recomendadas, fuera del lienzo móvil, solo toman sus medidas dentro de .mobile-canvas', async () => {
+    renderCart([]);
+    const card = (await recommendedAddButtons())[0].closest('article');
+    expect(card.closest('.mobile-canvas')).toBeNull();
+    const belowLgClasses = [card, ...card.querySelectorAll('*')].flatMap((element) =>
+      [...element.classList].filter((name) => name.startsWith('max-lg:')),
+    );
+    expect(belowLgClasses.length).toBeGreaterThan(0);
+    expect(belowLgClasses.filter((name) => !name.startsWith('max-lg:in-[.mobile-canvas]:'))).toEqual([]);
+    expect(card.querySelector('a')).toHaveClass('aspect-[263/287]', 'border-2');
+    expect(within(card).getByText('Disponible')).toHaveClass('h-[27px]', 'w-[119px]', 'text-xl');
+    expect(card.lastElementChild).toHaveClass('h-[111px]');
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('truncate', 'text-base');
+    expect(within(card).getByRole('button')).toHaveClass('size-11');
+  });
+
   it('mientras carga muestra una línea de texto y no bloques de esqueleto', async () => {
     const [product] = availableProducts();
     server.use(

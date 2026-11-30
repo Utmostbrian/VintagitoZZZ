@@ -52,8 +52,8 @@ describe('CollectionPage (P-02 por estilo)', () => {
     await waitFor(() => expect(screen.getAllByRole('article').length).toBeGreaterThan(0));
     const card = screen.getAllByRole('article')[0];
     expect(card.closest('ul')).toHaveClass('grid-cols-2', 'mx-[23px]', 'gap-x-[70px]', 'gap-y-[33px]');
-    expect(card.querySelector('a')).toHaveClass('aspect-[388/430]', 'lg:aspect-[259/287]');
-    expect(card.lastElementChild).toHaveClass('h-[197px]', 'lg:h-[111px]');
+    expect(card.querySelector('a')).toHaveClass('max-lg:in-[.mobile-canvas]:aspect-[388/430]', 'aspect-[259/287]');
+    expect(card.lastElementChild).toHaveClass('max-lg:in-[.mobile-canvas]:h-[197px]', 'h-[111px]');
     const bannerFrame = screen.getByRole('heading', { level: 1 }).closest('section');
     expect(bannerFrame).toHaveClass('mx-[23px]');
     expect(bannerFrame.parentElement).toHaveClass('gap-[62px]', 'pb-[124px]');
@@ -64,8 +64,8 @@ describe('CollectionPage (P-02 por estilo)', () => {
     renderCollection('vintage');
     await waitFor(() => expect(screen.getAllByRole('article').length).toBeGreaterThan(0));
     const card = screen.getAllByRole('article')[0];
-    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('text-[25px]', 'leading-[31px]');
-    expect(within(card).getByRole('button').querySelector('[aria-hidden]')).toHaveClass('w-[43.27px]', 'aspect-[28.96/25.13]', 'max-lg:scale-y-[1.073]');
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('max-lg:in-[.mobile-canvas]:text-[25px]', 'max-lg:in-[.mobile-canvas]:leading-[31px]');
+    expect(within(card).getByRole('button').querySelector('[aria-hidden]')).toHaveClass('max-lg:in-[.mobile-canvas]:w-[43.27px]', 'aspect-[28.96/25.13]', 'max-lg:in-[.mobile-canvas]:scale-y-[1.073]');
   });
 
   it('bajo lg banner, prendas y avisos se dibujan sobre el lienzo de 892 px del wireframe móvil (cambio 43)', async () => {
