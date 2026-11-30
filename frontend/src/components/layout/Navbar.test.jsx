@@ -361,6 +361,15 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     expect(current.closest('li')).toHaveClass('bg-paper', 'text-ink');
   });
 
+  it('dentro de una colección pinta en blanco la fila de «Colecciones»', async () => {
+    const user = userEvent.setup();
+    renderNavbar(`/colecciones/${coverCollectionSlugs()[0]}`);
+    await screen.findByText('success');
+    await openMenu(user);
+    expect(within(mobileMenu()).getByRole('button', { name: 'Colecciones' }).closest('li')).toHaveClass('bg-paper', 'text-ink');
+    expect(within(mobileMenu()).getByRole('link', { name: 'Inicio' }).closest('li')).not.toHaveClass('bg-paper');
+  });
+
   it('Escape cierra el menú y devuelve el foco a la hamburguesa', async () => {
     const user = userEvent.setup();
     renderNavbar('/');
@@ -434,6 +443,17 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     await user.click(screen.getByRole('button', { name: 'Cerrar búsqueda' }));
     expect(searchForm).toHaveClass('max-lg:hidden');
     expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toHaveFocus();
+  });
+
+  it('buscar navega al catálogo y cierra la barra de búsqueda', async () => {
+    const user = userEvent.setup();
+    const router = renderNavbar('/');
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar prendas' }), 'jean{Enter}');
+    expect(router.state.location).toMatchObject({ pathname: '/catalogo', search: '?q=jean' });
+    expect(screen.getByRole('search')).toHaveClass('max-lg:hidden');
+    expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toBeInTheDocument();
   });
 
   it('abrir la búsqueda cierra el menú', async () => {
