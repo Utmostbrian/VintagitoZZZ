@@ -46,7 +46,7 @@ const renderSite = (url) => {
   return router;
 };
 
-const footerLink = (name) => screen.getByRole('link', { name });
+const footerLink = (name) => screen.getByRole('link', { name: name === 'Redes sociales' ? /Redes sociales/ : name });
 
 describe('Footer', () => {
   it('«Colecciones» lleva a la sección de colecciones del inicio (cambio 7)', () => {
@@ -62,6 +62,36 @@ describe('Footer', () => {
       expect(link).toHaveAttribute('href', profile.url);
       expect(link.querySelector('img')).toHaveAttribute('src', `/assets/social/${profile.plataforma}.webp`);
     }
+  });
+});
+
+// jsdom no aplica los media queries: el pie móvil se mide en el lienzo de 892 px con Playwright (tabla del PR).
+describe('Footer móvil (01 · Home — MÓVIL)', () => {
+  it('bajo lg el último enlace de Navegación dice «Contacto» y desde lg «Redes sociales»', () => {
+    renderFooter();
+    const navigation = screen.getByRole('navigation', { name: 'Navegación' });
+    const contact = within(navigation).getAllByRole('link').at(-1);
+    expect(within(contact).getByText('Contacto')).toHaveClass('lg:hidden');
+    expect(within(contact).getByText('Redes sociales')).toHaveClass('max-lg:hidden');
+  });
+
+  it('el pie se dibuja en el lienzo de 892 px del wireframe móvil', () => {
+    renderFooter();
+    expect(screen.getByRole('contentinfo')).toHaveClass('mobile-canvas');
+  });
+
+  it('cada título lleva la raya blanca del wireframe solo bajo lg', () => {
+    renderFooter();
+    for (const name of ['Navegación', 'Nosotros', 'Síguenos']) {
+      expect(screen.getByRole('heading', { name })).toHaveClass('max-lg:border-b-2', 'max-lg:border-paper');
+    }
+  });
+
+  it('la mascota también se dibuja bajo lg, a 217 × 200 en vez de 238 × 219', () => {
+    const { container } = renderFooter();
+    const mascot = container.querySelector('img[src="/assets/mascot/logo2.webp"]').parentElement;
+    expect(mascot).not.toHaveClass('hidden');
+    expect(mascot).toHaveClass('max-lg:scale-[0.9118]', 'max-lg:origin-top-left');
   });
 });
 

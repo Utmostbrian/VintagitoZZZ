@@ -17,16 +17,17 @@ export const FEATURED_AUTOPLAY_MS = 2500;
 export const FEATURED_TRANSITION_MS = 600;
 export const FEATURED_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
-// Bajo lg: tarjeta central con una vecina asomando a cada lado. Desde lg: las cinco cajas, recortes, sombras y
+// Bajo lg: las tres cajas del SVG «01 · Home — MÓVIL» en px del lienzo de 892, con las vecinas giradas sobre su esquina
+// superior izquierda (--card-turn) y la sombra de la central. Desde lg: las cinco cajas, recortes, sombras y
 // desenfoques del SVG Home (tarjeta central de 266×342 que arranca 127 px a la izquierda del centro); las extremas se
 // ocultan bajo lg para que el teclado no enfoque nada fuera de la pantalla (WCAG 2.4.11). El carril va con zoom
 // --carousel-scale: cajas, recortes y sombras crecen con él y cada hueco entre cartas se divide por la escala para
 // quedar en sus px del wireframe (45 y 37).
 const SLOT_CLASSES = {
   [-2]: 'z-8 max-lg:hidden lg:left-[calc(50%-753px-90px/var(--carousel-scale))] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-left)]',
-  [-1]: 'z-9 -translate-x-[118%] lg:translate-x-0 lg:left-[calc(50%-393px-45px/var(--carousel-scale))] lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-left)]',
-  0: 'z-10 lg:left-[calc(50%-127px)] lg:top-0 lg:w-[266px] lg:h-[342px] lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:[--card-clip:var(--clip-favorite-center)]',
-  1: 'z-9 translate-x-[118%] lg:translate-x-0 lg:left-[calc(50%+139px+37px/var(--carousel-scale))] lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-right)]',
+  [-1]: 'z-9 max-lg:left-[-170px] max-lg:top-[102.87px] max-lg:w-[386.372px] max-lg:h-[498.193px] max-lg:[--card-turn:-12.233deg] max-lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:left-[calc(50%-393px-45px/var(--carousel-scale))] lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-left)]',
+  0: 'z-10 [filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:left-[calc(50%-127px)] lg:top-0 lg:w-[266px] lg:h-[342px] lg:[--card-clip:var(--clip-favorite-center)]',
+  1: 'z-9 max-lg:left-[226.354px] max-lg:top-[20.82px] max-lg:w-[400px] max-lg:h-[516px] max-lg:[--card-turn:8.303deg] max-lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:left-[calc(50%+139px+37px/var(--carousel-scale))] lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-right)]',
   2: 'z-8 max-lg:hidden lg:left-[calc(50%+405px+82px/var(--carousel-scale))] lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-right)]',
 };
 
@@ -68,13 +69,14 @@ function useCarouselScale() {
 const IMAGE_STROKE_CLASS =
   'block size-full [filter:drop-shadow(3px_0_0_var(--color-ink))_drop-shadow(-3px_0_0_var(--color-ink))_drop-shadow(0_3px_0_var(--color-ink))_drop-shadow(0_-3px_0_var(--color-ink))]';
 
-// Hot feature (26/11/2026): la prenda destacada crece un 30 %, como en la captura del responsable, con la subida suave
-// de las tarjetas. La escala va en el trazo y no en la carta, para no alterar las cajas que mide la FLIP.
-const FEATURED_GROWN_CLASS = 'scale-130';
+// Hot feature (26/11/2026): desde lg la prenda destacada crece un 30 %, como en la captura del responsable, con la subida
+// suave de las tarjetas; bajo lg el SVG móvil ya la dibuja en su tamaño. La escala va en el trazo y no en la carta, para
+// no alterar las cajas que mide la FLIP.
+const FEATURED_GROWN_CLASS = 'lg:scale-130';
 
 function FeaturedImage({ product, featured }) {
   return (
-    <span className={`${IMAGE_STROKE_CLASS} ${GROW_TRANSITION_CLASS} ${featured ? FEATURED_GROWN_CLASS : ''}`}>
+    <span className={`${IMAGE_STROKE_CLASS} ${GROW_TRANSITION_CLASS} origin-top-left rotate-(--card-turn) lg:origin-center ${featured ? FEATURED_GROWN_CLASS : ''}`}>
       <span data-card-clip className="block size-full overflow-hidden rounded-(--radius-card) lg:rounded-none lg:[clip-path:var(--card-clip)]">
         <ResponsiveImage
           source={product.imagenes[0]}
@@ -244,11 +246,11 @@ function FeaturedCarousel({ products }) {
       {...interruptionHandlers}
       className="relative w-full"
     >
-      {/* La tarjeta central crece un 30 % desde su centro y sube un 15 % del alto del carril (39 px, 51 px desde md): el
-          margen superior suma esa subida para que no tape el título. */}
+      {/* Desde lg la tarjeta central crece un 30 % desde su centro y sube un 15 % del alto del carril (51 px): el margen
+          superior suma esa subida para que no tape el título. */}
       <div
         ref={trackRef}
-        className="relative mx-auto mt-[79px] h-[262px] w-[200px] [--carousel-scale:1] md:mt-[91px] md:h-[342px] md:w-[266px] lg:mt-[calc(28px/var(--carousel-scale)+51px)] lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))] lg:h-[342px] lg:w-full lg:[zoom:var(--carousel-scale)]"
+        className="relative mx-auto [--carousel-scale:1] max-lg:mt-[25px] max-lg:ml-[212px] max-lg:h-[582px] max-lg:w-[451px] lg:mt-[calc(28px/var(--carousel-scale)+51px)] lg:mb-[calc(111.5px-111.5px/var(--carousel-scale))] lg:h-[342px] lg:w-full lg:[zoom:var(--carousel-scale)]"
       >
         {slots.map(({ index, offset, id }) => {
           const product = products[index];
@@ -292,11 +294,12 @@ export function FeaturedGrid() {
   }, [featured.status]);
 
   return (
-    <section aria-labelledby={titleId} className="flex flex-col items-center py-16 text-center lg:pt-[57px] lg:pb-0">
+    <section aria-labelledby={titleId} className="flex flex-col items-center text-center max-lg:pt-[80px] lg:pt-[57px]">
       <h2 id={titleId} className="flex flex-col items-center font-heading leading-none lg:relative lg:self-start lg:wf-cx-739">
-        <span className="text-2xl md:text-[50px]">Algunos de Nuestros</span>
+        {/* Desde lg cada línea conserva el interlineado de text-2xl y text-4xl con que se alineó al SVG Home. */}
+        <span className="max-lg:text-[70px] lg:text-[50px] lg:leading-(--text-2xl--line-height)">Algunos de Nuestros</span>
         {/* En el SVG Home «Favoritos» se centra en x 723,5, sobre la tarjeta central, 15,5 px a la izquierda de la línea de arriba. */}
-        <span className="text-4xl md:text-[70px] lg:mt-[8px] lg:-translate-x-[15.5px]">Favoritos</span>
+        <span className="text-[70px] max-lg:-mt-[9px] lg:mt-[8px] lg:-translate-x-[15.5px] lg:leading-(--text-4xl--line-height)">Favoritos</span>
       </h2>
       <AsyncStatus status={featured.status} errorText="No pudimos cargar los favoritos." />
       {featured.status === 'success' &&
