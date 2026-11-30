@@ -240,21 +240,6 @@ describe('Navbar', () => {
       expect(screen.queryByRole('list', { name: 'Colecciones' })).not.toBeInTheDocument();
     });
 
-    // jsdom no calcula cajas (la medida de 320 a 1440 px va en el PR): bajo lg la opción no posiciona la lista,
-    // que se centra en el menú a todo el ancho; desde lg cuelga de la opción en la x del wireframe.
-    it('bajo lg centra la lista en el menú para que no se salga de la pantalla', async () => {
-      const user = userEvent.setup();
-      renderNavbar('/colecciones/vintage');
-      const list = await openDropdown(user);
-      const item = list.parentElement;
-
-      expect(item).not.toHaveClass('relative');
-      expect(item).toHaveClass('lg:absolute');
-      expect(item.parentElement).toHaveClass('relative');
-      expect(item.parentElement).not.toHaveClass('mx-auto');
-      expect(list).toHaveClass('absolute', 'left-1/2', '-translate-x-1/2', 'lg:-left-[3.77px]', 'lg:translate-x-0');
-    });
-
     // Desde lg el translate de la opción crea un contexto de apilamiento que encierra el z-index de la lista; sin
     // z-index propio la opción se pinta debajo del banner de la colección, que viene después en el DOM.
     it('desde lg la opción se apila sobre el banner de la colección para que la lista se vea y se pueda pulsar', async () => {
@@ -284,12 +269,12 @@ describe('Navbar', () => {
     expect(underlined.map((link) => link.textContent)).toEqual(['Catálogo']);
   });
 
-  // jsdom no calcula cajas: bajo lg el ícono mide 41×38 y el pseudo-elemento lo desborda 3 px por lado (47×44).
+  // A escala 0,67 el ícono de 55,93 × 51,93 mide unos 37 px reales: tap-area lleva el área táctil a 44 px.
   it('el carrito da 44 px de área táctil sin agrandar ni mover el ícono', () => {
     renderNavbar('/');
     const cart = screen.getByRole('link', { name: /Carrito/ });
-    expect(cart).toHaveClass('relative', 'before:absolute', 'before:-inset-[3px]', "before:content-['']");
-    expect(cart.firstElementChild).toHaveClass('h-[38px]', 'w-[41px]');
+    expect(cart).toHaveClass('tap-area');
+    expect(cart.firstElementChild).toHaveClass('h-[51.93px]', 'w-[55.93px]');
   });
 
   it('el carrito no dibuja el número de prendas: el wireframe solo tiene el ícono', () => {
@@ -336,5 +321,206 @@ describe('Navbar', () => {
   it('fuera del catálogo el buscador no toma el ?q de la URL: ahí no filtra nada', () => {
     renderNavbar('/colecciones/vintage?q=zzzz');
     expect(screen.getByRole('searchbox', { name: 'Buscar prendas' })).toHaveValue('');
+  });
+});
+
+describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
+  const mobileMenu = () => screen.getByRole('navigation', { name: 'Menú' });
+  const openMenu = (user) => user.click(screen.getByRole('button', { name: 'Abrir menú' }));
+  const coverCollectionSlugs = () =>
+    db.site.colecciones_portada
+      .filter((card) => card.visible)
+      .sort((a, b) => a.orden - b.orden)
+      .map((card) => card.estilo);
+  const coverCollectionNames = () => coverCollectionSlugs().map((slug) => db.styles.find((style) => style.slug === slug).nombre);
+  const backName = 'Colecciones, volver al menú';
+
+  it('la hamburguesa abre el menú con Inicio, Catálogo, Colecciones, Carrito y Contacto', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    expect(screen.queryByRole('navigation', { name: 'Menú' })).not.toBeInTheDocument();
+
+    await openMenu(user);
+
+    expect(screen.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute('aria-expanded', 'true');
+    const rows = within(mobileMenu()).getAllByRole('listitem');
+    expect(rows.map((row) => row.textContent)).toEqual(['Inicio', 'Catálogo', 'Colecciones', 'Carrito', 'Contacto']);
+    expect(within(mobileMenu()).getByRole('link', { name: 'Carrito, 0 prendas' })).toHaveAttribute('href', '/carrito');
+  });
+
+  it.each([
+    ['/', 'Inicio'],
+    ['/catalogo', 'Catálogo'],
+    ['/carrito', 'Carrito, 0 prendas'],
+  ])('en %s pinta en blanco la fila de «%s», la página actual', async (url, name) => {
+    const user = userEvent.setup();
+    renderNavbar(url);
+    await openMenu(user);
+    const current = within(mobileMenu()).getByRole('link', { current: 'page' });
+    expect(current).toHaveAccessibleName(name);
+    expect(current.closest('li')).toHaveClass('bg-paper', 'text-ink');
+  });
+
+  it('dentro de una colección pinta en blanco la fila de «Colecciones»', async () => {
+    const user = userEvent.setup();
+    renderNavbar(`/colecciones/${coverCollectionSlugs()[0]}`);
+    await screen.findByText('success');
+    await openMenu(user);
+    expect(within(mobileMenu()).getByRole('button', { name: 'Colecciones' }).closest('li')).toHaveClass('bg-paper', 'text-ink');
+    expect(within(mobileMenu()).getByRole('link', { name: 'Inicio' }).closest('li')).not.toHaveClass('bg-paper');
+  });
+
+  it('Escape cierra el menú y devuelve el foco a la hamburguesa', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await openMenu(user);
+
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('navigation', { name: 'Menú' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveFocus();
+  });
+
+  it('elegir una opción navega y cierra el menú', async () => {
+    const user = userEvent.setup();
+    const router = renderNavbar('/');
+    await openMenu(user);
+
+    await user.click(within(mobileMenu()).getByRole('link', { name: 'Catálogo' }));
+    expect(router.state.location.pathname).toBe('/catalogo');
+    expect(screen.queryByRole('navigation', { name: 'Menú' })).not.toBeInTheDocument();
+  });
+
+  it('«Colecciones» abre el submenú con las colecciones de portada y su triángulo vuelve al menú', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await screen.findByText('success');
+    await openMenu(user);
+
+    await user.click(within(mobileMenu()).getByRole('button', { name: 'Colecciones' }));
+    const back = within(mobileMenu()).getByRole('button', { name: backName });
+    expect(back).toHaveTextContent('Colecciones');
+    const links = within(mobileMenu()).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual(coverCollectionNames());
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(coverCollectionSlugs().map((slug) => `/colecciones/${slug}`));
+
+    await user.click(back);
+    expect(within(mobileMenu()).getByRole('button', { name: 'Colecciones' })).toHaveFocus();
+  });
+
+  it('la fila de volver del submenú es una franja recta como en «Hamburguesa Colecciones»', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await screen.findByText('success');
+    await openMenu(user);
+
+    await user.click(within(mobileMenu()).getByRole('button', { name: 'Colecciones' }));
+    expect(within(mobileMenu()).getByRole('button', { name: backName })).toHaveClass('[--radius-button:0px]');
+  });
+
+  // WCAG 2.5.3: quien usa control por voz dice lo que ve; el nombre del botón empieza con el texto visible.
+  it('el nombre accesible de la fila de volver empieza con su texto visible', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await screen.findByText('success');
+    await openMenu(user);
+
+    await user.click(within(mobileMenu()).getByRole('button', { name: 'Colecciones' }));
+    const back = within(mobileMenu()).getByRole('button', { name: backName });
+    expect(back.getAttribute('aria-label').startsWith(back.textContent)).toBe(true);
+  });
+
+  it('la lupa abre la barra de búsqueda con el foco en el campo y la X la cierra', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    const searchForm = screen.getByRole('search');
+    expect(searchForm).toHaveClass('max-lg:hidden');
+
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+    expect(searchForm).not.toHaveClass('max-lg:hidden');
+    expect(screen.getByRole('searchbox', { name: 'Buscar prendas' })).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Abrir menú' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Cerrar búsqueda' }));
+    expect(searchForm).toHaveClass('max-lg:hidden');
+    expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toHaveFocus();
+  });
+
+  it('buscar navega al catálogo y cierra la barra de búsqueda', async () => {
+    const user = userEvent.setup();
+    const router = renderNavbar('/');
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+
+    await user.type(screen.getByRole('searchbox', { name: 'Buscar prendas' }), 'jean{Enter}');
+    expect(router.state.location).toMatchObject({ pathname: '/catalogo', search: '?q=jean' });
+    expect(screen.getByRole('search')).toHaveClass('max-lg:hidden');
+    expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toBeInTheDocument();
+  });
+
+  it('abrir la búsqueda cierra el menú', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await openMenu(user);
+
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+    expect(screen.queryByRole('navigation', { name: 'Menú' })).not.toBeInTheDocument();
+    expect(screen.getByRole('search')).not.toHaveClass('max-lg:hidden');
+  });
+
+  it('Escape en el campo cierra la búsqueda y devuelve el foco a la lupa', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('search')).toHaveClass('max-lg:hidden');
+    expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toHaveFocus();
+  });
+
+  // Bajo lg el lienzo de 892 px dibuja estos controles a unos 20 px reales: tap-area lleva su área táctil a 44 px.
+  it('la hamburguesa, la lupa, la X y «Buscar» dan 44 px reales de área táctil', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveClass('tap-area');
+    expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toHaveClass('tap-area');
+
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+    expect(screen.getByRole('button', { name: 'Cerrar búsqueda' })).toHaveClass('tap-area');
+    expect(screen.getByRole('button', { name: 'Buscar' })).toHaveClass('tap-area');
+  });
+
+  // El campo mide 52 px del lienzo, unos 21 px reales a 360: su etiqueta lo envuelve y recibe el toque alrededor sin
+  // taparlo, porque su área queda detrás del campo.
+  it('el campo de búsqueda da 44 px reales de área táctil sin cambiar su caja', () => {
+    renderNavbar('/');
+    const searchbox = screen.getByRole('searchbox', { name: 'Buscar prendas' });
+    const label = searchbox.closest('label');
+    expect(label).toHaveClass('tap-area', 'isolate', 'after:-z-10');
+    expect(searchbox).toHaveClass('max-lg:h-[52px]');
+  });
+
+  it('la lupa, la lupa del campo y la X son los trazos de los wireframes móviles, no los íconos de escritorio', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    const viewBoxOf = (element) => element.querySelector('svg')?.getAttribute('viewBox');
+    expect(viewBoxOf(screen.getByRole('button', { name: 'Abrir búsqueda' }))).toBe('655.5 24.5 61.09 66.31');
+
+    await user.click(screen.getByRole('button', { name: 'Abrir menú' }));
+    expect(viewBoxOf(screen.getByRole('button', { name: 'Cerrar menú' }))).toBe('796 38 60.64 48.83');
+    await user.click(screen.getByRole('button', { name: 'Cerrar menú' }));
+
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+    expect(viewBoxOf(screen.getByRole('button', { name: 'Cerrar búsqueda' }))).toBe('796 38 60.64 48.83');
+    expect(viewBoxOf(screen.getByRole('button', { name: 'Buscar' }))).toBe('703.5 45.32 41 41.7');
+  });
+
+  it('la barra se dibuja en el lienzo de 892 px del wireframe móvil', () => {
+    renderNavbar('/');
+    expect(screen.getByRole('banner')).toHaveClass('mobile-canvas');
+  });
+
+  it('bajo lg oculta el menú blanco y el carrito de la barra: el carrito pasa al menú', () => {
+    renderNavbar('/');
+    expect(menu()).toHaveClass('max-lg:hidden');
+    expect(screen.getByRole('link', { name: /Carrito/ })).toHaveClass('max-lg:hidden');
   });
 });
