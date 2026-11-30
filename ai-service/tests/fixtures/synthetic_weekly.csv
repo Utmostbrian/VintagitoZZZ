@@ -1,0 +1,3049 @@
+semana,estilo_id,tipo_id,vendidas,disponibles_inicio,publicadas,precio_mediano,dias_hasta_venta_mediana,mes
+2025-11-10,Western,Pantalones deportivos,0,0,1,145.0,,11
+2025-11-17,Boho 70s,Bolsos,0,0,1,175.0,,11
+2025-11-17,Boho 70s,Pantalones deportivos,0,0,1,165.0,,11
+2025-11-17,Deportivo retro,Jeans,1,0,1,210.0,1.0,11
+2025-11-17,Grunge,Poleras,0,0,1,75.0,,11
+2025-11-17,Oversize,Bolsos,0,0,1,110.0,,11
+2025-11-17,Oversize,Chaquetas,0,0,1,310.0,,11
+2025-11-17,Oversize,Gorras,0,0,1,65.0,,11
+2025-11-17,Preppy,Chaquetas,0,0,1,260.0,,11
+2025-11-17,Preppy,Jeans,0,0,1,230.0,,11
+2025-11-17,Preppy,Pantalones deportivos,0,0,1,110.0,,11
+2025-11-17,Western,Bolsos,0,0,1,170.0,,11
+2025-11-17,Western,Pantalones deportivos,0,1,0,145.0,,11
+2025-11-17,Y2K,Zapatillas,0,0,1,240.0,,11
+2025-11-24,Boho 70s,Bolsos,0,1,0,175.0,,11
+2025-11-24,Boho 70s,Pantalones deportivos,0,1,0,165.0,,11
+2025-11-24,Boho 70s,Polerones,0,0,1,260.0,,11
+2025-11-24,Grunge,Pantalones deportivos,0,0,1,120.0,,11
+2025-11-24,Grunge,Poleras,0,1,0,75.0,,11
+2025-11-24,Oversize,Bolsos,0,1,0,110.0,,11
+2025-11-24,Oversize,Chaquetas,0,1,1,342.5,,11
+2025-11-24,Oversize,Gorras,1,1,0,65.0,1.0,11
+2025-11-24,Oversize,Pantalones deportivos,0,0,1,180.0,,11
+2025-11-24,Preppy,Chaquetas,0,1,0,260.0,,11
+2025-11-24,Preppy,Jeans,0,1,0,230.0,,11
+2025-11-24,Preppy,Pantalones deportivos,0,1,0,110.0,,11
+2025-11-24,Streetwear 90s,Camisas,0,0,1,165.0,,11
+2025-11-24,Western,Bolsos,0,1,0,170.0,,11
+2025-11-24,Western,Camisas,0,0,1,90.0,,11
+2025-11-24,Western,Jeans,1,0,1,210.0,2.0,11
+2025-11-24,Western,Pantalones deportivos,0,1,0,145.0,,11
+2025-11-24,Western,Poleras,0,0,1,115.0,,11
+2025-11-24,Y2K,Poleras,0,0,2,77.5,,11
+2025-11-24,Y2K,Zapatillas,0,1,0,240.0,,11
+2025-12-01,Boho 70s,Bolsos,0,1,0,175.0,,12
+2025-12-01,Boho 70s,Camisas,0,0,1,95.0,,12
+2025-12-01,Boho 70s,Pantalones deportivos,0,1,0,165.0,,12
+2025-12-01,Boho 70s,Polerones,0,1,0,260.0,,12
+2025-12-01,Deportivo retro,Zapatillas,0,0,1,305.0,,12
+2025-12-01,Grunge,Gorras,0,0,1,60.0,,12
+2025-12-01,Grunge,Pantalones deportivos,0,1,0,120.0,,12
+2025-12-01,Grunge,Poleras,0,1,0,75.0,,12
+2025-12-01,Oversize,Bolsos,0,1,0,110.0,,12
+2025-12-01,Oversize,Chaquetas,0,2,0,342.5,,12
+2025-12-01,Oversize,Pantalones deportivos,0,1,0,180.0,,12
+2025-12-01,Preppy,Bolsos,0,0,3,105.0,,12
+2025-12-01,Preppy,Chaquetas,0,1,1,225.0,,12
+2025-12-01,Preppy,Jeans,0,1,0,230.0,,12
+2025-12-01,Preppy,Pantalones deportivos,0,1,0,110.0,,12
+2025-12-01,Streetwear 90s,Camisas,1,1,0,165.0,4.0,12
+2025-12-01,Streetwear 90s,Pantalones deportivos,0,0,1,120.0,,12
+2025-12-01,Western,Bolsos,0,1,0,170.0,,12
+2025-12-01,Western,Camisas,0,1,1,110.0,,12
+2025-12-01,Western,Pantalones deportivos,0,1,0,145.0,,12
+2025-12-01,Western,Poleras,0,1,0,115.0,,12
+2025-12-01,Y2K,Poleras,1,2,0,77.5,8.0,12
+2025-12-01,Y2K,Zapatillas,0,1,0,240.0,,12
+2025-12-08,Boho 70s,Bolsos,0,1,1,170.0,,12
+2025-12-08,Boho 70s,Camisas,0,1,0,95.0,,12
+2025-12-08,Boho 70s,Pantalones deportivos,0,1,1,137.5,,12
+2025-12-08,Boho 70s,Polerones,1,1,0,260.0,16.0,12
+2025-12-08,Deportivo retro,Zapatillas,0,1,1,272.5,,12
+2025-12-08,Grunge,Gorras,0,1,0,60.0,,12
+2025-12-08,Grunge,Pantalones deportivos,0,1,1,130.0,,12
+2025-12-08,Grunge,Poleras,1,1,1,75.0,19.0,12
+2025-12-08,Oversize,Bolsos,0,1,0,110.0,,12
+2025-12-08,Oversize,Chaquetas,1,2,0,342.5,14.0,12
+2025-12-08,Oversize,Pantalones deportivos,0,1,0,180.0,,12
+2025-12-08,Oversize,Poleras,0,0,1,85.0,,12
+2025-12-08,Oversize,Zapatillas,0,0,1,275.0,,12
+2025-12-08,Preppy,Bolsos,1,3,0,105.0,4.0,12
+2025-12-08,Preppy,Chaquetas,0,2,1,260.0,,12
+2025-12-08,Preppy,Jeans,0,1,0,230.0,,12
+2025-12-08,Preppy,Pantalones deportivos,0,1,0,110.0,,12
+2025-12-08,Streetwear 90s,Camisas,0,0,1,140.0,,12
+2025-12-08,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,12
+2025-12-08,Western,Bolsos,0,1,0,170.0,,12
+2025-12-08,Western,Camisas,0,2,0,110.0,,12
+2025-12-08,Western,Chaquetas,0,0,1,295.0,,12
+2025-12-08,Western,Pantalones deportivos,0,1,0,145.0,,12
+2025-12-08,Western,Poleras,0,1,0,115.0,,12
+2025-12-08,Y2K,Bolsos,0,0,1,170.0,,12
+2025-12-08,Y2K,Poleras,1,1,1,80.0,2.0,12
+2025-12-08,Y2K,Polerones,0,0,3,265.0,,12
+2025-12-08,Y2K,Zapatillas,0,1,0,240.0,,12
+2025-12-15,Boho 70s,Bolsos,1,2,0,170.0,11.0,12
+2025-12-15,Boho 70s,Camisas,0,1,0,95.0,,12
+2025-12-15,Boho 70s,Pantalones deportivos,1,2,0,137.5,32.0,12
+2025-12-15,Deportivo retro,Bolsos,0,0,1,160.0,,12
+2025-12-15,Deportivo retro,Zapatillas,2,2,1,305.0,8.0,12
+2025-12-15,Grunge,Gorras,1,1,0,60.0,13.0,12
+2025-12-15,Grunge,Pantalones deportivos,1,2,0,130.0,22.0,12
+2025-12-15,Grunge,Poleras,1,1,0,75.0,4.0,12
+2025-12-15,Oversize,Bolsos,0,1,0,110.0,,12
+2025-12-15,Oversize,Chaquetas,0,1,0,310.0,,12
+2025-12-15,Oversize,Pantalones deportivos,1,1,1,152.5,1.0,12
+2025-12-15,Oversize,Poleras,0,1,0,85.0,,12
+2025-12-15,Oversize,Zapatillas,0,1,0,275.0,,12
+2025-12-15,Preppy,Bolsos,0,2,1,115.0,,12
+2025-12-15,Preppy,Chaquetas,1,3,0,260.0,15.0,12
+2025-12-15,Preppy,Jeans,0,1,0,230.0,,12
+2025-12-15,Preppy,Pantalones deportivos,0,1,0,110.0,,12
+2025-12-15,Streetwear 90s,Camisas,0,1,0,140.0,,12
+2025-12-15,Streetwear 90s,Jeans,0,0,1,140.0,,12
+2025-12-15,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,12
+2025-12-15,Streetwear 90s,Zapatillas,0,0,1,245.0,,12
+2025-12-15,Western,Bolsos,0,1,0,170.0,,12
+2025-12-15,Western,Camisas,0,2,0,110.0,,12
+2025-12-15,Western,Chaquetas,1,1,0,295.0,3.0,12
+2025-12-15,Western,Jeans,0,0,1,245.0,,12
+2025-12-15,Western,Pantalones deportivos,0,1,0,145.0,,12
+2025-12-15,Western,Poleras,0,1,0,115.0,,12
+2025-12-15,Western,Zapatillas,0,0,1,325.0,,12
+2025-12-15,Y2K,Bolsos,1,1,1,157.5,0.0,12
+2025-12-15,Y2K,Poleras,0,1,0,75.0,,12
+2025-12-15,Y2K,Polerones,1,3,0,265.0,7.0,12
+2025-12-15,Y2K,Zapatillas,0,1,1,230.0,,12
+2025-12-22,Boho 70s,Bolsos,0,1,0,175.0,,12
+2025-12-22,Boho 70s,Camisas,0,1,0,95.0,,12
+2025-12-22,Boho 70s,Chaquetas,0,0,1,340.0,,12
+2025-12-22,Boho 70s,Pantalones deportivos,0,1,0,110.0,,12
+2025-12-22,Deportivo retro,Bolsos,0,1,0,160.0,,12
+2025-12-22,Deportivo retro,Gorras,0,0,1,70.0,,12
+2025-12-22,Deportivo retro,Zapatillas,1,1,0,380.0,5.0,12
+2025-12-22,Grunge,Gorras,0,0,1,85.0,,12
+2025-12-22,Grunge,Pantalones deportivos,0,1,0,140.0,,12
+2025-12-22,Oversize,Bolsos,0,1,0,110.0,,12
+2025-12-22,Oversize,Chaquetas,0,1,0,310.0,,12
+2025-12-22,Oversize,Pantalones deportivos,0,1,0,180.0,,12
+2025-12-22,Oversize,Poleras,1,1,0,85.0,11.0,12
+2025-12-22,Oversize,Zapatillas,1,1,0,275.0,14.0,12
+2025-12-22,Preppy,Bolsos,1,3,0,115.0,20.0,12
+2025-12-22,Preppy,Camisas,0,0,1,155.0,,12
+2025-12-22,Preppy,Chaquetas,0,2,0,295.0,,12
+2025-12-22,Preppy,Jeans,0,1,1,190.0,,12
+2025-12-22,Preppy,Pantalones deportivos,0,1,0,110.0,,12
+2025-12-22,Preppy,Poleras,0,0,1,110.0,,12
+2025-12-22,Streetwear 90s,Bolsos,0,0,1,140.0,,12
+2025-12-22,Streetwear 90s,Camisas,0,1,0,140.0,,12
+2025-12-22,Streetwear 90s,Jeans,0,1,0,140.0,,12
+2025-12-22,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,12
+2025-12-22,Streetwear 90s,Zapatillas,1,1,1,300.0,0.0,12
+2025-12-22,Western,Bolsos,0,1,0,170.0,,12
+2025-12-22,Western,Camisas,0,2,0,110.0,,12
+2025-12-22,Western,Jeans,0,1,0,245.0,,12
+2025-12-22,Western,Pantalones deportivos,0,1,0,145.0,,12
+2025-12-22,Western,Poleras,0,1,0,115.0,,12
+2025-12-22,Western,Zapatillas,1,1,0,325.0,6.0,12
+2025-12-22,Y2K,Bolsos,0,1,0,170.0,,12
+2025-12-22,Y2K,Jeans,0,0,1,170.0,,12
+2025-12-22,Y2K,Poleras,0,1,0,75.0,,12
+2025-12-22,Y2K,Polerones,0,2,0,247.5,,12
+2025-12-22,Y2K,Zapatillas,0,2,1,240.0,,12
+2025-12-29,Boho 70s,Bolsos,0,1,0,175.0,,12
+2025-12-29,Boho 70s,Camisas,0,1,0,95.0,,12
+2025-12-29,Boho 70s,Chaquetas,0,1,0,340.0,,12
+2025-12-29,Boho 70s,Gorras,0,0,1,60.0,,12
+2025-12-29,Boho 70s,Jeans,1,0,1,245.0,2.0,12
+2025-12-29,Boho 70s,Pantalones deportivos,0,1,0,110.0,,12
+2025-12-29,Boho 70s,Poleras,0,0,1,135.0,,12
+2025-12-29,Deportivo retro,Bolsos,1,1,0,160.0,10.0,12
+2025-12-29,Deportivo retro,Gorras,0,1,0,70.0,,12
+2025-12-29,Deportivo retro,Pantalones deportivos,0,0,1,180.0,,12
+2025-12-29,Grunge,Camisas,0,0,1,155.0,,12
+2025-12-29,Grunge,Gorras,1,1,0,85.0,8.0,12
+2025-12-29,Grunge,Pantalones deportivos,0,1,0,140.0,,12
+2025-12-29,Grunge,Zapatillas,0,0,1,310.0,,12
+2025-12-29,Oversize,Bolsos,0,1,0,110.0,,12
+2025-12-29,Oversize,Chaquetas,0,1,0,310.0,,12
+2025-12-29,Oversize,Pantalones deportivos,0,1,1,157.5,,12
+2025-12-29,Preppy,Bolsos,0,2,0,137.5,,12
+2025-12-29,Preppy,Camisas,0,1,0,155.0,,12
+2025-12-29,Preppy,Chaquetas,0,2,1,295.0,,12
+2025-12-29,Preppy,Jeans,0,2,0,190.0,,12
+2025-12-29,Preppy,Pantalones deportivos,0,1,0,110.0,,12
+2025-12-29,Preppy,Poleras,0,1,0,110.0,,12
+2025-12-29,Streetwear 90s,Bolsos,0,1,0,140.0,,12
+2025-12-29,Streetwear 90s,Camisas,0,1,0,140.0,,12
+2025-12-29,Streetwear 90s,Jeans,0,1,0,140.0,,12
+2025-12-29,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,12
+2025-12-29,Streetwear 90s,Zapatillas,1,1,0,245.0,15.0,12
+2025-12-29,Western,Bolsos,0,1,0,170.0,,12
+2025-12-29,Western,Camisas,0,2,0,110.0,,12
+2025-12-29,Western,Jeans,0,1,0,245.0,,12
+2025-12-29,Western,Pantalones deportivos,0,1,0,145.0,,12
+2025-12-29,Western,Poleras,1,1,0,115.0,29.0,12
+2025-12-29,Western,Polerones,0,0,1,145.0,,12
+2025-12-29,Y2K,Bolsos,0,1,1,165.0,,12
+2025-12-29,Y2K,Chaquetas,0,0,1,345.0,,12
+2025-12-29,Y2K,Jeans,0,1,0,170.0,,12
+2025-12-29,Y2K,Poleras,1,1,0,75.0,34.0,12
+2025-12-29,Y2K,Polerones,0,2,0,247.5,,12
+2025-12-29,Y2K,Zapatillas,0,3,0,240.0,,12
+2026-01-05,Boho 70s,Bolsos,0,1,0,175.0,,1
+2026-01-05,Boho 70s,Camisas,0,1,0,95.0,,1
+2026-01-05,Boho 70s,Chaquetas,0,1,0,340.0,,1
+2026-01-05,Boho 70s,Gorras,0,1,0,60.0,,1
+2026-01-05,Boho 70s,Pantalones deportivos,0,1,0,110.0,,1
+2026-01-05,Boho 70s,Poleras,1,1,1,105.0,7.0,1
+2026-01-05,Deportivo retro,Chaquetas,0,0,1,280.0,,1
+2026-01-05,Deportivo retro,Gorras,0,1,0,70.0,,1
+2026-01-05,Deportivo retro,Pantalones deportivos,0,1,0,180.0,,1
+2026-01-05,Grunge,Camisas,0,1,0,155.0,,1
+2026-01-05,Grunge,Chaquetas,0,0,2,197.5,,1
+2026-01-05,Grunge,Pantalones deportivos,0,1,0,140.0,,1
+2026-01-05,Grunge,Polerones,0,0,1,240.0,,1
+2026-01-05,Grunge,Zapatillas,0,1,0,310.0,,1
+2026-01-05,Oversize,Bolsos,0,1,0,110.0,,1
+2026-01-05,Oversize,Chaquetas,0,1,0,310.0,,1
+2026-01-05,Oversize,Pantalones deportivos,0,2,1,160.0,,1
+2026-01-05,Preppy,Bolsos,0,2,1,115.0,,1
+2026-01-05,Preppy,Camisas,0,1,0,155.0,,1
+2026-01-05,Preppy,Chaquetas,0,3,0,295.0,,1
+2026-01-05,Preppy,Gorras,0,0,1,80.0,,1
+2026-01-05,Preppy,Jeans,0,2,0,190.0,,1
+2026-01-05,Preppy,Pantalones deportivos,0,1,0,110.0,,1
+2026-01-05,Preppy,Poleras,0,1,0,110.0,,1
+2026-01-05,Preppy,Zapatillas,0,0,1,335.0,,1
+2026-01-05,Streetwear 90s,Bolsos,0,1,0,140.0,,1
+2026-01-05,Streetwear 90s,Camisas,0,1,0,140.0,,1
+2026-01-05,Streetwear 90s,Jeans,1,1,0,140.0,16.0,1
+2026-01-05,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,1
+2026-01-05,Streetwear 90s,Poleras,0,0,1,110.0,,1
+2026-01-05,Western,Bolsos,0,1,0,170.0,,1
+2026-01-05,Western,Camisas,0,2,0,110.0,,1
+2026-01-05,Western,Jeans,0,1,0,245.0,,1
+2026-01-05,Western,Pantalones deportivos,0,1,0,145.0,,1
+2026-01-05,Western,Poleras,0,0,1,105.0,,1
+2026-01-05,Western,Polerones,0,1,0,145.0,,1
+2026-01-05,Y2K,Bolsos,0,2,1,160.0,,1
+2026-01-05,Y2K,Chaquetas,0,1,0,345.0,,1
+2026-01-05,Y2K,Gorras,0,0,1,65.0,,1
+2026-01-05,Y2K,Jeans,0,1,1,170.0,,1
+2026-01-05,Y2K,Polerones,0,2,0,247.5,,1
+2026-01-05,Y2K,Zapatillas,1,3,1,242.5,12.0,1
+2026-01-12,Boho 70s,Bolsos,0,1,0,175.0,,1
+2026-01-12,Boho 70s,Camisas,0,1,0,95.0,,1
+2026-01-12,Boho 70s,Chaquetas,0,1,1,307.5,,1
+2026-01-12,Boho 70s,Gorras,0,1,0,60.0,,1
+2026-01-12,Boho 70s,Pantalones deportivos,0,1,0,110.0,,1
+2026-01-12,Boho 70s,Poleras,0,1,0,75.0,,1
+2026-01-12,Deportivo retro,Chaquetas,0,1,0,280.0,,1
+2026-01-12,Deportivo retro,Gorras,0,1,0,70.0,,1
+2026-01-12,Deportivo retro,Pantalones deportivos,0,1,0,180.0,,1
+2026-01-12,Deportivo retro,Polerones,0,0,1,270.0,,1
+2026-01-12,Grunge,Camisas,0,1,0,155.0,,1
+2026-01-12,Grunge,Chaquetas,1,2,0,197.5,6.0,1
+2026-01-12,Grunge,Jeans,0,0,1,155.0,,1
+2026-01-12,Grunge,Pantalones deportivos,0,1,0,140.0,,1
+2026-01-12,Grunge,Polerones,0,1,0,240.0,,1
+2026-01-12,Grunge,Zapatillas,0,1,0,310.0,,1
+2026-01-12,Oversize,Bolsos,0,1,0,110.0,,1
+2026-01-12,Oversize,Camisas,0,0,1,135.0,,1
+2026-01-12,Oversize,Chaquetas,0,1,0,310.0,,1
+2026-01-12,Oversize,Pantalones deportivos,2,3,0,160.0,12.5,1
+2026-01-12,Oversize,Zapatillas,0,0,2,322.5,,1
+2026-01-12,Preppy,Bolsos,0,3,0,115.0,,1
+2026-01-12,Preppy,Camisas,0,1,1,155.0,,1
+2026-01-12,Preppy,Chaquetas,0,3,0,295.0,,1
+2026-01-12,Preppy,Gorras,0,1,0,80.0,,1
+2026-01-12,Preppy,Jeans,0,2,0,190.0,,1
+2026-01-12,Preppy,Pantalones deportivos,0,1,0,110.0,,1
+2026-01-12,Preppy,Poleras,0,1,0,110.0,,1
+2026-01-12,Preppy,Polerones,0,0,1,245.0,,1
+2026-01-12,Preppy,Zapatillas,0,1,1,302.5,,1
+2026-01-12,Streetwear 90s,Bolsos,0,1,2,155.0,,1
+2026-01-12,Streetwear 90s,Camisas,0,1,0,140.0,,1
+2026-01-12,Streetwear 90s,Gorras,0,0,1,45.0,,1
+2026-01-12,Streetwear 90s,Pantalones deportivos,0,1,1,115.0,,1
+2026-01-12,Streetwear 90s,Poleras,1,1,0,110.0,8.0,1
+2026-01-12,Western,Bolsos,0,1,0,170.0,,1
+2026-01-12,Western,Camisas,0,2,0,110.0,,1
+2026-01-12,Western,Jeans,0,1,0,245.0,,1
+2026-01-12,Western,Pantalones deportivos,0,1,0,145.0,,1
+2026-01-12,Western,Poleras,0,1,0,105.0,,1
+2026-01-12,Western,Polerones,0,1,0,145.0,,1
+2026-01-12,Y2K,Bolsos,1,3,1,142.5,6.0,1
+2026-01-12,Y2K,Chaquetas,0,1,0,345.0,,1
+2026-01-12,Y2K,Gorras,1,1,0,65.0,4.0,1
+2026-01-12,Y2K,Jeans,0,2,1,170.0,,1
+2026-01-12,Y2K,Pantalones deportivos,0,0,1,165.0,,1
+2026-01-12,Y2K,Poleras,1,0,1,100.0,1.0,1
+2026-01-12,Y2K,Polerones,0,2,1,230.0,,1
+2026-01-12,Y2K,Zapatillas,0,3,0,240.0,,1
+2026-01-19,Boho 70s,Bolsos,0,1,0,175.0,,1
+2026-01-19,Boho 70s,Camisas,0,1,0,95.0,,1
+2026-01-19,Boho 70s,Chaquetas,0,2,0,307.5,,1
+2026-01-19,Boho 70s,Gorras,1,1,0,60.0,22.0,1
+2026-01-19,Boho 70s,Pantalones deportivos,0,1,0,110.0,,1
+2026-01-19,Boho 70s,Poleras,1,1,0,75.0,14.0,1
+2026-01-19,Deportivo retro,Chaquetas,0,1,0,280.0,,1
+2026-01-19,Deportivo retro,Gorras,0,1,0,70.0,,1
+2026-01-19,Deportivo retro,Pantalones deportivos,0,1,0,180.0,,1
+2026-01-19,Deportivo retro,Polerones,0,1,0,270.0,,1
+2026-01-19,Deportivo retro,Zapatillas,0,0,1,260.0,,1
+2026-01-19,Grunge,Camisas,0,1,0,155.0,,1
+2026-01-19,Grunge,Chaquetas,0,1,0,190.0,,1
+2026-01-19,Grunge,Jeans,0,1,0,155.0,,1
+2026-01-19,Grunge,Pantalones deportivos,0,1,0,140.0,,1
+2026-01-19,Grunge,Polerones,0,1,0,240.0,,1
+2026-01-19,Grunge,Zapatillas,0,1,0,310.0,,1
+2026-01-19,Oversize,Bolsos,0,1,0,110.0,,1
+2026-01-19,Oversize,Camisas,1,1,0,135.0,2.0,1
+2026-01-19,Oversize,Chaquetas,0,1,2,310.0,,1
+2026-01-19,Oversize,Pantalones deportivos,0,1,0,180.0,,1
+2026-01-19,Oversize,Zapatillas,0,2,0,322.5,,1
+2026-01-19,Preppy,Bolsos,0,3,0,115.0,,1
+2026-01-19,Preppy,Camisas,0,2,0,155.0,,1
+2026-01-19,Preppy,Chaquetas,0,3,0,295.0,,1
+2026-01-19,Preppy,Gorras,0,1,0,80.0,,1
+2026-01-19,Preppy,Jeans,0,2,0,190.0,,1
+2026-01-19,Preppy,Pantalones deportivos,0,1,0,110.0,,1
+2026-01-19,Preppy,Poleras,0,1,1,107.5,,1
+2026-01-19,Preppy,Polerones,0,1,0,245.0,,1
+2026-01-19,Preppy,Zapatillas,1,2,1,285.0,11.0,1
+2026-01-19,Streetwear 90s,Bolsos,0,3,0,155.0,,1
+2026-01-19,Streetwear 90s,Camisas,0,1,0,140.0,,1
+2026-01-19,Streetwear 90s,Chaquetas,1,0,1,315.0,0.0,1
+2026-01-19,Streetwear 90s,Gorras,0,1,0,45.0,,1
+2026-01-19,Streetwear 90s,Pantalones deportivos,0,2,0,115.0,,1
+2026-01-19,Western,Bolsos,1,1,0,170.0,66.0,1
+2026-01-19,Western,Camisas,0,2,0,110.0,,1
+2026-01-19,Western,Chaquetas,0,0,2,220.0,,1
+2026-01-19,Western,Jeans,0,1,0,245.0,,1
+2026-01-19,Western,Pantalones deportivos,0,1,0,145.0,,1
+2026-01-19,Western,Poleras,1,1,0,105.0,18.0,1
+2026-01-19,Western,Polerones,0,1,0,145.0,,1
+2026-01-19,Y2K,Bolsos,1,3,0,160.0,8.0,1
+2026-01-19,Y2K,Chaquetas,0,1,0,345.0,,1
+2026-01-19,Y2K,Jeans,0,3,0,170.0,,1
+2026-01-19,Y2K,Pantalones deportivos,0,1,0,165.0,,1
+2026-01-19,Y2K,Polerones,0,3,0,230.0,,1
+2026-01-19,Y2K,Zapatillas,0,3,0,240.0,,1
+2026-01-26,Boho 70s,Bolsos,0,1,0,175.0,,1
+2026-01-26,Boho 70s,Camisas,0,1,0,95.0,,1
+2026-01-26,Boho 70s,Chaquetas,0,2,0,307.5,,1
+2026-01-26,Boho 70s,Pantalones deportivos,1,1,0,110.0,51.0,1
+2026-01-26,Deportivo retro,Chaquetas,0,1,0,280.0,,1
+2026-01-26,Deportivo retro,Gorras,0,1,0,70.0,,1
+2026-01-26,Deportivo retro,Pantalones deportivos,0,1,0,180.0,,1
+2026-01-26,Deportivo retro,Polerones,0,1,0,270.0,,1
+2026-01-26,Deportivo retro,Zapatillas,0,1,0,260.0,,1
+2026-01-26,Grunge,Camisas,0,1,0,155.0,,1
+2026-01-26,Grunge,Chaquetas,0,1,1,200.0,,1
+2026-01-26,Grunge,Jeans,0,1,0,155.0,,1
+2026-01-26,Grunge,Pantalones deportivos,0,1,0,140.0,,1
+2026-01-26,Grunge,Polerones,0,1,0,240.0,,1
+2026-01-26,Grunge,Zapatillas,0,1,0,310.0,,1
+2026-01-26,Oversize,Bolsos,0,1,0,110.0,,1
+2026-01-26,Oversize,Camisas,0,0,1,180.0,,1
+2026-01-26,Oversize,Chaquetas,0,3,0,310.0,,1
+2026-01-26,Oversize,Pantalones deportivos,0,1,0,180.0,,1
+2026-01-26,Oversize,Zapatillas,0,2,0,322.5,,1
+2026-01-26,Preppy,Bolsos,0,3,0,115.0,,1
+2026-01-26,Preppy,Camisas,0,2,0,155.0,,1
+2026-01-26,Preppy,Chaquetas,0,3,0,295.0,,1
+2026-01-26,Preppy,Gorras,0,1,0,80.0,,1
+2026-01-26,Preppy,Jeans,0,2,0,190.0,,1
+2026-01-26,Preppy,Pantalones deportivos,0,1,0,110.0,,1
+2026-01-26,Preppy,Poleras,0,2,1,105.0,,1
+2026-01-26,Preppy,Polerones,0,1,1,230.0,,1
+2026-01-26,Preppy,Zapatillas,0,2,0,277.5,,1
+2026-01-26,Streetwear 90s,Bolsos,0,3,1,147.5,,1
+2026-01-26,Streetwear 90s,Camisas,0,1,1,110.0,,1
+2026-01-26,Streetwear 90s,Gorras,0,1,0,45.0,,1
+2026-01-26,Streetwear 90s,Pantalones deportivos,0,2,0,115.0,,1
+2026-01-26,Western,Camisas,0,2,0,110.0,,1
+2026-01-26,Western,Chaquetas,0,2,0,220.0,,1
+2026-01-26,Western,Jeans,0,1,0,245.0,,1
+2026-01-26,Western,Pantalones deportivos,0,1,0,145.0,,1
+2026-01-26,Western,Polerones,0,1,0,145.0,,1
+2026-01-26,Y2K,Bolsos,0,2,0,165.0,,1
+2026-01-26,Y2K,Chaquetas,0,1,0,345.0,,1
+2026-01-26,Y2K,Gorras,0,0,2,62.5,,1
+2026-01-26,Y2K,Jeans,0,3,1,202.5,,1
+2026-01-26,Y2K,Pantalones deportivos,0,1,0,165.0,,1
+2026-01-26,Y2K,Polerones,0,3,0,230.0,,1
+2026-01-26,Y2K,Zapatillas,0,3,0,240.0,,1
+2026-02-02,Boho 70s,Bolsos,0,1,0,175.0,,2
+2026-02-02,Boho 70s,Camisas,0,1,0,95.0,,2
+2026-02-02,Boho 70s,Chaquetas,0,2,0,307.5,,2
+2026-02-02,Boho 70s,Jeans,0,0,1,205.0,,2
+2026-02-02,Boho 70s,Polerones,0,0,1,200.0,,2
+2026-02-02,Deportivo retro,Chaquetas,0,1,0,280.0,,2
+2026-02-02,Deportivo retro,Gorras,0,1,0,70.0,,2
+2026-02-02,Deportivo retro,Pantalones deportivos,0,1,0,180.0,,2
+2026-02-02,Deportivo retro,Polerones,0,1,0,270.0,,2
+2026-02-02,Deportivo retro,Zapatillas,1,1,1,295.0,14.0,2
+2026-02-02,Grunge,Camisas,0,1,0,155.0,,2
+2026-02-02,Grunge,Chaquetas,0,2,0,200.0,,2
+2026-02-02,Grunge,Jeans,0,1,1,202.5,,2
+2026-02-02,Grunge,Pantalones deportivos,0,1,1,120.0,,2
+2026-02-02,Grunge,Polerones,1,1,0,240.0,25.0,2
+2026-02-02,Grunge,Zapatillas,0,1,0,310.0,,2
+2026-02-02,Oversize,Bolsos,0,1,0,110.0,,2
+2026-02-02,Oversize,Camisas,0,1,0,180.0,,2
+2026-02-02,Oversize,Chaquetas,0,3,0,310.0,,2
+2026-02-02,Oversize,Pantalones deportivos,0,1,0,180.0,,2
+2026-02-02,Oversize,Polerones,0,0,1,200.0,,2
+2026-02-02,Oversize,Zapatillas,0,2,0,322.5,,2
+2026-02-02,Preppy,Bolsos,0,3,0,115.0,,2
+2026-02-02,Preppy,Camisas,0,2,0,155.0,,2
+2026-02-02,Preppy,Chaquetas,0,3,0,295.0,,2
+2026-02-02,Preppy,Gorras,0,1,1,67.5,,2
+2026-02-02,Preppy,Jeans,0,2,0,190.0,,2
+2026-02-02,Preppy,Pantalones deportivos,0,1,0,110.0,,2
+2026-02-02,Preppy,Poleras,0,3,0,105.0,,2
+2026-02-02,Preppy,Polerones,0,2,0,230.0,,2
+2026-02-02,Preppy,Zapatillas,0,2,0,277.5,,2
+2026-02-02,Streetwear 90s,Bolsos,0,4,0,147.5,,2
+2026-02-02,Streetwear 90s,Camisas,0,2,1,140.0,,2
+2026-02-02,Streetwear 90s,Gorras,0,1,0,45.0,,2
+2026-02-02,Streetwear 90s,Pantalones deportivos,1,2,0,115.0,16.0,2
+2026-02-02,Western,Camisas,0,2,0,110.0,,2
+2026-02-02,Western,Chaquetas,1,2,0,220.0,13.0,2
+2026-02-02,Western,Jeans,1,1,2,245.0,3.0,2
+2026-02-02,Western,Pantalones deportivos,0,1,0,145.0,,2
+2026-02-02,Western,Polerones,0,1,0,145.0,,2
+2026-02-02,Y2K,Bolsos,0,2,0,165.0,,2
+2026-02-02,Y2K,Camisas,0,0,1,125.0,,2
+2026-02-02,Y2K,Chaquetas,0,1,0,345.0,,2
+2026-02-02,Y2K,Gorras,1,2,0,62.5,10.0,2
+2026-02-02,Y2K,Jeans,0,4,0,202.5,,2
+2026-02-02,Y2K,Pantalones deportivos,0,1,0,165.0,,2
+2026-02-02,Y2K,Polerones,0,3,0,230.0,,2
+2026-02-02,Y2K,Zapatillas,0,3,0,240.0,,2
+2026-02-09,Boho 70s,Bolsos,0,1,0,175.0,,2
+2026-02-09,Boho 70s,Camisas,0,1,0,95.0,,2
+2026-02-09,Boho 70s,Chaquetas,0,2,0,307.5,,2
+2026-02-09,Boho 70s,Gorras,0,0,1,50.0,,2
+2026-02-09,Boho 70s,Jeans,0,1,0,205.0,,2
+2026-02-09,Boho 70s,Polerones,0,1,0,200.0,,2
+2026-02-09,Deportivo retro,Chaquetas,0,1,0,280.0,,2
+2026-02-09,Deportivo retro,Gorras,0,1,0,70.0,,2
+2026-02-09,Deportivo retro,Jeans,0,0,1,250.0,,2
+2026-02-09,Deportivo retro,Pantalones deportivos,0,1,0,180.0,,2
+2026-02-09,Deportivo retro,Polerones,0,1,0,270.0,,2
+2026-02-09,Deportivo retro,Zapatillas,0,1,0,330.0,,2
+2026-02-09,Grunge,Camisas,0,1,0,155.0,,2
+2026-02-09,Grunge,Chaquetas,0,2,0,200.0,,2
+2026-02-09,Grunge,Jeans,0,2,0,202.5,,2
+2026-02-09,Grunge,Pantalones deportivos,0,2,0,120.0,,2
+2026-02-09,Grunge,Zapatillas,0,1,0,310.0,,2
+2026-02-09,Oversize,Bolsos,0,1,0,110.0,,2
+2026-02-09,Oversize,Camisas,0,1,0,180.0,,2
+2026-02-09,Oversize,Chaquetas,0,3,0,310.0,,2
+2026-02-09,Oversize,Jeans,0,0,1,190.0,,2
+2026-02-09,Oversize,Pantalones deportivos,0,1,0,180.0,,2
+2026-02-09,Oversize,Poleras,0,0,1,85.0,,2
+2026-02-09,Oversize,Polerones,0,1,0,200.0,,2
+2026-02-09,Oversize,Zapatillas,0,2,0,322.5,,2
+2026-02-09,Preppy,Bolsos,0,3,0,115.0,,2
+2026-02-09,Preppy,Camisas,0,2,0,155.0,,2
+2026-02-09,Preppy,Chaquetas,0,3,0,295.0,,2
+2026-02-09,Preppy,Gorras,1,2,0,67.5,6.0,2
+2026-02-09,Preppy,Jeans,0,2,0,190.0,,2
+2026-02-09,Preppy,Pantalones deportivos,0,1,0,110.0,,2
+2026-02-09,Preppy,Poleras,1,3,1,100.0,18.0,2
+2026-02-09,Preppy,Polerones,0,2,0,230.0,,2
+2026-02-09,Preppy,Zapatillas,0,2,0,277.5,,2
+2026-02-09,Streetwear 90s,Bolsos,0,4,1,140.0,,2
+2026-02-09,Streetwear 90s,Camisas,0,3,0,140.0,,2
+2026-02-09,Streetwear 90s,Gorras,0,1,1,67.5,,2
+2026-02-09,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,2
+2026-02-09,Streetwear 90s,Zapatillas,0,0,1,295.0,,2
+2026-02-09,Western,Bolsos,0,0,1,125.0,,2
+2026-02-09,Western,Camisas,0,2,0,110.0,,2
+2026-02-09,Western,Chaquetas,0,1,1,190.0,,2
+2026-02-09,Western,Jeans,0,2,0,205.0,,2
+2026-02-09,Western,Pantalones deportivos,0,1,0,145.0,,2
+2026-02-09,Western,Polerones,0,1,0,145.0,,2
+2026-02-09,Y2K,Bolsos,0,2,0,165.0,,2
+2026-02-09,Y2K,Camisas,0,1,0,125.0,,2
+2026-02-09,Y2K,Chaquetas,0,1,0,345.0,,2
+2026-02-09,Y2K,Gorras,1,1,0,70.0,17.0,2
+2026-02-09,Y2K,Jeans,0,4,0,202.5,,2
+2026-02-09,Y2K,Pantalones deportivos,0,1,0,165.0,,2
+2026-02-09,Y2K,Polerones,1,3,1,225.0,0.0,2
+2026-02-09,Y2K,Zapatillas,1,3,0,240.0,56.0,2
+2026-02-16,Boho 70s,Bolsos,0,1,1,150.0,,2
+2026-02-16,Boho 70s,Camisas,0,1,0,95.0,,2
+2026-02-16,Boho 70s,Chaquetas,0,2,0,307.5,,2
+2026-02-16,Boho 70s,Gorras,0,1,0,50.0,,2
+2026-02-16,Boho 70s,Jeans,1,1,1,177.5,9.0,2
+2026-02-16,Boho 70s,Polerones,0,1,0,200.0,,2
+2026-02-16,Deportivo retro,Chaquetas,0,1,0,280.0,,2
+2026-02-16,Deportivo retro,Gorras,0,1,0,70.0,,2
+2026-02-16,Deportivo retro,Jeans,0,1,0,250.0,,2
+2026-02-16,Deportivo retro,Pantalones deportivos,0,1,0,180.0,,2
+2026-02-16,Deportivo retro,Polerones,0,1,0,270.0,,2
+2026-02-16,Deportivo retro,Zapatillas,0,1,1,382.5,,2
+2026-02-16,Grunge,Camisas,0,1,0,155.0,,2
+2026-02-16,Grunge,Chaquetas,0,2,0,200.0,,2
+2026-02-16,Grunge,Jeans,0,2,1,175.0,,2
+2026-02-16,Grunge,Pantalones deportivos,0,2,0,120.0,,2
+2026-02-16,Grunge,Zapatillas,0,1,0,310.0,,2
+2026-02-16,Oversize,Bolsos,0,1,0,110.0,,2
+2026-02-16,Oversize,Camisas,0,1,0,180.0,,2
+2026-02-16,Oversize,Chaquetas,0,3,0,310.0,,2
+2026-02-16,Oversize,Jeans,0,1,0,190.0,,2
+2026-02-16,Oversize,Pantalones deportivos,0,1,0,180.0,,2
+2026-02-16,Oversize,Poleras,0,1,0,85.0,,2
+2026-02-16,Oversize,Polerones,0,1,0,200.0,,2
+2026-02-16,Oversize,Zapatillas,1,2,0,322.5,34.0,2
+2026-02-16,Preppy,Bolsos,0,3,0,115.0,,2
+2026-02-16,Preppy,Camisas,0,2,0,155.0,,2
+2026-02-16,Preppy,Chaquetas,0,3,0,295.0,,2
+2026-02-16,Preppy,Gorras,0,1,0,80.0,,2
+2026-02-16,Preppy,Jeans,0,2,0,190.0,,2
+2026-02-16,Preppy,Pantalones deportivos,0,1,0,110.0,,2
+2026-02-16,Preppy,Poleras,0,3,0,95.0,,2
+2026-02-16,Preppy,Polerones,0,2,0,230.0,,2
+2026-02-16,Preppy,Zapatillas,0,2,0,277.5,,2
+2026-02-16,Streetwear 90s,Bolsos,0,5,0,140.0,,2
+2026-02-16,Streetwear 90s,Camisas,0,3,0,140.0,,2
+2026-02-16,Streetwear 90s,Gorras,0,2,0,67.5,,2
+2026-02-16,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,2
+2026-02-16,Streetwear 90s,Poleras,0,0,1,105.0,,2
+2026-02-16,Streetwear 90s,Polerones,0,0,1,175.0,,2
+2026-02-16,Streetwear 90s,Zapatillas,0,1,0,295.0,,2
+2026-02-16,Western,Bolsos,0,1,0,125.0,,2
+2026-02-16,Western,Camisas,0,2,0,110.0,,2
+2026-02-16,Western,Chaquetas,1,2,0,190.0,5.0,2
+2026-02-16,Western,Gorras,0,0,1,75.0,,2
+2026-02-16,Western,Jeans,1,2,1,170.0,10.0,2
+2026-02-16,Western,Pantalones deportivos,0,1,0,145.0,,2
+2026-02-16,Western,Polerones,0,1,1,172.5,,2
+2026-02-16,Y2K,Bolsos,0,2,0,165.0,,2
+2026-02-16,Y2K,Camisas,0,1,0,125.0,,2
+2026-02-16,Y2K,Chaquetas,0,1,0,345.0,,2
+2026-02-16,Y2K,Jeans,1,4,0,202.5,43.0,2
+2026-02-16,Y2K,Pantalones deportivos,0,1,1,147.5,,2
+2026-02-16,Y2K,Poleras,1,0,1,100.0,2.0,2
+2026-02-16,Y2K,Polerones,0,3,0,230.0,,2
+2026-02-16,Y2K,Zapatillas,0,2,0,242.5,,2
+2026-02-23,Boho 70s,Bolsos,2,2,1,135.0,2.0,2
+2026-02-23,Boho 70s,Camisas,0,1,1,115.0,,2
+2026-02-23,Boho 70s,Chaquetas,0,2,0,307.5,,2
+2026-02-23,Boho 70s,Gorras,0,1,0,50.0,,2
+2026-02-23,Boho 70s,Jeans,0,1,0,150.0,,2
+2026-02-23,Boho 70s,Polerones,0,1,0,200.0,,2
+2026-02-23,Deportivo retro,Camisas,0,0,1,80.0,,2
+2026-02-23,Deportivo retro,Chaquetas,0,1,0,280.0,,2
+2026-02-23,Deportivo retro,Gorras,0,1,0,70.0,,2
+2026-02-23,Deportivo retro,Jeans,0,1,0,250.0,,2
+2026-02-23,Deportivo retro,Pantalones deportivos,0,1,1,165.0,,2
+2026-02-23,Deportivo retro,Polerones,0,1,0,270.0,,2
+2026-02-23,Deportivo retro,Zapatillas,1,2,0,382.5,20.0,2
+2026-02-23,Grunge,Camisas,0,1,0,155.0,,2
+2026-02-23,Grunge,Chaquetas,0,2,0,200.0,,2
+2026-02-23,Grunge,Jeans,0,3,0,175.0,,2
+2026-02-23,Grunge,Pantalones deportivos,0,2,0,120.0,,2
+2026-02-23,Grunge,Zapatillas,0,1,0,310.0,,2
+2026-02-23,Oversize,Bolsos,0,1,0,110.0,,2
+2026-02-23,Oversize,Camisas,0,1,0,180.0,,2
+2026-02-23,Oversize,Chaquetas,0,3,0,310.0,,2
+2026-02-23,Oversize,Jeans,0,1,0,190.0,,2
+2026-02-23,Oversize,Pantalones deportivos,0,1,0,180.0,,2
+2026-02-23,Oversize,Poleras,1,1,1,102.5,0.0,2
+2026-02-23,Oversize,Polerones,0,1,0,200.0,,2
+2026-02-23,Oversize,Zapatillas,0,1,0,270.0,,2
+2026-02-23,Preppy,Bolsos,0,3,0,115.0,,2
+2026-02-23,Preppy,Camisas,0,2,0,155.0,,2
+2026-02-23,Preppy,Chaquetas,0,3,0,295.0,,2
+2026-02-23,Preppy,Gorras,0,1,0,80.0,,2
+2026-02-23,Preppy,Jeans,0,2,0,190.0,,2
+2026-02-23,Preppy,Pantalones deportivos,0,1,0,110.0,,2
+2026-02-23,Preppy,Poleras,1,3,1,92.5,14.0,2
+2026-02-23,Preppy,Polerones,0,2,0,230.0,,2
+2026-02-23,Preppy,Zapatillas,0,2,1,285.0,,2
+2026-02-23,Streetwear 90s,Bolsos,0,5,0,140.0,,2
+2026-02-23,Streetwear 90s,Camisas,0,3,0,140.0,,2
+2026-02-23,Streetwear 90s,Gorras,0,2,0,67.5,,2
+2026-02-23,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,2
+2026-02-23,Streetwear 90s,Poleras,0,1,0,105.0,,2
+2026-02-23,Streetwear 90s,Polerones,0,1,0,175.0,,2
+2026-02-23,Streetwear 90s,Zapatillas,0,1,0,295.0,,2
+2026-02-23,Western,Bolsos,0,1,1,150.0,,2
+2026-02-23,Western,Camisas,1,2,1,130.0,0.0,2
+2026-02-23,Western,Chaquetas,0,1,1,227.5,,2
+2026-02-23,Western,Gorras,0,1,0,75.0,,2
+2026-02-23,Western,Jeans,1,2,0,207.5,2.0,2
+2026-02-23,Western,Pantalones deportivos,0,1,0,145.0,,2
+2026-02-23,Western,Polerones,1,2,0,172.5,8.0,2
+2026-02-23,Y2K,Bolsos,0,2,0,165.0,,2
+2026-02-23,Y2K,Camisas,0,1,0,125.0,,2
+2026-02-23,Y2K,Chaquetas,0,1,0,345.0,,2
+2026-02-23,Y2K,Jeans,0,3,0,235.0,,2
+2026-02-23,Y2K,Pantalones deportivos,1,2,0,147.5,13.0,2
+2026-02-23,Y2K,Polerones,0,3,0,230.0,,2
+2026-02-23,Y2K,Zapatillas,0,2,0,242.5,,2
+2026-03-02,Boho 70s,Bolsos,0,1,1,152.5,,3
+2026-03-02,Boho 70s,Camisas,0,2,0,115.0,,3
+2026-03-02,Boho 70s,Chaquetas,0,2,0,307.5,,3
+2026-03-02,Boho 70s,Gorras,0,1,1,52.5,,3
+2026-03-02,Boho 70s,Jeans,0,1,0,150.0,,3
+2026-03-02,Boho 70s,Polerones,0,1,0,200.0,,3
+2026-03-02,Deportivo retro,Camisas,0,1,0,80.0,,3
+2026-03-02,Deportivo retro,Chaquetas,0,1,0,280.0,,3
+2026-03-02,Deportivo retro,Gorras,0,1,0,70.0,,3
+2026-03-02,Deportivo retro,Jeans,0,1,0,250.0,,3
+2026-03-02,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,3
+2026-03-02,Deportivo retro,Polerones,1,1,0,270.0,47.0,3
+2026-03-02,Deportivo retro,Zapatillas,0,1,0,435.0,,3
+2026-03-02,Grunge,Bolsos,0,0,1,155.0,,3
+2026-03-02,Grunge,Camisas,0,1,0,155.0,,3
+2026-03-02,Grunge,Chaquetas,0,2,0,200.0,,3
+2026-03-02,Grunge,Jeans,0,3,0,175.0,,3
+2026-03-02,Grunge,Pantalones deportivos,0,2,0,120.0,,3
+2026-03-02,Grunge,Zapatillas,0,1,0,310.0,,3
+2026-03-02,Oversize,Bolsos,0,1,2,110.0,,3
+2026-03-02,Oversize,Camisas,0,1,1,182.5,,3
+2026-03-02,Oversize,Chaquetas,0,3,0,310.0,,3
+2026-03-02,Oversize,Jeans,1,1,0,190.0,23.0,3
+2026-03-02,Oversize,Pantalones deportivos,0,1,0,180.0,,3
+2026-03-02,Oversize,Poleras,0,1,0,85.0,,3
+2026-03-02,Oversize,Polerones,1,1,0,200.0,27.0,3
+2026-03-02,Oversize,Zapatillas,0,1,1,370.0,,3
+2026-03-02,Preppy,Bolsos,0,3,0,115.0,,3
+2026-03-02,Preppy,Camisas,1,2,0,155.0,63.0,3
+2026-03-02,Preppy,Chaquetas,0,3,0,295.0,,3
+2026-03-02,Preppy,Gorras,0,1,0,80.0,,3
+2026-03-02,Preppy,Jeans,1,2,0,190.0,68.0,3
+2026-03-02,Preppy,Pantalones deportivos,0,1,0,110.0,,3
+2026-03-02,Preppy,Poleras,0,3,1,100.0,,3
+2026-03-02,Preppy,Polerones,0,2,1,245.0,,3
+2026-03-02,Preppy,Zapatillas,0,3,0,285.0,,3
+2026-03-02,Streetwear 90s,Bolsos,0,5,0,140.0,,3
+2026-03-02,Streetwear 90s,Camisas,0,3,0,140.0,,3
+2026-03-02,Streetwear 90s,Gorras,0,2,1,65.0,,3
+2026-03-02,Streetwear 90s,Pantalones deportivos,0,1,0,120.0,,3
+2026-03-02,Streetwear 90s,Poleras,0,1,0,105.0,,3
+2026-03-02,Streetwear 90s,Polerones,1,1,0,175.0,8.0,3
+2026-03-02,Streetwear 90s,Zapatillas,0,1,0,295.0,,3
+2026-03-02,Western,Bolsos,0,2,0,150.0,,3
+2026-03-02,Western,Camisas,0,2,0,110.0,,3
+2026-03-02,Western,Chaquetas,0,2,0,227.5,,3
+2026-03-02,Western,Gorras,0,1,0,75.0,,3
+2026-03-02,Western,Jeans,0,1,0,245.0,,3
+2026-03-02,Western,Pantalones deportivos,0,1,0,145.0,,3
+2026-03-02,Western,Polerones,0,1,0,145.0,,3
+2026-03-02,Y2K,Bolsos,0,2,0,165.0,,3
+2026-03-02,Y2K,Camisas,0,1,0,125.0,,3
+2026-03-02,Y2K,Chaquetas,0,1,0,345.0,,3
+2026-03-02,Y2K,Gorras,0,0,1,55.0,,3
+2026-03-02,Y2K,Jeans,0,3,1,202.5,,3
+2026-03-02,Y2K,Pantalones deportivos,0,1,0,165.0,,3
+2026-03-02,Y2K,Polerones,0,3,0,230.0,,3
+2026-03-02,Y2K,Zapatillas,0,2,0,242.5,,3
+2026-03-09,Boho 70s,Bolsos,2,2,1,130.0,6.5,3
+2026-03-09,Boho 70s,Camisas,0,2,0,115.0,,3
+2026-03-09,Boho 70s,Chaquetas,0,2,0,307.5,,3
+2026-03-09,Boho 70s,Gorras,0,2,0,52.5,,3
+2026-03-09,Boho 70s,Jeans,0,1,0,150.0,,3
+2026-03-09,Boho 70s,Polerones,0,1,0,200.0,,3
+2026-03-09,Boho 70s,Zapatillas,0,0,2,340.0,,3
+2026-03-09,Deportivo retro,Camisas,0,1,0,80.0,,3
+2026-03-09,Deportivo retro,Chaquetas,0,1,0,280.0,,3
+2026-03-09,Deportivo retro,Gorras,0,1,0,70.0,,3
+2026-03-09,Deportivo retro,Jeans,0,1,1,187.5,,3
+2026-03-09,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,3
+2026-03-09,Deportivo retro,Zapatillas,0,1,0,435.0,,3
+2026-03-09,Grunge,Bolsos,0,1,0,155.0,,3
+2026-03-09,Grunge,Camisas,0,1,0,155.0,,3
+2026-03-09,Grunge,Chaquetas,0,2,0,200.0,,3
+2026-03-09,Grunge,Jeans,0,3,0,175.0,,3
+2026-03-09,Grunge,Pantalones deportivos,0,2,0,120.0,,3
+2026-03-09,Grunge,Zapatillas,0,1,0,310.0,,3
+2026-03-09,Oversize,Bolsos,1,3,0,110.0,6.0,3
+2026-03-09,Oversize,Camisas,1,2,0,182.5,5.0,3
+2026-03-09,Oversize,Chaquetas,0,3,0,310.0,,3
+2026-03-09,Oversize,Pantalones deportivos,0,1,0,180.0,,3
+2026-03-09,Oversize,Poleras,0,1,0,85.0,,3
+2026-03-09,Oversize,Zapatillas,0,2,0,370.0,,3
+2026-03-09,Preppy,Bolsos,0,3,0,115.0,,3
+2026-03-09,Preppy,Camisas,0,1,1,142.5,,3
+2026-03-09,Preppy,Chaquetas,0,3,0,295.0,,3
+2026-03-09,Preppy,Gorras,0,1,0,80.0,,3
+2026-03-09,Preppy,Jeans,0,1,0,230.0,,3
+2026-03-09,Preppy,Pantalones deportivos,0,1,0,110.0,,3
+2026-03-09,Preppy,Poleras,2,4,0,100.0,28.0,3
+2026-03-09,Preppy,Polerones,0,3,0,245.0,,3
+2026-03-09,Preppy,Zapatillas,0,3,0,285.0,,3
+2026-03-09,Streetwear 90s,Bolsos,0,5,1,147.5,,3
+2026-03-09,Streetwear 90s,Camisas,0,3,0,140.0,,3
+2026-03-09,Streetwear 90s,Chaquetas,1,0,1,205.0,0.0,3
+2026-03-09,Streetwear 90s,Gorras,0,3,1,77.5,,3
+2026-03-09,Streetwear 90s,Pantalones deportivos,0,1,1,127.5,,3
+2026-03-09,Streetwear 90s,Poleras,0,1,0,105.0,,3
+2026-03-09,Streetwear 90s,Zapatillas,0,1,0,295.0,,3
+2026-03-09,Western,Bolsos,0,2,0,150.0,,3
+2026-03-09,Western,Camisas,0,2,0,110.0,,3
+2026-03-09,Western,Chaquetas,0,2,0,227.5,,3
+2026-03-09,Western,Gorras,0,1,0,75.0,,3
+2026-03-09,Western,Jeans,0,1,0,245.0,,3
+2026-03-09,Western,Pantalones deportivos,0,1,0,145.0,,3
+2026-03-09,Western,Polerones,0,1,0,145.0,,3
+2026-03-09,Y2K,Bolsos,0,2,0,165.0,,3
+2026-03-09,Y2K,Camisas,0,1,1,145.0,,3
+2026-03-09,Y2K,Chaquetas,0,1,1,270.0,,3
+2026-03-09,Y2K,Gorras,1,1,0,55.0,4.0,3
+2026-03-09,Y2K,Jeans,0,4,0,202.5,,3
+2026-03-09,Y2K,Pantalones deportivos,0,1,0,165.0,,3
+2026-03-09,Y2K,Polerones,0,3,0,230.0,,3
+2026-03-09,Y2K,Zapatillas,0,2,0,242.5,,3
+2026-03-16,Boho 70s,Bolsos,0,1,1,187.5,,3
+2026-03-16,Boho 70s,Camisas,0,2,0,115.0,,3
+2026-03-16,Boho 70s,Chaquetas,0,2,0,307.5,,3
+2026-03-16,Boho 70s,Gorras,0,2,0,52.5,,3
+2026-03-16,Boho 70s,Jeans,0,1,0,150.0,,3
+2026-03-16,Boho 70s,Pantalones deportivos,0,0,1,130.0,,3
+2026-03-16,Boho 70s,Polerones,0,1,0,200.0,,3
+2026-03-16,Boho 70s,Zapatillas,1,2,0,340.0,7.0,3
+2026-03-16,Deportivo retro,Camisas,0,1,0,80.0,,3
+2026-03-16,Deportivo retro,Chaquetas,0,1,0,280.0,,3
+2026-03-16,Deportivo retro,Gorras,0,1,0,70.0,,3
+2026-03-16,Deportivo retro,Jeans,0,2,1,245.0,,3
+2026-03-16,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,3
+2026-03-16,Deportivo retro,Zapatillas,0,1,0,435.0,,3
+2026-03-16,Grunge,Bolsos,0,1,0,155.0,,3
+2026-03-16,Grunge,Camisas,0,1,0,155.0,,3
+2026-03-16,Grunge,Chaquetas,0,2,0,200.0,,3
+2026-03-16,Grunge,Jeans,0,3,0,175.0,,3
+2026-03-16,Grunge,Pantalones deportivos,0,2,0,120.0,,3
+2026-03-16,Grunge,Zapatillas,0,1,0,310.0,,3
+2026-03-16,Oversize,Bolsos,0,2,0,102.5,,3
+2026-03-16,Oversize,Camisas,0,1,0,180.0,,3
+2026-03-16,Oversize,Chaquetas,0,3,0,310.0,,3
+2026-03-16,Oversize,Gorras,0,0,1,90.0,,3
+2026-03-16,Oversize,Jeans,0,0,1,225.0,,3
+2026-03-16,Oversize,Pantalones deportivos,0,1,0,180.0,,3
+2026-03-16,Oversize,Poleras,0,1,0,85.0,,3
+2026-03-16,Oversize,Zapatillas,0,2,0,370.0,,3
+2026-03-16,Preppy,Bolsos,0,3,0,115.0,,3
+2026-03-16,Preppy,Camisas,0,2,1,130.0,,3
+2026-03-16,Preppy,Chaquetas,0,3,0,295.0,,3
+2026-03-16,Preppy,Gorras,0,1,0,80.0,,3
+2026-03-16,Preppy,Jeans,0,1,0,230.0,,3
+2026-03-16,Preppy,Pantalones deportivos,0,1,0,110.0,,3
+2026-03-16,Preppy,Poleras,0,2,0,117.5,,3
+2026-03-16,Preppy,Polerones,0,3,0,245.0,,3
+2026-03-16,Preppy,Zapatillas,0,3,0,285.0,,3
+2026-03-16,Streetwear 90s,Bolsos,0,6,0,147.5,,3
+2026-03-16,Streetwear 90s,Camisas,1,3,0,140.0,50.0,3
+2026-03-16,Streetwear 90s,Gorras,0,4,2,77.5,,3
+2026-03-16,Streetwear 90s,Jeans,0,0,1,190.0,,3
+2026-03-16,Streetwear 90s,Pantalones deportivos,0,2,0,127.5,,3
+2026-03-16,Streetwear 90s,Poleras,0,1,1,112.5,,3
+2026-03-16,Streetwear 90s,Zapatillas,0,1,0,295.0,,3
+2026-03-16,Western,Bolsos,0,2,0,150.0,,3
+2026-03-16,Western,Camisas,0,2,0,110.0,,3
+2026-03-16,Western,Chaquetas,1,2,1,245.0,2.0,3
+2026-03-16,Western,Gorras,0,1,0,75.0,,3
+2026-03-16,Western,Jeans,0,1,0,245.0,,3
+2026-03-16,Western,Pantalones deportivos,0,1,0,145.0,,3
+2026-03-16,Western,Polerones,0,1,0,145.0,,3
+2026-03-16,Y2K,Bolsos,0,2,0,165.0,,3
+2026-03-16,Y2K,Camisas,0,2,0,145.0,,3
+2026-03-16,Y2K,Chaquetas,1,2,0,270.0,6.0,3
+2026-03-16,Y2K,Jeans,0,4,1,170.0,,3
+2026-03-16,Y2K,Pantalones deportivos,0,1,0,165.0,,3
+2026-03-16,Y2K,Polerones,0,3,0,230.0,,3
+2026-03-16,Y2K,Zapatillas,0,2,0,242.5,,3
+2026-03-23,Boho 70s,Bolsos,0,2,0,187.5,,3
+2026-03-23,Boho 70s,Camisas,0,2,0,115.0,,3
+2026-03-23,Boho 70s,Chaquetas,0,2,0,307.5,,3
+2026-03-23,Boho 70s,Gorras,0,2,0,52.5,,3
+2026-03-23,Boho 70s,Jeans,0,1,0,150.0,,3
+2026-03-23,Boho 70s,Pantalones deportivos,0,1,0,130.0,,3
+2026-03-23,Boho 70s,Poleras,0,0,1,85.0,,3
+2026-03-23,Boho 70s,Polerones,0,1,0,200.0,,3
+2026-03-23,Boho 70s,Zapatillas,0,1,0,445.0,,3
+2026-03-23,Deportivo retro,Camisas,0,1,0,80.0,,3
+2026-03-23,Deportivo retro,Chaquetas,0,1,0,280.0,,3
+2026-03-23,Deportivo retro,Gorras,0,1,0,70.0,,3
+2026-03-23,Deportivo retro,Jeans,0,3,0,245.0,,3
+2026-03-23,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,3
+2026-03-23,Deportivo retro,Poleras,0,0,1,95.0,,3
+2026-03-23,Deportivo retro,Zapatillas,0,1,0,435.0,,3
+2026-03-23,Grunge,Bolsos,0,1,0,155.0,,3
+2026-03-23,Grunge,Camisas,0,1,0,155.0,,3
+2026-03-23,Grunge,Chaquetas,0,2,0,200.0,,3
+2026-03-23,Grunge,Jeans,1,3,0,175.0,33.0,3
+2026-03-23,Grunge,Pantalones deportivos,0,2,0,120.0,,3
+2026-03-23,Grunge,Zapatillas,0,1,0,310.0,,3
+2026-03-23,Oversize,Bolsos,0,2,1,110.0,,3
+2026-03-23,Oversize,Camisas,0,1,0,180.0,,3
+2026-03-23,Oversize,Chaquetas,0,3,0,310.0,,3
+2026-03-23,Oversize,Gorras,0,1,1,70.0,,3
+2026-03-23,Oversize,Jeans,0,1,0,225.0,,3
+2026-03-23,Oversize,Pantalones deportivos,0,1,0,180.0,,3
+2026-03-23,Oversize,Poleras,0,1,0,85.0,,3
+2026-03-23,Oversize,Zapatillas,0,2,0,370.0,,3
+2026-03-23,Preppy,Bolsos,0,3,0,115.0,,3
+2026-03-23,Preppy,Camisas,0,3,0,130.0,,3
+2026-03-23,Preppy,Chaquetas,0,3,0,295.0,,3
+2026-03-23,Preppy,Gorras,0,1,0,80.0,,3
+2026-03-23,Preppy,Jeans,0,1,1,177.5,,3
+2026-03-23,Preppy,Pantalones deportivos,0,1,0,110.0,,3
+2026-03-23,Preppy,Poleras,0,2,0,117.5,,3
+2026-03-23,Preppy,Polerones,0,3,0,245.0,,3
+2026-03-23,Preppy,Zapatillas,0,3,0,285.0,,3
+2026-03-23,Streetwear 90s,Bolsos,0,6,0,147.5,,3
+2026-03-23,Streetwear 90s,Camisas,0,2,0,145.0,,3
+2026-03-23,Streetwear 90s,Gorras,0,6,1,85.0,,3
+2026-03-23,Streetwear 90s,Jeans,0,1,0,190.0,,3
+2026-03-23,Streetwear 90s,Pantalones deportivos,0,2,0,127.5,,3
+2026-03-23,Streetwear 90s,Poleras,1,2,0,112.5,7.0,3
+2026-03-23,Streetwear 90s,Zapatillas,0,1,0,295.0,,3
+2026-03-23,Western,Bolsos,0,2,0,150.0,,3
+2026-03-23,Western,Camisas,0,2,0,110.0,,3
+2026-03-23,Western,Chaquetas,0,2,0,227.5,,3
+2026-03-23,Western,Gorras,0,1,0,75.0,,3
+2026-03-23,Western,Jeans,0,1,0,245.0,,3
+2026-03-23,Western,Pantalones deportivos,0,1,0,145.0,,3
+2026-03-23,Western,Polerones,0,1,0,145.0,,3
+2026-03-23,Y2K,Bolsos,0,2,0,165.0,,3
+2026-03-23,Y2K,Camisas,0,2,1,125.0,,3
+2026-03-23,Y2K,Chaquetas,0,1,0,345.0,,3
+2026-03-23,Y2K,Jeans,0,5,0,170.0,,3
+2026-03-23,Y2K,Pantalones deportivos,0,1,0,165.0,,3
+2026-03-23,Y2K,Poleras,1,0,3,100.0,2.0,3
+2026-03-23,Y2K,Polerones,0,3,1,247.5,,3
+2026-03-23,Y2K,Zapatillas,0,2,0,242.5,,3
+2026-03-30,Boho 70s,Bolsos,0,2,0,187.5,,3
+2026-03-30,Boho 70s,Camisas,0,2,0,115.0,,3
+2026-03-30,Boho 70s,Chaquetas,0,2,0,307.5,,3
+2026-03-30,Boho 70s,Gorras,0,2,0,52.5,,3
+2026-03-30,Boho 70s,Jeans,0,1,0,150.0,,3
+2026-03-30,Boho 70s,Pantalones deportivos,0,1,0,130.0,,3
+2026-03-30,Boho 70s,Poleras,0,1,0,85.0,,3
+2026-03-30,Boho 70s,Polerones,0,1,0,200.0,,3
+2026-03-30,Boho 70s,Zapatillas,0,1,0,445.0,,3
+2026-03-30,Deportivo retro,Camisas,0,1,0,80.0,,3
+2026-03-30,Deportivo retro,Chaquetas,1,1,1,360.0,0.0,3
+2026-03-30,Deportivo retro,Gorras,0,1,0,70.0,,3
+2026-03-30,Deportivo retro,Jeans,0,3,0,245.0,,3
+2026-03-30,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,3
+2026-03-30,Deportivo retro,Poleras,0,1,0,95.0,,3
+2026-03-30,Deportivo retro,Zapatillas,0,1,1,372.5,,3
+2026-03-30,Grunge,Bolsos,0,1,0,155.0,,3
+2026-03-30,Grunge,Camisas,0,1,0,155.0,,3
+2026-03-30,Grunge,Chaquetas,0,2,1,210.0,,3
+2026-03-30,Grunge,Gorras,0,0,1,70.0,,3
+2026-03-30,Grunge,Jeans,0,2,0,202.5,,3
+2026-03-30,Grunge,Pantalones deportivos,0,2,0,120.0,,3
+2026-03-30,Grunge,Zapatillas,0,1,0,310.0,,3
+2026-03-30,Oversize,Bolsos,1,3,0,110.0,1.0,3
+2026-03-30,Oversize,Camisas,0,1,0,180.0,,3
+2026-03-30,Oversize,Chaquetas,0,3,0,310.0,,3
+2026-03-30,Oversize,Gorras,0,2,1,55.0,,3
+2026-03-30,Oversize,Jeans,0,1,0,225.0,,3
+2026-03-30,Oversize,Pantalones deportivos,0,1,0,180.0,,3
+2026-03-30,Oversize,Poleras,0,1,0,85.0,,3
+2026-03-30,Oversize,Zapatillas,0,2,0,370.0,,3
+2026-03-30,Preppy,Bolsos,0,3,0,115.0,,3
+2026-03-30,Preppy,Camisas,0,3,0,130.0,,3
+2026-03-30,Preppy,Chaquetas,0,3,0,295.0,,3
+2026-03-30,Preppy,Gorras,0,1,0,80.0,,3
+2026-03-30,Preppy,Jeans,0,2,0,177.5,,3
+2026-03-30,Preppy,Pantalones deportivos,0,1,0,110.0,,3
+2026-03-30,Preppy,Poleras,0,2,0,117.5,,3
+2026-03-30,Preppy,Polerones,0,3,0,245.0,,3
+2026-03-30,Preppy,Zapatillas,0,3,0,285.0,,3
+2026-03-30,Streetwear 90s,Bolsos,0,6,0,147.5,,3
+2026-03-30,Streetwear 90s,Camisas,0,2,0,145.0,,3
+2026-03-30,Streetwear 90s,Gorras,2,7,0,85.0,17.0,3
+2026-03-30,Streetwear 90s,Jeans,0,1,0,190.0,,3
+2026-03-30,Streetwear 90s,Pantalones deportivos,0,2,1,135.0,,3
+2026-03-30,Streetwear 90s,Poleras,0,1,0,105.0,,3
+2026-03-30,Streetwear 90s,Zapatillas,0,1,0,295.0,,3
+2026-03-30,Western,Bolsos,0,2,0,150.0,,3
+2026-03-30,Western,Camisas,0,2,0,110.0,,3
+2026-03-30,Western,Chaquetas,0,2,1,275.0,,3
+2026-03-30,Western,Gorras,0,1,1,67.5,,3
+2026-03-30,Western,Jeans,0,1,0,245.0,,3
+2026-03-30,Western,Pantalones deportivos,0,1,0,145.0,,3
+2026-03-30,Western,Polerones,0,1,0,145.0,,3
+2026-03-30,Y2K,Bolsos,0,2,1,160.0,,3
+2026-03-30,Y2K,Camisas,0,3,0,125.0,,3
+2026-03-30,Y2K,Chaquetas,0,1,0,345.0,,3
+2026-03-30,Y2K,Jeans,0,5,0,170.0,,3
+2026-03-30,Y2K,Pantalones deportivos,0,1,0,165.0,,3
+2026-03-30,Y2K,Poleras,1,2,0,87.5,5.0,3
+2026-03-30,Y2K,Polerones,0,4,0,247.5,,3
+2026-03-30,Y2K,Zapatillas,0,2,0,242.5,,3
+2026-04-06,Boho 70s,Bolsos,0,2,0,187.5,,4
+2026-04-06,Boho 70s,Camisas,0,2,0,115.0,,4
+2026-04-06,Boho 70s,Chaquetas,0,2,0,307.5,,4
+2026-04-06,Boho 70s,Gorras,0,2,0,52.5,,4
+2026-04-06,Boho 70s,Jeans,0,1,0,150.0,,4
+2026-04-06,Boho 70s,Pantalones deportivos,0,1,0,130.0,,4
+2026-04-06,Boho 70s,Poleras,0,1,0,85.0,,4
+2026-04-06,Boho 70s,Polerones,0,1,0,200.0,,4
+2026-04-06,Boho 70s,Zapatillas,1,1,1,422.5,28.0,4
+2026-04-06,Deportivo retro,Camisas,0,1,0,80.0,,4
+2026-04-06,Deportivo retro,Chaquetas,0,1,0,280.0,,4
+2026-04-06,Deportivo retro,Gorras,0,1,0,70.0,,4
+2026-04-06,Deportivo retro,Jeans,0,3,0,245.0,,4
+2026-04-06,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,4
+2026-04-06,Deportivo retro,Poleras,0,1,1,110.0,,4
+2026-04-06,Deportivo retro,Zapatillas,0,2,0,372.5,,4
+2026-04-06,Grunge,Bolsos,0,1,0,155.0,,4
+2026-04-06,Grunge,Camisas,0,1,0,155.0,,4
+2026-04-06,Grunge,Chaquetas,0,3,0,210.0,,4
+2026-04-06,Grunge,Gorras,0,1,0,70.0,,4
+2026-04-06,Grunge,Jeans,0,2,0,202.5,,4
+2026-04-06,Grunge,Pantalones deportivos,0,2,0,120.0,,4
+2026-04-06,Grunge,Poleras,0,0,1,100.0,,4
+2026-04-06,Grunge,Polerones,0,0,1,205.0,,4
+2026-04-06,Grunge,Zapatillas,0,1,0,310.0,,4
+2026-04-06,Oversize,Bolsos,0,2,0,102.5,,4
+2026-04-06,Oversize,Camisas,0,1,0,180.0,,4
+2026-04-06,Oversize,Chaquetas,0,3,0,310.0,,4
+2026-04-06,Oversize,Gorras,1,3,0,55.0,16.0,4
+2026-04-06,Oversize,Jeans,0,1,0,225.0,,4
+2026-04-06,Oversize,Pantalones deportivos,0,1,0,180.0,,4
+2026-04-06,Oversize,Poleras,0,1,0,85.0,,4
+2026-04-06,Oversize,Zapatillas,0,2,0,370.0,,4
+2026-04-06,Preppy,Bolsos,0,3,0,115.0,,4
+2026-04-06,Preppy,Camisas,0,3,0,130.0,,4
+2026-04-06,Preppy,Chaquetas,0,3,1,290.0,,4
+2026-04-06,Preppy,Gorras,0,1,0,80.0,,4
+2026-04-06,Preppy,Jeans,0,2,0,177.5,,4
+2026-04-06,Preppy,Pantalones deportivos,0,1,0,110.0,,4
+2026-04-06,Preppy,Poleras,0,2,0,117.5,,4
+2026-04-06,Preppy,Polerones,0,3,0,245.0,,4
+2026-04-06,Preppy,Zapatillas,0,3,2,270.0,,4
+2026-04-06,Streetwear 90s,Bolsos,0,6,0,147.5,,4
+2026-04-06,Streetwear 90s,Camisas,0,2,0,145.0,,4
+2026-04-06,Streetwear 90s,Gorras,1,5,1,85.0,23.0,4
+2026-04-06,Streetwear 90s,Jeans,0,1,1,195.0,,4
+2026-04-06,Streetwear 90s,Pantalones deportivos,0,3,1,127.5,,4
+2026-04-06,Streetwear 90s,Poleras,0,1,0,105.0,,4
+2026-04-06,Streetwear 90s,Zapatillas,0,1,1,270.0,,4
+2026-04-06,Western,Bolsos,0,2,1,125.0,,4
+2026-04-06,Western,Camisas,0,2,0,110.0,,4
+2026-04-06,Western,Chaquetas,0,3,0,275.0,,4
+2026-04-06,Western,Gorras,0,2,0,67.5,,4
+2026-04-06,Western,Jeans,0,1,0,245.0,,4
+2026-04-06,Western,Pantalones deportivos,0,1,0,145.0,,4
+2026-04-06,Western,Polerones,0,1,0,145.0,,4
+2026-04-06,Y2K,Bolsos,0,3,1,150.0,,4
+2026-04-06,Y2K,Camisas,0,3,0,125.0,,4
+2026-04-06,Y2K,Chaquetas,0,1,0,345.0,,4
+2026-04-06,Y2K,Jeans,0,5,0,170.0,,4
+2026-04-06,Y2K,Pantalones deportivos,0,1,1,137.5,,4
+2026-04-06,Y2K,Poleras,0,1,0,75.0,,4
+2026-04-06,Y2K,Polerones,1,4,1,250.0,4.0,4
+2026-04-06,Y2K,Zapatillas,0,2,0,242.5,,4
+2026-04-13,Boho 70s,Bolsos,0,2,0,187.5,,4
+2026-04-13,Boho 70s,Camisas,0,2,0,115.0,,4
+2026-04-13,Boho 70s,Chaquetas,0,2,1,340.0,,4
+2026-04-13,Boho 70s,Gorras,0,2,0,52.5,,4
+2026-04-13,Boho 70s,Jeans,0,1,0,150.0,,4
+2026-04-13,Boho 70s,Pantalones deportivos,0,1,2,140.0,,4
+2026-04-13,Boho 70s,Poleras,1,1,0,85.0,21.0,4
+2026-04-13,Boho 70s,Polerones,0,1,0,200.0,,4
+2026-04-13,Boho 70s,Zapatillas,0,1,0,400.0,,4
+2026-04-13,Deportivo retro,Bolsos,0,0,1,185.0,,4
+2026-04-13,Deportivo retro,Camisas,0,1,0,80.0,,4
+2026-04-13,Deportivo retro,Chaquetas,0,1,0,280.0,,4
+2026-04-13,Deportivo retro,Gorras,0,1,0,70.0,,4
+2026-04-13,Deportivo retro,Jeans,0,3,0,245.0,,4
+2026-04-13,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,4
+2026-04-13,Deportivo retro,Poleras,0,2,1,95.0,,4
+2026-04-13,Deportivo retro,Zapatillas,1,2,0,372.5,8.0,4
+2026-04-13,Grunge,Bolsos,0,1,0,155.0,,4
+2026-04-13,Grunge,Camisas,0,1,0,155.0,,4
+2026-04-13,Grunge,Chaquetas,0,3,0,210.0,,4
+2026-04-13,Grunge,Gorras,1,1,0,70.0,18.0,4
+2026-04-13,Grunge,Jeans,1,2,0,202.5,66.0,4
+2026-04-13,Grunge,Pantalones deportivos,0,2,0,120.0,,4
+2026-04-13,Grunge,Poleras,0,1,0,100.0,,4
+2026-04-13,Grunge,Polerones,0,1,0,205.0,,4
+2026-04-13,Grunge,Zapatillas,0,1,0,310.0,,4
+2026-04-13,Oversize,Bolsos,0,2,0,102.5,,4
+2026-04-13,Oversize,Camisas,0,1,0,180.0,,4
+2026-04-13,Oversize,Chaquetas,0,3,0,310.0,,4
+2026-04-13,Oversize,Gorras,0,2,0,52.5,,4
+2026-04-13,Oversize,Jeans,0,1,0,225.0,,4
+2026-04-13,Oversize,Pantalones deportivos,0,1,0,180.0,,4
+2026-04-13,Oversize,Poleras,0,1,0,85.0,,4
+2026-04-13,Oversize,Zapatillas,0,2,0,370.0,,4
+2026-04-13,Preppy,Bolsos,0,3,0,115.0,,4
+2026-04-13,Preppy,Camisas,0,3,0,130.0,,4
+2026-04-13,Preppy,Chaquetas,0,4,0,290.0,,4
+2026-04-13,Preppy,Gorras,0,1,0,80.0,,4
+2026-04-13,Preppy,Jeans,0,2,0,177.5,,4
+2026-04-13,Preppy,Pantalones deportivos,0,1,0,110.0,,4
+2026-04-13,Preppy,Poleras,0,2,0,117.5,,4
+2026-04-13,Preppy,Polerones,0,3,0,245.0,,4
+2026-04-13,Preppy,Zapatillas,0,5,0,270.0,,4
+2026-04-13,Streetwear 90s,Bolsos,0,6,0,147.5,,4
+2026-04-13,Streetwear 90s,Camisas,0,2,0,145.0,,4
+2026-04-13,Streetwear 90s,Gorras,0,5,0,80.0,,4
+2026-04-13,Streetwear 90s,Jeans,0,2,0,195.0,,4
+2026-04-13,Streetwear 90s,Pantalones deportivos,0,4,0,127.5,,4
+2026-04-13,Streetwear 90s,Poleras,0,1,0,105.0,,4
+2026-04-13,Streetwear 90s,Zapatillas,0,2,0,270.0,,4
+2026-04-13,Western,Bolsos,0,3,0,125.0,,4
+2026-04-13,Western,Camisas,0,2,1,90.0,,4
+2026-04-13,Western,Chaquetas,0,3,0,275.0,,4
+2026-04-13,Western,Gorras,0,2,0,67.5,,4
+2026-04-13,Western,Jeans,0,1,0,245.0,,4
+2026-04-13,Western,Pantalones deportivos,0,1,1,145.0,,4
+2026-04-13,Western,Polerones,0,1,1,157.5,,4
+2026-04-13,Y2K,Bolsos,1,4,0,150.0,14.0,4
+2026-04-13,Y2K,Camisas,0,3,0,125.0,,4
+2026-04-13,Y2K,Chaquetas,0,1,0,345.0,,4
+2026-04-13,Y2K,Jeans,0,5,0,170.0,,4
+2026-04-13,Y2K,Pantalones deportivos,0,2,1,115.0,,4
+2026-04-13,Y2K,Poleras,1,1,0,75.0,20.0,4
+2026-04-13,Y2K,Polerones,0,4,0,247.5,,4
+2026-04-13,Y2K,Zapatillas,0,2,0,242.5,,4
+2026-04-20,Boho 70s,Bolsos,0,2,0,187.5,,4
+2026-04-20,Boho 70s,Camisas,0,2,0,115.0,,4
+2026-04-20,Boho 70s,Chaquetas,0,3,0,340.0,,4
+2026-04-20,Boho 70s,Gorras,0,2,0,52.5,,4
+2026-04-20,Boho 70s,Jeans,0,1,1,155.0,,4
+2026-04-20,Boho 70s,Pantalones deportivos,0,3,0,140.0,,4
+2026-04-20,Boho 70s,Polerones,0,1,0,200.0,,4
+2026-04-20,Boho 70s,Zapatillas,1,1,0,400.0,8.0,4
+2026-04-20,Deportivo retro,Bolsos,0,1,0,185.0,,4
+2026-04-20,Deportivo retro,Camisas,0,1,0,80.0,,4
+2026-04-20,Deportivo retro,Chaquetas,0,1,0,280.0,,4
+2026-04-20,Deportivo retro,Gorras,0,1,0,70.0,,4
+2026-04-20,Deportivo retro,Jeans,0,3,1,205.0,,4
+2026-04-20,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,4
+2026-04-20,Deportivo retro,Poleras,1,3,0,95.0,7.0,4
+2026-04-20,Deportivo retro,Zapatillas,0,1,0,435.0,,4
+2026-04-20,Grunge,Bolsos,0,1,0,155.0,,4
+2026-04-20,Grunge,Camisas,0,1,0,155.0,,4
+2026-04-20,Grunge,Chaquetas,0,3,0,210.0,,4
+2026-04-20,Grunge,Jeans,0,1,1,147.5,,4
+2026-04-20,Grunge,Pantalones deportivos,0,2,0,120.0,,4
+2026-04-20,Grunge,Poleras,0,1,0,100.0,,4
+2026-04-20,Grunge,Polerones,0,1,0,205.0,,4
+2026-04-20,Grunge,Zapatillas,0,1,1,365.0,,4
+2026-04-20,Oversize,Bolsos,0,2,0,102.5,,4
+2026-04-20,Oversize,Camisas,0,1,0,180.0,,4
+2026-04-20,Oversize,Chaquetas,0,3,0,310.0,,4
+2026-04-20,Oversize,Gorras,0,2,0,52.5,,4
+2026-04-20,Oversize,Jeans,0,1,0,225.0,,4
+2026-04-20,Oversize,Pantalones deportivos,0,1,0,180.0,,4
+2026-04-20,Oversize,Poleras,0,1,0,85.0,,4
+2026-04-20,Oversize,Polerones,1,0,2,180.0,2.0,4
+2026-04-20,Oversize,Zapatillas,0,2,0,370.0,,4
+2026-04-20,Preppy,Bolsos,0,3,0,115.0,,4
+2026-04-20,Preppy,Camisas,0,3,0,130.0,,4
+2026-04-20,Preppy,Chaquetas,0,4,1,285.0,,4
+2026-04-20,Preppy,Gorras,0,1,0,80.0,,4
+2026-04-20,Preppy,Jeans,0,2,0,177.5,,4
+2026-04-20,Preppy,Pantalones deportivos,0,1,0,110.0,,4
+2026-04-20,Preppy,Poleras,0,2,0,117.5,,4
+2026-04-20,Preppy,Polerones,0,3,0,245.0,,4
+2026-04-20,Preppy,Zapatillas,1,5,1,277.5,1.0,4
+2026-04-20,Streetwear 90s,Bolsos,0,6,1,140.0,,4
+2026-04-20,Streetwear 90s,Camisas,0,2,0,145.0,,4
+2026-04-20,Streetwear 90s,Gorras,1,5,0,80.0,16.0,4
+2026-04-20,Streetwear 90s,Jeans,0,2,1,190.0,,4
+2026-04-20,Streetwear 90s,Pantalones deportivos,0,4,0,127.5,,4
+2026-04-20,Streetwear 90s,Poleras,0,1,0,105.0,,4
+2026-04-20,Streetwear 90s,Zapatillas,0,2,0,270.0,,4
+2026-04-20,Western,Bolsos,0,3,0,125.0,,4
+2026-04-20,Western,Camisas,0,3,0,90.0,,4
+2026-04-20,Western,Chaquetas,0,3,0,275.0,,4
+2026-04-20,Western,Gorras,0,2,0,67.5,,4
+2026-04-20,Western,Jeans,0,1,0,245.0,,4
+2026-04-20,Western,Pantalones deportivos,0,2,0,145.0,,4
+2026-04-20,Western,Polerones,0,2,0,157.5,,4
+2026-04-20,Y2K,Bolsos,0,3,0,160.0,,4
+2026-04-20,Y2K,Camisas,0,3,0,125.0,,4
+2026-04-20,Y2K,Chaquetas,0,1,0,345.0,,4
+2026-04-20,Y2K,Jeans,0,5,0,170.0,,4
+2026-04-20,Y2K,Pantalones deportivos,0,3,0,115.0,,4
+2026-04-20,Y2K,Polerones,0,4,0,247.5,,4
+2026-04-20,Y2K,Zapatillas,0,2,1,240.0,,4
+2026-04-27,Boho 70s,Bolsos,0,2,0,187.5,,4
+2026-04-27,Boho 70s,Camisas,0,2,0,115.0,,4
+2026-04-27,Boho 70s,Chaquetas,0,3,0,340.0,,4
+2026-04-27,Boho 70s,Gorras,0,2,0,52.5,,4
+2026-04-27,Boho 70s,Jeans,0,2,0,155.0,,4
+2026-04-27,Boho 70s,Pantalones deportivos,0,3,0,140.0,,4
+2026-04-27,Boho 70s,Poleras,0,0,1,70.0,,4
+2026-04-27,Boho 70s,Polerones,0,1,0,200.0,,4
+2026-04-27,Deportivo retro,Bolsos,0,1,0,185.0,,4
+2026-04-27,Deportivo retro,Camisas,0,1,2,80.0,,4
+2026-04-27,Deportivo retro,Chaquetas,0,1,0,280.0,,4
+2026-04-27,Deportivo retro,Gorras,0,1,1,65.0,,4
+2026-04-27,Deportivo retro,Jeans,0,4,0,205.0,,4
+2026-04-27,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,4
+2026-04-27,Deportivo retro,Poleras,1,2,0,110.0,35.0,4
+2026-04-27,Deportivo retro,Zapatillas,0,1,0,435.0,,4
+2026-04-27,Grunge,Bolsos,0,1,0,155.0,,4
+2026-04-27,Grunge,Camisas,0,1,0,155.0,,4
+2026-04-27,Grunge,Chaquetas,0,3,0,210.0,,4
+2026-04-27,Grunge,Jeans,0,2,0,147.5,,4
+2026-04-27,Grunge,Pantalones deportivos,0,2,0,120.0,,4
+2026-04-27,Grunge,Poleras,0,1,0,100.0,,4
+2026-04-27,Grunge,Polerones,0,1,0,205.0,,4
+2026-04-27,Grunge,Zapatillas,0,2,0,365.0,,4
+2026-04-27,Oversize,Bolsos,0,2,0,102.5,,4
+2026-04-27,Oversize,Camisas,0,1,0,180.0,,4
+2026-04-27,Oversize,Chaquetas,0,3,0,310.0,,4
+2026-04-27,Oversize,Gorras,0,2,0,52.5,,4
+2026-04-27,Oversize,Jeans,0,1,0,225.0,,4
+2026-04-27,Oversize,Pantalones deportivos,0,1,0,180.0,,4
+2026-04-27,Oversize,Poleras,0,1,0,85.0,,4
+2026-04-27,Oversize,Polerones,0,1,1,197.5,,4
+2026-04-27,Oversize,Zapatillas,0,2,0,370.0,,4
+2026-04-27,Preppy,Bolsos,0,3,0,115.0,,4
+2026-04-27,Preppy,Camisas,0,3,0,130.0,,4
+2026-04-27,Preppy,Chaquetas,0,5,0,285.0,,4
+2026-04-27,Preppy,Gorras,0,1,0,80.0,,4
+2026-04-27,Preppy,Jeans,0,2,0,177.5,,4
+2026-04-27,Preppy,Pantalones deportivos,0,1,0,110.0,,4
+2026-04-27,Preppy,Poleras,0,2,0,117.5,,4
+2026-04-27,Preppy,Polerones,0,3,0,245.0,,4
+2026-04-27,Preppy,Zapatillas,0,5,0,270.0,,4
+2026-04-27,Streetwear 90s,Bolsos,0,7,0,140.0,,4
+2026-04-27,Streetwear 90s,Camisas,0,2,0,145.0,,4
+2026-04-27,Streetwear 90s,Gorras,0,4,0,75.0,,4
+2026-04-27,Streetwear 90s,Jeans,1,3,2,190.0,6.0,4
+2026-04-27,Streetwear 90s,Pantalones deportivos,1,4,0,127.5,20.0,4
+2026-04-27,Streetwear 90s,Poleras,0,1,0,105.0,,4
+2026-04-27,Streetwear 90s,Zapatillas,0,2,0,270.0,,4
+2026-04-27,Western,Bolsos,0,3,0,125.0,,4
+2026-04-27,Western,Camisas,0,3,0,90.0,,4
+2026-04-27,Western,Chaquetas,0,3,0,275.0,,4
+2026-04-27,Western,Gorras,0,2,0,67.5,,4
+2026-04-27,Western,Jeans,0,1,0,245.0,,4
+2026-04-27,Western,Pantalones deportivos,0,2,0,145.0,,4
+2026-04-27,Western,Polerones,0,2,0,157.5,,4
+2026-04-27,Y2K,Bolsos,0,3,0,160.0,,4
+2026-04-27,Y2K,Camisas,1,3,0,125.0,30.0,4
+2026-04-27,Y2K,Chaquetas,0,1,0,345.0,,4
+2026-04-27,Y2K,Jeans,0,5,0,170.0,,4
+2026-04-27,Y2K,Pantalones deportivos,0,3,0,115.0,,4
+2026-04-27,Y2K,Polerones,1,4,1,265.0,0.0,4
+2026-04-27,Y2K,Zapatillas,0,3,0,240.0,,4
+2026-05-04,Boho 70s,Bolsos,0,2,0,187.5,,5
+2026-05-04,Boho 70s,Camisas,0,2,0,115.0,,5
+2026-05-04,Boho 70s,Chaquetas,0,3,0,340.0,,5
+2026-05-04,Boho 70s,Gorras,0,2,0,52.5,,5
+2026-05-04,Boho 70s,Jeans,0,2,0,155.0,,5
+2026-05-04,Boho 70s,Pantalones deportivos,0,3,0,140.0,,5
+2026-05-04,Boho 70s,Poleras,0,1,0,70.0,,5
+2026-05-04,Boho 70s,Polerones,0,1,1,185.0,,5
+2026-05-04,Deportivo retro,Bolsos,1,1,1,165.0,24.0,5
+2026-05-04,Deportivo retro,Camisas,0,3,0,80.0,,5
+2026-05-04,Deportivo retro,Chaquetas,0,1,0,280.0,,5
+2026-05-04,Deportivo retro,Gorras,0,2,0,65.0,,5
+2026-05-04,Deportivo retro,Jeans,0,4,1,195.0,,5
+2026-05-04,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,5
+2026-05-04,Deportivo retro,Poleras,0,1,0,125.0,,5
+2026-05-04,Deportivo retro,Zapatillas,0,1,0,435.0,,5
+2026-05-04,Grunge,Bolsos,0,1,0,155.0,,5
+2026-05-04,Grunge,Camisas,0,1,0,155.0,,5
+2026-05-04,Grunge,Chaquetas,0,3,0,210.0,,5
+2026-05-04,Grunge,Gorras,0,0,1,60.0,,5
+2026-05-04,Grunge,Jeans,0,2,0,147.5,,5
+2026-05-04,Grunge,Pantalones deportivos,1,2,2,120.0,3.0,5
+2026-05-04,Grunge,Poleras,0,1,0,100.0,,5
+2026-05-04,Grunge,Polerones,0,1,0,205.0,,5
+2026-05-04,Grunge,Zapatillas,0,2,0,365.0,,5
+2026-05-04,Oversize,Bolsos,0,2,0,102.5,,5
+2026-05-04,Oversize,Camisas,0,1,0,180.0,,5
+2026-05-04,Oversize,Chaquetas,0,3,0,310.0,,5
+2026-05-04,Oversize,Gorras,0,2,0,52.5,,5
+2026-05-04,Oversize,Jeans,0,1,0,225.0,,5
+2026-05-04,Oversize,Pantalones deportivos,0,1,0,180.0,,5
+2026-05-04,Oversize,Poleras,0,1,0,85.0,,5
+2026-05-04,Oversize,Polerones,1,2,0,197.5,7.0,5
+2026-05-04,Oversize,Zapatillas,0,2,1,325.0,,5
+2026-05-04,Preppy,Bolsos,0,3,0,115.0,,5
+2026-05-04,Preppy,Camisas,0,3,0,130.0,,5
+2026-05-04,Preppy,Chaquetas,0,5,0,285.0,,5
+2026-05-04,Preppy,Gorras,0,1,0,80.0,,5
+2026-05-04,Preppy,Jeans,0,2,0,177.5,,5
+2026-05-04,Preppy,Pantalones deportivos,0,1,0,110.0,,5
+2026-05-04,Preppy,Poleras,0,2,0,117.5,,5
+2026-05-04,Preppy,Polerones,1,3,0,245.0,60.0,5
+2026-05-04,Preppy,Zapatillas,1,5,0,270.0,27.0,5
+2026-05-04,Streetwear 90s,Bolsos,0,7,0,140.0,,5
+2026-05-04,Streetwear 90s,Camisas,0,2,0,145.0,,5
+2026-05-04,Streetwear 90s,Gorras,0,4,0,75.0,,5
+2026-05-04,Streetwear 90s,Jeans,0,4,0,195.0,,5
+2026-05-04,Streetwear 90s,Pantalones deportivos,0,3,0,135.0,,5
+2026-05-04,Streetwear 90s,Poleras,0,1,0,105.0,,5
+2026-05-04,Streetwear 90s,Zapatillas,2,2,1,295.0,13.5,5
+2026-05-04,Western,Bolsos,0,3,0,125.0,,5
+2026-05-04,Western,Camisas,1,3,0,90.0,16.0,5
+2026-05-04,Western,Chaquetas,0,3,0,275.0,,5
+2026-05-04,Western,Gorras,0,2,0,67.5,,5
+2026-05-04,Western,Jeans,0,1,0,245.0,,5
+2026-05-04,Western,Pantalones deportivos,0,2,0,145.0,,5
+2026-05-04,Western,Polerones,0,2,0,157.5,,5
+2026-05-04,Western,Zapatillas,0,0,1,410.0,,5
+2026-05-04,Y2K,Bolsos,0,3,0,160.0,,5
+2026-05-04,Y2K,Camisas,0,2,0,145.0,,5
+2026-05-04,Y2K,Chaquetas,0,1,0,345.0,,5
+2026-05-04,Y2K,Jeans,0,5,0,170.0,,5
+2026-05-04,Y2K,Pantalones deportivos,0,3,0,115.0,,5
+2026-05-04,Y2K,Polerones,0,4,0,247.5,,5
+2026-05-04,Y2K,Zapatillas,1,3,0,240.0,13.0,5
+2026-05-11,Boho 70s,Bolsos,0,2,0,187.5,,5
+2026-05-11,Boho 70s,Camisas,0,2,1,135.0,,5
+2026-05-11,Boho 70s,Chaquetas,0,3,0,340.0,,5
+2026-05-11,Boho 70s,Gorras,0,2,0,52.5,,5
+2026-05-11,Boho 70s,Jeans,0,2,0,155.0,,5
+2026-05-11,Boho 70s,Pantalones deportivos,0,3,0,140.0,,5
+2026-05-11,Boho 70s,Poleras,0,1,1,100.0,,5
+2026-05-11,Boho 70s,Polerones,0,2,0,185.0,,5
+2026-05-11,Deportivo retro,Bolsos,1,1,1,167.5,5.0,5
+2026-05-11,Deportivo retro,Camisas,0,3,0,80.0,,5
+2026-05-11,Deportivo retro,Chaquetas,0,1,0,280.0,,5
+2026-05-11,Deportivo retro,Gorras,0,2,1,60.0,,5
+2026-05-11,Deportivo retro,Jeans,1,5,0,195.0,7.0,5
+2026-05-11,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,5
+2026-05-11,Deportivo retro,Poleras,0,1,2,125.0,,5
+2026-05-11,Deportivo retro,Zapatillas,0,1,0,435.0,,5
+2026-05-11,Grunge,Bolsos,0,1,0,155.0,,5
+2026-05-11,Grunge,Camisas,0,1,0,155.0,,5
+2026-05-11,Grunge,Chaquetas,0,3,0,210.0,,5
+2026-05-11,Grunge,Gorras,0,1,0,60.0,,5
+2026-05-11,Grunge,Jeans,0,2,1,155.0,,5
+2026-05-11,Grunge,Pantalones deportivos,0,3,0,140.0,,5
+2026-05-11,Grunge,Poleras,0,1,0,100.0,,5
+2026-05-11,Grunge,Polerones,0,1,0,205.0,,5
+2026-05-11,Grunge,Zapatillas,0,2,0,365.0,,5
+2026-05-11,Oversize,Bolsos,0,2,0,102.5,,5
+2026-05-11,Oversize,Camisas,0,1,0,180.0,,5
+2026-05-11,Oversize,Chaquetas,0,3,0,310.0,,5
+2026-05-11,Oversize,Gorras,0,2,0,52.5,,5
+2026-05-11,Oversize,Jeans,0,1,0,225.0,,5
+2026-05-11,Oversize,Pantalones deportivos,0,1,0,180.0,,5
+2026-05-11,Oversize,Poleras,0,1,0,85.0,,5
+2026-05-11,Oversize,Polerones,0,1,0,165.0,,5
+2026-05-11,Oversize,Zapatillas,0,3,1,322.5,,5
+2026-05-11,Preppy,Bolsos,0,3,0,115.0,,5
+2026-05-11,Preppy,Camisas,0,3,0,130.0,,5
+2026-05-11,Preppy,Chaquetas,0,5,0,285.0,,5
+2026-05-11,Preppy,Gorras,0,1,0,80.0,,5
+2026-05-11,Preppy,Jeans,0,2,0,177.5,,5
+2026-05-11,Preppy,Pantalones deportivos,0,1,0,110.0,,5
+2026-05-11,Preppy,Poleras,0,2,0,117.5,,5
+2026-05-11,Preppy,Polerones,0,2,0,230.0,,5
+2026-05-11,Preppy,Zapatillas,0,4,0,277.5,,5
+2026-05-11,Streetwear 90s,Bolsos,0,7,1,137.5,,5
+2026-05-11,Streetwear 90s,Camisas,0,2,0,145.0,,5
+2026-05-11,Streetwear 90s,Gorras,0,4,0,75.0,,5
+2026-05-11,Streetwear 90s,Jeans,1,4,0,195.0,14.0,5
+2026-05-11,Streetwear 90s,Pantalones deportivos,0,3,0,135.0,,5
+2026-05-11,Streetwear 90s,Poleras,0,1,0,105.0,,5
+2026-05-11,Streetwear 90s,Zapatillas,0,1,0,295.0,,5
+2026-05-11,Western,Bolsos,0,3,0,125.0,,5
+2026-05-11,Western,Camisas,0,2,0,110.0,,5
+2026-05-11,Western,Chaquetas,0,3,0,275.0,,5
+2026-05-11,Western,Gorras,0,2,0,67.5,,5
+2026-05-11,Western,Jeans,0,1,0,245.0,,5
+2026-05-11,Western,Pantalones deportivos,0,2,0,145.0,,5
+2026-05-11,Western,Polerones,0,2,0,157.5,,5
+2026-05-11,Western,Zapatillas,0,1,1,385.0,,5
+2026-05-11,Y2K,Bolsos,0,3,0,160.0,,5
+2026-05-11,Y2K,Camisas,0,2,0,145.0,,5
+2026-05-11,Y2K,Chaquetas,0,1,0,345.0,,5
+2026-05-11,Y2K,Jeans,0,5,0,170.0,,5
+2026-05-11,Y2K,Pantalones deportivos,0,3,0,115.0,,5
+2026-05-11,Y2K,Polerones,0,4,0,247.5,,5
+2026-05-11,Y2K,Zapatillas,0,2,0,242.5,,5
+2026-05-18,Boho 70s,Bolsos,0,2,0,187.5,,5
+2026-05-18,Boho 70s,Camisas,0,3,0,135.0,,5
+2026-05-18,Boho 70s,Chaquetas,0,3,0,340.0,,5
+2026-05-18,Boho 70s,Gorras,0,2,0,52.5,,5
+2026-05-18,Boho 70s,Jeans,0,2,0,155.0,,5
+2026-05-18,Boho 70s,Pantalones deportivos,0,3,0,140.0,,5
+2026-05-18,Boho 70s,Poleras,0,2,0,100.0,,5
+2026-05-18,Boho 70s,Polerones,0,2,0,185.0,,5
+2026-05-18,Deportivo retro,Bolsos,0,1,0,145.0,,5
+2026-05-18,Deportivo retro,Camisas,0,3,0,80.0,,5
+2026-05-18,Deportivo retro,Chaquetas,0,1,0,280.0,,5
+2026-05-18,Deportivo retro,Gorras,0,3,0,60.0,,5
+2026-05-18,Deportivo retro,Jeans,0,4,0,205.0,,5
+2026-05-18,Deportivo retro,Pantalones deportivos,0,2,0,165.0,,5
+2026-05-18,Deportivo retro,Poleras,0,3,0,125.0,,5
+2026-05-18,Deportivo retro,Polerones,0,0,1,175.0,,5
+2026-05-18,Deportivo retro,Zapatillas,0,1,0,435.0,,5
+2026-05-18,Grunge,Bolsos,0,1,0,155.0,,5
+2026-05-18,Grunge,Camisas,0,1,0,155.0,,5
+2026-05-18,Grunge,Chaquetas,0,3,0,210.0,,5
+2026-05-18,Grunge,Gorras,0,1,1,52.5,,5
+2026-05-18,Grunge,Jeans,0,3,0,155.0,,5
+2026-05-18,Grunge,Pantalones deportivos,1,3,0,140.0,10.0,5
+2026-05-18,Grunge,Poleras,0,1,0,100.0,,5
+2026-05-18,Grunge,Polerones,0,1,0,205.0,,5
+2026-05-18,Grunge,Zapatillas,0,2,0,365.0,,5
+2026-05-18,Oversize,Bolsos,0,2,0,102.5,,5
+2026-05-18,Oversize,Camisas,0,1,0,180.0,,5
+2026-05-18,Oversize,Chaquetas,0,3,1,315.0,,5
+2026-05-18,Oversize,Gorras,0,2,0,52.5,,5
+2026-05-18,Oversize,Jeans,0,1,0,225.0,,5
+2026-05-18,Oversize,Pantalones deportivos,0,1,0,180.0,,5
+2026-05-18,Oversize,Poleras,0,1,0,85.0,,5
+2026-05-18,Oversize,Polerones,0,1,2,165.0,,5
+2026-05-18,Oversize,Zapatillas,0,4,0,322.5,,5
+2026-05-18,Preppy,Bolsos,0,3,0,115.0,,5
+2026-05-18,Preppy,Camisas,0,3,0,130.0,,5
+2026-05-18,Preppy,Chaquetas,0,5,0,285.0,,5
+2026-05-18,Preppy,Gorras,0,1,0,80.0,,5
+2026-05-18,Preppy,Jeans,0,2,0,177.5,,5
+2026-05-18,Preppy,Pantalones deportivos,0,1,0,110.0,,5
+2026-05-18,Preppy,Poleras,0,2,0,117.5,,5
+2026-05-18,Preppy,Polerones,0,2,0,230.0,,5
+2026-05-18,Preppy,Zapatillas,0,4,0,277.5,,5
+2026-05-18,Streetwear 90s,Bolsos,0,8,1,135.0,,5
+2026-05-18,Streetwear 90s,Camisas,0,2,0,145.0,,5
+2026-05-18,Streetwear 90s,Gorras,0,4,0,75.0,,5
+2026-05-18,Streetwear 90s,Jeans,1,3,0,200.0,15.0,5
+2026-05-18,Streetwear 90s,Pantalones deportivos,0,3,1,147.5,,5
+2026-05-18,Streetwear 90s,Poleras,0,1,0,105.0,,5
+2026-05-18,Streetwear 90s,Zapatillas,0,1,0,295.0,,5
+2026-05-18,Western,Bolsos,0,3,0,125.0,,5
+2026-05-18,Western,Camisas,0,2,0,110.0,,5
+2026-05-18,Western,Chaquetas,0,3,2,275.0,,5
+2026-05-18,Western,Gorras,0,2,0,67.5,,5
+2026-05-18,Western,Jeans,0,1,0,245.0,,5
+2026-05-18,Western,Pantalones deportivos,0,2,0,145.0,,5
+2026-05-18,Western,Polerones,0,2,0,157.5,,5
+2026-05-18,Western,Zapatillas,0,2,0,385.0,,5
+2026-05-18,Y2K,Bolsos,0,3,0,160.0,,5
+2026-05-18,Y2K,Camisas,0,2,0,145.0,,5
+2026-05-18,Y2K,Chaquetas,0,1,0,345.0,,5
+2026-05-18,Y2K,Jeans,0,5,0,170.0,,5
+2026-05-18,Y2K,Pantalones deportivos,0,3,0,115.0,,5
+2026-05-18,Y2K,Polerones,0,4,0,247.5,,5
+2026-05-18,Y2K,Zapatillas,0,2,0,242.5,,5
+2026-05-25,Boho 70s,Bolsos,0,2,0,187.5,,5
+2026-05-25,Boho 70s,Camisas,0,3,0,135.0,,5
+2026-05-25,Boho 70s,Chaquetas,0,3,0,340.0,,5
+2026-05-25,Boho 70s,Gorras,0,2,0,52.5,,5
+2026-05-25,Boho 70s,Jeans,0,2,0,155.0,,5
+2026-05-25,Boho 70s,Pantalones deportivos,0,3,0,140.0,,5
+2026-05-25,Boho 70s,Poleras,0,2,0,100.0,,5
+2026-05-25,Boho 70s,Polerones,0,2,0,185.0,,5
+2026-05-25,Deportivo retro,Bolsos,0,1,0,145.0,,5
+2026-05-25,Deportivo retro,Camisas,1,3,0,80.0,33.0,5
+2026-05-25,Deportivo retro,Chaquetas,0,1,0,280.0,,5
+2026-05-25,Deportivo retro,Gorras,1,3,1,60.0,13.0,5
+2026-05-25,Deportivo retro,Jeans,0,4,0,205.0,,5
+2026-05-25,Deportivo retro,Pantalones deportivos,0,2,1,150.0,,5
+2026-05-25,Deportivo retro,Poleras,0,3,0,125.0,,5
+2026-05-25,Deportivo retro,Polerones,0,1,1,182.5,,5
+2026-05-25,Deportivo retro,Zapatillas,0,1,1,362.5,,5
+2026-05-25,Grunge,Bolsos,0,1,0,155.0,,5
+2026-05-25,Grunge,Camisas,0,1,0,155.0,,5
+2026-05-25,Grunge,Chaquetas,0,3,0,210.0,,5
+2026-05-25,Grunge,Gorras,0,2,0,52.5,,5
+2026-05-25,Grunge,Jeans,0,3,0,155.0,,5
+2026-05-25,Grunge,Pantalones deportivos,0,2,1,100.0,,5
+2026-05-25,Grunge,Poleras,0,1,1,97.5,,5
+2026-05-25,Grunge,Polerones,0,1,0,205.0,,5
+2026-05-25,Grunge,Zapatillas,0,2,0,365.0,,5
+2026-05-25,Oversize,Bolsos,0,2,1,110.0,,5
+2026-05-25,Oversize,Camisas,0,1,0,180.0,,5
+2026-05-25,Oversize,Chaquetas,1,4,2,315.0,8.0,5
+2026-05-25,Oversize,Gorras,0,2,1,55.0,,5
+2026-05-25,Oversize,Jeans,0,1,0,225.0,,5
+2026-05-25,Oversize,Pantalones deportivos,0,1,0,180.0,,5
+2026-05-25,Oversize,Poleras,0,1,1,75.0,,5
+2026-05-25,Oversize,Polerones,1,3,0,165.0,3.0,5
+2026-05-25,Oversize,Zapatillas,1,4,1,325.0,17.0,5
+2026-05-25,Preppy,Bolsos,0,3,0,115.0,,5
+2026-05-25,Preppy,Camisas,0,3,0,130.0,,5
+2026-05-25,Preppy,Chaquetas,0,5,0,285.0,,5
+2026-05-25,Preppy,Gorras,0,1,0,80.0,,5
+2026-05-25,Preppy,Jeans,0,2,1,180.0,,5
+2026-05-25,Preppy,Pantalones deportivos,0,1,0,110.0,,5
+2026-05-25,Preppy,Poleras,0,2,1,110.0,,5
+2026-05-25,Preppy,Polerones,0,2,0,230.0,,5
+2026-05-25,Preppy,Zapatillas,0,4,0,277.5,,5
+2026-05-25,Streetwear 90s,Bolsos,0,9,0,135.0,,5
+2026-05-25,Streetwear 90s,Camisas,0,2,0,145.0,,5
+2026-05-25,Streetwear 90s,Gorras,0,4,0,75.0,,5
+2026-05-25,Streetwear 90s,Jeans,0,2,0,195.0,,5
+2026-05-25,Streetwear 90s,Pantalones deportivos,0,4,0,147.5,,5
+2026-05-25,Streetwear 90s,Poleras,0,1,0,105.0,,5
+2026-05-25,Streetwear 90s,Zapatillas,0,1,0,295.0,,5
+2026-05-25,Western,Bolsos,0,3,0,125.0,,5
+2026-05-25,Western,Camisas,0,2,0,110.0,,5
+2026-05-25,Western,Chaquetas,1,5,0,275.0,9.0,5
+2026-05-25,Western,Gorras,0,2,0,67.5,,5
+2026-05-25,Western,Jeans,0,1,0,245.0,,5
+2026-05-25,Western,Pantalones deportivos,0,2,0,145.0,,5
+2026-05-25,Western,Polerones,0,2,0,157.5,,5
+2026-05-25,Western,Zapatillas,0,2,1,360.0,,5
+2026-05-25,Y2K,Bolsos,0,3,0,160.0,,5
+2026-05-25,Y2K,Camisas,0,2,0,145.0,,5
+2026-05-25,Y2K,Chaquetas,0,1,0,345.0,,5
+2026-05-25,Y2K,Jeans,0,5,1,170.0,,5
+2026-05-25,Y2K,Pantalones deportivos,0,3,0,115.0,,5
+2026-05-25,Y2K,Poleras,0,0,1,150.0,,5
+2026-05-25,Y2K,Polerones,0,4,0,247.5,,5
+2026-05-25,Y2K,Zapatillas,0,2,1,245.0,,5
+2026-06-01,Boho 70s,Bolsos,0,2,0,187.5,,6
+2026-06-01,Boho 70s,Camisas,0,3,0,135.0,,6
+2026-06-01,Boho 70s,Chaquetas,0,3,0,340.0,,6
+2026-06-01,Boho 70s,Gorras,0,2,0,52.5,,6
+2026-06-01,Boho 70s,Jeans,0,2,2,155.0,,6
+2026-06-01,Boho 70s,Pantalones deportivos,0,3,0,140.0,,6
+2026-06-01,Boho 70s,Poleras,0,2,1,120.0,,6
+2026-06-01,Boho 70s,Polerones,1,2,0,185.0,28.0,6
+2026-06-01,Deportivo retro,Bolsos,0,1,0,145.0,,6
+2026-06-01,Deportivo retro,Camisas,0,2,0,92.5,,6
+2026-06-01,Deportivo retro,Chaquetas,0,1,0,280.0,,6
+2026-06-01,Deportivo retro,Gorras,0,3,0,60.0,,6
+2026-06-01,Deportivo retro,Jeans,0,4,0,205.0,,6
+2026-06-01,Deportivo retro,Pantalones deportivos,0,3,0,150.0,,6
+2026-06-01,Deportivo retro,Poleras,1,3,0,125.0,19.0,6
+2026-06-01,Deportivo retro,Polerones,0,2,0,182.5,,6
+2026-06-01,Deportivo retro,Zapatillas,0,2,0,362.5,,6
+2026-06-01,Grunge,Bolsos,0,1,0,155.0,,6
+2026-06-01,Grunge,Camisas,0,1,0,155.0,,6
+2026-06-01,Grunge,Chaquetas,0,3,0,210.0,,6
+2026-06-01,Grunge,Gorras,1,2,0,52.5,31.0,6
+2026-06-01,Grunge,Jeans,0,3,0,155.0,,6
+2026-06-01,Grunge,Pantalones deportivos,1,3,0,100.0,1.0,6
+2026-06-01,Grunge,Poleras,0,2,0,97.5,,6
+2026-06-01,Grunge,Polerones,0,1,0,205.0,,6
+2026-06-01,Grunge,Zapatillas,0,2,0,365.0,,6
+2026-06-01,Oversize,Bolsos,1,3,0,110.0,6.0,6
+2026-06-01,Oversize,Camisas,0,1,0,180.0,,6
+2026-06-01,Oversize,Chaquetas,1,5,0,310.0,8.0,6
+2026-06-01,Oversize,Gorras,0,3,0,55.0,,6
+2026-06-01,Oversize,Jeans,0,1,0,225.0,,6
+2026-06-01,Oversize,Pantalones deportivos,1,1,1,160.0,1.0,6
+2026-06-01,Oversize,Poleras,0,2,0,75.0,,6
+2026-06-01,Oversize,Polerones,0,2,1,165.0,,6
+2026-06-01,Oversize,Zapatillas,0,4,0,380.0,,6
+2026-06-01,Preppy,Bolsos,0,3,0,115.0,,6
+2026-06-01,Preppy,Camisas,0,3,0,130.0,,6
+2026-06-01,Preppy,Chaquetas,0,5,0,285.0,,6
+2026-06-01,Preppy,Gorras,0,1,0,80.0,,6
+2026-06-01,Preppy,Jeans,0,3,0,180.0,,6
+2026-06-01,Preppy,Pantalones deportivos,0,1,0,110.0,,6
+2026-06-01,Preppy,Poleras,0,3,0,110.0,,6
+2026-06-01,Preppy,Polerones,0,2,0,230.0,,6
+2026-06-01,Preppy,Zapatillas,0,4,0,277.5,,6
+2026-06-01,Streetwear 90s,Bolsos,1,9,0,135.0,21.0,6
+2026-06-01,Streetwear 90s,Camisas,0,2,1,140.0,,6
+2026-06-01,Streetwear 90s,Gorras,0,4,0,75.0,,6
+2026-06-01,Streetwear 90s,Jeans,0,2,0,195.0,,6
+2026-06-01,Streetwear 90s,Pantalones deportivos,0,4,0,147.5,,6
+2026-06-01,Streetwear 90s,Poleras,0,1,0,105.0,,6
+2026-06-01,Streetwear 90s,Zapatillas,0,1,0,295.0,,6
+2026-06-01,Western,Bolsos,0,3,0,125.0,,6
+2026-06-01,Western,Camisas,0,2,0,110.0,,6
+2026-06-01,Western,Chaquetas,0,4,0,290.0,,6
+2026-06-01,Western,Gorras,0,2,1,60.0,,6
+2026-06-01,Western,Jeans,0,1,0,245.0,,6
+2026-06-01,Western,Pantalones deportivos,0,2,0,145.0,,6
+2026-06-01,Western,Polerones,0,2,0,157.5,,6
+2026-06-01,Western,Zapatillas,1,3,0,360.0,4.0,6
+2026-06-01,Y2K,Bolsos,0,3,0,160.0,,6
+2026-06-01,Y2K,Camisas,0,2,0,145.0,,6
+2026-06-01,Y2K,Chaquetas,0,1,0,345.0,,6
+2026-06-01,Y2K,Jeans,0,6,2,157.5,,6
+2026-06-01,Y2K,Pantalones deportivos,0,3,1,125.0,,6
+2026-06-01,Y2K,Poleras,1,1,0,150.0,5.0,6
+2026-06-01,Y2K,Polerones,0,4,0,247.5,,6
+2026-06-01,Y2K,Zapatillas,0,3,0,245.0,,6
+2026-06-08,Boho 70s,Bolsos,0,2,0,187.5,,6
+2026-06-08,Boho 70s,Camisas,0,3,0,135.0,,6
+2026-06-08,Boho 70s,Chaquetas,0,3,0,340.0,,6
+2026-06-08,Boho 70s,Gorras,0,2,1,55.0,,6
+2026-06-08,Boho 70s,Jeans,0,4,0,155.0,,6
+2026-06-08,Boho 70s,Pantalones deportivos,0,3,0,140.0,,6
+2026-06-08,Boho 70s,Poleras,0,3,0,120.0,,6
+2026-06-08,Boho 70s,Polerones,0,1,0,200.0,,6
+2026-06-08,Deportivo retro,Bolsos,0,1,0,145.0,,6
+2026-06-08,Deportivo retro,Camisas,0,2,0,92.5,,6
+2026-06-08,Deportivo retro,Chaquetas,0,1,0,280.0,,6
+2026-06-08,Deportivo retro,Gorras,1,3,0,60.0,11.0,6
+2026-06-08,Deportivo retro,Jeans,0,4,0,205.0,,6
+2026-06-08,Deportivo retro,Pantalones deportivos,0,3,0,150.0,,6
+2026-06-08,Deportivo retro,Poleras,0,2,0,110.0,,6
+2026-06-08,Deportivo retro,Polerones,0,2,0,182.5,,6
+2026-06-08,Deportivo retro,Zapatillas,0,2,0,362.5,,6
+2026-06-08,Grunge,Bolsos,0,1,1,162.5,,6
+2026-06-08,Grunge,Camisas,0,1,0,155.0,,6
+2026-06-08,Grunge,Chaquetas,0,3,0,210.0,,6
+2026-06-08,Grunge,Gorras,1,1,0,45.0,21.0,6
+2026-06-08,Grunge,Jeans,0,3,0,155.0,,6
+2026-06-08,Grunge,Pantalones deportivos,0,2,1,140.0,,6
+2026-06-08,Grunge,Poleras,0,2,1,100.0,,6
+2026-06-08,Grunge,Polerones,0,1,0,205.0,,6
+2026-06-08,Grunge,Zapatillas,0,2,0,365.0,,6
+2026-06-08,Oversize,Bolsos,0,2,0,102.5,,6
+2026-06-08,Oversize,Camisas,0,1,0,180.0,,6
+2026-06-08,Oversize,Chaquetas,0,4,1,310.0,,6
+2026-06-08,Oversize,Gorras,0,3,0,55.0,,6
+2026-06-08,Oversize,Jeans,0,1,0,225.0,,6
+2026-06-08,Oversize,Pantalones deportivos,0,1,0,180.0,,6
+2026-06-08,Oversize,Poleras,0,2,0,75.0,,6
+2026-06-08,Oversize,Polerones,0,3,1,177.5,,6
+2026-06-08,Oversize,Zapatillas,1,4,0,380.0,17.0,6
+2026-06-08,Preppy,Bolsos,0,3,0,115.0,,6
+2026-06-08,Preppy,Camisas,0,3,0,130.0,,6
+2026-06-08,Preppy,Chaquetas,0,5,0,285.0,,6
+2026-06-08,Preppy,Gorras,0,1,0,80.0,,6
+2026-06-08,Preppy,Jeans,0,3,2,215.0,,6
+2026-06-08,Preppy,Pantalones deportivos,0,1,0,110.0,,6
+2026-06-08,Preppy,Poleras,0,3,0,110.0,,6
+2026-06-08,Preppy,Polerones,0,2,0,230.0,,6
+2026-06-08,Preppy,Zapatillas,0,4,0,277.5,,6
+2026-06-08,Streetwear 90s,Bolsos,0,8,0,137.5,,6
+2026-06-08,Streetwear 90s,Camisas,0,3,0,140.0,,6
+2026-06-08,Streetwear 90s,Gorras,0,4,1,80.0,,6
+2026-06-08,Streetwear 90s,Jeans,0,2,0,195.0,,6
+2026-06-08,Streetwear 90s,Pantalones deportivos,0,4,0,147.5,,6
+2026-06-08,Streetwear 90s,Poleras,0,1,0,105.0,,6
+2026-06-08,Streetwear 90s,Zapatillas,0,1,0,295.0,,6
+2026-06-08,Western,Bolsos,0,3,0,125.0,,6
+2026-06-08,Western,Camisas,0,2,1,120.0,,6
+2026-06-08,Western,Chaquetas,0,4,0,290.0,,6
+2026-06-08,Western,Gorras,0,3,0,60.0,,6
+2026-06-08,Western,Jeans,0,1,0,245.0,,6
+2026-06-08,Western,Pantalones deportivos,0,2,0,145.0,,6
+2026-06-08,Western,Polerones,0,2,1,170.0,,6
+2026-06-08,Western,Zapatillas,0,2,0,385.0,,6
+2026-06-08,Y2K,Bolsos,0,3,0,160.0,,6
+2026-06-08,Y2K,Camisas,0,2,1,160.0,,6
+2026-06-08,Y2K,Chaquetas,0,1,0,345.0,,6
+2026-06-08,Y2K,Jeans,0,8,0,157.5,,6
+2026-06-08,Y2K,Pantalones deportivos,0,4,0,125.0,,6
+2026-06-08,Y2K,Polerones,0,4,0,247.5,,6
+2026-06-08,Y2K,Zapatillas,0,3,0,245.0,,6
+2026-06-15,Boho 70s,Bolsos,0,2,0,187.5,,6
+2026-06-15,Boho 70s,Camisas,1,3,0,135.0,116.0,6
+2026-06-15,Boho 70s,Chaquetas,0,3,0,340.0,,6
+2026-06-15,Boho 70s,Gorras,0,3,0,55.0,,6
+2026-06-15,Boho 70s,Jeans,0,4,0,155.0,,6
+2026-06-15,Boho 70s,Pantalones deportivos,0,3,0,140.0,,6
+2026-06-15,Boho 70s,Poleras,0,3,0,120.0,,6
+2026-06-15,Boho 70s,Polerones,0,1,0,200.0,,6
+2026-06-15,Deportivo retro,Bolsos,0,1,0,145.0,,6
+2026-06-15,Deportivo retro,Camisas,0,2,0,92.5,,6
+2026-06-15,Deportivo retro,Chaquetas,0,1,0,280.0,,6
+2026-06-15,Deportivo retro,Gorras,0,2,0,65.0,,6
+2026-06-15,Deportivo retro,Jeans,0,4,0,205.0,,6
+2026-06-15,Deportivo retro,Pantalones deportivos,0,3,1,157.5,,6
+2026-06-15,Deportivo retro,Poleras,0,2,0,110.0,,6
+2026-06-15,Deportivo retro,Polerones,0,2,0,182.5,,6
+2026-06-15,Deportivo retro,Zapatillas,0,2,0,362.5,,6
+2026-06-15,Grunge,Bolsos,0,2,0,162.5,,6
+2026-06-15,Grunge,Camisas,0,1,0,155.0,,6
+2026-06-15,Grunge,Chaquetas,0,3,1,207.5,,6
+2026-06-15,Grunge,Gorras,0,0,1,45.0,,6
+2026-06-15,Grunge,Jeans,0,3,0,155.0,,6
+2026-06-15,Grunge,Pantalones deportivos,1,3,1,132.5,7.0,6
+2026-06-15,Grunge,Poleras,0,3,0,100.0,,6
+2026-06-15,Grunge,Polerones,0,1,0,205.0,,6
+2026-06-15,Grunge,Zapatillas,0,2,0,365.0,,6
+2026-06-15,Oversize,Bolsos,0,2,0,102.5,,6
+2026-06-15,Oversize,Camisas,0,1,1,167.5,,6
+2026-06-15,Oversize,Chaquetas,1,5,0,310.0,17.0,6
+2026-06-15,Oversize,Gorras,0,3,0,55.0,,6
+2026-06-15,Oversize,Jeans,0,1,0,225.0,,6
+2026-06-15,Oversize,Pantalones deportivos,0,1,0,180.0,,6
+2026-06-15,Oversize,Poleras,0,2,1,85.0,,6
+2026-06-15,Oversize,Polerones,1,4,0,177.5,13.0,6
+2026-06-15,Oversize,Zapatillas,0,3,0,325.0,,6
+2026-06-15,Preppy,Bolsos,0,3,0,115.0,,6
+2026-06-15,Preppy,Camisas,0,3,0,130.0,,6
+2026-06-15,Preppy,Chaquetas,0,5,0,285.0,,6
+2026-06-15,Preppy,Gorras,0,1,0,80.0,,6
+2026-06-15,Preppy,Jeans,0,5,0,215.0,,6
+2026-06-15,Preppy,Pantalones deportivos,0,1,0,110.0,,6
+2026-06-15,Preppy,Poleras,0,3,0,110.0,,6
+2026-06-15,Preppy,Polerones,0,2,0,230.0,,6
+2026-06-15,Preppy,Zapatillas,0,4,0,277.5,,6
+2026-06-15,Streetwear 90s,Bolsos,0,8,0,137.5,,6
+2026-06-15,Streetwear 90s,Camisas,1,3,0,140.0,13.0,6
+2026-06-15,Streetwear 90s,Chaquetas,0,0,1,205.0,,6
+2026-06-15,Streetwear 90s,Gorras,0,5,0,80.0,,6
+2026-06-15,Streetwear 90s,Jeans,0,2,0,195.0,,6
+2026-06-15,Streetwear 90s,Pantalones deportivos,0,4,1,160.0,,6
+2026-06-15,Streetwear 90s,Poleras,0,1,0,105.0,,6
+2026-06-15,Streetwear 90s,Zapatillas,0,1,0,295.0,,6
+2026-06-15,Western,Bolsos,0,3,0,125.0,,6
+2026-06-15,Western,Camisas,0,3,1,105.0,,6
+2026-06-15,Western,Chaquetas,0,4,0,290.0,,6
+2026-06-15,Western,Gorras,0,3,0,60.0,,6
+2026-06-15,Western,Jeans,0,1,0,245.0,,6
+2026-06-15,Western,Pantalones deportivos,1,2,0,145.0,65.0,6
+2026-06-15,Western,Polerones,1,3,1,172.5,9.0,6
+2026-06-15,Western,Zapatillas,0,2,0,385.0,,6
+2026-06-15,Y2K,Bolsos,0,3,0,160.0,,6
+2026-06-15,Y2K,Camisas,0,3,1,142.5,,6
+2026-06-15,Y2K,Chaquetas,0,1,0,345.0,,6
+2026-06-15,Y2K,Jeans,0,8,0,157.5,,6
+2026-06-15,Y2K,Pantalones deportivos,0,4,0,125.0,,6
+2026-06-15,Y2K,Polerones,0,4,0,247.5,,6
+2026-06-15,Y2K,Zapatillas,0,3,0,245.0,,6
+2026-06-22,Boho 70s,Bolsos,0,2,0,187.5,,6
+2026-06-22,Boho 70s,Camisas,0,2,0,122.5,,6
+2026-06-22,Boho 70s,Chaquetas,0,3,0,340.0,,6
+2026-06-22,Boho 70s,Gorras,0,3,0,55.0,,6
+2026-06-22,Boho 70s,Jeans,0,4,0,155.0,,6
+2026-06-22,Boho 70s,Pantalones deportivos,0,3,0,140.0,,6
+2026-06-22,Boho 70s,Poleras,0,3,0,120.0,,6
+2026-06-22,Boho 70s,Polerones,0,1,0,200.0,,6
+2026-06-22,Deportivo retro,Bolsos,0,1,0,145.0,,6
+2026-06-22,Deportivo retro,Camisas,0,2,1,105.0,,6
+2026-06-22,Deportivo retro,Chaquetas,0,1,0,280.0,,6
+2026-06-22,Deportivo retro,Gorras,0,2,0,65.0,,6
+2026-06-22,Deportivo retro,Jeans,0,4,0,205.0,,6
+2026-06-22,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,6
+2026-06-22,Deportivo retro,Poleras,0,2,0,110.0,,6
+2026-06-22,Deportivo retro,Polerones,1,2,0,182.5,32.0,6
+2026-06-22,Deportivo retro,Zapatillas,0,2,0,362.5,,6
+2026-06-22,Grunge,Bolsos,0,2,0,162.5,,6
+2026-06-22,Grunge,Camisas,0,1,0,155.0,,6
+2026-06-22,Grunge,Chaquetas,0,4,0,207.5,,6
+2026-06-22,Grunge,Gorras,0,1,0,45.0,,6
+2026-06-22,Grunge,Jeans,1,3,0,155.0,39.0,6
+2026-06-22,Grunge,Pantalones deportivos,0,3,0,125.0,,6
+2026-06-22,Grunge,Poleras,0,3,0,100.0,,6
+2026-06-22,Grunge,Polerones,0,1,0,205.0,,6
+2026-06-22,Grunge,Zapatillas,0,2,0,365.0,,6
+2026-06-22,Oversize,Bolsos,0,2,0,102.5,,6
+2026-06-22,Oversize,Camisas,0,2,0,167.5,,6
+2026-06-22,Oversize,Chaquetas,0,4,0,262.5,,6
+2026-06-22,Oversize,Gorras,0,3,0,55.0,,6
+2026-06-22,Oversize,Jeans,0,1,0,225.0,,6
+2026-06-22,Oversize,Pantalones deportivos,0,1,0,180.0,,6
+2026-06-22,Oversize,Poleras,0,3,0,85.0,,6
+2026-06-22,Oversize,Polerones,1,3,0,190.0,17.0,6
+2026-06-22,Oversize,Zapatillas,0,3,1,397.5,,6
+2026-06-22,Preppy,Bolsos,0,3,0,115.0,,6
+2026-06-22,Preppy,Camisas,0,3,0,130.0,,6
+2026-06-22,Preppy,Chaquetas,0,5,0,285.0,,6
+2026-06-22,Preppy,Gorras,0,1,0,80.0,,6
+2026-06-22,Preppy,Jeans,0,5,0,215.0,,6
+2026-06-22,Preppy,Pantalones deportivos,0,1,0,110.0,,6
+2026-06-22,Preppy,Poleras,1,3,0,110.0,34.0,6
+2026-06-22,Preppy,Polerones,0,2,1,235.0,,6
+2026-06-22,Preppy,Zapatillas,0,4,0,277.5,,6
+2026-06-22,Streetwear 90s,Bolsos,0,8,1,135.0,,6
+2026-06-22,Streetwear 90s,Camisas,0,2,0,145.0,,6
+2026-06-22,Streetwear 90s,Chaquetas,1,1,1,247.5,4.0,6
+2026-06-22,Streetwear 90s,Gorras,0,5,2,65.0,,6
+2026-06-22,Streetwear 90s,Jeans,0,2,1,190.0,,6
+2026-06-22,Streetwear 90s,Pantalones deportivos,0,5,0,160.0,,6
+2026-06-22,Streetwear 90s,Poleras,0,1,0,105.0,,6
+2026-06-22,Streetwear 90s,Zapatillas,0,1,0,295.0,,6
+2026-06-22,Western,Bolsos,0,3,0,125.0,,6
+2026-06-22,Western,Camisas,0,4,0,105.0,,6
+2026-06-22,Western,Chaquetas,1,4,0,290.0,31.0,6
+2026-06-22,Western,Gorras,0,3,0,60.0,,6
+2026-06-22,Western,Jeans,0,1,0,245.0,,6
+2026-06-22,Western,Pantalones deportivos,0,1,0,145.0,,6
+2026-06-22,Western,Polerones,1,3,0,170.0,5.0,6
+2026-06-22,Western,Zapatillas,0,2,0,385.0,,6
+2026-06-22,Y2K,Bolsos,0,3,0,160.0,,6
+2026-06-22,Y2K,Camisas,1,4,2,125.0,10.0,6
+2026-06-22,Y2K,Chaquetas,0,1,0,345.0,,6
+2026-06-22,Y2K,Jeans,0,8,0,157.5,,6
+2026-06-22,Y2K,Pantalones deportivos,0,4,0,125.0,,6
+2026-06-22,Y2K,Polerones,0,4,1,265.0,,6
+2026-06-22,Y2K,Zapatillas,0,3,2,245.0,,6
+2026-06-29,Boho 70s,Bolsos,0,2,0,187.5,,6
+2026-06-29,Boho 70s,Camisas,0,2,0,122.5,,6
+2026-06-29,Boho 70s,Chaquetas,0,3,1,312.5,,6
+2026-06-29,Boho 70s,Gorras,0,3,0,55.0,,6
+2026-06-29,Boho 70s,Jeans,0,4,0,155.0,,6
+2026-06-29,Boho 70s,Pantalones deportivos,0,3,1,135.0,,6
+2026-06-29,Boho 70s,Poleras,0,3,0,120.0,,6
+2026-06-29,Boho 70s,Polerones,0,1,0,200.0,,6
+2026-06-29,Deportivo retro,Bolsos,0,1,1,170.0,,6
+2026-06-29,Deportivo retro,Camisas,1,3,1,92.5,61.0,6
+2026-06-29,Deportivo retro,Chaquetas,0,1,0,280.0,,6
+2026-06-29,Deportivo retro,Gorras,0,2,0,65.0,,6
+2026-06-29,Deportivo retro,Jeans,0,4,0,205.0,,6
+2026-06-29,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,6
+2026-06-29,Deportivo retro,Poleras,0,2,0,110.0,,6
+2026-06-29,Deportivo retro,Polerones,0,1,0,190.0,,6
+2026-06-29,Deportivo retro,Zapatillas,0,2,1,435.0,,6
+2026-06-29,Grunge,Bolsos,0,2,0,162.5,,6
+2026-06-29,Grunge,Camisas,0,1,1,152.5,,6
+2026-06-29,Grunge,Chaquetas,1,4,1,205.0,16.0,6
+2026-06-29,Grunge,Gorras,0,1,0,45.0,,6
+2026-06-29,Grunge,Jeans,0,2,0,147.5,,6
+2026-06-29,Grunge,Pantalones deportivos,0,3,1,132.5,,6
+2026-06-29,Grunge,Poleras,0,3,0,100.0,,6
+2026-06-29,Grunge,Polerones,1,1,0,205.0,82.0,6
+2026-06-29,Grunge,Zapatillas,0,2,0,365.0,,6
+2026-06-29,Oversize,Bolsos,0,2,0,102.5,,6
+2026-06-29,Oversize,Camisas,0,2,0,167.5,,6
+2026-06-29,Oversize,Chaquetas,0,4,0,262.5,,6
+2026-06-29,Oversize,Gorras,0,3,0,55.0,,6
+2026-06-29,Oversize,Jeans,0,1,0,225.0,,6
+2026-06-29,Oversize,Pantalones deportivos,0,1,0,180.0,,6
+2026-06-29,Oversize,Poleras,0,3,0,85.0,,6
+2026-06-29,Oversize,Polerones,1,2,1,165.0,46.0,6
+2026-06-29,Oversize,Zapatillas,0,4,0,397.5,,6
+2026-06-29,Preppy,Bolsos,0,3,0,115.0,,6
+2026-06-29,Preppy,Camisas,0,3,0,130.0,,6
+2026-06-29,Preppy,Chaquetas,0,5,0,285.0,,6
+2026-06-29,Preppy,Gorras,0,1,0,80.0,,6
+2026-06-29,Preppy,Jeans,0,5,0,215.0,,6
+2026-06-29,Preppy,Pantalones deportivos,0,1,0,110.0,,6
+2026-06-29,Preppy,Poleras,0,2,0,117.5,,6
+2026-06-29,Preppy,Polerones,1,3,0,235.0,8.0,6
+2026-06-29,Preppy,Zapatillas,0,4,1,280.0,,6
+2026-06-29,Streetwear 90s,Bolsos,0,9,1,137.5,,6
+2026-06-29,Streetwear 90s,Camisas,0,2,0,145.0,,6
+2026-06-29,Streetwear 90s,Chaquetas,0,1,0,205.0,,6
+2026-06-29,Streetwear 90s,Gorras,1,7,0,65.0,8.0,6
+2026-06-29,Streetwear 90s,Jeans,0,3,0,190.0,,6
+2026-06-29,Streetwear 90s,Pantalones deportivos,0,5,0,160.0,,6
+2026-06-29,Streetwear 90s,Poleras,0,1,1,102.5,,6
+2026-06-29,Streetwear 90s,Zapatillas,0,1,0,295.0,,6
+2026-06-29,Western,Bolsos,0,3,0,125.0,,6
+2026-06-29,Western,Camisas,0,4,0,105.0,,6
+2026-06-29,Western,Chaquetas,0,3,1,285.0,,6
+2026-06-29,Western,Gorras,0,3,1,67.5,,6
+2026-06-29,Western,Jeans,0,1,0,245.0,,6
+2026-06-29,Western,Pantalones deportivos,0,1,0,145.0,,6
+2026-06-29,Western,Polerones,0,2,1,170.0,,6
+2026-06-29,Western,Zapatillas,0,2,0,385.0,,6
+2026-06-29,Y2K,Bolsos,0,3,0,160.0,,6
+2026-06-29,Y2K,Camisas,1,5,1,125.0,7.0,6
+2026-06-29,Y2K,Chaquetas,0,1,0,345.0,,6
+2026-06-29,Y2K,Jeans,0,8,0,157.5,,6
+2026-06-29,Y2K,Pantalones deportivos,0,4,1,115.0,,6
+2026-06-29,Y2K,Polerones,0,5,0,265.0,,6
+2026-06-29,Y2K,Zapatillas,0,5,0,245.0,,6
+2026-07-06,Boho 70s,Bolsos,0,2,0,187.5,,7
+2026-07-06,Boho 70s,Camisas,0,2,1,95.0,,7
+2026-07-06,Boho 70s,Chaquetas,0,4,0,312.5,,7
+2026-07-06,Boho 70s,Gorras,0,3,0,55.0,,7
+2026-07-06,Boho 70s,Jeans,0,4,0,155.0,,7
+2026-07-06,Boho 70s,Pantalones deportivos,0,4,1,140.0,,7
+2026-07-06,Boho 70s,Poleras,0,3,0,120.0,,7
+2026-07-06,Boho 70s,Polerones,0,1,0,200.0,,7
+2026-07-06,Deportivo retro,Bolsos,0,2,0,170.0,,7
+2026-07-06,Deportivo retro,Camisas,0,3,0,80.0,,7
+2026-07-06,Deportivo retro,Chaquetas,0,1,0,280.0,,7
+2026-07-06,Deportivo retro,Gorras,0,2,1,70.0,,7
+2026-07-06,Deportivo retro,Jeans,1,4,0,205.0,75.0,7
+2026-07-06,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,7
+2026-07-06,Deportivo retro,Poleras,0,2,0,110.0,,7
+2026-07-06,Deportivo retro,Polerones,0,1,0,190.0,,7
+2026-07-06,Deportivo retro,Zapatillas,0,3,0,435.0,,7
+2026-07-06,Grunge,Bolsos,0,2,0,162.5,,7
+2026-07-06,Grunge,Camisas,0,2,0,152.5,,7
+2026-07-06,Grunge,Chaquetas,0,4,0,200.0,,7
+2026-07-06,Grunge,Gorras,0,1,0,45.0,,7
+2026-07-06,Grunge,Jeans,0,2,0,147.5,,7
+2026-07-06,Grunge,Pantalones deportivos,0,4,0,132.5,,7
+2026-07-06,Grunge,Poleras,0,3,0,100.0,,7
+2026-07-06,Grunge,Zapatillas,0,2,0,365.0,,7
+2026-07-06,Oversize,Bolsos,0,2,0,102.5,,7
+2026-07-06,Oversize,Camisas,0,2,0,167.5,,7
+2026-07-06,Oversize,Chaquetas,0,4,0,262.5,,7
+2026-07-06,Oversize,Gorras,0,3,0,55.0,,7
+2026-07-06,Oversize,Jeans,0,1,1,185.0,,7
+2026-07-06,Oversize,Pantalones deportivos,0,1,0,180.0,,7
+2026-07-06,Oversize,Poleras,0,3,0,85.0,,7
+2026-07-06,Oversize,Polerones,1,2,1,165.0,0.0,7
+2026-07-06,Oversize,Zapatillas,0,4,1,470.0,,7
+2026-07-06,Preppy,Bolsos,0,3,0,115.0,,7
+2026-07-06,Preppy,Camisas,0,3,0,130.0,,7
+2026-07-06,Preppy,Chaquetas,0,5,0,285.0,,7
+2026-07-06,Preppy,Gorras,0,1,1,87.5,,7
+2026-07-06,Preppy,Jeans,0,5,0,215.0,,7
+2026-07-06,Preppy,Pantalones deportivos,0,1,0,110.0,,7
+2026-07-06,Preppy,Poleras,0,2,1,110.0,,7
+2026-07-06,Preppy,Polerones,0,2,1,220.0,,7
+2026-07-06,Preppy,Zapatillas,0,5,0,280.0,,7
+2026-07-06,Streetwear 90s,Bolsos,0,10,0,137.5,,7
+2026-07-06,Streetwear 90s,Camisas,0,2,0,145.0,,7
+2026-07-06,Streetwear 90s,Chaquetas,0,1,0,205.0,,7
+2026-07-06,Streetwear 90s,Gorras,1,6,0,72.5,16.0,7
+2026-07-06,Streetwear 90s,Jeans,0,3,0,190.0,,7
+2026-07-06,Streetwear 90s,Pantalones deportivos,0,5,0,160.0,,7
+2026-07-06,Streetwear 90s,Poleras,0,2,0,102.5,,7
+2026-07-06,Streetwear 90s,Polerones,0,0,1,310.0,,7
+2026-07-06,Streetwear 90s,Zapatillas,0,1,0,295.0,,7
+2026-07-06,Western,Bolsos,0,3,0,125.0,,7
+2026-07-06,Western,Camisas,1,4,0,105.0,21.0,7
+2026-07-06,Western,Chaquetas,0,4,0,285.0,,7
+2026-07-06,Western,Gorras,0,4,0,67.5,,7
+2026-07-06,Western,Jeans,0,1,0,245.0,,7
+2026-07-06,Western,Pantalones deportivos,0,1,0,145.0,,7
+2026-07-06,Western,Polerones,0,3,0,170.0,,7
+2026-07-06,Western,Zapatillas,0,2,0,385.0,,7
+2026-07-06,Y2K,Bolsos,0,3,0,160.0,,7
+2026-07-06,Y2K,Camisas,0,5,1,127.5,,7
+2026-07-06,Y2K,Chaquetas,0,1,1,287.5,,7
+2026-07-06,Y2K,Jeans,0,8,1,170.0,,7
+2026-07-06,Y2K,Pantalones deportivos,0,5,0,115.0,,7
+2026-07-06,Y2K,Polerones,1,5,0,265.0,11.0,7
+2026-07-06,Y2K,Zapatillas,1,5,0,245.0,19.0,7
+2026-07-13,Boho 70s,Bolsos,0,2,0,187.5,,7
+2026-07-13,Boho 70s,Camisas,0,3,0,95.0,,7
+2026-07-13,Boho 70s,Chaquetas,0,4,0,312.5,,7
+2026-07-13,Boho 70s,Gorras,0,3,0,55.0,,7
+2026-07-13,Boho 70s,Jeans,0,4,1,150.0,,7
+2026-07-13,Boho 70s,Pantalones deportivos,0,5,0,140.0,,7
+2026-07-13,Boho 70s,Poleras,0,3,0,120.0,,7
+2026-07-13,Boho 70s,Polerones,0,1,0,200.0,,7
+2026-07-13,Boho 70s,Zapatillas,0,0,1,465.0,,7
+2026-07-13,Deportivo retro,Bolsos,1,2,0,170.0,9.0,7
+2026-07-13,Deportivo retro,Camisas,0,3,0,80.0,,7
+2026-07-13,Deportivo retro,Chaquetas,0,1,1,315.0,,7
+2026-07-13,Deportivo retro,Gorras,0,3,0,70.0,,7
+2026-07-13,Deportivo retro,Jeans,0,3,0,245.0,,7
+2026-07-13,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,7
+2026-07-13,Deportivo retro,Poleras,0,2,0,110.0,,7
+2026-07-13,Deportivo retro,Polerones,1,1,0,190.0,49.0,7
+2026-07-13,Deportivo retro,Zapatillas,1,3,0,435.0,43.0,7
+2026-07-13,Grunge,Bolsos,0,2,0,162.5,,7
+2026-07-13,Grunge,Camisas,0,2,0,152.5,,7
+2026-07-13,Grunge,Chaquetas,0,4,0,200.0,,7
+2026-07-13,Grunge,Gorras,0,1,0,45.0,,7
+2026-07-13,Grunge,Jeans,0,2,0,147.5,,7
+2026-07-13,Grunge,Pantalones deportivos,0,4,1,140.0,,7
+2026-07-13,Grunge,Poleras,0,3,0,100.0,,7
+2026-07-13,Grunge,Zapatillas,0,2,0,365.0,,7
+2026-07-13,Oversize,Bolsos,0,2,0,102.5,,7
+2026-07-13,Oversize,Camisas,0,2,0,167.5,,7
+2026-07-13,Oversize,Chaquetas,0,4,0,262.5,,7
+2026-07-13,Oversize,Gorras,1,3,1,67.5,4.0,7
+2026-07-13,Oversize,Jeans,0,2,0,185.0,,7
+2026-07-13,Oversize,Pantalones deportivos,0,1,0,180.0,,7
+2026-07-13,Oversize,Poleras,0,3,1,92.5,,7
+2026-07-13,Oversize,Polerones,0,2,0,192.5,,7
+2026-07-13,Oversize,Zapatillas,1,5,0,470.0,7.0,7
+2026-07-13,Preppy,Bolsos,0,3,0,115.0,,7
+2026-07-13,Preppy,Camisas,0,3,0,130.0,,7
+2026-07-13,Preppy,Chaquetas,0,5,0,285.0,,7
+2026-07-13,Preppy,Gorras,0,2,0,87.5,,7
+2026-07-13,Preppy,Jeans,0,5,0,215.0,,7
+2026-07-13,Preppy,Pantalones deportivos,0,1,0,110.0,,7
+2026-07-13,Preppy,Poleras,0,3,0,110.0,,7
+2026-07-13,Preppy,Polerones,0,3,0,220.0,,7
+2026-07-13,Preppy,Zapatillas,0,5,0,280.0,,7
+2026-07-13,Streetwear 90s,Bolsos,0,10,0,137.5,,7
+2026-07-13,Streetwear 90s,Camisas,0,2,0,145.0,,7
+2026-07-13,Streetwear 90s,Chaquetas,0,1,0,205.0,,7
+2026-07-13,Streetwear 90s,Gorras,0,5,0,80.0,,7
+2026-07-13,Streetwear 90s,Jeans,0,3,1,177.5,,7
+2026-07-13,Streetwear 90s,Pantalones deportivos,0,5,1,147.5,,7
+2026-07-13,Streetwear 90s,Poleras,0,2,0,102.5,,7
+2026-07-13,Streetwear 90s,Polerones,0,1,0,310.0,,7
+2026-07-13,Streetwear 90s,Zapatillas,0,1,0,295.0,,7
+2026-07-13,Western,Bolsos,0,3,0,125.0,,7
+2026-07-13,Western,Camisas,0,3,1,105.0,,7
+2026-07-13,Western,Chaquetas,0,4,0,285.0,,7
+2026-07-13,Western,Gorras,0,4,0,67.5,,7
+2026-07-13,Western,Jeans,0,1,0,245.0,,7
+2026-07-13,Western,Pantalones deportivos,0,1,0,145.0,,7
+2026-07-13,Western,Polerones,0,3,0,170.0,,7
+2026-07-13,Western,Zapatillas,0,2,0,385.0,,7
+2026-07-13,Y2K,Bolsos,0,3,0,160.0,,7
+2026-07-13,Y2K,Camisas,0,6,0,127.5,,7
+2026-07-13,Y2K,Chaquetas,0,2,0,287.5,,7
+2026-07-13,Y2K,Jeans,0,9,0,170.0,,7
+2026-07-13,Y2K,Pantalones deportivos,0,5,1,122.5,,7
+2026-07-13,Y2K,Polerones,0,4,0,247.5,,7
+2026-07-13,Y2K,Zapatillas,0,4,0,310.0,,7
+2026-07-20,Boho 70s,Bolsos,0,2,0,187.5,,7
+2026-07-20,Boho 70s,Camisas,0,3,0,95.0,,7
+2026-07-20,Boho 70s,Chaquetas,0,4,0,312.5,,7
+2026-07-20,Boho 70s,Gorras,0,3,0,55.0,,7
+2026-07-20,Boho 70s,Jeans,0,5,0,150.0,,7
+2026-07-20,Boho 70s,Pantalones deportivos,0,5,0,140.0,,7
+2026-07-20,Boho 70s,Poleras,0,3,0,120.0,,7
+2026-07-20,Boho 70s,Polerones,0,1,1,247.5,,7
+2026-07-20,Boho 70s,Zapatillas,0,1,0,465.0,,7
+2026-07-20,Deportivo retro,Bolsos,0,1,0,145.0,,7
+2026-07-20,Deportivo retro,Camisas,0,3,1,102.5,,7
+2026-07-20,Deportivo retro,Chaquetas,1,2,1,295.0,3.0,7
+2026-07-20,Deportivo retro,Gorras,1,3,0,70.0,14.0,7
+2026-07-20,Deportivo retro,Jeans,0,3,0,245.0,,7
+2026-07-20,Deportivo retro,Pantalones deportivos,0,4,1,165.0,,7
+2026-07-20,Deportivo retro,Poleras,0,2,0,110.0,,7
+2026-07-20,Deportivo retro,Polerones,0,0,1,150.0,,7
+2026-07-20,Deportivo retro,Zapatillas,0,2,0,435.0,,7
+2026-07-20,Grunge,Bolsos,0,2,1,155.0,,7
+2026-07-20,Grunge,Camisas,0,2,0,152.5,,7
+2026-07-20,Grunge,Chaquetas,1,4,0,200.0,19.0,7
+2026-07-20,Grunge,Gorras,0,1,1,50.0,,7
+2026-07-20,Grunge,Jeans,0,2,0,147.5,,7
+2026-07-20,Grunge,Pantalones deportivos,0,5,0,140.0,,7
+2026-07-20,Grunge,Poleras,0,3,0,100.0,,7
+2026-07-20,Grunge,Zapatillas,0,2,0,365.0,,7
+2026-07-20,Oversize,Bolsos,0,2,0,102.5,,7
+2026-07-20,Oversize,Camisas,0,2,0,167.5,,7
+2026-07-20,Oversize,Chaquetas,0,4,0,262.5,,7
+2026-07-20,Oversize,Gorras,0,3,1,67.5,,7
+2026-07-20,Oversize,Jeans,0,2,1,225.0,,7
+2026-07-20,Oversize,Pantalones deportivos,0,1,0,180.0,,7
+2026-07-20,Oversize,Poleras,0,4,0,92.5,,7
+2026-07-20,Oversize,Polerones,0,2,1,220.0,,7
+2026-07-20,Oversize,Zapatillas,1,4,0,397.5,29.0,7
+2026-07-20,Preppy,Bolsos,0,3,1,105.0,,7
+2026-07-20,Preppy,Camisas,0,3,0,130.0,,7
+2026-07-20,Preppy,Chaquetas,0,5,0,285.0,,7
+2026-07-20,Preppy,Gorras,0,2,0,87.5,,7
+2026-07-20,Preppy,Jeans,0,5,0,215.0,,7
+2026-07-20,Preppy,Pantalones deportivos,0,1,0,110.0,,7
+2026-07-20,Preppy,Poleras,0,3,0,110.0,,7
+2026-07-20,Preppy,Polerones,0,3,0,220.0,,7
+2026-07-20,Preppy,Zapatillas,0,5,0,280.0,,7
+2026-07-20,Streetwear 90s,Bolsos,0,10,0,137.5,,7
+2026-07-20,Streetwear 90s,Camisas,0,2,0,145.0,,7
+2026-07-20,Streetwear 90s,Chaquetas,0,1,0,205.0,,7
+2026-07-20,Streetwear 90s,Gorras,0,5,0,80.0,,7
+2026-07-20,Streetwear 90s,Jeans,0,4,0,177.5,,7
+2026-07-20,Streetwear 90s,Pantalones deportivos,0,6,1,160.0,,7
+2026-07-20,Streetwear 90s,Poleras,0,2,0,102.5,,7
+2026-07-20,Streetwear 90s,Polerones,0,1,0,310.0,,7
+2026-07-20,Streetwear 90s,Zapatillas,0,1,0,295.0,,7
+2026-07-20,Western,Bolsos,0,3,0,125.0,,7
+2026-07-20,Western,Camisas,0,4,0,105.0,,7
+2026-07-20,Western,Chaquetas,0,4,0,285.0,,7
+2026-07-20,Western,Gorras,0,4,0,67.5,,7
+2026-07-20,Western,Jeans,0,1,1,257.5,,7
+2026-07-20,Western,Pantalones deportivos,0,1,0,145.0,,7
+2026-07-20,Western,Polerones,0,3,0,170.0,,7
+2026-07-20,Western,Zapatillas,0,2,0,385.0,,7
+2026-07-20,Y2K,Bolsos,0,3,0,160.0,,7
+2026-07-20,Y2K,Camisas,0,6,0,127.5,,7
+2026-07-20,Y2K,Chaquetas,0,2,0,287.5,,7
+2026-07-20,Y2K,Jeans,0,9,1,170.0,,7
+2026-07-20,Y2K,Pantalones deportivos,0,6,0,122.5,,7
+2026-07-20,Y2K,Polerones,0,4,0,247.5,,7
+2026-07-20,Y2K,Zapatillas,0,4,0,310.0,,7
+2026-07-27,Boho 70s,Bolsos,0,2,0,187.5,,7
+2026-07-27,Boho 70s,Camisas,0,3,0,95.0,,7
+2026-07-27,Boho 70s,Chaquetas,1,4,0,312.5,28.0,7
+2026-07-27,Boho 70s,Gorras,0,3,0,55.0,,7
+2026-07-27,Boho 70s,Jeans,0,5,0,150.0,,7
+2026-07-27,Boho 70s,Pantalones deportivos,0,5,0,140.0,,7
+2026-07-27,Boho 70s,Poleras,0,3,0,120.0,,7
+2026-07-27,Boho 70s,Polerones,0,2,0,247.5,,7
+2026-07-27,Boho 70s,Zapatillas,0,1,0,465.0,,7
+2026-07-27,Deportivo retro,Bolsos,0,1,1,175.0,,7
+2026-07-27,Deportivo retro,Camisas,1,4,0,102.5,29.0,7
+2026-07-27,Deportivo retro,Chaquetas,0,2,0,315.0,,7
+2026-07-27,Deportivo retro,Gorras,0,2,0,65.0,,7
+2026-07-27,Deportivo retro,Jeans,0,3,0,245.0,,7
+2026-07-27,Deportivo retro,Pantalones deportivos,1,5,0,165.0,5.0,7
+2026-07-27,Deportivo retro,Poleras,0,2,0,110.0,,7
+2026-07-27,Deportivo retro,Polerones,1,1,0,150.0,6.0,7
+2026-07-27,Deportivo retro,Zapatillas,0,2,0,435.0,,7
+2026-07-27,Grunge,Bolsos,0,3,0,155.0,,7
+2026-07-27,Grunge,Camisas,0,2,0,152.5,,7
+2026-07-27,Grunge,Chaquetas,0,3,1,225.0,,7
+2026-07-27,Grunge,Gorras,0,2,0,50.0,,7
+2026-07-27,Grunge,Jeans,0,2,0,147.5,,7
+2026-07-27,Grunge,Pantalones deportivos,0,5,0,140.0,,7
+2026-07-27,Grunge,Poleras,0,3,0,100.0,,7
+2026-07-27,Grunge,Zapatillas,0,2,0,365.0,,7
+2026-07-27,Oversize,Bolsos,0,2,0,102.5,,7
+2026-07-27,Oversize,Camisas,0,2,0,167.5,,7
+2026-07-27,Oversize,Chaquetas,0,4,0,262.5,,7
+2026-07-27,Oversize,Gorras,0,4,0,67.5,,7
+2026-07-27,Oversize,Jeans,0,3,0,225.0,,7
+2026-07-27,Oversize,Pantalones deportivos,0,1,0,180.0,,7
+2026-07-27,Oversize,Poleras,1,4,0,92.5,9.0,7
+2026-07-27,Oversize,Polerones,1,3,0,220.0,17.0,7
+2026-07-27,Oversize,Zapatillas,0,3,0,325.0,,7
+2026-07-27,Preppy,Bolsos,0,4,0,105.0,,7
+2026-07-27,Preppy,Camisas,0,3,0,130.0,,7
+2026-07-27,Preppy,Chaquetas,0,5,0,285.0,,7
+2026-07-27,Preppy,Gorras,0,2,0,87.5,,7
+2026-07-27,Preppy,Jeans,0,5,0,215.0,,7
+2026-07-27,Preppy,Pantalones deportivos,0,1,0,110.0,,7
+2026-07-27,Preppy,Poleras,0,3,2,110.0,,7
+2026-07-27,Preppy,Polerones,0,3,0,220.0,,7
+2026-07-27,Preppy,Zapatillas,0,5,1,275.0,,7
+2026-07-27,Streetwear 90s,Bolsos,0,10,0,137.5,,7
+2026-07-27,Streetwear 90s,Camisas,0,2,0,145.0,,7
+2026-07-27,Streetwear 90s,Chaquetas,0,1,0,205.0,,7
+2026-07-27,Streetwear 90s,Gorras,0,5,0,80.0,,7
+2026-07-27,Streetwear 90s,Jeans,0,4,0,177.5,,7
+2026-07-27,Streetwear 90s,Pantalones deportivos,0,7,1,150.0,,7
+2026-07-27,Streetwear 90s,Poleras,0,2,0,102.5,,7
+2026-07-27,Streetwear 90s,Polerones,0,1,0,310.0,,7
+2026-07-27,Streetwear 90s,Zapatillas,0,1,0,295.0,,7
+2026-07-27,Western,Bolsos,0,3,0,125.0,,7
+2026-07-27,Western,Camisas,0,4,1,120.0,,7
+2026-07-27,Western,Chaquetas,1,4,0,285.0,29.0,7
+2026-07-27,Western,Gorras,0,4,1,60.0,,7
+2026-07-27,Western,Jeans,1,2,0,257.5,5.0,7
+2026-07-27,Western,Pantalones deportivos,0,1,1,162.5,,7
+2026-07-27,Western,Polerones,0,3,0,170.0,,7
+2026-07-27,Western,Zapatillas,0,2,0,385.0,,7
+2026-07-27,Y2K,Bolsos,0,3,0,160.0,,7
+2026-07-27,Y2K,Camisas,0,6,0,127.5,,7
+2026-07-27,Y2K,Chaquetas,0,2,0,287.5,,7
+2026-07-27,Y2K,Jeans,0,10,0,170.0,,7
+2026-07-27,Y2K,Pantalones deportivos,0,6,1,125.0,,7
+2026-07-27,Y2K,Polerones,0,4,0,247.5,,7
+2026-07-27,Y2K,Zapatillas,1,4,0,310.0,37.0,7
+2026-08-03,Boho 70s,Bolsos,0,2,0,187.5,,8
+2026-08-03,Boho 70s,Camisas,0,3,0,95.0,,8
+2026-08-03,Boho 70s,Chaquetas,0,3,0,340.0,,8
+2026-08-03,Boho 70s,Gorras,0,3,0,55.0,,8
+2026-08-03,Boho 70s,Jeans,0,5,1,155.0,,8
+2026-08-03,Boho 70s,Pantalones deportivos,0,5,0,140.0,,8
+2026-08-03,Boho 70s,Poleras,0,3,0,120.0,,8
+2026-08-03,Boho 70s,Polerones,0,2,0,247.5,,8
+2026-08-03,Boho 70s,Zapatillas,0,1,0,465.0,,8
+2026-08-03,Deportivo retro,Bolsos,0,2,0,175.0,,8
+2026-08-03,Deportivo retro,Camisas,1,3,0,125.0,41.0,8
+2026-08-03,Deportivo retro,Chaquetas,0,2,0,315.0,,8
+2026-08-03,Deportivo retro,Gorras,0,2,0,65.0,,8
+2026-08-03,Deportivo retro,Jeans,0,3,0,245.0,,8
+2026-08-03,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,8
+2026-08-03,Deportivo retro,Poleras,0,2,2,125.0,,8
+2026-08-03,Deportivo retro,Zapatillas,0,2,0,435.0,,8
+2026-08-03,Grunge,Bolsos,0,3,0,155.0,,8
+2026-08-03,Grunge,Camisas,0,2,1,150.0,,8
+2026-08-03,Grunge,Chaquetas,0,4,0,225.0,,8
+2026-08-03,Grunge,Gorras,0,2,0,50.0,,8
+2026-08-03,Grunge,Jeans,0,2,0,147.5,,8
+2026-08-03,Grunge,Pantalones deportivos,0,5,0,140.0,,8
+2026-08-03,Grunge,Poleras,0,3,0,100.0,,8
+2026-08-03,Grunge,Zapatillas,0,2,0,365.0,,8
+2026-08-03,Oversize,Bolsos,0,2,0,102.5,,8
+2026-08-03,Oversize,Camisas,1,2,2,147.5,45.0,8
+2026-08-03,Oversize,Chaquetas,0,4,0,262.5,,8
+2026-08-03,Oversize,Gorras,0,4,1,80.0,,8
+2026-08-03,Oversize,Jeans,0,3,0,225.0,,8
+2026-08-03,Oversize,Pantalones deportivos,0,1,0,180.0,,8
+2026-08-03,Oversize,Poleras,0,3,0,85.0,,8
+2026-08-03,Oversize,Polerones,0,2,0,215.0,,8
+2026-08-03,Oversize,Zapatillas,0,3,0,325.0,,8
+2026-08-03,Preppy,Bolsos,0,4,0,105.0,,8
+2026-08-03,Preppy,Camisas,0,3,0,130.0,,8
+2026-08-03,Preppy,Chaquetas,0,5,0,285.0,,8
+2026-08-03,Preppy,Gorras,0,2,0,87.5,,8
+2026-08-03,Preppy,Jeans,0,5,0,215.0,,8
+2026-08-03,Preppy,Pantalones deportivos,0,1,1,122.5,,8
+2026-08-03,Preppy,Poleras,0,5,0,110.0,,8
+2026-08-03,Preppy,Polerones,0,3,2,220.0,,8
+2026-08-03,Preppy,Zapatillas,0,6,0,275.0,,8
+2026-08-03,Streetwear 90s,Bolsos,0,10,0,137.5,,8
+2026-08-03,Streetwear 90s,Camisas,0,2,0,145.0,,8
+2026-08-03,Streetwear 90s,Chaquetas,1,1,0,205.0,48.0,8
+2026-08-03,Streetwear 90s,Gorras,0,5,0,80.0,,8
+2026-08-03,Streetwear 90s,Jeans,0,4,0,177.5,,8
+2026-08-03,Streetwear 90s,Pantalones deportivos,1,8,0,150.0,4.0,8
+2026-08-03,Streetwear 90s,Poleras,0,2,1,105.0,,8
+2026-08-03,Streetwear 90s,Polerones,1,1,2,170.0,2.0,8
+2026-08-03,Streetwear 90s,Zapatillas,0,1,0,295.0,,8
+2026-08-03,Western,Bolsos,0,3,0,125.0,,8
+2026-08-03,Western,Camisas,0,5,0,120.0,,8
+2026-08-03,Western,Chaquetas,0,3,0,275.0,,8
+2026-08-03,Western,Gorras,0,5,0,60.0,,8
+2026-08-03,Western,Jeans,0,1,0,245.0,,8
+2026-08-03,Western,Pantalones deportivos,1,2,0,162.5,9.0,8
+2026-08-03,Western,Polerones,0,3,0,170.0,,8
+2026-08-03,Western,Zapatillas,0,2,1,360.0,,8
+2026-08-03,Y2K,Bolsos,0,3,0,160.0,,8
+2026-08-03,Y2K,Camisas,0,6,0,127.5,,8
+2026-08-03,Y2K,Chaquetas,1,2,0,287.5,27.0,8
+2026-08-03,Y2K,Gorras,0,0,1,45.0,,8
+2026-08-03,Y2K,Jeans,0,10,0,170.0,,8
+2026-08-03,Y2K,Pantalones deportivos,0,7,0,125.0,,8
+2026-08-03,Y2K,Polerones,0,4,0,247.5,,8
+2026-08-03,Y2K,Zapatillas,0,3,0,245.0,,8
+2026-08-10,Boho 70s,Bolsos,0,2,1,175.0,,8
+2026-08-10,Boho 70s,Camisas,0,3,0,95.0,,8
+2026-08-10,Boho 70s,Chaquetas,0,3,0,340.0,,8
+2026-08-10,Boho 70s,Gorras,0,3,0,55.0,,8
+2026-08-10,Boho 70s,Jeans,0,6,0,155.0,,8
+2026-08-10,Boho 70s,Pantalones deportivos,0,5,0,140.0,,8
+2026-08-10,Boho 70s,Poleras,0,3,1,115.0,,8
+2026-08-10,Boho 70s,Polerones,0,2,0,247.5,,8
+2026-08-10,Boho 70s,Zapatillas,0,1,0,465.0,,8
+2026-08-10,Deportivo retro,Bolsos,0,2,0,175.0,,8
+2026-08-10,Deportivo retro,Camisas,0,2,0,102.5,,8
+2026-08-10,Deportivo retro,Chaquetas,0,2,0,315.0,,8
+2026-08-10,Deportivo retro,Gorras,0,2,1,70.0,,8
+2026-08-10,Deportivo retro,Jeans,0,3,0,245.0,,8
+2026-08-10,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,8
+2026-08-10,Deportivo retro,Poleras,0,4,1,125.0,,8
+2026-08-10,Deportivo retro,Zapatillas,0,2,0,435.0,,8
+2026-08-10,Grunge,Bolsos,0,3,0,155.0,,8
+2026-08-10,Grunge,Camisas,0,3,0,150.0,,8
+2026-08-10,Grunge,Chaquetas,0,4,0,225.0,,8
+2026-08-10,Grunge,Gorras,0,2,1,55.0,,8
+2026-08-10,Grunge,Jeans,0,2,0,147.5,,8
+2026-08-10,Grunge,Pantalones deportivos,0,5,0,140.0,,8
+2026-08-10,Grunge,Poleras,0,3,0,100.0,,8
+2026-08-10,Grunge,Polerones,0,0,1,155.0,,8
+2026-08-10,Grunge,Zapatillas,0,2,0,365.0,,8
+2026-08-10,Oversize,Bolsos,0,2,0,102.5,,8
+2026-08-10,Oversize,Camisas,0,3,0,140.0,,8
+2026-08-10,Oversize,Chaquetas,1,4,0,262.5,64.0,8
+2026-08-10,Oversize,Gorras,1,5,0,80.0,9.0,8
+2026-08-10,Oversize,Jeans,0,3,1,185.0,,8
+2026-08-10,Oversize,Pantalones deportivos,0,1,0,180.0,,8
+2026-08-10,Oversize,Poleras,0,3,1,80.0,,8
+2026-08-10,Oversize,Polerones,0,2,0,215.0,,8
+2026-08-10,Oversize,Zapatillas,0,3,0,325.0,,8
+2026-08-10,Preppy,Bolsos,0,4,0,105.0,,8
+2026-08-10,Preppy,Camisas,0,3,0,130.0,,8
+2026-08-10,Preppy,Chaquetas,0,5,0,285.0,,8
+2026-08-10,Preppy,Gorras,0,2,0,87.5,,8
+2026-08-10,Preppy,Jeans,0,5,0,215.0,,8
+2026-08-10,Preppy,Pantalones deportivos,0,2,0,122.5,,8
+2026-08-10,Preppy,Poleras,0,5,0,110.0,,8
+2026-08-10,Preppy,Polerones,1,5,0,220.0,30.0,8
+2026-08-10,Preppy,Zapatillas,0,6,0,275.0,,8
+2026-08-10,Streetwear 90s,Bolsos,0,10,1,135.0,,8
+2026-08-10,Streetwear 90s,Camisas,0,2,0,145.0,,8
+2026-08-10,Streetwear 90s,Gorras,0,5,0,80.0,,8
+2026-08-10,Streetwear 90s,Jeans,0,4,0,177.5,,8
+2026-08-10,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,8
+2026-08-10,Streetwear 90s,Poleras,0,3,0,105.0,,8
+2026-08-10,Streetwear 90s,Polerones,1,2,0,240.0,6.0,8
+2026-08-10,Streetwear 90s,Zapatillas,0,1,0,295.0,,8
+2026-08-10,Western,Bolsos,0,3,0,125.0,,8
+2026-08-10,Western,Camisas,0,5,0,120.0,,8
+2026-08-10,Western,Chaquetas,0,3,0,275.0,,8
+2026-08-10,Western,Gorras,1,5,0,60.0,68.0,8
+2026-08-10,Western,Jeans,0,1,0,245.0,,8
+2026-08-10,Western,Pantalones deportivos,0,1,0,145.0,,8
+2026-08-10,Western,Polerones,0,3,0,170.0,,8
+2026-08-10,Western,Zapatillas,0,3,0,360.0,,8
+2026-08-10,Y2K,Bolsos,0,3,0,160.0,,8
+2026-08-10,Y2K,Camisas,1,6,0,127.5,45.0,8
+2026-08-10,Y2K,Chaquetas,0,1,0,345.0,,8
+2026-08-10,Y2K,Gorras,0,1,0,45.0,,8
+2026-08-10,Y2K,Jeans,0,10,2,170.0,,8
+2026-08-10,Y2K,Pantalones deportivos,0,7,0,125.0,,8
+2026-08-10,Y2K,Polerones,0,4,0,247.5,,8
+2026-08-10,Y2K,Zapatillas,0,3,0,245.0,,8
+2026-08-17,Boho 70s,Bolsos,0,3,0,175.0,,8
+2026-08-17,Boho 70s,Camisas,0,3,0,95.0,,8
+2026-08-17,Boho 70s,Chaquetas,0,3,0,340.0,,8
+2026-08-17,Boho 70s,Gorras,0,3,0,55.0,,8
+2026-08-17,Boho 70s,Jeans,0,6,0,155.0,,8
+2026-08-17,Boho 70s,Pantalones deportivos,0,5,0,140.0,,8
+2026-08-17,Boho 70s,Poleras,0,4,0,115.0,,8
+2026-08-17,Boho 70s,Polerones,0,2,0,247.5,,8
+2026-08-17,Boho 70s,Zapatillas,0,1,0,465.0,,8
+2026-08-17,Deportivo retro,Bolsos,0,2,0,175.0,,8
+2026-08-17,Deportivo retro,Camisas,1,2,0,102.5,29.0,8
+2026-08-17,Deportivo retro,Chaquetas,0,2,0,315.0,,8
+2026-08-17,Deportivo retro,Gorras,0,3,0,70.0,,8
+2026-08-17,Deportivo retro,Jeans,0,3,0,245.0,,8
+2026-08-17,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,8
+2026-08-17,Deportivo retro,Poleras,1,5,0,125.0,4.0,8
+2026-08-17,Deportivo retro,Zapatillas,0,2,0,435.0,,8
+2026-08-17,Grunge,Bolsos,0,3,0,155.0,,8
+2026-08-17,Grunge,Camisas,1,3,0,150.0,15.0,8
+2026-08-17,Grunge,Chaquetas,0,4,0,225.0,,8
+2026-08-17,Grunge,Gorras,0,3,0,55.0,,8
+2026-08-17,Grunge,Jeans,0,2,0,147.5,,8
+2026-08-17,Grunge,Pantalones deportivos,0,5,0,140.0,,8
+2026-08-17,Grunge,Poleras,0,3,0,100.0,,8
+2026-08-17,Grunge,Polerones,0,1,0,155.0,,8
+2026-08-17,Grunge,Zapatillas,0,2,0,365.0,,8
+2026-08-17,Oversize,Bolsos,0,2,0,102.5,,8
+2026-08-17,Oversize,Camisas,1,3,0,140.0,13.0,8
+2026-08-17,Oversize,Chaquetas,0,3,0,310.0,,8
+2026-08-17,Oversize,Gorras,0,4,1,70.0,,8
+2026-08-17,Oversize,Jeans,0,4,0,185.0,,8
+2026-08-17,Oversize,Pantalones deportivos,0,1,1,187.5,,8
+2026-08-17,Oversize,Poleras,0,4,0,80.0,,8
+2026-08-17,Oversize,Polerones,0,2,0,215.0,,8
+2026-08-17,Oversize,Zapatillas,0,3,1,382.5,,8
+2026-08-17,Preppy,Bolsos,0,4,0,105.0,,8
+2026-08-17,Preppy,Camisas,0,3,0,130.0,,8
+2026-08-17,Preppy,Chaquetas,0,5,0,285.0,,8
+2026-08-17,Preppy,Gorras,0,2,0,87.5,,8
+2026-08-17,Preppy,Jeans,0,5,0,215.0,,8
+2026-08-17,Preppy,Pantalones deportivos,0,2,0,122.5,,8
+2026-08-17,Preppy,Poleras,1,5,0,110.0,46.0,8
+2026-08-17,Preppy,Polerones,0,4,0,220.0,,8
+2026-08-17,Preppy,Zapatillas,1,6,0,275.0,45.0,8
+2026-08-17,Streetwear 90s,Bolsos,0,11,0,135.0,,8
+2026-08-17,Streetwear 90s,Camisas,0,2,0,145.0,,8
+2026-08-17,Streetwear 90s,Chaquetas,0,0,1,375.0,,8
+2026-08-17,Streetwear 90s,Gorras,0,5,1,72.5,,8
+2026-08-17,Streetwear 90s,Jeans,0,4,0,177.5,,8
+2026-08-17,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,8
+2026-08-17,Streetwear 90s,Poleras,0,3,0,105.0,,8
+2026-08-17,Streetwear 90s,Polerones,0,1,0,310.0,,8
+2026-08-17,Streetwear 90s,Zapatillas,0,1,0,295.0,,8
+2026-08-17,Western,Bolsos,0,3,1,117.5,,8
+2026-08-17,Western,Camisas,0,5,0,120.0,,8
+2026-08-17,Western,Chaquetas,0,3,0,275.0,,8
+2026-08-17,Western,Gorras,0,4,0,67.5,,8
+2026-08-17,Western,Jeans,0,1,0,245.0,,8
+2026-08-17,Western,Pantalones deportivos,0,1,0,145.0,,8
+2026-08-17,Western,Polerones,0,3,0,170.0,,8
+2026-08-17,Western,Zapatillas,0,3,0,360.0,,8
+2026-08-17,Y2K,Bolsos,0,3,0,160.0,,8
+2026-08-17,Y2K,Camisas,0,5,0,125.0,,8
+2026-08-17,Y2K,Chaquetas,0,1,1,327.5,,8
+2026-08-17,Y2K,Gorras,0,1,1,62.5,,8
+2026-08-17,Y2K,Jeans,0,12,1,170.0,,8
+2026-08-17,Y2K,Pantalones deportivos,0,7,0,125.0,,8
+2026-08-17,Y2K,Polerones,0,4,1,265.0,,8
+2026-08-17,Y2K,Zapatillas,0,3,0,245.0,,8
+2026-08-24,Boho 70s,Bolsos,1,3,1,162.5,0.0,8
+2026-08-24,Boho 70s,Camisas,0,3,0,95.0,,8
+2026-08-24,Boho 70s,Chaquetas,0,3,1,327.5,,8
+2026-08-24,Boho 70s,Gorras,0,3,0,55.0,,8
+2026-08-24,Boho 70s,Jeans,0,6,1,150.0,,8
+2026-08-24,Boho 70s,Pantalones deportivos,0,5,0,140.0,,8
+2026-08-24,Boho 70s,Poleras,0,4,0,115.0,,8
+2026-08-24,Boho 70s,Polerones,0,2,0,247.5,,8
+2026-08-24,Boho 70s,Zapatillas,0,1,0,465.0,,8
+2026-08-24,Deportivo retro,Bolsos,0,2,0,175.0,,8
+2026-08-24,Deportivo retro,Camisas,0,1,0,80.0,,8
+2026-08-24,Deportivo retro,Chaquetas,0,2,0,315.0,,8
+2026-08-24,Deportivo retro,Gorras,0,3,1,65.0,,8
+2026-08-24,Deportivo retro,Jeans,0,3,0,245.0,,8
+2026-08-24,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,8
+2026-08-24,Deportivo retro,Poleras,0,4,0,125.0,,8
+2026-08-24,Deportivo retro,Zapatillas,0,2,1,435.0,,8
+2026-08-24,Grunge,Bolsos,0,3,1,155.0,,8
+2026-08-24,Grunge,Camisas,0,2,0,152.5,,8
+2026-08-24,Grunge,Chaquetas,0,4,0,225.0,,8
+2026-08-24,Grunge,Gorras,0,3,0,55.0,,8
+2026-08-24,Grunge,Jeans,0,2,0,147.5,,8
+2026-08-24,Grunge,Pantalones deportivos,0,5,1,137.5,,8
+2026-08-24,Grunge,Poleras,0,3,0,100.0,,8
+2026-08-24,Grunge,Polerones,0,1,0,155.0,,8
+2026-08-24,Grunge,Zapatillas,0,2,1,325.0,,8
+2026-08-24,Oversize,Bolsos,0,2,1,110.0,,8
+2026-08-24,Oversize,Camisas,0,2,1,140.0,,8
+2026-08-24,Oversize,Chaquetas,0,3,1,262.5,,8
+2026-08-24,Oversize,Gorras,0,5,0,70.0,,8
+2026-08-24,Oversize,Jeans,0,4,0,185.0,,8
+2026-08-24,Oversize,Pantalones deportivos,0,2,0,187.5,,8
+2026-08-24,Oversize,Poleras,0,4,0,80.0,,8
+2026-08-24,Oversize,Polerones,0,2,0,215.0,,8
+2026-08-24,Oversize,Zapatillas,0,4,1,330.0,,8
+2026-08-24,Preppy,Bolsos,0,4,0,105.0,,8
+2026-08-24,Preppy,Camisas,0,3,0,130.0,,8
+2026-08-24,Preppy,Chaquetas,0,5,0,285.0,,8
+2026-08-24,Preppy,Gorras,0,2,0,87.5,,8
+2026-08-24,Preppy,Jeans,0,5,0,215.0,,8
+2026-08-24,Preppy,Pantalones deportivos,0,2,0,122.5,,8
+2026-08-24,Preppy,Poleras,0,4,0,117.5,,8
+2026-08-24,Preppy,Polerones,1,4,1,215.0,21.0,8
+2026-08-24,Preppy,Zapatillas,0,5,0,270.0,,8
+2026-08-24,Streetwear 90s,Bolsos,0,11,0,135.0,,8
+2026-08-24,Streetwear 90s,Camisas,0,2,0,145.0,,8
+2026-08-24,Streetwear 90s,Chaquetas,1,1,0,375.0,2.0,8
+2026-08-24,Streetwear 90s,Gorras,0,6,1,65.0,,8
+2026-08-24,Streetwear 90s,Jeans,0,4,0,177.5,,8
+2026-08-24,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,8
+2026-08-24,Streetwear 90s,Poleras,0,3,0,105.0,,8
+2026-08-24,Streetwear 90s,Polerones,0,1,0,310.0,,8
+2026-08-24,Streetwear 90s,Zapatillas,0,1,0,295.0,,8
+2026-08-24,Western,Bolsos,0,4,0,117.5,,8
+2026-08-24,Western,Camisas,0,5,1,125.0,,8
+2026-08-24,Western,Chaquetas,0,3,0,275.0,,8
+2026-08-24,Western,Gorras,0,4,0,67.5,,8
+2026-08-24,Western,Jeans,0,1,0,245.0,,8
+2026-08-24,Western,Pantalones deportivos,0,1,0,145.0,,8
+2026-08-24,Western,Polerones,0,3,0,170.0,,8
+2026-08-24,Western,Zapatillas,0,3,0,360.0,,8
+2026-08-24,Y2K,Bolsos,0,3,0,160.0,,8
+2026-08-24,Y2K,Camisas,0,5,0,125.0,,8
+2026-08-24,Y2K,Chaquetas,0,2,0,327.5,,8
+2026-08-24,Y2K,Gorras,0,2,0,62.5,,8
+2026-08-24,Y2K,Jeans,0,13,0,170.0,,8
+2026-08-24,Y2K,Pantalones deportivos,0,7,0,125.0,,8
+2026-08-24,Y2K,Polerones,0,5,1,247.5,,8
+2026-08-24,Y2K,Zapatillas,0,3,0,245.0,,8
+2026-08-31,Boho 70s,Bolsos,0,3,0,175.0,,8
+2026-08-31,Boho 70s,Camisas,0,3,1,92.5,,8
+2026-08-31,Boho 70s,Chaquetas,0,4,0,327.5,,8
+2026-08-31,Boho 70s,Gorras,0,3,0,55.0,,8
+2026-08-31,Boho 70s,Jeans,0,7,0,150.0,,8
+2026-08-31,Boho 70s,Pantalones deportivos,0,5,0,140.0,,8
+2026-08-31,Boho 70s,Poleras,0,4,1,110.0,,8
+2026-08-31,Boho 70s,Polerones,0,2,0,247.5,,8
+2026-08-31,Boho 70s,Zapatillas,0,1,0,465.0,,8
+2026-08-31,Deportivo retro,Bolsos,0,2,0,175.0,,8
+2026-08-31,Deportivo retro,Camisas,0,1,0,80.0,,8
+2026-08-31,Deportivo retro,Chaquetas,0,2,0,315.0,,8
+2026-08-31,Deportivo retro,Gorras,0,4,0,65.0,,8
+2026-08-31,Deportivo retro,Jeans,0,3,0,245.0,,8
+2026-08-31,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,8
+2026-08-31,Deportivo retro,Poleras,1,4,1,125.0,4.0,8
+2026-08-31,Deportivo retro,Zapatillas,1,3,0,435.0,9.0,8
+2026-08-31,Grunge,Bolsos,0,4,0,155.0,,8
+2026-08-31,Grunge,Camisas,0,2,0,152.5,,8
+2026-08-31,Grunge,Chaquetas,0,4,0,225.0,,8
+2026-08-31,Grunge,Gorras,1,3,0,55.0,23.0,8
+2026-08-31,Grunge,Jeans,0,2,1,155.0,,8
+2026-08-31,Grunge,Pantalones deportivos,0,6,0,137.5,,8
+2026-08-31,Grunge,Poleras,0,3,0,100.0,,8
+2026-08-31,Grunge,Polerones,1,1,0,155.0,22.0,8
+2026-08-31,Grunge,Zapatillas,0,3,0,325.0,,8
+2026-08-31,Oversize,Bolsos,1,3,0,110.0,6.0,8
+2026-08-31,Oversize,Camisas,1,3,0,140.0,29.0,8
+2026-08-31,Oversize,Chaquetas,1,4,0,262.5,7.0,8
+2026-08-31,Oversize,Gorras,0,5,0,70.0,,8
+2026-08-31,Oversize,Jeans,0,4,0,185.0,,8
+2026-08-31,Oversize,Pantalones deportivos,0,2,0,187.5,,8
+2026-08-31,Oversize,Poleras,0,4,0,80.0,,8
+2026-08-31,Oversize,Polerones,0,2,0,215.0,,8
+2026-08-31,Oversize,Zapatillas,0,5,0,330.0,,8
+2026-08-31,Preppy,Bolsos,0,4,0,105.0,,8
+2026-08-31,Preppy,Camisas,0,3,0,130.0,,8
+2026-08-31,Preppy,Chaquetas,0,5,0,285.0,,8
+2026-08-31,Preppy,Gorras,0,2,2,72.5,,8
+2026-08-31,Preppy,Jeans,0,5,0,215.0,,8
+2026-08-31,Preppy,Pantalones deportivos,0,2,0,122.5,,8
+2026-08-31,Preppy,Poleras,0,4,0,117.5,,8
+2026-08-31,Preppy,Polerones,0,4,0,220.0,,8
+2026-08-31,Preppy,Zapatillas,1,5,0,270.0,32.0,8
+2026-08-31,Streetwear 90s,Bolsos,0,11,0,135.0,,8
+2026-08-31,Streetwear 90s,Camisas,0,2,0,145.0,,8
+2026-08-31,Streetwear 90s,Gorras,0,7,0,65.0,,8
+2026-08-31,Streetwear 90s,Jeans,0,4,0,177.5,,8
+2026-08-31,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,8
+2026-08-31,Streetwear 90s,Poleras,1,3,1,110.0,1.0,8
+2026-08-31,Streetwear 90s,Polerones,0,1,0,310.0,,8
+2026-08-31,Streetwear 90s,Zapatillas,0,1,0,295.0,,8
+2026-08-31,Western,Bolsos,0,4,0,117.5,,8
+2026-08-31,Western,Camisas,0,6,0,125.0,,8
+2026-08-31,Western,Chaquetas,0,3,0,275.0,,8
+2026-08-31,Western,Gorras,0,4,0,67.5,,8
+2026-08-31,Western,Jeans,0,1,0,245.0,,8
+2026-08-31,Western,Pantalones deportivos,0,1,0,145.0,,8
+2026-08-31,Western,Polerones,0,3,0,170.0,,8
+2026-08-31,Western,Zapatillas,0,3,0,360.0,,8
+2026-08-31,Y2K,Bolsos,0,3,0,160.0,,8
+2026-08-31,Y2K,Camisas,0,5,0,125.0,,8
+2026-08-31,Y2K,Chaquetas,0,2,0,327.5,,8
+2026-08-31,Y2K,Gorras,0,2,0,62.5,,8
+2026-08-31,Y2K,Jeans,0,13,0,170.0,,8
+2026-08-31,Y2K,Pantalones deportivos,0,7,0,125.0,,8
+2026-08-31,Y2K,Polerones,1,6,1,265.0,1.0,8
+2026-08-31,Y2K,Zapatillas,0,3,0,245.0,,8
+2026-09-07,Boho 70s,Bolsos,1,3,0,175.0,25.0,9
+2026-09-07,Boho 70s,Camisas,1,4,0,92.5,8.0,9
+2026-09-07,Boho 70s,Chaquetas,0,4,1,315.0,,9
+2026-09-07,Boho 70s,Gorras,0,3,0,55.0,,9
+2026-09-07,Boho 70s,Jeans,0,7,0,150.0,,9
+2026-09-07,Boho 70s,Pantalones deportivos,0,5,0,140.0,,9
+2026-09-07,Boho 70s,Poleras,0,5,0,110.0,,9
+2026-09-07,Boho 70s,Polerones,0,2,0,247.5,,9
+2026-09-07,Boho 70s,Zapatillas,0,1,0,465.0,,9
+2026-09-07,Deportivo retro,Bolsos,0,2,0,175.0,,9
+2026-09-07,Deportivo retro,Camisas,0,1,0,80.0,,9
+2026-09-07,Deportivo retro,Chaquetas,0,2,0,315.0,,9
+2026-09-07,Deportivo retro,Gorras,0,4,0,65.0,,9
+2026-09-07,Deportivo retro,Jeans,0,3,0,245.0,,9
+2026-09-07,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,9
+2026-09-07,Deportivo retro,Poleras,0,4,0,125.0,,9
+2026-09-07,Deportivo retro,Zapatillas,0,2,0,435.0,,9
+2026-09-07,Grunge,Bolsos,0,4,0,155.0,,9
+2026-09-07,Grunge,Camisas,0,2,0,152.5,,9
+2026-09-07,Grunge,Chaquetas,0,4,0,225.0,,9
+2026-09-07,Grunge,Gorras,0,2,0,50.0,,9
+2026-09-07,Grunge,Jeans,0,3,0,155.0,,9
+2026-09-07,Grunge,Pantalones deportivos,0,6,0,137.5,,9
+2026-09-07,Grunge,Poleras,0,3,0,100.0,,9
+2026-09-07,Grunge,Zapatillas,0,3,0,325.0,,9
+2026-09-07,Oversize,Bolsos,0,2,0,102.5,,9
+2026-09-07,Oversize,Camisas,0,2,0,150.0,,9
+2026-09-07,Oversize,Chaquetas,0,3,0,310.0,,9
+2026-09-07,Oversize,Gorras,0,5,0,70.0,,9
+2026-09-07,Oversize,Jeans,0,4,0,185.0,,9
+2026-09-07,Oversize,Pantalones deportivos,0,2,0,187.5,,9
+2026-09-07,Oversize,Poleras,0,4,0,80.0,,9
+2026-09-07,Oversize,Polerones,0,2,1,260.0,,9
+2026-09-07,Oversize,Zapatillas,0,5,0,330.0,,9
+2026-09-07,Preppy,Bolsos,0,4,0,105.0,,9
+2026-09-07,Preppy,Camisas,0,3,0,130.0,,9
+2026-09-07,Preppy,Chaquetas,0,5,0,285.0,,9
+2026-09-07,Preppy,Gorras,1,4,0,72.5,7.0,9
+2026-09-07,Preppy,Jeans,0,5,1,197.5,,9
+2026-09-07,Preppy,Pantalones deportivos,0,2,0,122.5,,9
+2026-09-07,Preppy,Poleras,0,4,0,117.5,,9
+2026-09-07,Preppy,Polerones,0,4,1,215.0,,9
+2026-09-07,Preppy,Zapatillas,0,4,0,277.5,,9
+2026-09-07,Streetwear 90s,Bolsos,0,11,1,137.5,,9
+2026-09-07,Streetwear 90s,Camisas,0,2,0,145.0,,9
+2026-09-07,Streetwear 90s,Gorras,0,7,0,65.0,,9
+2026-09-07,Streetwear 90s,Jeans,0,4,1,165.0,,9
+2026-09-07,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,9
+2026-09-07,Streetwear 90s,Poleras,0,3,0,105.0,,9
+2026-09-07,Streetwear 90s,Polerones,0,1,0,310.0,,9
+2026-09-07,Streetwear 90s,Zapatillas,0,1,1,342.5,,9
+2026-09-07,Western,Bolsos,0,4,0,117.5,,9
+2026-09-07,Western,Camisas,0,6,0,125.0,,9
+2026-09-07,Western,Chaquetas,0,3,1,275.0,,9
+2026-09-07,Western,Gorras,0,4,0,67.5,,9
+2026-09-07,Western,Jeans,0,1,0,245.0,,9
+2026-09-07,Western,Pantalones deportivos,0,1,1,145.0,,9
+2026-09-07,Western,Polerones,0,3,0,170.0,,9
+2026-09-07,Western,Zapatillas,0,3,0,360.0,,9
+2026-09-07,Y2K,Bolsos,0,3,0,160.0,,9
+2026-09-07,Y2K,Camisas,0,5,1,127.5,,9
+2026-09-07,Y2K,Chaquetas,0,2,1,310.0,,9
+2026-09-07,Y2K,Gorras,1,2,0,62.5,21.0,9
+2026-09-07,Y2K,Jeans,0,13,0,170.0,,9
+2026-09-07,Y2K,Pantalones deportivos,0,7,0,125.0,,9
+2026-09-07,Y2K,Polerones,2,6,0,247.5,17.5,9
+2026-09-07,Y2K,Zapatillas,0,3,1,242.5,,9
+2026-09-14,Boho 70s,Bolsos,0,2,0,187.5,,9
+2026-09-14,Boho 70s,Camisas,0,3,0,95.0,,9
+2026-09-14,Boho 70s,Chaquetas,1,5,1,305.0,19.0,9
+2026-09-14,Boho 70s,Gorras,0,3,0,55.0,,9
+2026-09-14,Boho 70s,Jeans,0,7,0,150.0,,9
+2026-09-14,Boho 70s,Pantalones deportivos,0,5,0,140.0,,9
+2026-09-14,Boho 70s,Poleras,0,5,0,110.0,,9
+2026-09-14,Boho 70s,Polerones,0,2,1,280.0,,9
+2026-09-14,Boho 70s,Zapatillas,0,1,0,465.0,,9
+2026-09-14,Deportivo retro,Bolsos,0,2,1,145.0,,9
+2026-09-14,Deportivo retro,Camisas,0,1,0,80.0,,9
+2026-09-14,Deportivo retro,Chaquetas,0,2,0,315.0,,9
+2026-09-14,Deportivo retro,Gorras,0,4,1,70.0,,9
+2026-09-14,Deportivo retro,Jeans,0,3,0,245.0,,9
+2026-09-14,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,9
+2026-09-14,Deportivo retro,Poleras,0,4,0,125.0,,9
+2026-09-14,Deportivo retro,Polerones,0,0,1,170.0,,9
+2026-09-14,Deportivo retro,Zapatillas,0,2,0,435.0,,9
+2026-09-14,Grunge,Bolsos,0,4,0,155.0,,9
+2026-09-14,Grunge,Camisas,0,2,0,152.5,,9
+2026-09-14,Grunge,Chaquetas,0,4,1,240.0,,9
+2026-09-14,Grunge,Gorras,0,2,0,50.0,,9
+2026-09-14,Grunge,Jeans,0,3,0,155.0,,9
+2026-09-14,Grunge,Pantalones deportivos,0,6,0,137.5,,9
+2026-09-14,Grunge,Poleras,0,3,1,105.0,,9
+2026-09-14,Grunge,Zapatillas,0,3,0,325.0,,9
+2026-09-14,Oversize,Bolsos,0,2,0,102.5,,9
+2026-09-14,Oversize,Camisas,0,2,0,150.0,,9
+2026-09-14,Oversize,Chaquetas,0,3,0,310.0,,9
+2026-09-14,Oversize,Gorras,0,5,0,70.0,,9
+2026-09-14,Oversize,Jeans,0,4,0,185.0,,9
+2026-09-14,Oversize,Pantalones deportivos,0,2,1,180.0,,9
+2026-09-14,Oversize,Poleras,0,4,0,80.0,,9
+2026-09-14,Oversize,Polerones,1,3,0,260.0,50.0,9
+2026-09-14,Oversize,Zapatillas,0,5,0,330.0,,9
+2026-09-14,Preppy,Bolsos,0,4,0,105.0,,9
+2026-09-14,Preppy,Camisas,0,3,0,130.0,,9
+2026-09-14,Preppy,Chaquetas,0,5,1,272.5,,9
+2026-09-14,Preppy,Gorras,0,3,0,80.0,,9
+2026-09-14,Preppy,Jeans,0,6,0,197.5,,9
+2026-09-14,Preppy,Pantalones deportivos,0,2,0,122.5,,9
+2026-09-14,Preppy,Poleras,0,4,0,117.5,,9
+2026-09-14,Preppy,Polerones,0,5,0,215.0,,9
+2026-09-14,Preppy,Zapatillas,0,4,1,270.0,,9
+2026-09-14,Streetwear 90s,Bolsos,0,12,0,137.5,,9
+2026-09-14,Streetwear 90s,Camisas,0,2,0,145.0,,9
+2026-09-14,Streetwear 90s,Gorras,0,7,1,62.5,,9
+2026-09-14,Streetwear 90s,Jeans,0,5,0,165.0,,9
+2026-09-14,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,9
+2026-09-14,Streetwear 90s,Poleras,0,3,0,105.0,,9
+2026-09-14,Streetwear 90s,Polerones,0,1,0,310.0,,9
+2026-09-14,Streetwear 90s,Zapatillas,0,2,1,375.0,,9
+2026-09-14,Western,Bolsos,0,4,0,117.5,,9
+2026-09-14,Western,Camisas,1,6,1,120.0,57.0,9
+2026-09-14,Western,Chaquetas,0,4,0,275.0,,9
+2026-09-14,Western,Gorras,0,4,0,67.5,,9
+2026-09-14,Western,Jeans,0,1,0,245.0,,9
+2026-09-14,Western,Pantalones deportivos,0,2,0,145.0,,9
+2026-09-14,Western,Polerones,0,3,0,170.0,,9
+2026-09-14,Western,Zapatillas,1,3,0,360.0,37.0,9
+2026-09-14,Y2K,Bolsos,0,3,0,160.0,,9
+2026-09-14,Y2K,Camisas,0,6,0,127.5,,9
+2026-09-14,Y2K,Chaquetas,0,3,0,310.0,,9
+2026-09-14,Y2K,Gorras,0,1,0,45.0,,9
+2026-09-14,Y2K,Jeans,0,13,0,170.0,,9
+2026-09-14,Y2K,Pantalones deportivos,0,7,0,125.0,,9
+2026-09-14,Y2K,Poleras,0,0,1,155.0,,9
+2026-09-14,Y2K,Polerones,0,4,0,247.5,,9
+2026-09-14,Y2K,Zapatillas,1,4,0,242.5,4.0,9
+2026-09-21,Boho 70s,Bolsos,0,2,0,187.5,,9
+2026-09-21,Boho 70s,Camisas,0,3,0,95.0,,9
+2026-09-21,Boho 70s,Chaquetas,0,5,0,295.0,,9
+2026-09-21,Boho 70s,Gorras,0,3,0,55.0,,9
+2026-09-21,Boho 70s,Jeans,0,7,0,150.0,,9
+2026-09-21,Boho 70s,Pantalones deportivos,0,5,0,140.0,,9
+2026-09-21,Boho 70s,Poleras,0,5,0,110.0,,9
+2026-09-21,Boho 70s,Polerones,0,3,1,265.0,,9
+2026-09-21,Boho 70s,Zapatillas,0,1,0,465.0,,9
+2026-09-21,Deportivo retro,Bolsos,0,3,0,145.0,,9
+2026-09-21,Deportivo retro,Camisas,0,1,0,80.0,,9
+2026-09-21,Deportivo retro,Chaquetas,0,2,0,315.0,,9
+2026-09-21,Deportivo retro,Gorras,1,5,0,70.0,43.0,9
+2026-09-21,Deportivo retro,Jeans,0,3,1,192.5,,9
+2026-09-21,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,9
+2026-09-21,Deportivo retro,Poleras,0,4,0,125.0,,9
+2026-09-21,Deportivo retro,Polerones,0,1,0,170.0,,9
+2026-09-21,Deportivo retro,Zapatillas,0,2,0,435.0,,9
+2026-09-21,Grunge,Bolsos,1,4,0,155.0,64.0,9
+2026-09-21,Grunge,Camisas,0,2,1,150.0,,9
+2026-09-21,Grunge,Chaquetas,1,5,0,240.0,4.0,9
+2026-09-21,Grunge,Gorras,0,2,0,50.0,,9
+2026-09-21,Grunge,Jeans,0,3,0,155.0,,9
+2026-09-21,Grunge,Pantalones deportivos,0,6,0,137.5,,9
+2026-09-21,Grunge,Poleras,1,4,0,105.0,10.0,9
+2026-09-21,Grunge,Polerones,0,0,1,170.0,,9
+2026-09-21,Grunge,Zapatillas,0,3,0,325.0,,9
+2026-09-21,Oversize,Bolsos,0,2,0,102.5,,9
+2026-09-21,Oversize,Camisas,0,2,0,150.0,,9
+2026-09-21,Oversize,Chaquetas,0,3,0,310.0,,9
+2026-09-21,Oversize,Gorras,0,5,1,75.0,,9
+2026-09-21,Oversize,Jeans,0,4,0,185.0,,9
+2026-09-21,Oversize,Pantalones deportivos,0,3,0,180.0,,9
+2026-09-21,Oversize,Poleras,0,4,0,80.0,,9
+2026-09-21,Oversize,Polerones,1,2,0,212.5,9.0,9
+2026-09-21,Oversize,Zapatillas,0,5,0,330.0,,9
+2026-09-21,Preppy,Bolsos,0,4,0,105.0,,9
+2026-09-21,Preppy,Camisas,0,3,0,130.0,,9
+2026-09-21,Preppy,Chaquetas,0,6,0,272.5,,9
+2026-09-21,Preppy,Gorras,1,3,0,80.0,20.0,9
+2026-09-21,Preppy,Jeans,0,6,0,197.5,,9
+2026-09-21,Preppy,Pantalones deportivos,0,2,0,122.5,,9
+2026-09-21,Preppy,Poleras,0,4,0,117.5,,9
+2026-09-21,Preppy,Polerones,0,5,0,215.0,,9
+2026-09-21,Preppy,Zapatillas,0,5,0,270.0,,9
+2026-09-21,Streetwear 90s,Bolsos,0,12,1,135.0,,9
+2026-09-21,Streetwear 90s,Camisas,0,2,0,145.0,,9
+2026-09-21,Streetwear 90s,Gorras,0,8,0,62.5,,9
+2026-09-21,Streetwear 90s,Jeans,1,5,0,165.0,9.0,9
+2026-09-21,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,9
+2026-09-21,Streetwear 90s,Poleras,0,3,0,105.0,,9
+2026-09-21,Streetwear 90s,Polerones,0,1,0,310.0,,9
+2026-09-21,Streetwear 90s,Zapatillas,0,3,0,375.0,,9
+2026-09-21,Western,Bolsos,0,4,0,117.5,,9
+2026-09-21,Western,Camisas,0,6,0,125.0,,9
+2026-09-21,Western,Chaquetas,0,4,0,275.0,,9
+2026-09-21,Western,Gorras,0,4,0,67.5,,9
+2026-09-21,Western,Jeans,0,1,0,245.0,,9
+2026-09-21,Western,Pantalones deportivos,0,2,0,145.0,,9
+2026-09-21,Western,Polerones,0,3,0,170.0,,9
+2026-09-21,Western,Zapatillas,0,2,0,385.0,,9
+2026-09-21,Y2K,Bolsos,0,3,0,160.0,,9
+2026-09-21,Y2K,Camisas,0,6,0,127.5,,9
+2026-09-21,Y2K,Chaquetas,1,3,0,310.0,11.0,9
+2026-09-21,Y2K,Gorras,0,1,0,45.0,,9
+2026-09-21,Y2K,Jeans,1,13,2,175.0,0.0,9
+2026-09-21,Y2K,Pantalones deportivos,0,7,0,125.0,,9
+2026-09-21,Y2K,Poleras,0,1,0,155.0,,9
+2026-09-21,Y2K,Polerones,0,4,0,247.5,,9
+2026-09-21,Y2K,Zapatillas,0,3,0,245.0,,9
+2026-09-28,Boho 70s,Bolsos,1,2,3,160.0,4.0,9
+2026-09-28,Boho 70s,Camisas,0,3,0,95.0,,9
+2026-09-28,Boho 70s,Chaquetas,0,5,1,317.5,,9
+2026-09-28,Boho 70s,Gorras,0,3,0,55.0,,9
+2026-09-28,Boho 70s,Jeans,0,7,1,155.0,,9
+2026-09-28,Boho 70s,Pantalones deportivos,0,5,0,140.0,,9
+2026-09-28,Boho 70s,Poleras,0,5,0,110.0,,9
+2026-09-28,Boho 70s,Polerones,0,4,0,265.0,,9
+2026-09-28,Boho 70s,Zapatillas,0,1,0,465.0,,9
+2026-09-28,Deportivo retro,Bolsos,1,3,0,145.0,12.0,9
+2026-09-28,Deportivo retro,Camisas,0,1,1,117.5,,9
+2026-09-28,Deportivo retro,Chaquetas,0,2,0,315.0,,9
+2026-09-28,Deportivo retro,Gorras,0,4,0,65.0,,9
+2026-09-28,Deportivo retro,Jeans,0,4,1,140.0,,9
+2026-09-28,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,9
+2026-09-28,Deportivo retro,Poleras,0,4,0,125.0,,9
+2026-09-28,Deportivo retro,Polerones,0,1,0,170.0,,9
+2026-09-28,Deportivo retro,Zapatillas,0,2,0,435.0,,9
+2026-09-28,Grunge,Bolsos,0,3,0,155.0,,9
+2026-09-28,Grunge,Camisas,1,3,0,150.0,89.0,9
+2026-09-28,Grunge,Chaquetas,0,4,0,225.0,,9
+2026-09-28,Grunge,Gorras,0,2,0,50.0,,9
+2026-09-28,Grunge,Jeans,1,3,1,180.0,27.0,9
+2026-09-28,Grunge,Pantalones deportivos,0,6,0,137.5,,9
+2026-09-28,Grunge,Poleras,0,3,0,100.0,,9
+2026-09-28,Grunge,Polerones,0,1,0,170.0,,9
+2026-09-28,Grunge,Zapatillas,0,3,0,325.0,,9
+2026-09-28,Oversize,Bolsos,0,2,0,102.5,,9
+2026-09-28,Oversize,Camisas,0,2,0,150.0,,9
+2026-09-28,Oversize,Chaquetas,0,3,0,310.0,,9
+2026-09-28,Oversize,Gorras,0,6,0,75.0,,9
+2026-09-28,Oversize,Jeans,0,4,0,185.0,,9
+2026-09-28,Oversize,Pantalones deportivos,1,3,0,180.0,8.0,9
+2026-09-28,Oversize,Poleras,0,4,0,80.0,,9
+2026-09-28,Oversize,Polerones,0,1,0,165.0,,9
+2026-09-28,Oversize,Zapatillas,1,5,0,330.0,34.0,9
+2026-09-28,Preppy,Bolsos,0,4,1,115.0,,9
+2026-09-28,Preppy,Camisas,0,3,0,130.0,,9
+2026-09-28,Preppy,Chaquetas,0,6,0,272.5,,9
+2026-09-28,Preppy,Gorras,0,2,0,87.5,,9
+2026-09-28,Preppy,Jeans,0,6,0,197.5,,9
+2026-09-28,Preppy,Pantalones deportivos,0,2,2,122.5,,9
+2026-09-28,Preppy,Poleras,0,4,0,117.5,,9
+2026-09-28,Preppy,Polerones,1,5,0,215.0,22.0,9
+2026-09-28,Preppy,Zapatillas,0,5,0,270.0,,9
+2026-09-28,Streetwear 90s,Bolsos,0,13,0,135.0,,9
+2026-09-28,Streetwear 90s,Camisas,0,2,0,145.0,,9
+2026-09-28,Streetwear 90s,Gorras,0,8,0,62.5,,9
+2026-09-28,Streetwear 90s,Jeans,0,4,0,177.5,,9
+2026-09-28,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,9
+2026-09-28,Streetwear 90s,Poleras,0,3,0,105.0,,9
+2026-09-28,Streetwear 90s,Polerones,0,1,1,250.0,,9
+2026-09-28,Streetwear 90s,Zapatillas,0,3,0,375.0,,9
+2026-09-28,Western,Bolsos,0,4,0,117.5,,9
+2026-09-28,Western,Camisas,1,6,0,125.0,20.0,9
+2026-09-28,Western,Chaquetas,0,4,0,275.0,,9
+2026-09-28,Western,Gorras,0,4,0,67.5,,9
+2026-09-28,Western,Jeans,0,1,0,245.0,,9
+2026-09-28,Western,Pantalones deportivos,0,2,0,145.0,,9
+2026-09-28,Western,Polerones,0,3,0,170.0,,9
+2026-09-28,Western,Zapatillas,0,2,0,385.0,,9
+2026-09-28,Y2K,Bolsos,0,3,0,160.0,,9
+2026-09-28,Y2K,Camisas,0,6,0,127.5,,9
+2026-09-28,Y2K,Chaquetas,0,2,0,327.5,,9
+2026-09-28,Y2K,Gorras,0,1,0,45.0,,9
+2026-09-28,Y2K,Jeans,1,14,1,175.0,40.0,9
+2026-09-28,Y2K,Pantalones deportivos,0,7,0,125.0,,9
+2026-09-28,Y2K,Poleras,0,1,0,155.0,,9
+2026-09-28,Y2K,Polerones,0,4,0,247.5,,9
+2026-09-28,Y2K,Zapatillas,0,3,0,245.0,,9
+2026-10-05,Boho 70s,Bolsos,2,4,0,167.5,3.5,10
+2026-10-05,Boho 70s,Camisas,0,3,1,115.0,,10
+2026-10-05,Boho 70s,Chaquetas,0,6,1,295.0,,10
+2026-10-05,Boho 70s,Gorras,0,3,0,55.0,,10
+2026-10-05,Boho 70s,Jeans,1,8,0,155.0,41.0,10
+2026-10-05,Boho 70s,Pantalones deportivos,0,5,0,140.0,,10
+2026-10-05,Boho 70s,Poleras,0,5,0,110.0,,10
+2026-10-05,Boho 70s,Polerones,0,4,0,265.0,,10
+2026-10-05,Boho 70s,Zapatillas,0,1,0,465.0,,10
+2026-10-05,Deportivo retro,Bolsos,0,2,0,175.0,,10
+2026-10-05,Deportivo retro,Camisas,0,2,0,117.5,,10
+2026-10-05,Deportivo retro,Chaquetas,0,2,1,280.0,,10
+2026-10-05,Deportivo retro,Gorras,0,4,0,65.0,,10
+2026-10-05,Deportivo retro,Jeans,1,5,1,172.5,14.0,10
+2026-10-05,Deportivo retro,Pantalones deportivos,0,4,0,157.5,,10
+2026-10-05,Deportivo retro,Poleras,0,4,0,125.0,,10
+2026-10-05,Deportivo retro,Polerones,0,1,1,215.0,,10
+2026-10-05,Deportivo retro,Zapatillas,0,2,0,435.0,,10
+2026-10-05,Grunge,Bolsos,0,3,1,145.0,,10
+2026-10-05,Grunge,Camisas,0,2,0,135.0,,10
+2026-10-05,Grunge,Chaquetas,0,4,0,225.0,,10
+2026-10-05,Grunge,Gorras,0,2,0,50.0,,10
+2026-10-05,Grunge,Jeans,0,3,0,155.0,,10
+2026-10-05,Grunge,Pantalones deportivos,0,6,0,137.5,,10
+2026-10-05,Grunge,Poleras,0,3,0,100.0,,10
+2026-10-05,Grunge,Polerones,0,1,0,170.0,,10
+2026-10-05,Grunge,Zapatillas,0,3,0,325.0,,10
+2026-10-05,Oversize,Bolsos,0,2,0,102.5,,10
+2026-10-05,Oversize,Camisas,0,2,1,175.0,,10
+2026-10-05,Oversize,Chaquetas,0,3,0,310.0,,10
+2026-10-05,Oversize,Gorras,1,6,0,75.0,12.0,10
+2026-10-05,Oversize,Jeans,0,4,0,185.0,,10
+2026-10-05,Oversize,Pantalones deportivos,0,2,0,187.5,,10
+2026-10-05,Oversize,Poleras,0,4,0,80.0,,10
+2026-10-05,Oversize,Polerones,0,1,0,165.0,,10
+2026-10-05,Oversize,Zapatillas,0,4,0,382.5,,10
+2026-10-05,Preppy,Bolsos,0,5,0,115.0,,10
+2026-10-05,Preppy,Camisas,0,3,0,130.0,,10
+2026-10-05,Preppy,Chaquetas,0,6,0,272.5,,10
+2026-10-05,Preppy,Gorras,0,2,1,80.0,,10
+2026-10-05,Preppy,Jeans,0,6,0,197.5,,10
+2026-10-05,Preppy,Pantalones deportivos,0,4,0,122.5,,10
+2026-10-05,Preppy,Poleras,0,4,0,117.5,,10
+2026-10-05,Preppy,Polerones,0,4,0,220.0,,10
+2026-10-05,Preppy,Zapatillas,1,5,0,270.0,15.0,10
+2026-10-05,Streetwear 90s,Bolsos,0,13,0,135.0,,10
+2026-10-05,Streetwear 90s,Camisas,0,2,0,145.0,,10
+2026-10-05,Streetwear 90s,Gorras,1,8,0,62.5,22.0,10
+2026-10-05,Streetwear 90s,Jeans,0,4,0,177.5,,10
+2026-10-05,Streetwear 90s,Pantalones deportivos,0,7,0,160.0,,10
+2026-10-05,Streetwear 90s,Poleras,0,3,0,105.0,,10
+2026-10-05,Streetwear 90s,Polerones,1,2,0,250.0,2.0,10
+2026-10-05,Streetwear 90s,Zapatillas,0,3,0,375.0,,10
+2026-10-05,Western,Bolsos,0,4,0,117.5,,10
+2026-10-05,Western,Camisas,0,5,0,130.0,,10
+2026-10-05,Western,Chaquetas,0,4,0,275.0,,10
+2026-10-05,Western,Gorras,0,4,0,67.5,,10
+2026-10-05,Western,Jeans,0,1,1,215.0,,10
+2026-10-05,Western,Pantalones deportivos,0,2,0,145.0,,10
+2026-10-05,Western,Polerones,0,3,0,170.0,,10
+2026-10-05,Western,Zapatillas,0,2,0,385.0,,10
+2026-10-05,Y2K,Bolsos,0,3,0,160.0,,10
+2026-10-05,Y2K,Camisas,0,6,0,127.5,,10
+2026-10-05,Y2K,Chaquetas,0,2,0,327.5,,10
+2026-10-05,Y2K,Gorras,0,1,0,45.0,,10
+2026-10-05,Y2K,Jeans,0,14,0,172.5,,10
+2026-10-05,Y2K,Pantalones deportivos,0,7,0,125.0,,10
+2026-10-05,Y2K,Poleras,0,1,0,155.0,,10
+2026-10-05,Y2K,Polerones,0,4,0,247.5,,10
+2026-10-05,Y2K,Zapatillas,0,3,0,245.0,,10
+2026-10-12,Boho 70s,Bolsos,0,2,1,175.0,,10
+2026-10-12,Boho 70s,Camisas,0,4,0,115.0,,10
+2026-10-12,Boho 70s,Chaquetas,0,7,0,295.0,,10
+2026-10-12,Boho 70s,Gorras,0,3,0,55.0,,10
+2026-10-12,Boho 70s,Jeans,0,7,0,160.0,,10
+2026-10-12,Boho 70s,Pantalones deportivos,0,5,0,140.0,,10
+2026-10-12,Boho 70s,Poleras,0,5,1,100.0,,10
+2026-10-12,Boho 70s,Polerones,0,4,0,265.0,,10
+2026-10-12,Boho 70s,Zapatillas,0,1,0,465.0,,10
+2026-10-12,Deportivo retro,Bolsos,0,2,1,145.0,,10
+2026-10-12,Deportivo retro,Camisas,1,2,0,117.5,9.0,10
+2026-10-12,Deportivo retro,Chaquetas,1,3,0,280.0,8.0,10
+2026-10-12,Deportivo retro,Gorras,0,4,0,65.0,,10
+2026-10-12,Deportivo retro,Jeans,0,5,0,205.0,,10
+2026-10-12,Deportivo retro,Pantalones deportivos,0,4,1,150.0,,10
+2026-10-12,Deportivo retro,Poleras,0,4,0,125.0,,10
+2026-10-12,Deportivo retro,Polerones,0,2,0,215.0,,10
+2026-10-12,Deportivo retro,Zapatillas,0,2,0,435.0,,10
+2026-10-12,Grunge,Bolsos,0,4,0,145.0,,10
+2026-10-12,Grunge,Camisas,0,2,0,135.0,,10
+2026-10-12,Grunge,Chaquetas,0,4,0,225.0,,10
+2026-10-12,Grunge,Gorras,0,2,0,50.0,,10
+2026-10-12,Grunge,Jeans,0,3,0,155.0,,10
+2026-10-12,Grunge,Pantalones deportivos,0,6,0,137.5,,10
+2026-10-12,Grunge,Poleras,0,3,0,100.0,,10
+2026-10-12,Grunge,Polerones,0,1,0,170.0,,10
+2026-10-12,Grunge,Zapatillas,1,3,1,357.5,50.0,10
+2026-10-12,Oversize,Bolsos,0,2,0,102.5,,10
+2026-10-12,Oversize,Camisas,0,3,0,175.0,,10
+2026-10-12,Oversize,Chaquetas,0,3,0,310.0,,10
+2026-10-12,Oversize,Gorras,0,5,0,70.0,,10
+2026-10-12,Oversize,Jeans,0,4,0,185.0,,10
+2026-10-12,Oversize,Pantalones deportivos,0,2,0,187.5,,10
+2026-10-12,Oversize,Poleras,0,4,0,80.0,,10
+2026-10-12,Oversize,Polerones,0,1,0,165.0,,10
+2026-10-12,Oversize,Zapatillas,0,4,1,325.0,,10
+2026-10-12,Preppy,Bolsos,0,5,0,115.0,,10
+2026-10-12,Preppy,Camisas,0,3,0,130.0,,10
+2026-10-12,Preppy,Chaquetas,0,6,0,272.5,,10
+2026-10-12,Preppy,Gorras,1,3,0,80.0,7.0,10
+2026-10-12,Preppy,Jeans,0,6,0,197.5,,10
+2026-10-12,Preppy,Pantalones deportivos,0,4,0,122.5,,10
+2026-10-12,Preppy,Poleras,0,4,2,107.5,,10
+2026-10-12,Preppy,Polerones,0,4,0,220.0,,10
+2026-10-12,Preppy,Zapatillas,0,4,0,277.5,,10
+2026-10-12,Streetwear 90s,Bolsos,0,13,1,137.5,,10
+2026-10-12,Streetwear 90s,Camisas,0,2,0,145.0,,10
+2026-10-12,Streetwear 90s,Gorras,0,7,0,65.0,,10
+2026-10-12,Streetwear 90s,Jeans,0,4,0,177.5,,10
+2026-10-12,Streetwear 90s,Pantalones deportivos,0,7,1,155.0,,10
+2026-10-12,Streetwear 90s,Poleras,0,3,0,105.0,,10
+2026-10-12,Streetwear 90s,Polerones,0,1,0,310.0,,10
+2026-10-12,Streetwear 90s,Zapatillas,0,3,0,375.0,,10
+2026-10-12,Western,Bolsos,0,4,0,117.5,,10
+2026-10-12,Western,Camisas,0,5,0,130.0,,10
+2026-10-12,Western,Chaquetas,0,4,0,275.0,,10
+2026-10-12,Western,Gorras,0,4,0,67.5,,10
+2026-10-12,Western,Jeans,1,2,0,215.0,12.0,10
+2026-10-12,Western,Pantalones deportivos,0,2,0,145.0,,10
+2026-10-12,Western,Polerones,0,3,0,170.0,,10
+2026-10-12,Western,Zapatillas,0,2,1,360.0,,10
+2026-10-12,Y2K,Bolsos,0,3,1,132.5,,10
+2026-10-12,Y2K,Camisas,0,6,0,127.5,,10
+2026-10-12,Y2K,Chaquetas,1,2,0,327.5,57.0,10
+2026-10-12,Y2K,Gorras,0,1,0,45.0,,10
+2026-10-12,Y2K,Jeans,0,14,0,172.5,,10
+2026-10-12,Y2K,Pantalones deportivos,0,7,0,125.0,,10
+2026-10-12,Y2K,Poleras,0,1,0,155.0,,10
+2026-10-12,Y2K,Polerones,0,4,1,255.0,,10
+2026-10-12,Y2K,Zapatillas,0,3,0,245.0,,10
+2026-10-19,Boho 70s,Bolsos,0,3,0,175.0,,10
+2026-10-19,Boho 70s,Camisas,0,4,0,115.0,,10
+2026-10-19,Boho 70s,Chaquetas,0,7,0,295.0,,10
+2026-10-19,Boho 70s,Gorras,0,3,0,55.0,,10
+2026-10-19,Boho 70s,Jeans,0,7,0,160.0,,10
+2026-10-19,Boho 70s,Pantalones deportivos,0,5,0,140.0,,10
+2026-10-19,Boho 70s,Poleras,0,6,0,100.0,,10
+2026-10-19,Boho 70s,Polerones,0,4,0,265.0,,10
+2026-10-19,Boho 70s,Zapatillas,0,1,0,465.0,,10
+2026-10-19,Deportivo retro,Bolsos,0,3,0,145.0,,10
+2026-10-19,Deportivo retro,Camisas,0,1,0,80.0,,10
+2026-10-19,Deportivo retro,Chaquetas,0,2,0,315.0,,10
+2026-10-19,Deportivo retro,Gorras,0,4,0,65.0,,10
+2026-10-19,Deportivo retro,Jeans,0,5,0,205.0,,10
+2026-10-19,Deportivo retro,Pantalones deportivos,0,5,0,150.0,,10
+2026-10-19,Deportivo retro,Poleras,0,4,1,125.0,,10
+2026-10-19,Deportivo retro,Polerones,1,2,0,215.0,14.0,10
+2026-10-19,Deportivo retro,Zapatillas,0,2,1,435.0,,10
+2026-10-19,Grunge,Bolsos,0,4,0,145.0,,10
+2026-10-19,Grunge,Camisas,0,2,0,135.0,,10
+2026-10-19,Grunge,Chaquetas,0,4,0,225.0,,10
+2026-10-19,Grunge,Gorras,0,2,0,50.0,,10
+2026-10-19,Grunge,Jeans,0,3,0,155.0,,10
+2026-10-19,Grunge,Pantalones deportivos,0,6,0,137.5,,10
+2026-10-19,Grunge,Poleras,0,3,0,100.0,,10
+2026-10-19,Grunge,Polerones,0,1,0,170.0,,10
+2026-10-19,Grunge,Zapatillas,0,3,0,390.0,,10
+2026-10-19,Oversize,Bolsos,0,2,0,102.5,,10
+2026-10-19,Oversize,Camisas,0,3,0,175.0,,10
+2026-10-19,Oversize,Chaquetas,0,3,0,310.0,,10
+2026-10-19,Oversize,Gorras,0,5,0,70.0,,10
+2026-10-19,Oversize,Jeans,0,4,0,185.0,,10
+2026-10-19,Oversize,Pantalones deportivos,0,2,0,187.5,,10
+2026-10-19,Oversize,Poleras,0,4,0,80.0,,10
+2026-10-19,Oversize,Polerones,0,1,0,165.0,,10
+2026-10-19,Oversize,Zapatillas,0,5,0,325.0,,10
+2026-10-19,Preppy,Bolsos,0,5,0,115.0,,10
+2026-10-19,Preppy,Camisas,0,3,0,130.0,,10
+2026-10-19,Preppy,Chaquetas,0,6,1,260.0,,10
+2026-10-19,Preppy,Gorras,0,2,1,80.0,,10
+2026-10-19,Preppy,Jeans,0,6,0,197.5,,10
+2026-10-19,Preppy,Pantalones deportivos,0,4,2,122.5,,10
+2026-10-19,Preppy,Poleras,0,6,0,107.5,,10
+2026-10-19,Preppy,Polerones,0,4,1,215.0,,10
+2026-10-19,Preppy,Zapatillas,0,4,1,270.0,,10
+2026-10-19,Streetwear 90s,Bolsos,0,14,0,137.5,,10
+2026-10-19,Streetwear 90s,Camisas,0,2,0,145.0,,10
+2026-10-19,Streetwear 90s,Gorras,0,7,0,65.0,,10
+2026-10-19,Streetwear 90s,Jeans,0,4,0,177.5,,10
+2026-10-19,Streetwear 90s,Pantalones deportivos,0,8,0,155.0,,10
+2026-10-19,Streetwear 90s,Poleras,0,3,0,105.0,,10
+2026-10-19,Streetwear 90s,Polerones,0,1,1,260.0,,10
+2026-10-19,Streetwear 90s,Zapatillas,0,3,0,375.0,,10
+2026-10-19,Western,Bolsos,0,4,0,117.5,,10
+2026-10-19,Western,Camisas,0,5,0,130.0,,10
+2026-10-19,Western,Chaquetas,0,4,0,275.0,,10
+2026-10-19,Western,Gorras,0,4,0,67.5,,10
+2026-10-19,Western,Jeans,0,1,0,245.0,,10
+2026-10-19,Western,Pantalones deportivos,0,2,0,145.0,,10
+2026-10-19,Western,Polerones,0,3,0,170.0,,10
+2026-10-19,Western,Zapatillas,2,3,1,317.5,2.5,10
+2026-10-19,Y2K,Bolsos,0,4,1,115.0,,10
+2026-10-19,Y2K,Camisas,0,6,0,127.5,,10
+2026-10-19,Y2K,Chaquetas,0,1,0,345.0,,10
+2026-10-19,Y2K,Gorras,0,1,0,45.0,,10
+2026-10-19,Y2K,Jeans,0,14,0,172.5,,10
+2026-10-19,Y2K,Pantalones deportivos,0,7,0,125.0,,10
+2026-10-19,Y2K,Poleras,0,1,0,155.0,,10
+2026-10-19,Y2K,Polerones,0,5,0,255.0,,10
+2026-10-19,Y2K,Zapatillas,0,3,0,245.0,,10
+2026-10-26,Boho 70s,Bolsos,0,3,0,175.0,,10
+2026-10-26,Boho 70s,Camisas,1,4,0,115.0,18.0,10
+2026-10-26,Boho 70s,Chaquetas,0,7,0,295.0,,10
+2026-10-26,Boho 70s,Gorras,0,3,0,55.0,,10
+2026-10-26,Boho 70s,Jeans,0,7,1,177.5,,10
+2026-10-26,Boho 70s,Pantalones deportivos,0,5,1,140.0,,10
+2026-10-26,Boho 70s,Poleras,0,6,1,110.0,,10
+2026-10-26,Boho 70s,Polerones,0,4,0,265.0,,10
+2026-10-26,Boho 70s,Zapatillas,0,1,0,465.0,,10
+2026-10-26,Deportivo retro,Bolsos,0,3,1,135.0,,10
+2026-10-26,Deportivo retro,Camisas,0,1,0,80.0,,10
+2026-10-26,Deportivo retro,Chaquetas,0,2,0,315.0,,10
+2026-10-26,Deportivo retro,Gorras,1,4,0,65.0,38.0,10
+2026-10-26,Deportivo retro,Jeans,0,5,0,205.0,,10
+2026-10-26,Deportivo retro,Pantalones deportivos,0,5,1,157.5,,10
+2026-10-26,Deportivo retro,Poleras,1,5,0,125.0,7.0,10
+2026-10-26,Deportivo retro,Polerones,0,1,0,170.0,,10
+2026-10-26,Deportivo retro,Zapatillas,0,3,0,435.0,,10
+2026-10-26,Grunge,Bolsos,0,4,0,145.0,,10
+2026-10-26,Grunge,Camisas,0,2,0,135.0,,10
+2026-10-26,Grunge,Chaquetas,0,4,1,240.0,,10
+2026-10-26,Grunge,Gorras,0,2,0,50.0,,10
+2026-10-26,Grunge,Jeans,0,3,0,155.0,,10
+2026-10-26,Grunge,Pantalones deportivos,0,6,0,137.5,,10
+2026-10-26,Grunge,Poleras,0,3,0,100.0,,10
+2026-10-26,Grunge,Polerones,0,1,0,170.0,,10
+2026-10-26,Grunge,Zapatillas,0,3,0,390.0,,10
+2026-10-26,Oversize,Bolsos,0,2,0,102.5,,10
+2026-10-26,Oversize,Camisas,0,3,0,175.0,,10
+2026-10-26,Oversize,Chaquetas,0,3,0,310.0,,10
+2026-10-26,Oversize,Gorras,0,5,1,67.5,,10
+2026-10-26,Oversize,Jeans,0,4,0,185.0,,10
+2026-10-26,Oversize,Pantalones deportivos,0,2,0,187.5,,10
+2026-10-26,Oversize,Poleras,0,4,0,80.0,,10
+2026-10-26,Oversize,Polerones,0,1,0,165.0,,10
+2026-10-26,Oversize,Zapatillas,0,5,1,320.0,,10
+2026-10-26,Preppy,Bolsos,0,5,0,115.0,,10
+2026-10-26,Preppy,Camisas,0,3,0,130.0,,10
+2026-10-26,Preppy,Chaquetas,0,7,1,272.5,,10
+2026-10-26,Preppy,Gorras,0,3,0,80.0,,10
+2026-10-26,Preppy,Jeans,0,6,0,197.5,,10
+2026-10-26,Preppy,Pantalones deportivos,0,6,0,122.5,,10
+2026-10-26,Preppy,Poleras,0,6,0,107.5,,10
+2026-10-26,Preppy,Polerones,0,5,0,215.0,,10
+2026-10-26,Preppy,Zapatillas,0,5,0,270.0,,10
+2026-10-26,Streetwear 90s,Bolsos,0,14,0,137.5,,10
+2026-10-26,Streetwear 90s,Camisas,0,2,0,145.0,,10
+2026-10-26,Streetwear 90s,Gorras,0,7,0,65.0,,10
+2026-10-26,Streetwear 90s,Jeans,0,4,0,177.5,,10
+2026-10-26,Streetwear 90s,Pantalones deportivos,0,8,0,155.0,,10
+2026-10-26,Streetwear 90s,Poleras,0,3,0,105.0,,10
+2026-10-26,Streetwear 90s,Polerones,0,2,0,260.0,,10
+2026-10-26,Streetwear 90s,Zapatillas,1,3,0,375.0,37.0,10
+2026-10-26,Western,Bolsos,0,4,1,110.0,,10
+2026-10-26,Western,Camisas,0,5,0,130.0,,10
+2026-10-26,Western,Chaquetas,0,4,0,275.0,,10
+2026-10-26,Western,Gorras,0,4,0,67.5,,10
+2026-10-26,Western,Jeans,1,1,1,197.5,5.0,10
+2026-10-26,Western,Pantalones deportivos,1,2,0,145.0,52.0,10
+2026-10-26,Western,Polerones,0,3,1,180.0,,10
+2026-10-26,Western,Zapatillas,0,2,0,385.0,,10
+2026-10-26,Y2K,Bolsos,0,5,0,115.0,,10
+2026-10-26,Y2K,Camisas,0,6,0,127.5,,10
+2026-10-26,Y2K,Chaquetas,0,1,0,345.0,,10
+2026-10-26,Y2K,Gorras,0,1,0,45.0,,10
+2026-10-26,Y2K,Jeans,0,14,2,172.5,,10
+2026-10-26,Y2K,Pantalones deportivos,0,7,0,125.0,,10
+2026-10-26,Y2K,Poleras,0,1,0,155.0,,10
+2026-10-26,Y2K,Polerones,0,5,1,260.0,,10
+2026-10-26,Y2K,Zapatillas,0,3,0,245.0,,10
+2026-11-02,Boho 70s,Bolsos,0,3,0,175.0,,11
+2026-11-02,Boho 70s,Camisas,0,3,0,95.0,,11
+2026-11-02,Boho 70s,Chaquetas,1,7,0,295.0,53.0,11
+2026-11-02,Boho 70s,Gorras,0,3,0,55.0,,11
+2026-11-02,Boho 70s,Jeans,0,8,0,177.5,,11
+2026-11-02,Boho 70s,Pantalones deportivos,0,6,0,140.0,,11
+2026-11-02,Boho 70s,Poleras,0,7,0,110.0,,11
+2026-11-02,Boho 70s,Polerones,0,4,0,265.0,,11
+2026-11-02,Boho 70s,Zapatillas,0,1,0,465.0,,11
+2026-11-02,Deportivo retro,Bolsos,2,4,0,135.0,17.5,11
+2026-11-02,Deportivo retro,Camisas,0,1,0,80.0,,11
+2026-11-02,Deportivo retro,Chaquetas,0,2,0,315.0,,11
+2026-11-02,Deportivo retro,Gorras,0,3,0,60.0,,11
+2026-11-02,Deportivo retro,Jeans,0,5,0,205.0,,11
+2026-11-02,Deportivo retro,Pantalones deportivos,0,6,0,157.5,,11
+2026-11-02,Deportivo retro,Poleras,0,4,0,125.0,,11
+2026-11-02,Deportivo retro,Polerones,0,1,0,170.0,,11
+2026-11-02,Deportivo retro,Zapatillas,1,3,1,407.5,4.0,11
+2026-11-02,Grunge,Bolsos,0,4,0,145.0,,11
+2026-11-02,Grunge,Camisas,0,2,0,135.0,,11
+2026-11-02,Grunge,Chaquetas,0,5,0,240.0,,11
+2026-11-02,Grunge,Gorras,0,2,0,50.0,,11
+2026-11-02,Grunge,Jeans,0,3,0,155.0,,11
+2026-11-02,Grunge,Pantalones deportivos,0,6,0,137.5,,11
+2026-11-02,Grunge,Poleras,0,3,0,100.0,,11
+2026-11-02,Grunge,Polerones,0,1,0,170.0,,11
+2026-11-02,Grunge,Zapatillas,0,3,0,390.0,,11
+2026-11-02,Oversize,Bolsos,0,2,0,102.5,,11
+2026-11-02,Oversize,Camisas,0,3,0,175.0,,11
+2026-11-02,Oversize,Chaquetas,0,3,0,310.0,,11
+2026-11-02,Oversize,Gorras,0,6,0,67.5,,11
+2026-11-02,Oversize,Jeans,0,4,0,185.0,,11
+2026-11-02,Oversize,Pantalones deportivos,0,2,0,187.5,,11
+2026-11-02,Oversize,Poleras,0,4,0,80.0,,11
+2026-11-02,Oversize,Polerones,0,1,0,165.0,,11
+2026-11-02,Oversize,Zapatillas,0,6,1,315.0,,11
+2026-11-02,Preppy,Bolsos,0,5,0,115.0,,11
+2026-11-02,Preppy,Camisas,0,3,0,130.0,,11
+2026-11-02,Preppy,Chaquetas,0,8,1,285.0,,11
+2026-11-02,Preppy,Gorras,0,3,1,85.0,,11
+2026-11-02,Preppy,Jeans,0,6,0,197.5,,11
+2026-11-02,Preppy,Pantalones deportivos,0,6,0,122.5,,11
+2026-11-02,Preppy,Poleras,0,6,1,105.0,,11
+2026-11-02,Preppy,Polerones,0,5,0,215.0,,11
+2026-11-02,Preppy,Zapatillas,0,5,0,270.0,,11
+2026-11-02,Streetwear 90s,Bolsos,0,14,0,137.5,,11
+2026-11-02,Streetwear 90s,Camisas,0,2,0,145.0,,11
+2026-11-02,Streetwear 90s,Gorras,0,7,0,65.0,,11
+2026-11-02,Streetwear 90s,Jeans,0,4,0,177.5,,11
+2026-11-02,Streetwear 90s,Pantalones deportivos,0,8,0,155.0,,11
+2026-11-02,Streetwear 90s,Poleras,0,3,0,105.0,,11
+2026-11-02,Streetwear 90s,Polerones,0,2,1,210.0,,11
+2026-11-02,Streetwear 90s,Zapatillas,0,2,0,342.5,,11
+2026-11-02,Western,Bolsos,0,5,0,110.0,,11
+2026-11-02,Western,Camisas,0,5,0,130.0,,11
+2026-11-02,Western,Chaquetas,0,4,0,275.0,,11
+2026-11-02,Western,Gorras,0,4,0,67.5,,11
+2026-11-02,Western,Jeans,0,1,0,245.0,,11
+2026-11-02,Western,Pantalones deportivos,0,1,0,145.0,,11
+2026-11-02,Western,Polerones,0,4,0,180.0,,11
+2026-11-02,Western,Zapatillas,0,2,0,385.0,,11
+2026-11-02,Y2K,Bolsos,1,5,2,110.0,0.0,11
+2026-11-02,Y2K,Camisas,0,6,1,125.0,,11
+2026-11-02,Y2K,Chaquetas,0,1,0,345.0,,11
+2026-11-02,Y2K,Gorras,0,1,0,45.0,,11
+2026-11-02,Y2K,Jeans,0,16,0,172.5,,11
+2026-11-02,Y2K,Pantalones deportivos,0,7,0,125.0,,11
+2026-11-02,Y2K,Poleras,0,1,0,155.0,,11
+2026-11-02,Y2K,Polerones,0,6,0,260.0,,11
+2026-11-02,Y2K,Zapatillas,0,3,0,245.0,,11
+2026-11-09,Boho 70s,Bolsos,0,3,0,175.0,,11
+2026-11-09,Boho 70s,Camisas,0,3,0,95.0,,11
+2026-11-09,Boho 70s,Chaquetas,0,6,0,317.5,,11
+2026-11-09,Boho 70s,Gorras,0,3,0,55.0,,11
+2026-11-09,Boho 70s,Jeans,0,8,0,177.5,,11
+2026-11-09,Boho 70s,Pantalones deportivos,0,6,0,140.0,,11
+2026-11-09,Boho 70s,Poleras,0,7,1,105.0,,11
+2026-11-09,Boho 70s,Polerones,0,4,0,265.0,,11
+2026-11-09,Boho 70s,Zapatillas,0,1,0,465.0,,11
+2026-11-09,Deportivo retro,Bolsos,0,2,0,175.0,,11
+2026-11-09,Deportivo retro,Camisas,0,1,0,80.0,,11
+2026-11-09,Deportivo retro,Chaquetas,0,2,2,282.5,,11
+2026-11-09,Deportivo retro,Gorras,0,3,0,60.0,,11
+2026-11-09,Deportivo retro,Jeans,1,5,0,205.0,35.0,11
+2026-11-09,Deportivo retro,Pantalones deportivos,0,6,0,157.5,,11
+2026-11-09,Deportivo retro,Poleras,0,4,0,125.0,,11
+2026-11-09,Deportivo retro,Polerones,0,1,0,170.0,,11
+2026-11-09,Deportivo retro,Zapatillas,0,3,0,435.0,,11
+2026-11-09,Grunge,Bolsos,0,4,0,145.0,,11
+2026-11-09,Grunge,Camisas,0,2,0,135.0,,11
+2026-11-09,Grunge,Chaquetas,1,5,1,247.5,12.0,11
+2026-11-09,Grunge,Gorras,0,2,0,50.0,,11
+2026-11-09,Grunge,Jeans,0,3,0,155.0,,11
+2026-11-09,Grunge,Pantalones deportivos,0,6,0,137.5,,11
+2026-11-09,Grunge,Poleras,0,3,0,100.0,,11
+2026-11-09,Grunge,Polerones,0,1,0,170.0,,11
+2026-11-09,Grunge,Zapatillas,0,3,0,390.0,,11
+2026-11-09,Oversize,Bolsos,0,2,0,102.5,,11
+2026-11-09,Oversize,Camisas,0,3,0,175.0,,11
+2026-11-09,Oversize,Chaquetas,0,3,0,310.0,,11
+2026-11-09,Oversize,Gorras,1,6,0,67.5,13.0,11
+2026-11-09,Oversize,Jeans,0,4,0,185.0,,11
+2026-11-09,Oversize,Pantalones deportivos,0,2,0,187.5,,11
+2026-11-09,Oversize,Poleras,0,4,1,85.0,,11
+2026-11-09,Oversize,Polerones,0,1,0,165.0,,11
+2026-11-09,Oversize,Zapatillas,0,7,0,315.0,,11
+2026-11-09,Preppy,Bolsos,0,5,1,117.5,,11
+2026-11-09,Preppy,Camisas,0,3,2,145.0,,11
+2026-11-09,Preppy,Chaquetas,0,9,0,285.0,,11
+2026-11-09,Preppy,Gorras,1,4,0,85.0,4.0,11
+2026-11-09,Preppy,Jeans,0,6,0,197.5,,11
+2026-11-09,Preppy,Pantalones deportivos,0,6,0,122.5,,11
+2026-11-09,Preppy,Poleras,0,7,1,107.5,,11
+2026-11-09,Preppy,Polerones,0,5,0,215.0,,11
+2026-11-09,Preppy,Zapatillas,0,5,0,270.0,,11
+2026-11-09,Streetwear 90s,Bolsos,0,14,0,137.5,,11
+2026-11-09,Streetwear 90s,Camisas,0,2,0,145.0,,11
+2026-11-09,Streetwear 90s,Chaquetas,0,0,1,320.0,,11
+2026-11-09,Streetwear 90s,Gorras,0,7,0,65.0,,11
+2026-11-09,Streetwear 90s,Jeans,0,4,0,177.5,,11
+2026-11-09,Streetwear 90s,Pantalones deportivos,0,8,0,155.0,,11
+2026-11-09,Streetwear 90s,Poleras,0,3,0,105.0,,11
+2026-11-09,Streetwear 90s,Polerones,1,3,0,210.0,24.0,11
+2026-11-09,Streetwear 90s,Zapatillas,0,2,0,342.5,,11
+2026-11-09,Western,Bolsos,0,5,0,110.0,,11
+2026-11-09,Western,Camisas,0,5,0,130.0,,11
+2026-11-09,Western,Chaquetas,0,4,0,275.0,,11
+2026-11-09,Western,Gorras,0,4,0,67.5,,11
+2026-11-09,Western,Jeans,0,1,0,245.0,,11
+2026-11-09,Western,Pantalones deportivos,0,1,0,145.0,,11
+2026-11-09,Western,Polerones,0,4,0,180.0,,11
+2026-11-09,Western,Zapatillas,0,2,0,385.0,,11
+2026-11-09,Y2K,Bolsos,0,6,1,110.0,,11
+2026-11-09,Y2K,Camisas,0,7,0,125.0,,11
+2026-11-09,Y2K,Chaquetas,0,1,0,345.0,,11
+2026-11-09,Y2K,Gorras,0,1,0,45.0,,11
+2026-11-09,Y2K,Jeans,0,16,0,172.5,,11
+2026-11-09,Y2K,Pantalones deportivos,0,7,1,127.5,,11
+2026-11-09,Y2K,Poleras,0,1,0,155.0,,11
+2026-11-09,Y2K,Polerones,0,6,0,260.0,,11
+2026-11-09,Y2K,Zapatillas,0,3,0,245.0,,11

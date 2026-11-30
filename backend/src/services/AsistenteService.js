@@ -1,75 +1,114 @@
+import { z } from 'zod';
 import config from '../config/env.js';
-import { Order, Product, Customer, Style, SOLD_ORDER_STATES } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
-import { DAY_MS } from '../utils/time.js';
+import { AI_ROUTES, postToAiService } from './aiServiceClient.js';
+import { QUERY_CATALOG, findQuery } from './assistant/queryCatalog.js';
+import { resolveTaxonomyNames } from './productTaxonomy.js';
 
-const AGE_BUCKET_LIMITS_DAYS = [30, 60];
-
-const column = (etiqueta, formato = 'texto') => ({ etiqueta, formato });
-const today = () => new Date().toISOString().slice(0, 10);
-const daysBetween = (from, to) => Math.floor((new Date(to) - new Date(from)) / DAY_MS);
-const percent = (part, total) => (total ? Math.round((part / total) * 100) : 0);
-
-function median(values) {
-  if (!values.length) return 0;
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle] : Math.round((sorted[middle - 1] + sorted[middle]) / 2);
-}
-
-function countBy(items, keyOf) {
-  const counts = new Map();
-  items.forEach((item) => counts.set(keyOf(item), (counts.get(keyOf(item)) ?? 0) + 1));
-  return counts;
-}
-
-function ageBucketLabel(days) {
-  const [first, second] = AGE_BUCKET_LIMITS_DAYS;
-  if (days <= first) return `0 a ${first} días`;
-  if (days <= second) return `${first + 1} a ${second} días`;
-  return `Más de ${second} días (revisar)`;
-}
-
-const priceFormatter = new Intl.NumberFormat('es-BO', {
-  style: 'currency',
-  currency: config.CURRENCY_CODE || 'BOB',
-  currencyDisplay: 'symbol',
-  maximumFractionDigits: 0,
-});
-const formatPrice = (amount) => priceFormatter.format(amount);
-
-const formatValue = (value, formato) => {
-  if (formato === 'moneda') return formatPrice(value);
-  if (formato === 'porcentaje') return `${value} %`;
-  return String(value);
-};
-
-function describe(query, filas) {
-  if (!filas.length) return query.emptyText;
-  const summary = filas
-    .map((row) =>
-      row
-        .map((val, idx) => `${query.columnas[idx].etiqueta}: ${formatValue(val, query.columnas[idx].formato)}`)
-        .join(', '),
-    )
-    .join('; ');
-  return `${query.descripcion}. ${summary}.`;
-}
+const PLAN_ATTEMPTS = 2;
 
 const PERSONAL_DATA_PATTERN
   = /telefono|celular|whatsapp|correo|e-?mail|direccion|nombre|quien(es)? (me )?compr|datos personales/i;
 
-function normalizeText(text) {
-  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const TEXTS = Object.freeze({
+  personalData: 'No puedo compartir datos personales de clientes. Puedo responder con cifras agregadas de estas consultas:',
+  outOfCatalog: 'Esa pregunta está fuera de lo que puedo consultar. Estas son las consultas disponibles:',
+  emptyResult: 'No hay datos para esa consulta en el periodo indicado.',
+  unknownTaxonomy: 'No encuentro en la tienda estos estilos, colecciones o tipos de prenda:',
+  aiUnavailable: 'El asistente de IA no respondió a tiempo; la respuesta sale directamente de los reportes.',
+});
+
+const planSchema = z.object({
+  consulta: z.enum(QUERY_CATALOG.map(({ consulta }) => consulta)).nullable(),
+  parametros: z.record(z.string(), z.unknown()).default({}),
+});
+const answerSchema = z.object({ texto: z.string().trim().min(1) });
+
+const PLANNER_CATALOG = QUERY_CATALOG.map(({ consulta, parametros }) => ({
+  nombre: consulta,
+  parametros: z.toJSONSchema(parametros),
+}));
+
+const AVAILABLE_QUERIES = QUERY_CATALOG.map(({ consulta, descripcion }) => ({ consulta, descripcion }));
+
+const isAiUnavailable = (error) => error instanceof AppError && error.code === 'IA_NO_DISPONIBLE';
+
+const normalizeText = (text) => text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+
+const limitation = (texto) => ({
+  texto, consulta: null, periodo: null, tabla: null, consultas_disponibles: AVAILABLE_QUERIES,
+});
+
+const priceFormatter = new Intl.NumberFormat(undefined, {
+  style: 'currency',
+  currency: config.CURRENCY_CODE,
+  maximumFractionDigits: 0,
+});
+
+function formatValue(value, formato) {
+  if (formato === 'moneda') return priceFormatter.format(value);
+  if (formato === 'porcentaje') return `${value} %`;
+  return String(value);
 }
 
-const getOrderDates = (orders) =>
-  orders.map((o) => (o.createdAt ? new Date(o.createdAt).toISOString() : null)).filter(Boolean).sort();
+function describe(query, filas) {
+  if (!filas.length) return query.emptyText ?? TEXTS.emptyResult;
+  const summary = filas
+    .map((row) => row.map((value, index) => {
+      const { etiqueta, formato } = query.columnas[index];
+      return `${etiqueta}: ${formatValue(value, formato)}`;
+    }).join(', '))
+    .join('; ');
+  return `${query.descripcion}. ${summary}.`;
+}
 
-const historyPeriod = (orders) => {
-  const [first] = getOrderDates(orders);
-  return { desde: first ? first.slice(0, 10) : today(), hasta: today() };
-};
+function parsePlan(response) {
+  const plan = planSchema.safeParse(response);
+  if (!plan.success) return null;
+  if (plan.data.consulta === null) return { query: null };
+  const query = findQuery(plan.data.consulta);
+  const params = query.parametros.safeParse(plan.data.parametros);
+  return params.success ? { query, params: params.data } : null;
+}
+
+async function planWithAi(pregunta, requestId) {
+  for (let attempt = 1; attempt <= PLAN_ATTEMPTS; attempt += 1) {
+    const response = await postToAiService(AI_ROUTES.plan, { pregunta, consultas: PLANNER_CATALOG }, { requestId });
+    const plan = parsePlan(response);
+    if (plan) return plan;
+  }
+  return { query: null };
+}
+
+function planByKeywords(pregunta) {
+  const text = normalizeText(pregunta);
+  const query = QUERY_CATALOG.find(({ pattern }) => pattern.test(text));
+  return { query, params: query?.parametros.parse({}) };
+}
+
+/** RNF-09: si el servicio de IA no responde, se planifica por palabras clave y se avisa en la respuesta. */
+async function planQuery(pregunta, requestId) {
+  try {
+    return await planWithAi(pregunta, requestId);
+  } catch (error) {
+    if (!isAiUnavailable(error)) throw error;
+    return { ...planByKeywords(pregunta), aviso: TEXTS.aiUnavailable };
+  }
+}
+
+async function writeAnswer({ pregunta, query, periodo, tabla, requestId }) {
+  const response = await postToAiService(
+    AI_ROUTES.answer,
+    { pregunta, consulta: query.consulta, periodo, datos: tabla },
+    { requestId },
+  ).catch((error) => {
+    if (!isAiUnavailable(error)) throw error;
+    return null;
+  });
+  const answer = answerSchema.safeParse(response);
+  if (answer.success) return { texto: answer.data.texto };
+  return { texto: describe(query, tabla.filas), aviso: TEXTS.aiUnavailable };
+}
 
 class AsistenteService {
   constructor() {
@@ -84,221 +123,35 @@ class AsistenteService {
     return this._activo !== undefined ? this._activo : config.FEATURE_ASISTENTE;
   }
 
-  static CATALOGO = [
-    {
-      consulta: 'prediccion_demanda',
-      descripcion: 'Demanda esperada por estilo y tipo de prenda',
-      pattern: /predic|demanda|conviene traer|proximas semanas/,
-      period: () => ({ desde: null, hasta: today() }),
-      columnas: [column('Estilo'), column('Tipo'), column('Esperado', 'numero')],
-      rows: () => [],
-      emptyText: 'Todavía no hay una predicción entrenada. Entrénala desde Inventario para ver la demanda esperada.',
-    },
-    {
-      consulta: 'ganancia_periodo',
-      descripcion: 'Ganancia y prendas sin costo cargado',
-      pattern: /gananc|utilidad|margen/,
-      period: historyPeriod,
-      columnas: [column('Ganancia', 'moneda'), column('Prendas sin costo', 'numero')],
-      rows: (ctx) => {
-        const items = ctx.soldItems();
-        const withCost = items.filter((item) => item.costo_unitario !== null && item.costo_unitario !== undefined);
-        const profit = withCost.reduce(
-          (sum, item) => sum + (item.precio_unitario || 0) - (item.costo_unitario || 0),
-          0,
-        );
-        return [[profit, items.length - withCost.length]];
-      },
-    },
-    {
-      consulta: 'sell_through',
-      descripcion: 'Porcentaje vendido sobre publicado',
-      pattern: /sell.?through|porcentaje vendido/,
-      period: historyPeriod,
-      columnas: [column('Estilo'), column('Sell-through', 'porcentaje')],
-      rows: (ctx) => {
-        const published = countBy(ctx.publishedProducts(), (p) => String(p.estilo_id));
-        const sold = countBy(ctx.soldProducts(), (p) => String(p.estilo_id));
-        return ctx.styles.map((s) => [
-          s.nombre,
-          percent(sold.get(String(s._id)) ?? 0, published.get(String(s._id)) ?? 0),
-        ]);
-      },
-    },
-    {
-      consulta: 'dias_hasta_venta',
-      descripcion: 'Mediana de días hasta la venta',
-      pattern: /dias.*vend|tarda|demora/,
-      period: historyPeriod,
-      columnas: [column('Estilo'), column('Mediana de días', 'numero')],
-      rows: (ctx) =>
-        ctx.styles.map((style) => [
-          style.nombre,
-          median(
-            ctx.soldProducts()
-              .filter((p) => String(p.estilo_id) === String(style._id) && p.fecha_venta && p.fecha_publicacion)
-              .map((p) => daysBetween(p.fecha_publicacion, p.fecha_venta)),
-          ),
-        ]),
-    },
-    {
-      consulta: 'inventario_antiguedad',
-      descripcion: 'Prendas disponibles por antigüedad y lista de revisión',
-      pattern: /antig|sin vender|revision/,
-      period: () => ({ desde: null, hasta: today() }),
-      columnas: [column('Tramo'), column('Prendas', 'numero')],
-      rows: (ctx) => {
-        const counts = countBy(ctx.availableProducts(), (p) =>
-          ageBucketLabel(daysBetween(p.fecha_publicacion || new Date(), new Date())),
-        );
-        return [...counts];
-      },
-    },
-    {
-      consulta: 'mas_vendidos',
-      descripcion: 'Estilos más vendidos',
-      pattern: /mas vendid|mejor(es)? vendid|\btop\b/,
-      period: historyPeriod,
-      columnas: [column('Estilo'), column('Prendas vendidas', 'numero')],
-      rows: (ctx) =>
-        [...countBy(ctx.soldProducts(), (p) => ctx.styleName(p.estilo_id))].sort((a, b) => b[1] - a[1]),
-    },
-    {
-      consulta: 'clientes_segmento',
-      descripcion: 'Cantidad de clientes por segmento',
-      pattern: /cliente|segmento/,
-      period: () => ({ desde: null, hasta: today() }),
-      columnas: [column('Segmento'), column('Clientes', 'numero')],
-      rows: (ctx) => [...countBy(ctx.customers, (c) => c.segmento || 'sin_segmento')],
-    },
-    {
-      consulta: 'pedidos_estado',
-      descripcion: 'Pedidos por estado y reservas activas',
-      pattern: /pedido|reserva/,
-      period: historyPeriod,
-      columnas: [column('Estado'), column('Pedidos', 'numero')],
-      rows: (ctx) => [
-        ...countBy(ctx.orders, (o) => o.estado_flujo),
-        ['reservas activas', ctx.reservedProducts().length],
-      ],
-    },
-    {
-      consulta: 'kpi_resumen',
-      descripcion: 'Indicadores del dashboard',
-      pattern: /resumen|kpi|indicador/,
-      period: historyPeriod,
-      columnas: [
-        column('Ventas', 'moneda'),
-        column('Pedidos pendientes', 'numero'),
-        column('Prendas disponibles', 'numero'),
-        column('Sell-through', 'porcentaje'),
-      ],
-      rows: (ctx) => [
-        [
-          ctx.salesAmount(),
-          ctx.orders.filter((o) => o.estado_flujo === 'pendiente').length,
-          ctx.availableProducts().length,
-          ctx.overallSellThrough(),
-        ],
-      ],
-    },
-    {
-      consulta: 'ventas_periodo',
-      descripcion: 'Monto y cantidad de prendas vendidas',
-      pattern: /venta|vendi|ingreso/,
-      period: historyPeriod,
-      columnas: [column('Prendas vendidas', 'numero'), column('Monto', 'moneda')],
-      rows: (ctx) => [[ctx.soldItems().length, ctx.salesAmount()]],
-    },
-    {
-      consulta: 'inventario_estado',
-      descripcion: 'Prendas disponibles, reservadas y vendidas',
-      pattern: /stock|inventario|disponible|prendas tengo/,
-      period: () => ({ desde: null, hasta: today() }),
-      columnas: [column('Estado'), column('Prendas', 'numero')],
-      rows: (ctx) => [
-        ['Disponibles', ctx.availableProducts().length],
-        ['Reservadas', ctx.reservedProducts().length],
-        ['Vendidas', ctx.soldProducts().length],
-      ],
-    },
-  ];
-
-  static availableQueries() {
-    return AsistenteService.CATALOGO.map(({ consulta, descripcion }) => ({ consulta, descripcion }));
-  }
-
-  async responder(mensaje) {
+  /**
+   * Flujo del TRD §4.4: el servicio de IA elige una consulta del catálogo cerrado, se ejecuta con ReporteService
+   * y el servicio redacta la respuesta con esas cifras agregadas. Al LLM nunca llegan datos personales (RNF-07).
+   */
+  async responder(mensaje, { requestId } = {}) {
     if (!this.isActivo()) {
       throw new AppError(503, 'IA_NO_DISPONIBLE', 'El asistente de IA esta temporalmente desactivado');
     }
-
-    if (!mensaje || typeof mensaje !== 'string' || mensaje.trim().length === 0) {
+    if (typeof mensaje !== 'string' || !mensaje.trim()) {
       throw AppError.unprocessable('Escribe una pregunta para el asistente');
     }
+    if (PERSONAL_DATA_PATTERN.test(normalizeText(mensaje))) return limitation(TEXTS.personalData);
 
-    const text = normalizeText(mensaje);
-    if (PERSONAL_DATA_PATTERN.test(text)) {
-      return {
-        texto: 'No puedo compartir datos personales de clientes. Puedo responder con cifras agregadas de estas consultas:',
-        consulta: null,
-        periodo: null,
-        tabla: null,
-        consultas_disponibles: AsistenteService.availableQueries(),
-      };
+    const { query, params, aviso } = await planQuery(mensaje, requestId);
+    if (!query) return { ...limitation(TEXTS.outOfCatalog), ...(aviso && { aviso }) };
+
+    const periodo = query.period(params);
+    const taxonomy = await resolveTaxonomyNames(params);
+    if (taxonomy.unknown.length) {
+      const texto = `${TEXTS.unknownTaxonomy} ${taxonomy.unknown.join(', ')}.`;
+      return { texto, consulta: query.consulta, periodo, tabla: null, ...(aviso && { aviso }) };
     }
 
-    const query = AsistenteService.CATALOGO.find((item) => item.pattern.test(text));
-    if (!query) {
-      return {
-        texto: 'Esa pregunta está fuera de lo que puedo consultar. Estas son las consultas disponibles:',
-        consulta: null,
-        periodo: null,
-        tabla: null,
-        consultas_disponibles: AsistenteService.availableQueries(),
-      };
-    }
+    const filas = await query.run({ ...params, ...taxonomy.ids });
+    const tabla = { columnas: query.columnas, filas };
+    const result = { consulta: query.consulta, periodo, tabla: filas.length ? tabla : null };
+    if (aviso || !filas.length) return { texto: describe(query, filas), ...result, ...(aviso && { aviso }) };
 
-    const [orders, products, customers, styles] = await Promise.all([
-      Order.find({}).lean(),
-      Product.find({}).lean(),
-      Customer.find({}).lean(),
-      Style.find({}).lean(),
-    ]);
-
-    const publishedProducts = () => products.filter((p) => p.estado_publicacion === 'publicada');
-    const soldOrders = () => orders.filter((o) => SOLD_ORDER_STATES.includes(o.estado_flujo));
-    const soldItems = () => soldOrders().flatMap((o) => o.items || []);
-    const soldProducts = () => publishedProducts().filter((p) => p.estado_stock === 'vendida');
-    const availableProducts = () => publishedProducts().filter((p) => p.estado_stock === 'disponible');
-    const reservedProducts = () => publishedProducts().filter((p) => p.estado_stock === 'reservada');
-    const salesAmount = () => soldItems().reduce((sum, item) => sum + (item.precio_unitario || 0), 0);
-    const overallSellThrough = () => percent(soldProducts().length, publishedProducts().length);
-    const styleName = (styleId) => styles.find((s) => String(s._id) === String(styleId))?.nombre ?? String(styleId);
-
-    const ctx = {
-      orders,
-      products,
-      customers,
-      styles,
-      publishedProducts,
-      soldOrders,
-      soldItems,
-      soldProducts,
-      availableProducts,
-      reservedProducts,
-      salesAmount,
-      overallSellThrough,
-      styleName,
-    };
-
-    const filas = query.rows(ctx);
-    return {
-      texto: describe(query, filas),
-      consulta: query.consulta,
-      periodo: query.period(orders),
-      tabla: filas.length ? { columnas: query.columnas, filas } : null,
-    };
+    return { ...result, ...(await writeAnswer({ pregunta: mensaje, query, periodo, tabla, requestId })) };
   }
 }
 
