@@ -842,4 +842,12 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     expect(instagram).toHaveClass('max-lg:w-[636px]', 'max-lg:snap-start');
     expect(tiktok).toHaveClass('max-lg:w-[509px]', 'max-lg:mt-[78px]');
   });
+
+  it('el aviso de carga va fuera del lienzo, como en Nosotros, y el lienzo recortado por fuera', async () => {
+    renderLanding();
+    expect(screen.getByRole('status').closest('.mobile-canvas')).toBeNull();
+    const hero = await screen.findByRole('region', { name: 'Portada' });
+    expect(hero.closest('.mobile-canvas').parentElement).toHaveClass('overflow-x-clip');
+  });
+
 });
