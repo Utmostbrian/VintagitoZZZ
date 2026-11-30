@@ -56,20 +56,20 @@ function SearchForm({ mobileOpen, onMobileClose }) {
       onSubmit={submit}
       className={`absolute lg:top-10 lg:wf-x-483 lg:wf-w-699 ${mobileOpen ? 'max-lg:top-[38px] max-lg:right-[123px] max-lg:left-[85px]' : 'max-lg:hidden'}`}
     >
-      <label htmlFor="site-search" className="sr-only">
-        Buscar prendas
+      {/* La etiqueta envuelve al campo y su área táctil queda detrás de él: el toque alrededor también lo enfoca. */}
+      <label className="tap-area isolate block after:-z-10">
+        <span className="sr-only">Buscar prendas</span>
+        <input
+          ref={inputRef}
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') onMobileClose();
+          }}
+          className="w-full bg-paper text-ink max-lg:h-[52px] max-lg:rounded-[14px] max-lg:pr-[80px] max-lg:pl-[24px] max-lg:text-[28px] lg:h-[42px] lg:rounded-full lg:pr-14 lg:pl-5"
+        />
       </label>
-      <input
-        ref={inputRef}
-        id="site-search"
-        type="search"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') onMobileClose();
-        }}
-        className="w-full bg-paper text-ink max-lg:h-[52px] max-lg:rounded-[14px] max-lg:pr-[80px] max-lg:pl-[24px] max-lg:text-[28px] lg:h-[42px] lg:rounded-full lg:pr-14 lg:pl-5"
-      />
       <button
         type="submit"
         aria-label="Buscar"

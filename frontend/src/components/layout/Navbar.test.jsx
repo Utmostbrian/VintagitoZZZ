@@ -434,6 +434,16 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toHaveFocus();
   });
 
+  // El campo mide 52 px del lienzo, unos 21 px reales a 360: su etiqueta lo envuelve y recibe el toque alrededor sin
+  // taparlo, porque su área queda detrás del campo.
+  it('el campo de búsqueda da 44 px reales de área táctil sin cambiar su caja', () => {
+    renderNavbar('/');
+    const searchbox = screen.getByRole('searchbox', { name: 'Buscar prendas' });
+    const label = searchbox.closest('label');
+    expect(label).toHaveClass('tap-area', 'isolate', 'after:-z-10');
+    expect(searchbox).toHaveClass('max-lg:h-[52px]');
+  });
+
   it('la lupa, la lupa del campo y la X son los trazos de los wireframes móviles, no los íconos de escritorio', async () => {
     const user = userEvent.setup();
     renderNavbar('/');
