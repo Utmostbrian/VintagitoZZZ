@@ -63,8 +63,12 @@ const envSchema = z.object({
   GA4_API_SECRET: z.string().optional(),
   GA4_TIMEOUT_MS: positiveInt.default(3000),
   INSTAGRAM_ACCESS_TOKEN: z.string().optional(),
-  // Formato de clave de IndexNow (indexnow.org/documentation); sin clave, no se avisa a los buscadores.
-  INDEXNOW_KEY: z.string().regex(/^[A-Za-z0-9-]{8,128}$/, 'de 8 a 128 caracteres: letras, números o guiones').optional(),
+  // Formato de clave de IndexNow (indexnow.org/documentation); sin clave (o vacía, como en .env.example), no se
+  // avisa a los buscadores.
+  INDEXNOW_KEY: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().regex(/^[A-Za-z0-9-]{8,128}$/, 'de 8 a 128 caracteres: letras, números o guiones').optional(),
+  ),
   INDEXNOW_TIMEOUT_MS: positiveInt.default(3000),
 }).superRefine((env, context) => {
   // Los navegadores descartan una cookie SameSite=None que no sea Secure.
