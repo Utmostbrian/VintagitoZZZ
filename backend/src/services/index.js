@@ -7,6 +7,7 @@ export { default as ProductoService } from './ProductoService.js';
 export { default as PublicacionService } from './PublicacionService.js';
 export { default as ReporteService } from './ReporteService.js';
 export { default as ReservaService } from './ReservaService.js';
+export { default as SeoService } from './SeoService.js';
 export { default as SitioService } from './SitioService.js';
 export { default as SocialService } from './SocialService.js';
 export { default as WhatsAppService } from './WhatsAppService.js';

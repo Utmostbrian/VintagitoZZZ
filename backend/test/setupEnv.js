@@ -6,6 +6,7 @@ export const TEST_ENV = {
   MONGODB_DB: 'vintagitozzz_test',
   JWT_SECRET: 'test-only-secret-with-more-than-32-characters',
   CORS_ORIGINS: 'http://localhost:5173',
+  SITE_URL: 'https://tienda.example.test',
   COOKIE_SAME_SITE: 'lax',
   COOKIE_SECURE: 'false',
   TRUST_PROXY: '1',
