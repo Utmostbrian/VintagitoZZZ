@@ -74,7 +74,7 @@ describe('CatalogPage (P-02)', () => {
     renderCatalog();
     const styles = await screen.findByRole('group', { name: 'Estilos' });
     const allTitle = screen.getByRole('heading', { level: 2, name: 'Todo' });
-    const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).closest('.border-2');
+    const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).parentElement;
     expect(allTitle).toHaveClass('lg:ml-[90px]');
     expect(styles.parentElement).toHaveClass('lg:pl-[88px]', 'lg:gap-x-[55px]');
     expect(styles.parentElement).toHaveClass('lg:pr-[60px]');
@@ -99,6 +99,57 @@ describe('CatalogPage (P-02)', () => {
     within(styles)
       .getAllByRole('button')
       .forEach((chip) => expect(chip).toHaveClass('h-[40px]', 'before:absolute', 'before:-inset-y-[4px]'));
+  });
+
+  // Wireframe Catálogo móvil: sin «Todo» visible ni píldoras; Categorías y «Filtrar» comparten la fila.
+  it('bajo lg cambia el título «Todo» y las píldoras por la caja «Filtrar»', async () => {
+    renderCatalog();
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    expect(screen.getByRole('heading', { level: 2, name: 'Todo' })).toHaveClass('max-lg:sr-only');
+    expect(styles).toHaveClass('max-lg:hidden');
+    const filter = screen.getByRole('button', { name: 'Filtrar' });
+    expect(filter).toHaveAttribute('aria-expanded', 'false');
+    expect(filter.parentElement).toHaveClass('lg:hidden');
+  });
+
+  it('«Filtrar» abre las casillas de estilo y «Aplicar» filtra y cierra (RF-01, wireframe Filtrar estilos móvil)', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    expect(screen.getByRole('button', { name: 'Filtrar' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('checkbox', { name: 'Todo' })).toBeChecked();
+    db.styles.forEach((style) => expect(screen.getByRole('checkbox', { name: style.nombre })).not.toBeChecked());
+    await user.click(screen.getByRole('checkbox', { name: 'Vintage' }));
+    expect(screen.getByRole('checkbox', { name: 'Todo' })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+    expect(screen.queryByRole('checkbox', { name: 'Vintage' })).not.toBeInTheDocument();
+    const expected = db.products.filter((product) => product.estilo === 'vintage' && listed(product)).length;
+    await waitFor(() => expect(cards()).toHaveLength(expected));
+  });
+
+  it('en «Filtrar», «Todo» desmarca los estilos y «Quitar» borra el filtro aplicado', async () => {
+    const user = userEvent.setup();
+    renderCatalog('/catalogo?estilo=vintage');
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    expect(screen.getByRole('checkbox', { name: 'Vintage' })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'Todo' }));
+    expect(screen.getByRole('checkbox', { name: 'Vintage' })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Quitar' }));
+    expect(screen.queryByRole('checkbox', { name: 'Todo' })).not.toBeInTheDocument();
+    await waitFor(() => expect(cards()).toHaveLength(db.products.filter(listed).length));
+  });
+
+  it('Escape cierra «Filtrar» sin aplicar y devuelve el foco a la caja', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const filter = screen.getByRole('button', { name: 'Filtrar' });
+    await user.click(filter);
+    await user.click(screen.getByRole('checkbox', { name: 'Vintage' }));
+    await user.keyboard('{Escape}');
+    expect(filter).toHaveAttribute('aria-expanded', 'false');
+    expect(filter).toHaveFocus();
+    expect(cards()).toHaveLength(db.products.filter(listed).length);
   });
 
   it('filtra por estilo con los chips sin recargar (RF-01)', async () => {

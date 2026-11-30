@@ -176,11 +176,13 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
-  // jsdom no calcula cajas: el área táctil se comprueba por su clase (mínimo de 44 px para toques).
+  // jsdom no calcula cajas: el área táctil se comprueba por su clase (mínimo de 44 px para toques). Bajo lg la caja es la
+  // del wireframe Catálogo móvil, 302 × 59 con borde 3; desde lg, la de escritorio con borde 2.
   it('la caja y cada fila de la lista miden 44 px o más', async () => {
     const user = userEvent.setup();
     render(<Harness />);
-    expect(combobox()).toHaveClass('h-11', 'lg:h-12');
+    expect(combobox()).toHaveClass('h-[59px]', 'lg:h-12', 'text-[35px]');
+    expect(combobox().parentElement).toHaveClass('[--frame:3px]', 'lg:[--frame:2px]', 'border-(length:--frame)');
     await user.click(combobox());
     screen.getAllByRole('option').forEach((option) => expect(option).toHaveClass('h-[62px]'));
   });

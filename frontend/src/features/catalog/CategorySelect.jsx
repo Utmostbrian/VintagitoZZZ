@@ -59,9 +59,10 @@ export function CategorySelect({ label, options, value, onChange, className = ''
   return (
     <div
       ref={boxRef}
-      className={`relative h-11 border-2 border-ink bg-paper has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink lg:h-10 ${className}`}
+      className={`relative h-[59px] border-(length:--frame) border-ink bg-paper [--frame:3px] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink lg:h-10 lg:[--frame:2px] ${className}`}
     >
-      {/* La caja dibuja los 300×40 del wireframe; el botón la desborda 4 px arriba y abajo para dar 48 px de área táctil. */}
+      {/* Bajo lg, la caja de 302×59 del wireframe móvil. Desde lg dibuja los 300×40 de escritorio y el botón la desborda
+          4 px arriba y abajo para dar 48 px de área táctil. */}
       <button
         ref={comboboxRef}
         type="button"
@@ -72,13 +73,13 @@ export function CategorySelect({ label, options, value, onChange, className = ''
         aria-activedescendant={open ? optionId(activeIndex) : undefined}
         onClick={() => (open ? close() : setActiveIndex(selectedIndex))}
         onKeyDown={handleKeyDown}
-        className="absolute -top-[2px] -left-[2px] h-11 w-[calc(100%+4px)] bg-transparent pl-[14px] text-left font-heading text-lg outline-none lg:-top-[6px] lg:h-12 lg:pb-[3px] lg:pl-[9px] lg:text-[19.5px]"
+        className="absolute -top-(--frame) -left-(--frame) h-[59px] w-[calc(100%+2*var(--frame))] bg-transparent pl-[7px] text-left font-heading text-[35px] outline-none lg:-top-[6px] lg:h-12 lg:pb-[3px] lg:pl-[9px] lg:text-[19.5px]"
       >
         {options[selectedIndex]?.label}
       </button>
       <Icon
         name="triangle-down"
-        className={`pointer-events-none absolute top-[11.25px] right-[14px] h-[15.75px] w-[28.58px] ${open ? 'rotate-180' : ''}`}
+        className={`pointer-events-none absolute top-[17px] right-[16px] h-[16px] w-[27px] lg:top-[11.25px] lg:right-[14px] lg:h-[15.75px] lg:w-[28.58px] ${open ? 'rotate-180' : ''}`}
       />
       {open && (
         // El foco no sale de la caja al elegir con el puntero.
@@ -87,7 +88,7 @@ export function CategorySelect({ label, options, value, onChange, className = ''
           role="listbox"
           aria-label={label}
           onMouseDown={(event) => event.preventDefault()}
-          className={`${DROPDOWN_BOX_CLASS} absolute top-[calc(100%+2px)] -left-[2px] w-[calc(100%+4px)] border-t-0 ${PRESENCE_RISE_CLASS}`}
+          className={`${DROPDOWN_BOX_CLASS} absolute top-[calc(100%+var(--frame))] -left-(--frame) w-[calc(100%+2*var(--frame))] border-t-0 ${PRESENCE_RISE_CLASS}`}
         >
           {options.map((option, index) => (
             // Las opciones nunca reciben el foco: el teclado lo atiende la caja (aria-activedescendant).
