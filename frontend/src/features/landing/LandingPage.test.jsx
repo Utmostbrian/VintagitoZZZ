@@ -827,8 +827,10 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     renderLanding();
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     const cards = within(collections).getAllByRole('listitem');
-    expect(cards[0]).toHaveClass('max-lg:left-[573.2px]', 'max-lg:top-0');
-    expect(cards[1]).toHaveClass('max-lg:left-[299.8px]', 'max-lg:top-[73.6px]');
+    expect(cards[0]).toHaveClass('max-lg:ml-[573.2px]');
+    expect(cards[1]).toHaveClass('max-lg:ml-[299.8px]', 'max-lg:mt-[73.6px]');
+    expect(cards[2]).toHaveClass('max-lg:ml-[19.2px]', 'max-lg:mt-[208px]');
+    expect(cards[3]).toHaveClass('max-lg:-ml-[247px]', 'max-lg:mt-[284.2px]');
     for (const card of cards) {
       expect(within(card).getByRole('link')).toHaveClass('max-lg:[clip-path:var(--clip-collection-card)]');
       expect(card.querySelector('.font-heading')).toHaveClass('max-lg:sr-only');
@@ -898,6 +900,20 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     const list = collections.querySelector('ul');
     expect(list).toBeEmptyDOMElement();
-    expect(list).toHaveClass('max-lg:h-[878.6px]', 'max-lg:empty:hidden');
+    expect(list).toHaveClass('max-lg:empty:hidden');
+  });
+
+  // Hallazgo N1 de la re-QA de la PR #68: un alto fijo de cuatro tarjetas dejaba hueco con una a tres.
+  it.each([1, 2, 3, 4])('con %i colecciones la lista bajo lg mide hasta la base de su última tarjeta', async (count) => {
+    db.site.colecciones_portada = db.site.colecciones_portada.slice(0, count);
+    renderLanding();
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const cards = await within(collections).findAllByRole('listitem');
+    expect(cards).toHaveLength(count);
+    expect(cards[0].parentElement.className).not.toMatch(/max-lg:h-\[/);
+    for (const card of cards) {
+      expect(card).toHaveClass('max-lg:col-start-1', 'max-lg:row-start-1');
+      expect(card).not.toHaveClass('max-lg:absolute');
+    }
   });
 });
