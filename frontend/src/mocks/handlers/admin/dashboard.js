@@ -42,22 +42,27 @@ function inventoryDistribution() {
   return { ...counts, total: db.products.length };
 }
 
+/** Los tres KPI del wireframe «Inicio» a partir de las ventas semanales del periodo. */
+export function salesKpis(weeks) {
+  const ventasTotales = weeks.reduce((total, week) => total + week.monto, 0);
+  const mejorPeriodo = weeks.reduce((best, week) => (week.monto > best.monto ? week : best));
+  return {
+    ventas_totales: { valor: ventasTotales },
+    promedio_periodo: { valor: ventasTotales / weeks.length, cantidad: weeks.length },
+    mejor_periodo: {
+      valor: mejorPeriodo.monto,
+      desde: mejorPeriodo.desde,
+      hasta: mejorPeriodo.hasta,
+      porcentaje: ventasTotales ? Math.round((mejorPeriodo.monto / ventasTotales) * 1000) / 10 : 0,
+    },
+  };
+}
+
 function dashboardSummary(range) {
   const ventasSemanales = weeklySales(range);
-  const ventasTotales = ventasSemanales.reduce((total, week) => total + week.monto, 0);
-  const mejorPeriodo = ventasSemanales.reduce((best, week) => (week.monto > best.monto ? week : best));
   return {
     periodo: { desde: toIso(range.from), hasta: toIso(range.to) },
-    kpis: {
-      ventas_totales: { valor: ventasTotales },
-      promedio_periodo: { valor: ventasTotales / ventasSemanales.length, cantidad: ventasSemanales.length },
-      mejor_periodo: {
-        valor: mejorPeriodo.monto,
-        desde: mejorPeriodo.desde,
-        hasta: mejorPeriodo.hasta,
-        porcentaje: ventasTotales ? Math.round((mejorPeriodo.monto / ventasTotales) * 1000) / 10 : 0,
-      },
-    },
+    kpis: salesKpis(ventasSemanales),
     ventas_semanales: ventasSemanales,
     inventario: inventoryDistribution(),
   };

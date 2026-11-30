@@ -46,7 +46,6 @@ describe('GET /api/admin/dashboard (mock, RF-27, TRD 4)', () => {
       hasta: '2026-10-30T00:00:00.000Z',
       porcentaje: 64.3,
     });
-    expect(body.kpis).toHaveProperty('ventas_totales');
     expect(Object.keys(body.kpis)).toEqual(['ventas_totales', 'promedio_periodo', 'mejor_periodo']);
   });
 

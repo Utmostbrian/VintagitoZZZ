@@ -1,5 +1,5 @@
 import config from '../config/env.js';
-import { Order, Product, Customer, Style } from '@vintagitozzz/database';
+import { Order, Product, Customer, Style, SOLD_ORDER_STATES } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { DAY_MS } from '../utils/time.js';
 
@@ -267,7 +267,7 @@ class AsistenteService {
     ]);
 
     const publishedProducts = () => products.filter((p) => p.estado_publicacion === 'publicada');
-    const soldOrders = () => orders.filter((o) => ['pagado', 'entregado'].includes(o.estado_flujo));
+    const soldOrders = () => orders.filter((o) => SOLD_ORDER_STATES.includes(o.estado_flujo));
     const soldItems = () => soldOrders().flatMap((o) => o.items || []);
     const soldProducts = () => publishedProducts().filter((p) => p.estado_stock === 'vendida');
     const availableProducts = () => publishedProducts().filter((p) => p.estado_stock === 'disponible');

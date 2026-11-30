@@ -1,10 +1,10 @@
 import mongoose from 'mongoose';
-import { Order, Product, Customer, BusinessDocument } from '@vintagitozzz/database';
+import { Order, Product, Customer, BusinessDocument, SOLD_ORDER_STATES } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { DAY_MS } from '../utils/time.js';
 
-const WEEK_MS = 7 * DAY_MS;
-const SOLD_ORDER_STATES = ['pagado', 'entregado'];
+const WEEK_DAYS = 7;
+const WEEK_MS = WEEK_DAYS * DAY_MS;
 
 function dashboardRange(filtros) {
   const from = new Date(filtros.desde);
@@ -395,16 +395,15 @@ class ReporteService {
       return { ingresos: income, gastos: spent, ganancia_neta: income - spent, pedidos: sold.length };
     }
 
-    const WEEK_DAYS = 7;
     function weeklySeries(range) {
       const days = Math.round((range.to - range.from) / DAY_MS);
       const weekCount = Math.max(1, Math.floor(days / WEEK_DAYS));
       return Array.from({ length: weekCount }, (_, index) => {
         const week = {
-          from: new Date(range.from.getTime() + index * WEEK_DAYS * DAY_MS),
+          from: new Date(range.from.getTime() + index * WEEK_MS),
           to: index === weekCount - 1
             ? range.to
-            : new Date(range.from.getTime() + (index + 1) * WEEK_DAYS * DAY_MS - 1),
+            : new Date(range.from.getTime() + (index + 1) * WEEK_MS - 1),
         };
         const { ingresos, gastos } = totals(week);
         return { desde: toDay(week.from), hasta: toDay(week.to), ingresos, gastos };

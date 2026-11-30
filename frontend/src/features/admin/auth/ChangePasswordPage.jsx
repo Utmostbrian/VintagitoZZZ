@@ -2,7 +2,7 @@ import { useId, useState } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { changePassword } from '@/services/authService';
 import { AuthLayout, FormAlert, RecoveryButton } from './AuthLayout';
-import { isStrongPassword, WEAK_PASSWORD_MESSAGE } from './passwordPolicy';
+import { isStrongPassword, MIN_PASSWORD_LENGTH, WEAK_PASSWORD_MESSAGE } from './passwordPolicy';
 import { FormError, useFormSubmit } from './useFormSubmit';
 
 function PasswordInput({ label, value, onChange }) {
@@ -46,7 +46,7 @@ export default function ChangePasswordPage() {
   return (
     <AuthLayout title="Cambia tu contraseña">
       <p className="mt-1.5 max-w-[350px] text-base leading-snug">
-        Crea una contraseña de al menos 12 caracteres, combinando mayúsculas y minúsculas.
+        Crea una contraseña de al menos {MIN_PASSWORD_LENGTH} caracteres, combinando mayúsculas y minúsculas.
       </p>
       <form onSubmit={submit} className="mt-[23px] flex w-full max-w-[309px] flex-col items-center gap-[21px]">
         <PasswordInput label="Nueva contraseña" value={password} onChange={setPassword} />

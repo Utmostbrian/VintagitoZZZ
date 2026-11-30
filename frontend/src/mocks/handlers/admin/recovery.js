@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw';
-import { isStrongPassword } from '@/features/admin/auth/passwordPolicy';
+import { isStrongPassword, MIN_PASSWORD_LENGTH } from '@/features/admin/auth/passwordPolicy';
 import { db } from '../../db';
 import { apiPath, errorResponse } from '../../http';
 
@@ -52,7 +52,7 @@ export const recoveryHandlers = [
     const entry = resetToken && findReset((reset) => reset.token === resetToken && Date.now() <= reset.expiresAt);
     if (!entry) return errorResponse(401, 'TOKEN_INVALIDO', 'El enlace de recuperación ya no es válido. Pide un código nuevo.');
     if (!isStrongPassword(password)) {
-      return errorResponse(422, 'CLAVE_DEBIL', 'La contraseña debe tener al menos 12 caracteres, con mayúsculas y minúsculas');
+      return errorResponse(422, 'CLAVE_DEBIL', `La contraseña debe tener al menos ${MIN_PASSWORD_LENGTH} caracteres, con mayúsculas y minúsculas`);
     }
     db.passwordResets.delete(entry[0]);
     db.passwords.set(entry[0], password);

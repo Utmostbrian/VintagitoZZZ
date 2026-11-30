@@ -1,4 +1,4 @@
-import { Customer, Order } from '@vintagitozzz/database';
+import { Customer, Order, SOLD_ORDER_STATES } from '@vintagitozzz/database';
 import logger from '../config/logger.js';
 import { DAY_MS } from '../utils/time.js';
 
@@ -10,14 +10,12 @@ export async function recalcularSegmentos() {
 
   try {
     const clientes = await Customer.find({});
-    const estadosValidos = ['pagado', 'entregado'];
-
     const operaciones = [];
 
     for (const cliente of clientes) {
       const ordenes = await Order.find({
         cliente_id: cliente._id,
-        estado_flujo: { $in: estadosValidos },
+        estado_flujo: { $in: SOLD_ORDER_STATES },
       })
         .sort({ createdAt: -1 })
         .select('createdAt')

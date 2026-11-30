@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { salesKpis } from '@/mocks/handlers/admin/dashboard';
 import { KpiStrip } from './KpiStrip';
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -12,24 +13,9 @@ const weeksWith = (amounts) =>
     monto,
   }));
 
-const kpisWith = (weeks) => {
-  const total = weeks.reduce((sum, week) => sum + week.monto, 0);
-  const best = weeks.reduce((current, week) => (week.monto > current.monto ? week : current));
-  return {
-    ventas_totales: { valor: total },
-    promedio_periodo: { valor: total / weeks.length, cantidad: weeks.length },
-    mejor_periodo: {
-      valor: best.monto,
-      desde: best.desde,
-      hasta: best.hasta,
-      porcentaje: total ? Math.round((best.monto / total) * 1000) / 10 : 0,
-    },
-  };
-};
-
 describe('KpiStrip', () => {
   it('el mejor período es la semana con más ventas aunque no sea la primera', () => {
-    render(<KpiStrip kpis={kpisWith(weeksWith([100, 300, 0]))} periodLabel="los últimos 21 días" />);
+    render(<KpiStrip kpis={salesKpis(weeksWith([100, 300, 0]))} periodLabel="los últimos 21 días" />);
     const best = within(screen.getByRole('group', { name: 'Mejor período' }));
 
     expect(best.getByText('Bs 300')).toBeInTheDocument();
@@ -37,7 +23,7 @@ describe('KpiStrip', () => {
   });
 
   it('un período sin ventas muestra 0 % del total, nunca NaN', () => {
-    render(<KpiStrip kpis={kpisWith(weeksWith([0, 0, 0]))} periodLabel="los últimos 21 días" />);
+    render(<KpiStrip kpis={salesKpis(weeksWith([0, 0, 0]))} periodLabel="los últimos 21 días" />);
     const best = screen.getByRole('group', { name: 'Mejor período' });
 
     expect(within(best).getByText(/· 0\s?% del total$/)).toBeInTheDocument();
@@ -45,7 +31,7 @@ describe('KpiStrip', () => {
   });
 
   it('reproduce los divisores y la tipografía del wireframe 01 · Inicio', () => {
-    render(<KpiStrip kpis={kpisWith(weeksWith([100, 300, 0]))} periodLabel="los últimos 21 días" />);
+    render(<KpiStrip kpis={salesKpis(weeksWith([100, 300, 0]))} periodLabel="los últimos 21 días" />);
     const groups = screen.getAllByRole('group');
     groups.forEach((group) => {
       const [label, value, note] = group.children;
