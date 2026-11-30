@@ -1,7 +1,9 @@
+import { INVENTORY_AGE_BUCKETS_DAYS, INVENTORY_REVIEW_AFTER_DAYS } from '@vintagitozzz/database/constants';
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
 import { formatPrice } from '@/lib/money';
 import { normalizeText } from '@/lib/text';
+import { DAY_MS } from '@/lib/time';
 import { db, SOLD_STATES } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { requireRole } from '../auth';
@@ -11,10 +13,6 @@ import { requireRole } from '../auth';
  * una consulta del catálogo cerrado; el mock la elige por palabras clave y ejecuta la misma
  * agregación sobre db, así la cifra coincide con los datos del resto del mock.
  */
-
-const DAY_MS = 86_400_000;
-// TRD 4.4: inventario_antiguedad separa por tramos y marca para revisión lo que pasa de 60 días.
-const AGE_BUCKET_LIMITS_DAYS = [30, 60];
 
 const column = (etiqueta, formato = 'texto') => ({ etiqueta, formato });
 const today = () => new Date().toISOString().slice(0, 10);
@@ -55,10 +53,10 @@ function byStyleRows(valueOf) {
 }
 
 function ageBucketLabel(days) {
-  const [first, second] = AGE_BUCKET_LIMITS_DAYS;
+  const [first] = INVENTORY_AGE_BUCKETS_DAYS;
   if (days <= first) return `0 a ${first} días`;
-  if (days <= second) return `${first + 1} a ${second} días`;
-  return `Más de ${second} días (revisar)`;
+  if (days <= INVENTORY_REVIEW_AFTER_DAYS) return `${first + 1} a ${INVENTORY_REVIEW_AFTER_DAYS} días`;
+  return `Más de ${INVENTORY_REVIEW_AFTER_DAYS} días (revisar)`;
 }
 
 /** Catálogo cerrado de 11 consultas (TRD v1.4 4.4). `pattern` emula la clasificación del LLM. */

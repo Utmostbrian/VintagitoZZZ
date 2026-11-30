@@ -1,5 +1,5 @@
 import { model, Schema } from 'mongoose';
-import { CUSTOMER_SEGMENTS } from '../lib/constants.js';
+import { CUSTOMER_SEGMENTS, PHONE_DIGITS_PATTERN } from '../lib/constants.js';
 import { nullable, requiredString, schemaOptions, utmSchema } from './shared.js';
 
 const consentSchema = new Schema(
@@ -15,7 +15,7 @@ const consentSchema = new Schema(
 const customerSchema = new Schema(
   {
     nombre: requiredString,
-    telefono: { ...requiredString, match: /^\d{8,15}$/ },
+    telefono: { ...requiredString, match: PHONE_DIGITS_PATTERN },
     consentimiento: { type: consentSchema, required: true },
     origen_utm: nullable(utmSchema),
     notas: nullable(String),

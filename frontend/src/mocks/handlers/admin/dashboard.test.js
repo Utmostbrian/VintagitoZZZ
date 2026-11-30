@@ -1,6 +1,6 @@
+import { DASHBOARD_PERIOD_MESSAGE } from '@vintagitozzz/database/dashboard-kpis';
 import { afterEach, describe, expect, it } from 'vitest';
 import { env } from '@/lib/env';
-import { db } from '../../db';
 
 const API = 'http://localhost';
 const PERIOD = { desde: '2026-10-23T00:00:00.000Z', hasta: '2026-11-22T00:00:00.000Z' };
@@ -32,36 +32,22 @@ describe('GET /api/admin/dashboard (mock, RF-27, TRD 4)', () => {
   it('responde 422 si el periodo no es válido', async () => {
     const { status, body } = await dashboardAsAdmin({ desde: 'ayer', hasta: PERIOD.hasta });
     expect(status).toBe(422);
-    expect(body.error.codigo).toBe('DATOS_INVALIDOS');
+    expect(body.error).toMatchObject({ codigo: 'DATOS_INVALIDOS', mensaje: DASHBOARD_PERIOD_MESSAGE });
   });
 
   // Cálculo a mano sobre seed/orders.dev.json y seed/catalog.json (35 prendas publicadas el 2026-10-01).
-  it('calcula los KPI del periodo y del periodo anterior con las reglas de reportes del PRD', async () => {
+  it('calcula únicamente los tres KPI del wireframe y del cambio 20', async () => {
     const { status, body } = await dashboardAsAdmin();
     expect(status).toBe(200);
-    expect(body.periodo_anterior).toEqual({ desde: '2026-09-23T00:00:00.000Z', hasta: PERIOD.desde });
-    // Ventas: pagado o entregado según fecha de pago. ORD-807 a 810 = 45 + 45 + 90 + 100; ORD-801 a 806 = 445.
-    expect(body.kpis.ventas).toEqual({ valor: 280, anterior: 445 });
-    // Pendientes al cierre: ORD-813 y 814 (los confirmados no cuentan).
-    expect(body.kpis.pedidos_pendientes).toEqual({ valor: 2, anterior: 0 });
-    // Disponibles: 35 − 13 vendidas − 5 reservadas; al cierre anterior, 35 − 8 vendidas.
-    expect(body.kpis.prendas_disponibles).toEqual({ valor: 17, anterior: 27 });
-    // Sell-through: 5 vendidas / 27 en stock en el periodo; anterior 8 / 35.
-    expect(body.kpis.sell_through).toEqual({ valor: 18.5, anterior: 22.9 });
-    expect(body.kpis.prendas_antiguas).toEqual({ valor: 0, anterior: 0, umbral_dias: 60 });
-  });
-
-  it('excluye de la ganancia las prendas sin costo e informa cuántas quedaron fuera', async () => {
-    db.orders.find((order) => order.codigo_orden === 'ORD-2026-809').items[0].costo_unitario = 20;
-    const { body } = await dashboardAsAdmin();
-    expect(body.kpis.ganancia).toEqual({ valor: 25, anterior: 0, prendas_sin_costo: 4 });
-  });
-
-  it('cuenta una prenda disponible publicada hace más de 60 días', async () => {
-    const product = db.products.find((item) => item.estado_stock === 'disponible');
-    product.fecha_publicacion = '2026-09-01T00:00:00.000Z';
-    const { body } = await dashboardAsAdmin();
-    expect(body.kpis.prendas_antiguas.valor).toBe(1);
+    expect(body.kpis.ventas_totales).toEqual({ valor: 280 });
+    expect(body.kpis.promedio_periodo).toEqual({ valor: 56, cantidad: 5 });
+    expect(body.kpis.mejor_periodo).toEqual({
+      valor: 180,
+      desde: '2026-10-23T00:00:00.000Z',
+      hasta: '2026-10-30T00:00:00.000Z',
+      porcentaje: 64.3,
+    });
+    expect(Object.keys(body.kpis)).toEqual(['ventas_totales', 'promedio_periodo', 'mejor_periodo']);
   });
 
   it('agrupa las ventas por semana desde el inicio del periodo', async () => {

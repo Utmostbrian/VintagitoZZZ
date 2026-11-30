@@ -7,6 +7,10 @@
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
+    "./constants": "./src/lib/constants.js",
+    "./dashboard-kpis": "./src/lib/dashboardKpis.js",
+    "./password-policy": "./src/lib/passwordPolicy.js",
+    "./phone": "./src/lib/phone.js",
     "./testing": "./src/test/memoryDb.js"
   },
   "engines": {

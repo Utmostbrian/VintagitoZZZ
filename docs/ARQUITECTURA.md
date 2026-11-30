@@ -125,9 +125,9 @@ en el README y en `backend/.env.example`; ESLint prohíbe leer `process.env` fue
 - **Perfil**: `PATCH /api/auth/perfil` cambia nombre, correo o contraseña. Cambiar correo o contraseña
   exige `password_actual`. Con contraseña nueva se cierran las demás sesiones y la respuesta renueva la
   cookie de la sesión que hizo el cambio.
-- **Contraseñas**: el Core API exige `MIN_PASSWORD_LENGTH` de `@vintagitozzz/database` (12) con una
-  mayúscula y una minúscula (`422 CLAVE_DEBIL`). La pantalla del panel y el contrato
-  adicional piden 8; esa diferencia sigue abierta (ver `docs/api/openapi-panel-adicional.yaml`).
+- **Contraseñas**: la regla (`MIN_PASSWORD_LENGTH`, 12, con una mayúscula y una minúscula) vive solo en
+  `database/src/lib/passwordPolicy.js`. El Core API la importa de `@vintagitozzz/database` (`422 CLAVE_DEBIL`)
+  y el panel de `@vintagitozzz/database/password-policy`, un módulo sin dependencias.
 
 ### Archivos y jobs
 

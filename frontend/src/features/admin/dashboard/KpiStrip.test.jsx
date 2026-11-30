@@ -1,8 +1,9 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { salesKpis } from '@vintagitozzz/database/dashboard-kpis';
+import { WEEK_MS } from '@/lib/time';
 import { KpiStrip } from './KpiStrip';
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const START = Date.UTC(2026, 9, 5);
 
 const weeksWith = (amounts) =>
@@ -14,7 +15,7 @@ const weeksWith = (amounts) =>
 
 describe('KpiStrip', () => {
   it('el mejor período es la semana con más ventas aunque no sea la primera', () => {
-    render(<KpiStrip weeks={weeksWith([100, 300, 0])} total={400} periodLabel="los últimos 21 días" />);
+    render(<KpiStrip kpis={salesKpis(weeksWith([100, 300, 0]))} periodLabel="los últimos 21 días" />);
     const best = within(screen.getByRole('group', { name: 'Mejor período' }));
 
     expect(best.getByText('Bs 300')).toBeInTheDocument();
@@ -22,7 +23,7 @@ describe('KpiStrip', () => {
   });
 
   it('un período sin ventas muestra 0 % del total, nunca NaN', () => {
-    render(<KpiStrip weeks={weeksWith([0, 0, 0])} total={0} periodLabel="los últimos 21 días" />);
+    render(<KpiStrip kpis={salesKpis(weeksWith([0, 0, 0]))} periodLabel="los últimos 21 días" />);
     const best = screen.getByRole('group', { name: 'Mejor período' });
 
     expect(within(best).getByText(/· 0\s?% del total$/)).toBeInTheDocument();
@@ -30,7 +31,7 @@ describe('KpiStrip', () => {
   });
 
   it('reproduce los divisores y la tipografía del wireframe 01 · Inicio', () => {
-    render(<KpiStrip weeks={weeksWith([100, 300, 0])} total={400} periodLabel="los últimos 21 días" />);
+    render(<KpiStrip kpis={salesKpis(weeksWith([100, 300, 0]))} periodLabel="los últimos 21 días" />);
     const groups = screen.getAllByRole('group');
     groups.forEach((group) => {
       const [label, value, note] = group.children;

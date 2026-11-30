@@ -1,9 +1,9 @@
-import { Customer, Order } from '@vintagitozzz/database';
+import { ADMIN_PAGE_SIZE, Customer, Order } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 
 export async function listar(req, res, next) {
   try {
-    const { segmento, limite = 50, pagina = 1 } = req.query;
+    const { segmento, limite = ADMIN_PAGE_SIZE.default, pagina = 1 } = req.query;
     const query = {};
     if (segmento) query.segmento = segmento;
 

@@ -1,8 +1,9 @@
+import { PRODUCT_CONDITION_MESSAGE, PRODUCT_CONDITION_RANGE, PUBLICATION_STATES } from '@vintagitozzz/database/constants';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/lib/env';
 import { ACCEPTED_IMAGE_TYPES, MISSING_PHOTO_MESSAGE, lacksRequiredPhoto, maxImageBytes } from '@/lib/imageUpload';
 import { db } from '../../db';
-import { apiPath, effectiveStock, errorResponse } from '../../http';
+import { apiPath, effectiveStock, errorResponse, productPageSize } from '../../http';
 import { currentUser, requireRole } from '../auth';
 
 /**
@@ -10,9 +11,6 @@ import { currentUser, requireRole } from '../auth';
  * El curador entra a todo, pero nunca recibe ni guarda el costo (TRD §5).
  */
 const EDITORS = ['admin', 'curador'];
-const DEFAULT_PAGE_SIZE = 24;
-const MAX_PAGE_SIZE = 60;
-const PUBLICATION_STATES = ['borrador', 'programada', 'publicada'];
 const EDITABLE_FIELDS = [
   'titulo', 'descripcion', 'tipo_id', 'coleccion_id', 'talla_etiqueta', 'medidas_cm', 'condicion',
   'detalles_uso', 'precio', 'costo', 'estado_publicacion', 'publicar_en', 'destacado', 'imagenes',
@@ -46,8 +44,9 @@ function validateProduct(product) {
   if (!db.collections.some((collection) => collection._id === product.coleccion_id)) return 'Elige una colección';
   if (!(Number(product.precio) > 0)) return 'El precio debe ser mayor a cero';
   if (product.costo != null && !(Number(product.costo) >= 0)) return 'El costo no puede ser negativo';
-  if (product.condicion != null && !(Number.isInteger(product.condicion) && product.condicion >= 1 && product.condicion <= 10)) {
-    return 'El estado va de 1 a 10';
+  const { min, max } = PRODUCT_CONDITION_RANGE;
+  if (product.condicion != null && !(Number.isInteger(product.condicion) && product.condicion >= min && product.condicion <= max)) {
+    return PRODUCT_CONDITION_MESSAGE;
   }
   if (!PUBLICATION_STATES.includes(product.estado_publicacion)) return 'Estado de publicación inválido';
   if (lacksRequiredPhoto(product)) return MISSING_PHOTO_MESSAGE;
@@ -97,7 +96,7 @@ function listProducts(url) {
       (!query || `${product.titulo} ${product.sku}`.toLowerCase().includes(query)) &&
       (!typeSlugs.length || typeIds.has(product.tipo_id)),
   );
-  const limit = Math.min(Number(params.get('limite')) || DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
+  const limit = productPageSize(params.get('limite'));
   const cursor = params.get('cursor');
   const start = cursor ? matches.findIndex((product) => product._id === cursor) + 1 : 0;
   const page = matches.slice(start, start + limit);

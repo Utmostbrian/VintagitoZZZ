@@ -223,7 +223,7 @@ describe('recuperación de contraseña', () => {
     const verified = await verifyCode(email, code);
     expect(verified.status).toBe(200);
 
-    const weak = await changePassword(verified.body.reset_token, 'corta');
+    const weak = await changePassword(verified.body.reset_token, 'Clave2026Ab');
     expect(weak.status).toBe(422);
     expect(weak.body.error.codigo).toBe('CLAVE_DEBIL');
 

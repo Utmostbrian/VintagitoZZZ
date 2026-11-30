@@ -51,7 +51,7 @@ describe('Barra superior del panel', () => {
     await user.type(screen.getByLabelText('Cambiar Contraseña'), 'corta');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() =>
-      expect(screen.getByRole('alert')).toHaveTextContent('La contraseña debe tener al menos 8 caracteres, con mayúsculas y minúsculas.'),
+      expect(screen.getByRole('alert')).toHaveTextContent('La contraseña debe tener al menos 12 caracteres, con mayúsculas y minúsculas.'),
     );
   });
 
