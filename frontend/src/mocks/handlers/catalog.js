@@ -12,6 +12,17 @@ const SORTERS = {
   precio_desc: (a, b) => b.precio - a.precio || a.sku.localeCompare(b.sku),
 };
 
+// Como ProductoService.obtener del Core API: estilo, colección y tipo llegan poblados con { _id, nombre, slug }.
+const taxonomyRef = (collection, id) => {
+  const item = collection.find((entry) => entry._id === id);
+  return item ? { _id: item._id, nombre: item.nombre, slug: item.slug } : null;
+};
+const populateTaxonomies = (product) => ({
+  estilo_id: taxonomyRef(db.styles, product.estilo_id),
+  coleccion_id: taxonomyRef(db.collections, product.coleccion_id),
+  tipo_id: taxonomyRef(db.types, product.tipo_id),
+});
+
 function readFilters(url) {
   const params = url.searchParams;
   return {
@@ -105,7 +116,12 @@ export const catalogHandlers = [
     const product = db.products.find((item) => item._id === params.id && item.estado_publicacion === 'publicada');
     if (!product) return errorResponse(404, 'NO_ENCONTRADO', 'La prenda no existe');
     const posts = db.site.publicaciones.filter((post) => post.productos.includes(product.slug));
-    return HttpResponse.json({ ...toPublicProduct(product), estado_stock: effectiveStock(product), publicaciones: posts });
+    return HttpResponse.json({
+      ...toPublicProduct(product),
+      ...populateTaxonomies(product),
+      estado_stock: effectiveStock(product),
+      publicaciones: posts,
+    });
   }),
 
   http.get(apiPath('/api/productos'), ({ request }) => {

@@ -29,6 +29,7 @@ jobs:
         run: npm run build
         env:
           VITE_API_MOCK: 'true'
+          VITE_SITE_URL: https://example.test
           VITE_CLOUDINARY_CLOUD_NAME: ci-cloud
           VITE_CLOUDINARY_FOLDER: vintagitozzz/ci
           VITE_CURRENCY_CODE: BOB

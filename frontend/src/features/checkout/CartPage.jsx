@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { NoIndex } from '@/components/seo/SeoHead';
 import { Button } from '@/components/ui/Button';
 import { useCart } from '@/hooks/useCart';
 import { CartItemList } from './CartItemList';
@@ -34,6 +35,15 @@ function CartLayout({ main, summary }) {
 
 /** Carrito (P-04), datos del pedido (P-05) y confirmación (P-06) en tres pasos sobre /carrito (RF-07 a RF-11). */
 export default function CartPage() {
+  return (
+    <>
+      <NoIndex />
+      <CartSteps />
+    </>
+  );
+}
+
+function CartSteps() {
   const { ids, remove } = useCart();
   const [announcement, announce] = useState('');
   const { status, items, total, verify, announceLost } = useCartItems(announce);

@@ -13,6 +13,7 @@ const AboutPage = lazy(() => import('@/features/landing/AboutPage'));
 const CatalogPage = lazy(() => import('@/features/catalog/CatalogPage'));
 const CollectionPage = lazy(() => import('@/features/catalog/CollectionPage'));
 const CartPage = lazy(() => import('@/features/checkout/CartPage'));
+const ProductPermalink = lazy(() => import('@/features/catalog/ProductPermalink'));
 
 const withSuspense = (element) => (
   <Suspense fallback={<p role="status" className="p-8 text-center">Cargando…</p>}>{element}</Suspense>
@@ -25,7 +26,9 @@ const router = createBrowserRouter([
       { index: true, element: withSuspense(<LandingPage />) },
       { path: 'nosotros', element: withSuspense(<AboutPage />) },
       { path: 'catalogo', element: withSuspense(<CatalogPage />) },
+      { path: 'catalogo/:slug/:collectionSlug?', element: withSuspense(<CollectionPage />) },
       { path: 'colecciones/:slug', element: withSuspense(<CollectionPage />) },
+      { path: 'prenda/:id', element: withSuspense(<ProductPermalink />) },
       { path: 'carrito', element: withSuspense(<CartPage />) },
       { path: 'error/:code', element: <ErrorScreen /> },
       { path: '*', element: <NotFound /> },
