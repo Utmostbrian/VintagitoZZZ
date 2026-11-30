@@ -41,8 +41,50 @@ export const collectionPageJsonLd = ({ name, description, url, items }) => ({
   mainEntity: { '@type': 'ItemList', itemListElement: listItems(items, 'url') },
 });
 
-/** Prenda única de segunda mano: una sola unidad, en stock o agotada. */
-export const productJsonLd = ({ name, description, sku, url, images, price, currency, inStock }) => ({
+/** Valores del panel (bloque politicas_comerciales de SiteContent) → enumeraciones de schema.org. */
+export const RETURN_POLICY_CATEGORIES = {
+  plazo_limitado: 'MerchantReturnFiniteReturnWindow',
+  sin_plazo: 'MerchantReturnUnlimitedWindow',
+  no_permitidas: 'MerchantReturnNotPermitted',
+};
+export const RETURN_METHODS = { correo: 'ReturnByMail', tienda: 'ReturnInStore', kiosco: 'ReturnAtKiosk' };
+export const RETURN_FEES = { gratis: 'FreeReturn', cliente: 'ReturnFeesCustomerResponsibility' };
+
+const schemaOrgValue = (catalog, key) => key && `${SCHEMA_ORG}/${catalog[key]}`;
+const dayRange = ({ min, max }) => ({ '@type': 'QuantitativeValue', minValue: min, maxValue: max, unitCode: 'DAY' });
+
+const shippingDetailsJsonLd = (shipping, currency) => ({
+  '@type': 'OfferShippingDetails',
+  shippingRate: { '@type': 'MonetaryAmount', value: shipping.costo, currency },
+  shippingDestination: { '@type': 'DefinedRegion', addressCountry: shipping.pais },
+  deliveryTime: {
+    '@type': 'ShippingDeliveryTime',
+    handlingTime: dayRange(shipping.dias_preparacion),
+    transitTime: dayRange(shipping.dias_transito),
+  },
+});
+
+// Google rechaza días, método o costo en una política que no admite devoluciones.
+function returnPolicyJsonLd({ pais, categoria, dias, metodo, cargo }) {
+  const policy = {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: pais,
+    returnPolicyCategory: schemaOrgValue(RETURN_POLICY_CATEGORIES, categoria),
+  };
+  if (categoria === 'no_permitidas') return policy;
+  return Object.fromEntries(Object.entries({
+    ...policy,
+    merchantReturnDays: categoria === 'plazo_limitado' ? dias : undefined,
+    returnMethod: schemaOrgValue(RETURN_METHODS, metodo),
+    returnFees: schemaOrgValue(RETURN_FEES, cargo),
+  }).filter(([, value]) => value != null));
+}
+
+/**
+ * Prenda única de segunda mano: una sola unidad, en stock o agotada. Envío y devoluciones son los del
+ * bloque politicas_comerciales; sin ellos se omiten en vez de inventarlos.
+ */
+export const productJsonLd = ({ name, description, sku, url, images, price, currency, inStock, shipping, returnPolicy }) => ({
   '@context': SCHEMA_ORG,
   '@type': 'Product',
   name,
@@ -57,6 +99,8 @@ export const productJsonLd = ({ name, description, sku, url, images, price, curr
     priceCurrency: currency,
     availability: `${SCHEMA_ORG}/${inStock ? 'InStock' : 'OutOfStock'}`,
     itemCondition: `${SCHEMA_ORG}/UsedCondition`,
+    ...(shipping && { shippingDetails: shippingDetailsJsonLd(shipping, currency) }),
+    ...(returnPolicy && { hasMerchantReturnPolicy: returnPolicyJsonLd(returnPolicy) }),
   },
 });
 

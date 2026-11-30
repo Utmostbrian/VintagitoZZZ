@@ -5,6 +5,7 @@ import { INDEXES } from '../../migrations/20261123120000-crear-colecciones-e-ind
 import { EXPENSES_INDEX } from '../../migrations/20261123190000-indice-gastos-de-documentos';
 import * as collectionBanners from '../../migrations/20261124120000-portadas-de-colecciones';
 import * as schemaValidators from '../../migrations/20261130120000-validadores-de-esquema';
+import * as merchantPolicies from '../../migrations/20261201120000-politicas-comerciales';
 
 let memory;
 beforeAll(async () => {
@@ -78,5 +79,22 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await products.deleteOne({ sku: invalidStock.sku });
     await schemaValidators.up(memory.db);
     await expect(products.insertOne(invalidStock)).rejects.toThrow(/Document failed validation/);
+  });
+
+  it('valida en la base el envío y las devoluciones del bloque de políticas comerciales, y down lo revierte', async () => {
+    const siteContent = memory.db.collection('site_content');
+    const shipping = { pais: 'BO', costo: 15, dias_preparacion: { min: 0, max: 1 }, dias_transito: { min: 1, max: 3 } };
+    const invalidReturns = { bloque: 'politicas-invalidas', devoluciones: { pais: 'BO', categoria: 'canje' } };
+    await siteContent.insertOne({ bloque: 'politicas-validas', envio: shipping, devoluciones: null });
+    await expect(siteContent.insertOne(invalidReturns)).rejects.toThrow(/Document failed validation/);
+    await expect(siteContent.insertOne({ bloque: 'envio-invalido', envio: { ...shipping, pais: 'Bolivia' } })).rejects.toThrow(
+      /Document failed validation/,
+    );
+
+    await merchantPolicies.down(memory.db);
+    await siteContent.insertOne(invalidReturns);
+    await siteContent.deleteOne({ bloque: invalidReturns.bloque });
+    await merchantPolicies.up(memory.db);
+    await expect(siteContent.insertOne(invalidReturns)).rejects.toThrow(/Document failed validation/);
   });
 });

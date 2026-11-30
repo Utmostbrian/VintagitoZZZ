@@ -5,6 +5,7 @@ import {
   collectionPageJsonLd,
   organizationJsonLd,
   productJsonLd,
+  RETURN_POLICY_CATEGORIES,
   serializeJsonLd,
   SOCIAL_IMAGE_TRANSFORMS,
   socialMetaTags,
@@ -83,6 +84,45 @@ describe('JSON-LD de schema.org', () => {
       },
     });
     expect(productJsonLd({ ...base, inStock: false }).offers.availability).toBe('https://schema.org/OutOfStock');
+  });
+
+  it('Product con envío y devoluciones de la tienda para las fichas de comerciante', () => {
+    const base = { name: 'Chaqueta', sku: 'VTZ-1', url: `${SITE}/prenda/1`, images: ['img'], price: 120.5, currency: 'XTS', inStock: true };
+    const shipping = { pais: 'BO', costo: 15, dias_preparacion: { min: 0, max: 1 }, dias_transito: { min: 1, max: 3 } };
+    const returnPolicy = { pais: 'BO', categoria: 'plazo_limitado', dias: 7, metodo: 'tienda', cargo: 'cliente' };
+    const days = (min, max) => ({ '@type': 'QuantitativeValue', minValue: min, maxValue: max, unitCode: 'DAY' });
+
+    const { offers } = productJsonLd({ ...base, shipping, returnPolicy });
+
+    expect(offers.shippingDetails).toEqual({
+      '@type': 'OfferShippingDetails',
+      shippingRate: { '@type': 'MonetaryAmount', value: 15, currency: 'XTS' },
+      shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'BO' },
+      deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: days(0, 1), transitTime: days(1, 3) },
+    });
+    expect(offers.hasMerchantReturnPolicy).toEqual({
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'BO',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+      merchantReturnDays: 7,
+      returnMethod: 'https://schema.org/ReturnInStore',
+      returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
+    });
+  });
+
+  it('una tienda sin devoluciones solo declara país y categoría, y sin políticas no inventa ninguna', () => {
+    const base = { name: 'Chaqueta', sku: 'VTZ-1', url: `${SITE}/prenda/1`, images: ['img'], price: 120.5, currency: 'XTS', inStock: true };
+    const returnPolicy = { pais: 'BO', categoria: 'no_permitidas', dias: null, metodo: null, cargo: null };
+
+    expect(productJsonLd({ ...base, returnPolicy }).offers.hasMerchantReturnPolicy).toEqual({
+      '@type': 'MerchantReturnPolicy',
+      applicableCountry: 'BO',
+      returnPolicyCategory: 'https://schema.org/MerchantReturnNotPermitted',
+    });
+    const { offers } = productJsonLd({ ...base, shipping: null, returnPolicy: undefined });
+    expect(offers).not.toHaveProperty('shippingDetails');
+    expect(offers).not.toHaveProperty('hasMerchantReturnPolicy');
+    expect(Object.keys(RETURN_POLICY_CATEGORIES)).toEqual(['plazo_limitado', 'sin_plazo', 'no_permitidas']);
   });
 
   it('BreadcrumbList con posiciones en orden', () => {

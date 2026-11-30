@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import catalog from '../../../seed/catalog.json' with { type: 'json' };
 import orders from '../../../seed/orders.dev.json' with { type: 'json' };
+import { MERCHANT_POLICIES_BLOCK } from '../lib/constants';
 import { PASSWORD_POLICY_MESSAGE } from '../lib/passwordPolicy';
 import { Counter } from '../models/counter';
 import { Order } from '../models/order';
@@ -26,6 +27,8 @@ describe('seedDatabase', () => {
     expect(await Product.countDocuments()).toBe(catalog.productos.length);
     expect(await Order.countDocuments()).toBe(orders.pedidos.length);
     expect(await SiteContent.exists({ bloque: 'marcas' })).toBeTruthy();
+    expect(await SiteContent.exists({ bloque: MERCHANT_POLICIES_BLOCK, 'envio.pais': { $ne: null }, 'devoluciones.categoria': { $ne: null } }))
+      .toBeTruthy();
     expect(await User.countDocuments()).toBe(2);
   });
 
