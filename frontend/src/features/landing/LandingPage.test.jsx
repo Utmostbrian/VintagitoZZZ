@@ -912,6 +912,20 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       expect(cards[2]).not.toHaveClass('max-lg:invisible');
     });
 
+    it('en un salto de dos lugares las que cruzan de lado aparecen con un fundido y la central se desvanece en el centro', async () => {
+      const { categories, cards } = await renderCategories();
+      const FADE = 'max-lg:transition-[opacity,visibility]';
+      const SLIDE = 'max-lg:transition-[translate,scale,opacity,visibility]';
+
+      fireEvent.click(within(categories).getAllByRole('button', { name: /^Mostrar / })[2]);
+
+      expect(cards[1]).toHaveClass(LEFT_BOX, FADE);
+      expect(cards[3]).toHaveClass(RIGHT_BOX, FADE);
+      for (const card of [cards[1], cards[3]]) expect(card).not.toHaveClass(SLIDE);
+      expect(cards[0]).toHaveClass('max-lg:invisible', FADE);
+      isCentered(cards[0]);
+    });
+
     it('al deslizar con el dedo pasa a la vecina y ese gesto no abre el catálogo', async () => {
       const { categories, cards, router } = await renderCategories();
       const list = cards[0].parentElement;
