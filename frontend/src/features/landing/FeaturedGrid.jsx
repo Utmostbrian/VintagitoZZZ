@@ -1,20 +1,19 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { GROW_TRANSITION_CLASS } from '@/components/ui/hoverGrow';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
-import { useMouseHover } from '@/hooks/useMouseHover';
+import { useAutoplay } from '@/hooks/useAutoplay';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
 import { carouselSlots, isParked, VISIBLE_REACH } from './carouselSlots';
+import { FADE_IN, layoutBox, offsetTransform, slideKeyframes } from './cardMotion';
 
 const FEATURED_LIST = 'destacados';
 
-/** Tiempo que cada favorito queda al centro antes de que el carrusel avance solo. */
-export const FEATURED_AUTOPLAY_MS = 2500;
 export const FEATURED_TRANSITION_MS = 600;
 export const FEATURED_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
@@ -40,7 +39,6 @@ const SLOT_CLASSES = {
 const SLOT_BASE_CLASS = 'absolute inset-0 lg:inset-auto';
 const PARKED_CLASS = 'pointer-events-none opacity-0';
 const CARD_CONTROL_CLASS = 'absolute inset-0';
-const FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
 // Visible mientras se desvanece: bajo lg el lugar al que va la deja con visibility: hidden.
 const fadeOutInPlace = (transform) => [
   { transform, opacity: 1, visibility: 'visible' },
@@ -105,38 +103,20 @@ function FeaturedImage({ product, featured }) {
   );
 }
 
-// Esquina y tamaño en px CSS: getBoundingClientRect cuenta el translate que ubica las cartas bajo lg; se mide respecto
-// del carril para que el scroll no cuente y se divide por el zoom de la escala, que el navegador vuelve a aplicar.
-function layoutBox(element) {
-  const card = element.getBoundingClientRect();
-  const track = element.parentElement.getBoundingClientRect();
-  const zoom = element.currentCSSZoom ?? 1;
-  return {
-    x: (card.left - track.left) / zoom,
-    y: (card.top - track.top) / zoom,
-    width: card.width / zoom,
-    height: card.height / zoom,
-  };
-}
-
 // Caja que se veía cuando el cambio interrumpe otro: el translate en curso ya se mide sobre la caja nueva, así que se
 // traslada a la caja de reposo anterior; el tamaño animado ya es el que se veía.
 function visualBox(restBefore, live, rest) {
   return { x: restBefore.x + live.x - rest.x, y: restBefore.y + live.y - rest.y, width: live.width, height: live.height };
 }
 
-// FLIP: cada carta arranca en su caja anterior y llega a la del wireframe moviéndose con translate y cambiando su
-// tamaño real, sin scale: el trazo de 3 px y el recorte nunca se estiran. La que deja de verse (estacionada, o extrema
-// bajo lg) se desvanece quieta donde estaba; la que no se veía o salta más de un lugar aparece con un fundido.
+// Cada carta se desliza a su caja del wireframe (slideKeyframes): el trazo de 3 px y el recorte nunca se estiran. La que
+// deja de verse (estacionada, o extrema bajo lg) se desvanece quieta donde estaba; la que no se veía o salta más de un
+// lugar aparece con un fundido.
 function cardKeyframes(before, after) {
   const measured = before.box.width > 0 && after.box.width > 0;
-  const start = `translate(${before.box.x - after.box.x}px, ${before.box.y - after.box.y}px)`;
-  if (!after.shown) return before.shown && measured ? fadeOutInPlace(start) : null;
+  if (!after.shown) return before.shown && measured ? fadeOutInPlace(offsetTransform(before.box, after.box)) : null;
   if (!before.shown || Math.abs(after.offset - before.offset) > 1 || !measured) return FADE_IN;
-  return [
-    { transform: start, width: `${before.box.width}px`, height: `${before.box.height}px` },
-    { transform: 'none', width: `${after.box.width}px`, height: `${after.box.height}px` },
-  ];
+  return slideKeyframes(before.box, after.box);
 }
 // Visible en reposo: ni estacionada ni oculta por el ancho (las extremas bajo lg).
 const isShown = (element, offset) => !isParked(offset) && getComputedStyle(element).visibility !== 'hidden';
@@ -212,34 +192,13 @@ function useCardTransitions(slots, reducedMotion) {
   };
 }
 
-function useAutoplay(count, setActive, reducedMotion) {
-  const [hovered, hoverHandlers] = useMouseHover();
-  const [focused, setFocused] = useState(false);
-  const interrupted = hovered || focused;
-
-  useEffect(() => {
-    if (reducedMotion || interrupted || count < 2) return undefined;
-    const timer = setInterval(() => setActive((current) => (current + 1) % count), FEATURED_AUTOPLAY_MS);
-    return () => clearInterval(timer);
-  }, [reducedMotion, interrupted, count, setActive]);
-
-  // Se detiene solo con el cursor encima (pedido del responsable, 24/11/2026) o con foco de teclado, que la rotación
-  // perdería al desmontar el enlace central (WCAG 2.2.2). El foco que deja un clic o un toque no la detiene.
-  const interruptionHandlers = {
-    ...hoverHandlers,
-    onFocus: (event) => setFocused(event.target.matches(':focus-visible')),
-    onBlur: (event) => {
-      if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-    },
-  };
-  return interruptionHandlers;
-}
-
 function FeaturedCarousel({ products }) {
   const location = useLocation();
   const [active, setActive] = useState(0);
   const [reducedMotion] = useState(prefersReducedMotion);
-  const interruptionHandlers = useAutoplay(products.length, setActive, reducedMotion);
+  const count = products.length;
+  const advance = useCallback(() => setActive((current) => (current + 1) % count), [count]);
+  const interruptionHandlers = useAutoplay(advance, !reducedMotion && count > 1);
   const slots = carouselSlots(products.length, active).map((slot) => ({ ...slot, id: products[slot.index]._id }));
   // Antes que las transiciones: la escala tiene que estar puesta cuando ellas miden las cajas, al montar y al cambiar
   // el ancho de la ventana.
