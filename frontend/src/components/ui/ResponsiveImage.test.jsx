@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ResponsiveImage } from './ResponsiveImage';
 
 const renderImage = () => {
@@ -20,6 +20,13 @@ describe('ResponsiveImage', () => {
     const image = renderImage();
     fireEvent.error(image);
     expect(image).not.toHaveClass('opacity-0');
+  });
+
+  it('avisa al llamador cuando la descarga falla', () => {
+    const onError = vi.fn();
+    render(<ResponsiveImage source="catalogo/prenda" alt="Chaqueta" width={300} height={400} onError={onError} />);
+    fireEvent.error(screen.getByRole('img', { name: 'Chaqueta' }));
+    expect(onError).toHaveBeenCalledTimes(1);
   });
 
   it('la imagen del primer pantallazo se pinta sin fundido para no retrasar el LCP (RNF-02)', () => {

@@ -87,6 +87,7 @@ beforeAll(async () => {
       lema: 'Moda retro auténtica',
       visible: true,
       orden: 1,
+      captura: { cloudinary_public_id: 'site/perfil-instagram-test', texto_alternativo: 'Perfil de Instagram de prueba' },
     },
     {
       plataforma: 'tiktok',
@@ -123,6 +124,18 @@ describe('Bloque 2: Sitio, redes y eventos', () => {
     expect(res.body.colecciones_portada[0].estilo).toBe('vintage');
     expect(res.body.perfiles).toHaveLength(1);
     expect(res.body.perfiles[0].usuario).toBe('vintagitozzz');
+  });
+
+  it('GET /api/sitio entrega la captura de cada perfil y null cuando no tiene', async () => {
+    await SocialLink.create({ plataforma: 'tiktok', usuario: 'sin-captura', url: 'https://tiktok.com/@sin-captura', visible: true, orden: 3 });
+
+    const res = await request(app).get('/api/sitio');
+    expect(res.status).toBe(200);
+    expect(res.body.perfiles.map(({ usuario, captura }) => [usuario, captura])).toEqual([
+      ['vintagitozzz', { cloudinary_public_id: 'site/perfil-instagram-test', texto_alternativo: 'Perfil de Instagram de prueba' }],
+      ['sin-captura', null],
+    ]);
+    await SocialLink.deleteOne({ usuario: 'sin-captura' });
   });
 
   it('GET /api/admin/sitio y PATCH /api/admin/sitio (Mi página)', async () => {
@@ -182,6 +195,22 @@ describe('Bloque 2: Sitio, redes y eventos', () => {
     expect(resCreate.body.usuario).toBe('vintagitozzz_extra');
     expect(resCreate.body.lema).toBe('Extra vintage');
     expect(resCreate.body.visible).toBe(false);
+  });
+
+  it('PATCH /api/admin/redes/perfiles/:id quita la captura si el enlace es de otra cuenta y la conserva si es la misma', async () => {
+    const captura = { cloudinary_public_id: 'site/perfil-a-cambiar', texto_alternativo: 'Perfil de la cuenta anterior' };
+    const perfil = await SocialLink.create({ plataforma: 'tiktok', usuario: 'cuenta-anterior', url: 'https://tiktok.com/@cuenta-anterior', captura });
+    const patch = (body) => request(app).patch(`/api/admin/redes/perfiles/${perfil.id}`).set('Authorization', `Bearer ${adminToken}`).send(body);
+
+    const resLema = await patch({ url: 'https://www.tiktok.com/@cuenta-anterior?lang=es', lema: 'Nuevo lema' });
+    expect(resLema.status).toBe(200);
+    expect(resLema.body.captura).toEqual(captura);
+
+    const resUrl = await patch({ url: 'https://www.tiktok.com/@cuenta-nueva' });
+    expect(resUrl.status).toBe(200);
+    expect(resUrl.body.captura).toBeNull();
+    expect((await SocialLink.findById(perfil.id).lean()).captura).toBeNull();
+    await SocialLink.deleteOne({ _id: perfil._id });
   });
 
   it('GET /api/social/publicaciones devuelve product_ids como array de IDs, no objetos', async () => {

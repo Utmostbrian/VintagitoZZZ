@@ -54,7 +54,7 @@ def strip_angle(svg):
 def crop_box(transform, values):
     """Recorte en píxeles de la imagen que el pattern muestra dentro de la caja del rect."""
     numbers = [float(value) for value in values.split()]
-    scale_x, scale_y, shift_x, shift_y = (numbers[0], numbers[0], 0, 0) if transform == 'scale' else (
+    scale_x, scale_y, shift_x, shift_y = (numbers[0], numbers[-1], 0, 0) if transform == 'scale' else (
         numbers[0], numbers[3], numbers[4], numbers[5])
     return -shift_x / scale_x, -shift_y / scale_y, 1 / scale_x, 1 / scale_y
 
