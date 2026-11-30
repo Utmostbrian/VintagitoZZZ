@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -13,7 +14,7 @@ import { seedDatabase } from './seedDatabase';
 import { removeSyntheticData, seedSyntheticDataset } from './syntheticDataset';
 
 const FIXTURE_DIR = fileURLToPath(new URL('../test/fixtures/sintetico', import.meta.url));
-const SEED_PASSWORD = 'clave-de-prueba-larga';
+const SEED_PASSWORD = `Seed-${randomUUID()}`;
 const SYNTHETIC_MODELS = [Product, Order, Customer, User, Style, Coleccion, GarmentType];
 
 // `sintetico` no es un campo de los modelos: con strictQuery Mongoose lo quitaría del filtro, así que
