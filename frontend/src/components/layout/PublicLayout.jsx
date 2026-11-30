@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router';
+import { Outlet, useLocation } from 'react-router';
 import { SiteProvider } from '@/context/SiteContext';
 import { ProductModal } from '@/features/catalog/ProductModal';
 import { useScrollToHash } from '@/hooks/useScrollToHash';
@@ -12,6 +12,7 @@ const isLivePreview = () => window.self !== window.top;
 export function PublicLayout() {
   // La 404 se dibuja sola, sin barra ni pie (cambio 41); la pide NotFound por el contexto del Outlet.
   const [chromeHidden, setChromeHidden] = useState(false);
+  const { pathname } = useLocation();
   useScrollToHash();
   useEffect(() => {
     // En la vista en vivo del panel la barra del wireframe se dibuja fuera del iframe (PreviewScrollbar).
@@ -27,7 +28,9 @@ export function PublicLayout() {
       {!isLivePreview() && <BrowsingNotice />}
       {!chromeHidden && <Navbar />}
       <main id="contenido" className="[&>*]:animate-fade-in">
-        <Outlet context={{ setChromeHidden }} />
+        {/* Una página nueva entra con el fundido aunque la ruta sea la misma (de una colección a otra); la ficha va en
+            ?prenda y no cambia la ruta, así la página de abajo no se vuelve a montar. */}
+        <Outlet key={pathname} context={{ setChromeHidden }} />
       </main>
       {!chromeHidden && <Footer />}
       <ProductModal />

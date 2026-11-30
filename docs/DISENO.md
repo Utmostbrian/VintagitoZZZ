@@ -119,9 +119,23 @@ existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada
   y `--default-transition-timing-function: var(--ease-out)`. Toda clase `transition-*` de Tailwind y la
   animación `animate-fade-in` los usan. Ningún componente fija su propia duración o curva (lo vigila
   `src/styles/motion.test.js`). La excepción es el carrusel de favoritas (`FeaturedGrid`), que tiene su
-  tiempo medido propio y no se tocó.
+  tiempo medido propio (`FEATURED_TRANSITION_MS` y `FEATURED_EASING`); el giro de las vecinas bajo lg y
+  el crecimiento de la central desde lg usan ese mismo tiempo, así la carta llega girada justo al llegar.
 - **Solo opacidad y desplazamiento.** Nada anima el ancho, el alto ni la posición en el flujo: no hay
-  saltos de maquetación (CLS) por el movimiento.
+  saltos de maquetación (CLS) por el movimiento. El carrusel de categorías bajo lg mueve cada tarjeta con
+  `translate` y `scale` desde la caja central, no con `left` ni `width`.
+- **Carruseles bajo lg.** Ninguna tarjeta aparece ni desaparece de golpe: la que sale de la pantalla se
+  desvanece quieta en la caja donde estaba y la que entra aparece con un fundido en la suya. En favoritas,
+  las extremas esperan invisibles en la caja de la vecina de su lado (siguen fuera del orden de foco). En categorías,
+  la que salta de un lado al otro (tramo lejano o loop de tres) no cruza la pantalla: entra desde opacidad 0 en su caja
+  nueva, con la duración de su transición.
+  La pausa del carrusel de favoritas y de la franja de marcas es invisible y solo la causa un cursor
+  encima (o el foco de teclado en favoritas); un toque no las deja detenidas.
+- **Equivalentes táctiles.** Lo que el escritorio muestra al pasar el cursor tiene su par bajo el dedo
+  con `active:` (crecimiento de tarjetas, zoom de las fotos de estilos, fondo de botones, subrayado del
+  pie) y no queda pegado: el `hover:` de Tailwind solo aplica con puntero que permite hover, y los que
+  necesitan un puntero fino lo piden con `pointer-fine:`. La lista principal del menú móvil sube al
+  abrirse como el desplegable de escritorio.
 - **Enlaces y botones** suavizan el color, el fondo, el borde y la opacidad. El anillo de foco aparece al
   instante.
 - **Ventanas y desplegables** (ficha de prenda, modales del panel, menú de perfil, colecciones del menú,
@@ -135,7 +149,9 @@ existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada
   durante la salida monta una ventana nueva, sin lo escrito antes.
 - **Páginas y secciones del panel** entran con un fundido de opacidad (`[&>*]:animate-fade-in` en el
   `<main>`). No retrasa la interacción ni el foco (RNF-04): el contenido es operable desde el primer
-  cuadro.
+  cuadro. La página pública se vuelve a montar al cambiar de ruta (`key` por `pathname` en el
+  `PublicLayout`), así también hay fundido entre dos colecciones; abrir la ficha (`?prenda=`) no la
+  vuelve a montar.
 - **Fotos** aparecen con un fundido cuando terminan de cargar, sin cambiar su caja. La foto con
   `priority` (la del primer pantallazo) se pinta sin fundido para no retrasar el LCP (RNF-02).
 - **Desplazamiento a un destino** (cambio 37): los enlaces de «Navegación» y «Nosotros» del pie y

@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { SiteProvider, useSite } from '@/context/SiteContext';
+import { PRESENCE_RISE_CLASS } from '@/hooks/usePresence';
 import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
@@ -405,6 +406,8 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
 
     await user.click(back);
     expect(within(mobileMenu()).getByRole('button', { name: 'Colecciones' })).toHaveFocus();
+    // Como el submenú y los desplegables de escritorio, la lista principal entra subiendo al abrir y al volver.
+    expect(within(mobileMenu()).getAllByRole('list')[0]).toHaveClass(...PRESENCE_RISE_CLASS.split(' '));
   });
 
   it('la fila de volver del submenú es una franja recta como en «Hamburguesa Colecciones»', async () => {

@@ -78,7 +78,7 @@ export function MobileMenu({ id, cartCount, contactLink, collections, presencePr
       {view === 'collections' ? (
         <CollectionsSubmenu collections={collections} backRef={backRef} onBack={() => showView('menu', collectionsButtonRef)} />
       ) : (
-        <ul>
+        <ul className={PRESENCE_RISE_CLASS}>
           <MenuRow current={atHome}>
             <Link to="/" state={SMOOTH_SCROLL_STATE} aria-current={atHome ? 'page' : undefined} className={rowLinkClass}>
               Inicio

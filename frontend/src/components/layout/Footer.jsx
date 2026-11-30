@@ -6,7 +6,7 @@ import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 // blanca de 224 px y enlaces de 34 px a paso fijo de 63,7 px (el wireframe varía hasta 6 px entre filas).
 const headingClass =
   'font-heading uppercase max-lg:w-[224px] max-lg:border-b-2 max-lg:border-paper max-lg:pt-[5px] max-lg:pb-[4.6px] max-lg:text-[38px] max-lg:leading-none lg:text-2xl';
-const linkClass = 'inline-flex items-center hover:underline max-lg:h-[63.7px] max-lg:text-[34px] lg:min-h-11 lg:text-xl';
+const linkClass = 'inline-flex items-center hover:underline active:underline max-lg:h-[63.7px] max-lg:text-[34px] lg:min-h-11 lg:text-xl';
 const listSpacing = 'lg:space-y-[7px]';
 const listClass = `${listSpacing} max-lg:mt-[19px] max-lg:pl-px lg:mt-[12px]`;
 // En el wireframe los íconos sociales empiezan 3 px más arriba que el texto de las otras columnas; en el móvil, 3 px

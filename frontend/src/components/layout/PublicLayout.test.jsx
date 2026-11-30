@@ -1,9 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { createMemoryRouter, RouterProvider, useParams } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { NotFound } from './NotFound';
 import { PublicLayout } from './PublicLayout';
+
+function CollectionTitle() {
+  return <h1>{useParams().slug}</h1>;
+}
 
 function renderLayout(url = '/') {
   const router = createMemoryRouter(
@@ -13,6 +17,7 @@ function renderLayout(url = '/') {
         element: <PublicLayout />,
         children: [
           { index: true, element: <h1>Inicio</h1> },
+          { path: 'colecciones/:slug', element: <CollectionTitle /> },
           { path: '*', element: <NotFound /> },
         ],
       },
@@ -33,6 +38,21 @@ afterEach(() => {
 });
 
 describe('PublicLayout', () => {
+  it('de una colección a otra la página entra de nuevo con el fundido; abrir una prenda no la vuelve a montar', async () => {
+    const router = renderLayout('/colecciones/streetwear');
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('[&>*]:animate-fade-in');
+    const firstPage = await screen.findByRole('heading', { name: 'streetwear' });
+
+    await act(() => router.navigate('/colecciones/streetwear?prenda=1'));
+    expect(screen.getByRole('heading', { name: 'streetwear' })).toBe(firstPage);
+
+    await act(() => router.navigate('/colecciones/deportivos'));
+    const secondPage = screen.getByRole('heading', { name: 'deportivos' });
+    expect(secondPage).not.toBe(firstPage);
+    expect(secondPage.parentElement).toBe(main);
+  });
+
   it('dentro de la vista en vivo del panel marca la página para ocultar su barra nativa', () => {
     vi.spyOn(window, 'top', 'get').mockReturnValue({});
     renderLayout();
