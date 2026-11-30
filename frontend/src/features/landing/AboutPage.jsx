@@ -3,20 +3,32 @@ import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { useSite } from '@/context/SiteContext';
+import { PRESENCE_RISE_CLASS } from '@/hooks/usePresence';
 
-// Desde lg cada foto mide el 38 % del ancho entre los márgenes de 229 y 232 px: un tercio de la ventana o menos.
-const COLLAGE_IMAGE_SIZES = '(min-width: 1024px) 33vw, 38vw';
+// Desde lg cada foto mide el 38 % del ancho entre los márgenes de 229 y 232 px: un tercio de la ventana o menos. Bajo lg
+// mide 284 de los 892 px del lienzo móvil.
+const COLLAGE_IMAGE_SIZES = '(min-width: 1024px) 33vw, 32vw';
 
-// Cajas del SVG Acerca de Nosotros por sección: separación con el texto anterior, cuánto sube la foto central
-// sobre las laterales y distancia de las fotos al título, distintas en cada sección del wireframe. Desde lg las fotos
-// crecen con la ventana y la subida va en proporción a su alto (37 y 64 de 503 px).
+// Cajas de los SVG Acerca de Nosotros (escritorio y móvil) por sección: separación con el texto anterior, margen
+// izquierdo del collage móvil, cuánto sube la foto central sobre las laterales (37 y 64 de 503 px) y distancia de las
+// fotos al título, distintas en cada sección del wireframe.
 const SECTION_LAYOUTS = [
-  { section: 'lg:mt-[196px]', raise: 'md:-translate-y-[37px] lg:-translate-y-[7.3559%]', title: 'lg:mt-[59px]' },
-  { section: 'lg:mt-[255px]', raise: '-translate-y-8 md:-translate-y-16 lg:-translate-y-[12.7237%]', title: 'lg:mt-[50px]' },
+  {
+    section: 'max-lg:mt-[172.3px] lg:mt-[196px]',
+    collage: 'max-lg:ml-[54px]',
+    raise: '-translate-y-[7.3559%]',
+    title: 'max-lg:mt-[21.2px] lg:mt-[59px]',
+  },
+  {
+    section: 'max-lg:mt-[216.3px] lg:mt-[255px]',
+    collage: 'max-lg:ml-[62.986px]',
+    raise: '-translate-y-[12.7237%]',
+    title: 'max-lg:mt-[21.2px] lg:mt-[50px]',
+  },
 ];
 
 // Fotos del SVG sobre un ancho de 979: laterales de 374×502 y central de 375×503 que se monta 73 px sobre la
-// izquierda y 71 px sobre la derecha.
+// izquierda y 71 px sobre la derecha. El SVG móvil dibuja el mismo collage a 742,924 px de ancho.
 const COLLAGE_PHOTO_CLASSES = {
   side: 'aspect-374/502 w-[38.2022%]',
   center: 'relative z-10 -mr-[7.2523%] -ml-[7.4566%] aspect-375/503 w-[38.3044%]',
@@ -24,9 +36,9 @@ const COLLAGE_PHOTO_CLASSES = {
 
 /** Tres fotos superpuestas (wireframe Acerca de Nosotros): la central encima y más arriba que las laterales. Desde lg
  * ocupan el ancho entre los márgenes del SVG (229 y 232 px). */
-function Collage({ images, raise }) {
+function Collage({ images, layout }) {
   return (
-    <div className="mx-auto flex max-w-[979px] items-start justify-center lg:mr-[232px] lg:ml-[229px] lg:max-w-none">
+    <div className={`flex items-start justify-center max-lg:w-[742.924px] lg:mr-[232px] lg:ml-[229px] ${layout.collage}`}>
       {images.map((image, index) => {
         const isCenter = index === 1;
         return (
@@ -37,7 +49,7 @@ function Collage({ images, raise }) {
             width={375}
             height={502}
             sizes={COLLAGE_IMAGE_SIZES}
-            className={`object-cover ${isCenter ? `${COLLAGE_PHOTO_CLASSES.center} ${raise}` : COLLAGE_PHOTO_CLASSES.side}`}
+            className={`object-cover ${isCenter ? `${COLLAGE_PHOTO_CLASSES.center} ${layout.raise}` : COLLAGE_PHOTO_CLASSES.side}`}
           />
         );
       })}
@@ -47,25 +59,28 @@ function Collage({ images, raise }) {
 
 function CallToCatalog({ title, text }) {
   return (
-    <div className="relative mx-auto mt-52 max-w-[905px] md:mt-[350px] lg:mt-[348.5px] lg:mr-[273px] lg:ml-[262px] lg:max-w-none">
+    <div className={`relative max-lg:mx-[38px] max-lg:mt-[351.9px] lg:mt-[308.5px] lg:mr-[273px] lg:ml-[262px] ${PRESENCE_RISE_CLASS}`}>
       {/* Va antes que la tarjeta para quedar detrás: la tarjeta le tapa las patas, como en el wireframe. */}
       <img
         src="/assets/mascot/gato-asomandose.webp"
         alt=""
-        width="287"
-        height="287"
+        width="261"
+        height="261"
         loading="lazy"
-        className="absolute bottom-full left-1/2 h-auto w-48 -translate-x-[52%] translate-y-[18%] md:w-[287px]"
+        className="absolute bottom-full left-1/2 h-auto translate-y-[19%] max-lg:w-[221.43px] max-lg:-translate-x-1/2 lg:w-[261px] lg:-translate-x-[48.07%]"
       />
-      <div className="relative rounded-[6.34px] bg-ink px-6 py-12 text-paper md:px-14 md:py-16 lg:pt-[62.5px] lg:pb-[52px] lg:pl-[54px]">
-        <h2 className="font-display text-3xl md:text-[40.5px]">{title}</h2>
-        <p className="mt-4 max-w-2xl font-heading text-lg md:text-[25.3px] lg:mt-[21.5px] lg:leading-[31px]">{text}</p>
+      <div className="relative bg-ink text-paper max-lg:rounded-[5.38px] max-lg:pt-[49px] max-lg:pr-[46px] max-lg:pb-[44px] max-lg:pl-[46px] lg:rounded-[6.34px] lg:pt-[62.5px] lg:pr-14 lg:pb-[52px] lg:pl-[54px]">
+        <h2 className="font-display max-lg:text-[39.09px] lg:text-[40.5px] lg:leading-[48.6px]">{title}</h2>
+        <p className="max-w-2xl font-heading max-lg:mt-[5px] max-lg:text-[25.03px] max-lg:leading-[32px] lg:mt-[22.5px] lg:text-[25.3px] lg:leading-[31px]">
+          {text}
+        </p>
+        {/* El ! le gana al md:text-[2rem] de Button, que entre 768 y 1023 px pisaría el tamaño móvil. */}
         <Button
           as={Link}
           to="/catalogo"
           variant="inverse"
           size="lg"
-          className="mt-8 md:min-h-[58px] md:min-w-[277px] lg:mt-[63.5px] lg:pr-[43.5px] lg:text-[31.75px]"
+          className="max-lg:mt-[42px] max-lg:min-h-[49.21px] max-lg:min-w-[235px] max-lg:rounded-[10.18px] max-lg:pr-[36.9px] max-lg:pl-[30.54px] max-lg:text-[27.05px]! lg:mt-[62.5px] lg:min-h-[58px] lg:min-w-[277px] lg:pr-[43.5px] lg:text-[31.75px]"
         >
           Ver Catálogo
         </Button>
@@ -77,30 +92,32 @@ function CallToCatalog({ title, text }) {
 function AboutContent({ about }) {
   return (
     <>
-      <header className="flex flex-col items-center gap-8 md:flex-row md:items-center md:justify-between lg:relative lg:block">
-        <div className="max-w-[745px] lg:ml-[147px] lg:w-[745px]">
+      <header className={`relative ${PRESENCE_RISE_CLASS}`}>
+        <div className="max-lg:ml-[54px] lg:ml-[147px] lg:w-[745px]">
           {/* Sangría francesa: la segunda línea del título entra a la derecha como en el wireframe. */}
-          <h1 className="max-w-[9ch] font-display text-5xl leading-none md:box-content md:max-w-[6.5em] md:indent-[-2.5em] md:pl-[2.5em] md:text-[90px] lg:leading-[115px]">
+          <h1 className="box-content max-w-[6.5em] -indent-[2.5em] pl-[2.5em] font-display max-lg:text-[59.5px] max-lg:leading-[76px] lg:text-[90px] lg:leading-[115px]">
             {about.titulo}
           </h1>
-          <p className="mt-6 text-lg md:text-2xl lg:mt-[17.5px] lg:text-[25.25px] lg:leading-[33px]">{about.texto}</p>
+          <p className="max-lg:mt-[45.5px] max-lg:ml-[9px] max-lg:w-[725px] max-lg:text-[24.45px] max-lg:leading-[32px] lg:mt-[17.5px] lg:text-[25.25px] lg:leading-[33px]">
+            {about.texto}
+          </p>
         </div>
         <img
           src="/assets/mascot/logo-logosinfondo.webp"
           alt=""
           width="491"
           height="491"
-          className="h-auto w-48 md:w-[491px] lg:absolute lg:top-[7.5px] lg:right-[121px] lg:aspect-489/298 lg:w-[489px] lg:object-cover lg:object-[50%_41%]"
+          className="absolute aspect-489/298 h-auto object-cover object-[50%_41%] max-lg:-top-[8px] max-lg:right-[77px] max-lg:w-[264px] lg:top-[7.5px] lg:right-[121px] lg:w-[489px]"
         />
       </header>
       {about.secciones.map((section, index) => {
         const layout = SECTION_LAYOUTS[index % SECTION_LAYOUTS.length];
         return (
-          <section key={section.titulo} className={`mt-24 text-center md:mt-32 ${layout.section}`}>
-            <Collage images={section.imagenes} raise={layout.raise} />
-            {/* El SVG centra títulos y textos 6 px a la izquierda del centro de la página. */}
-            <h2 className={`mt-12 font-heading text-3xl md:text-[50px] lg:relative lg:-left-[6px] ${layout.title}`}>{section.titulo}</h2>
-            <p className="mx-auto mt-4 max-w-[1100px] text-lg md:text-2xl lg:relative lg:-left-[6px] lg:mt-[24px] lg:text-[25.25px] lg:leading-[33px]">
+          <section key={section.titulo} className={`text-center ${layout.section} ${PRESENCE_RISE_CLASS}`}>
+            <Collage images={section.imagenes} layout={layout} />
+            {/* El SVG de escritorio centra títulos y textos 6 px a la izquierda del centro; el móvil corre los textos 12 px. */}
+            <h2 className={`font-heading max-lg:text-[55.76px] lg:relative lg:-left-[6px] lg:text-[50px] lg:leading-[60px] ${layout.title}`}>{section.titulo}</h2>
+            <p className="relative mx-auto max-lg:-left-[12px] max-lg:mt-[21px] max-lg:w-[760px] max-lg:text-[28.8px] max-lg:leading-[36px] lg:-left-[6px] lg:mt-[24px] lg:max-w-[1100px] lg:text-[25.25px] lg:leading-[33px]">
               {section.texto}
             </p>
           </section>
@@ -111,11 +128,11 @@ function AboutContent({ about }) {
   );
 }
 
-/** «¿Quiénes Somos?» (P-01, wireframe Acerca de Nosotros) con los textos de bloques.nosotros (RF-12). */
+/** «¿Quiénes Somos?» (P-01, wireframes Acerca de Nosotros de escritorio y móvil) con los textos de bloques.nosotros (RF-12). */
 export default function AboutPage() {
   const { status, data } = useSite();
   return (
-    <div className="mx-auto max-w-page overflow-x-clip px-4 pt-12 pb-24 md:pt-20 lg:max-w-none lg:px-0 lg:pt-[100.5px] lg:pb-[160px]">
+    <div className="overflow-x-clip max-lg:pt-[141px] max-lg:pb-[173px] lg:pt-[100.5px] lg:pb-[105px]">
       <AsyncStatus status={status} errorText="No pudimos cargar esta página." />
       {status === 'success' && <AboutContent about={data.site.bloques.nosotros} />}
     </div>
