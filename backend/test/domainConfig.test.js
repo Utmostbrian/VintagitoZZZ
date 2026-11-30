@@ -1,7 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { GA4_TEST_ENV, hangingFetch } from './ga4TestDoubles.js';
 import { TEST_ENV } from './setupEnv.js';
 
-const GA4_TEST_ENV = { GA4_MEASUREMENT_ID: 'G-TEST', GA4_API_SECRET: 'test-ga4-secret', GA4_TIMEOUT_MS: '50' };
 const CUSTOMER = { nombre: 'Ana Sintética', telefono: '59170000009' };
 
 const order = {
@@ -30,11 +30,6 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-
-// Responde solo cuando el servicio aborta la petición, como un GA4 que no contesta.
-const hangingFetch = () => vi.fn((url, { signal }) => new Promise((resolve, reject) => {
-  signal?.addEventListener('abort', () => reject(signal.reason));
-}));
 
 describe('WhatsAppService', () => {
   it('arma el enlace con el número configurado y omite la talla que no existe', () => {

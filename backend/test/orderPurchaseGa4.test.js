@@ -2,9 +2,9 @@ import { Coleccion, GarmentType, hashPassword, Order, Product, Style, User } fro
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { GA4_TEST_ENV, hangingFetch } from './ga4TestDoubles.js';
 
 const PASSWORD = 'ClaveSintetica2026';
-const GA4_TIMEOUT_MS = 50;
 
 let app;
 let memoryDb;
@@ -14,7 +14,7 @@ let orderCount = 0;
 
 beforeAll(async () => {
   // GA4 se activa solo en este archivo: vitest aísla los módulos por archivo de test.
-  Object.assign(process.env, { GA4_MEASUREMENT_ID: 'G-TEST', GA4_API_SECRET: 'test-ga4-secret', GA4_TIMEOUT_MS: String(GA4_TIMEOUT_MS) });
+  Object.assign(process.env, GA4_TEST_ENV);
   ({ default: app } = await import('../src/app.js'));
   memoryDb = await startMemoryDb();
   const [style, collection, garmentType] = await Promise.all([
@@ -92,9 +92,7 @@ describe('PATCH /api/admin/pedidos/:codigo a pagado con GA4 configurado', () => 
 
   it('marca el pedido como pagado aunque GA4 no responda', async () => {
     const orderCode = await createConfirmedOrder('1234.5678');
-    vi.stubGlobal('fetch', vi.fn((url, { signal }) => new Promise((resolve, reject) => {
-      signal?.addEventListener('abort', () => reject(signal.reason));
-    })));
+    vi.stubGlobal('fetch', hangingFetch());
 
     await expectPaid(orderCode);
   }, 5_000);
