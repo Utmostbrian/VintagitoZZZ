@@ -230,6 +230,7 @@
  */
 :root {
   --wireframe-width: 1440;
+  --mobile-wireframe-width: 892;
 }
 
 @utility wf-x-* {
@@ -243,6 +244,63 @@
 @utility wf-cx-* {
   left: calc(--value(number) / var(--wireframe-width) * 100%);
   translate: -50% 0;
+}
+
+/* Cambio 43: bajo lg la página que lo pide se dibuja sobre el lienzo de 892 px de su wireframe móvil escalado al ancho
+   de la ventana. La barra, el pie y las páginas sin maqueta móvil siguen a escala 1. Divide por la escala de html para
+   no escalar dos veces y les deja a sus hijos la escala resultante. Sin división de longitudes en zoom (Firefox,
+   Safari anterior a 18.2) el lienzo se centra y baja al escalón de ancho de ventana más cercano, sin recortarse. */
+@utility mobile-canvas {
+  @variant max-lg {
+    zoom: calc(var(--mobile-canvas-scale) / var(--design-scale));
+
+    & > * {
+      --design-scale: var(--mobile-canvas-scale);
+    }
+
+    @supports (zoom: calc(100vw / 1px)) {
+      --mobile-canvas-scale: calc(100vw / (var(--mobile-wireframe-width) * 1px));
+    }
+
+    @supports not (zoom: calc(100vw / 1px)) {
+      --mobile-canvas-step: 320;
+      --mobile-canvas-scale: calc(var(--mobile-canvas-step) / var(--mobile-wireframe-width));
+      width: calc(var(--mobile-wireframe-width) * 1px);
+      margin-inline: auto;
+
+      @media (min-width: 360px) {
+        --mobile-canvas-step: 360;
+      }
+      @media (min-width: 390px) {
+        --mobile-canvas-step: 390;
+      }
+      @media (min-width: 430px) {
+        --mobile-canvas-step: 430;
+      }
+      @media (min-width: 640px) {
+        --mobile-canvas-step: 640;
+      }
+      @media (min-width: 768px) {
+        --mobile-canvas-step: 768;
+      }
+    }
+  }
+}
+
+/* Área táctil de 44 px reales alrededor de un control que el wireframe dibuja más chico: el pseudo-elemento crece
+   centrado sobre el dibujo sin moverlo ni cambiar su caja. */
+@utility tap-area {
+  position: relative;
+  &::after {
+    --tap-size: max(100%, calc(44px / var(--design-scale)));
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--tap-size);
+    height: var(--tap-size);
+    translate: -50% -50%;
+  }
 }
 
 :root {
