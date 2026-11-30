@@ -5,6 +5,7 @@ export const STOCK_STATES = ['disponible', 'reservada', 'vendida'];
 export const PUBLICATION_STATES = ['borrador', 'programada', 'publicada'];
 
 export const ORDER_STATES = ['pendiente', 'confirmado', 'pagado', 'entregado', 'cancelado'];
+export const SOLD_ORDER_STATES = ['pagado', 'entregado'];
 export const ORDER_TRANSITIONS = {
   pendiente: ['confirmado', 'cancelado'],
   confirmado: ['pagado', 'cancelado'],
