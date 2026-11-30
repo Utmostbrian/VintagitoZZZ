@@ -57,6 +57,15 @@ describe('LandingPage (P-01)', () => {
     expect(card).not.toHaveClass('scale-108');
   });
 
+  it('la foto de cada colección crece bajo el cursor o el dedo, sin quedar crecida tras un toque', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const [card] = await within(collections).findAllByRole('link');
+    const photo = card.querySelector('img');
+    expect(photo).toHaveClass('transition-transform', 'pointer-fine:group-hover:scale-105', 'group-active:scale-105');
+    expect(photo).not.toHaveClass('group-hover:scale-105');
+  });
+
   it('el degradé negro de cada categoría aparece recién con el cursor encima, como en Nuestras Colecciones (hot fix 26/11/2026)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
