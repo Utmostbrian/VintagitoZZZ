@@ -47,6 +47,8 @@ def export_capture(image_data, crops, target):
 
 def main(assets_dir, output_dir):
     logos = load_brand_logos()
+    # El primer tramo de Instagram usa scale(x y) no uniforme: el recorte debe tomar cada escala por separado.
+    assert logos.crop_box('scale', '0.5 0.25') == (0, 0, 2, 4), 'crop_box no respeta scale(x y)'
     svg = screen_svg(assets_dir)
     patterns = {pattern: (image, transform, values) for pattern, image, transform, values in logos.PATTERN.findall(svg)}
     rects = sorted((float(top), pattern) for top, pattern in PATTERN_RECT.findall(svg) if pattern in patterns)
