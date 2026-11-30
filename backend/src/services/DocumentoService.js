@@ -1,10 +1,9 @@
-import { BusinessDocument } from '@vintagitozzz/database';
+import { BusinessDocument, MAX_DOCUMENT_CATEGORY_LENGTH } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
+import config from '../config/env.js';
 import cloudinary from '../config/cloudinary.js';
 import logger from '../config/logger.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
-
-const MAX_CATEGORY_LENGTH = 100;
 
 const isBlank = (value) => value === undefined || value === null || String(value).trim() === '';
 
@@ -20,8 +19,8 @@ function expenseFrom(datos) {
     throw AppError.unprocessable('El monto debe ser un número mayor a 0', { campos: ['monto'] });
   }
   const categoria = String(datos.categoria).trim();
-  if (categoria.length > MAX_CATEGORY_LENGTH) {
-    throw AppError.unprocessable(`La categoría admite hasta ${MAX_CATEGORY_LENGTH} caracteres`, { campos: ['categoria'] });
+  if (categoria.length > MAX_DOCUMENT_CATEGORY_LENGTH) {
+    throw AppError.unprocessable(`La categoría admite hasta ${MAX_DOCUMENT_CATEGORY_LENGTH} caracteres`, { campos: ['categoria'] });
   }
   return { monto, categoria };
 }
@@ -87,7 +86,7 @@ class DocumentoService {
       throw AppError.notFound('Documento no encontrado');
     }
 
-    const expiresAt = Math.floor(Date.now() / 1000) + 300; // 5 minutos
+    const expiresAt = Math.floor(Date.now() / 1000) + config.DOCS_URL_TTL_SEC;
 
     const urlFirmada = cloudinary.utils.private_download_url(
       doc.cloudinary_public_id,
@@ -101,7 +100,7 @@ class DocumentoService {
 
     return {
       url: urlFirmada,
-      expira_en_segundos: 300,
+      expira_en_segundos: config.DOCS_URL_TTL_SEC,
       documento: doc,
     };
   }

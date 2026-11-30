@@ -1,5 +1,6 @@
 export * from './lib/connection.js';
 export * from './lib/constants.js';
+export * from './lib/passwordPolicy.js';
 export * from './lib/passwords.js';
 export { BusinessDocument } from './models/businessDocument.js';
 export { Counter } from './models/counter.js';

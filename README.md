@@ -190,6 +190,7 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 | `WHATSAPP_BUSINESS_PHONE`, `CURRENCY_CODE`, `PRIVACY_NOTICE_VERSION` | Datos del negocio: teléfono, moneda y versión del aviso de privacidad |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | Credenciales de Cloudinary y carpeta raíz del ambiente |
 | `UPLOAD_MAX_MB`, `DOCS_MAX_MB` | Topes de subida de imágenes y de documentos |
+| `DOCS_URL_TTL_SEC` | Segundos de vigencia del enlace firmado de un documento privado |
 | `FEATURE_PREDICCION`, `FEATURE_ASISTENTE`, `IA_SERVICE_URL`, `AI_TIMEOUT_MS` | Funciones de IA; con alguna activa, `IA_SERVICE_URL` es obligatoria |
 | `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `INSTAGRAM_ACCESS_TOKEN` | Opcionales: eventos de compra a GA4 y sincronización de Instagram |
 

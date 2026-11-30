@@ -1,6 +1,7 @@
 import { Writable } from 'node:stream';
 import {
   hashPassword,
+  MAX_DOCUMENT_CATEGORY_LENGTH,
   Order,
   Product,
   BusinessDocument,
@@ -188,6 +189,19 @@ describe('Documentos: POST /api/admin/documentos con monto y categoría', () => 
 
     expect(res.status).toBe(422);
     expect(res.body.error.codigo).toBe('DATOS_INVALIDOS');
+  });
+
+  it('rechaza una categoría más larga que el límite del modelo con 422', async () => {
+    const res = await request(app)
+      .post('/api/admin/documentos')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .field('tipo', 'recibo_compra')
+      .field('monto', '10')
+      .field('categoria', 'x'.repeat(MAX_DOCUMENT_CATEGORY_LENGTH + 1))
+      .attach('archivo', PNG_BUFFER, 'recibo.png');
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.mensaje).toBe(`La categoría admite hasta ${MAX_DOCUMENT_CATEGORY_LENGTH} caracteres`);
   });
 });
 

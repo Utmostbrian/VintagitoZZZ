@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
+import { WEEK_MS } from '@/lib/time';
 import { db, SOLD_STATES } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { requireRole } from '../auth';
@@ -8,9 +9,6 @@ import { requireRole } from '../auth';
  * KPI del dashboard (RF-27, TRD 4 «GET /api/admin/dashboard») con las reglas de reportes del PRD
  * (las mismas de Finanzas). Las fechas son instantes ISO; el periodo es [desde, hasta).
  */
-const DAY_MS = 86_400_000;
-const WEEK_MS = 7 * DAY_MS;
-
 const time = (iso) => (iso ? new Date(iso).getTime() : null);
 const toIso = (instant) => new Date(instant).toISOString();
 

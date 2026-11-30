@@ -3,6 +3,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { env } from '@/lib/env';
 import { MISSING_PHOTO_MESSAGE } from '@/lib/imageUpload';
+import { DAY_MS } from '@/lib/time';
 import { db } from '../../db';
 
 const API = 'http://localhost';
@@ -108,7 +109,7 @@ describe('alta, edición y baja de prendas (mock, RF-16 y RF-17)', () => {
 
   it('rechaza con 422 publicar o programar una prenda sin fotos y acepta el borrador sin fotos', async () => {
     await signIn(ADMIN_EMAIL);
-    const tomorrow = new Date(Date.now() + 86_400_000).toISOString();
+    const tomorrow = new Date(Date.now() + DAY_MS).toISOString();
     const published = await call('/api/admin/productos', { method: 'POST', body: { ...validProduct(), estado_publicacion: 'publicada' } });
     expect(published.status).toBe(422);
     expect((await published.json()).error.mensaje).toBe(MISSING_PHOTO_MESSAGE);

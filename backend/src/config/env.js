@@ -46,6 +46,7 @@ const envSchema = z.object({
   CLOUDINARY_FOLDER: requiredText,
   UPLOAD_MAX_MB: positiveInt.default(5),
   DOCS_MAX_MB: positiveInt.default(10),
+  DOCS_URL_TTL_SEC: positiveInt.default(300),
 
   FEATURE_PREDICCION: booleanFlag.default(false),
   FEATURE_ASISTENTE: booleanFlag.default(false),

@@ -7,6 +7,8 @@
   "main": "src/index.js",
   "exports": {
     ".": "./src/index.js",
+    "./constants": "./src/lib/constants.js",
+    "./password-policy": "./src/lib/passwordPolicy.js",
     "./testing": "./src/test/memoryDb.js"
   },
   "engines": {

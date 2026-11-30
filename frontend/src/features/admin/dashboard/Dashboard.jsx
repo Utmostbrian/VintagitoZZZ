@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
+import { DAY_MS } from '@/lib/time';
 import { getDashboard } from '@/services/adminService';
 import { InventoryDonut } from './InventoryDonut';
 import { KpiStrip } from './KpiStrip';
@@ -8,7 +9,6 @@ import { LivePreview } from './LivePreview';
 import { QuickActions } from './QuickActions';
 import { SalesChart } from './SalesChart';
 
-const DAY_MS = 86_400_000;
 const PERIOD_DAYS = [7, 30, 90];
 const DEFAULT_PERIOD_DAYS = 30;
 

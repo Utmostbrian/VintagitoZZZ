@@ -2,6 +2,7 @@ import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
 import { formatPrice } from '@/lib/money';
 import { normalizeText } from '@/lib/text';
+import { DAY_MS } from '@/lib/time';
 import { db, SOLD_STATES } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { requireRole } from '../auth';
@@ -12,7 +13,6 @@ import { requireRole } from '../auth';
  * agregación sobre db, así la cifra coincide con los datos del resto del mock.
  */
 
-const DAY_MS = 86_400_000;
 // TRD 4.4: inventario_antiguedad separa por tramos y marca para revisión lo que pasa de 60 días.
 const AGE_BUCKET_LIMITS_DAYS = [30, 60];
 

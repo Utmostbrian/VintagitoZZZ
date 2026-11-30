@@ -1,6 +1,7 @@
 import { connect, disconnect } from '../src/lib/connection.js';
 import { assertNotProduction, loadEnvFile, readRequired } from '../src/lib/env.js';
-import { hashPassword, MIN_PASSWORD_LENGTH } from '../src/lib/passwords.js';
+import { MIN_PASSWORD_LENGTH } from '../src/lib/passwordPolicy.js';
+import { hashPassword } from '../src/lib/passwords.js';
 import { User } from '../src/models/user.js';
 
 loadEnvFile();
