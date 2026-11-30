@@ -600,7 +600,7 @@ describe('CartPage (P-04 a P-06)', () => {
       expect(gaEvent('begin_checkout')).toEqual({
         currency: env.currencyCode,
         value: product.precio,
-        items: [{ item_id: product._id, item_name: product.titulo, price: product.precio }],
+        items: [{ item_id: product.sku, item_name: product.titulo, price: product.precio }],
         campaign_source: 'instagram',
         campaign_name: 'primavera',
       });

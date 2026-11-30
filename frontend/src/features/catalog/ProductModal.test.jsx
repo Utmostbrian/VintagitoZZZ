@@ -110,7 +110,7 @@ describe('ProductModal (P-03)', () => {
       const expected = {
         currency: env.currencyCode,
         value: product.precio,
-        items: [{ item_id: product._id, item_name: product.titulo, price: product.precio }],
+        items: [{ item_id: product.sku, item_name: product.titulo, price: product.precio }],
       };
       await waitFor(() => expect(gaEvent('view_item')).toEqual(expected));
       expect(gaEvent('add_to_cart')).toEqual(expected);

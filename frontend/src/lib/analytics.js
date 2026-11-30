@@ -32,29 +32,30 @@ const CAMPAIGN_FIELDS = Object.freeze([
   { key: 'campaign', query: 'utm_campaign', ga4: 'campaign_name' },
 ]);
 
-// Sin almacenamiento (modo privado o bloqueado) se lee null y no se guarda nada: GA4 queda apagado, que es el estado seguro.
-function readStored(storage, key) {
+// Sin almacenamiento (modo privado o cookies bloqueadas) se lee null y no se guarda nada: GA4 queda apagado, que es el
+// estado seguro. El storage se pide por nombre porque con las cookies bloqueadas ya leer window.localStorage lanza.
+function readStored(storageName, key) {
   try {
-    return storage.getItem(key);
+    return window[storageName].getItem(key);
   } catch {
     return null;
   }
 }
 
-function store(storage, key, value) {
+function store(storageName, key, value) {
   try {
-    storage.setItem(key, value);
+    window[storageName].setItem(key, value);
   } catch {
     // Ver readStored.
   }
 }
 
-const hasAcceptedCookies = () => readStored(localStorage, COOKIE_DECISION_STORAGE_KEY) === 'true';
+const hasAcceptedCookies = () => readStored('localStorage', COOKIE_DECISION_STORAGE_KEY) === 'true';
 
-export const hasAnsweredCookieNotice = () => readStored(localStorage, COOKIE_DECISION_STORAGE_KEY) !== null;
+export const hasAnsweredCookieNotice = () => readStored('localStorage', COOKIE_DECISION_STORAGE_KEY) !== null;
 
 const saveGaClientId = (clientId) => {
-  if (clientId) store(localStorage, GA_CLIENT_ID_STORAGE_KEY, clientId);
+  if (clientId) store('localStorage', GA_CLIENT_ID_STORAGE_KEY, clientId);
 };
 
 function loadGoogleAnalytics() {
@@ -83,7 +84,7 @@ export const startAnalyticsIfAccepted = () => {
 };
 
 export function saveCookieDecision(accepted) {
-  store(localStorage, COOKIE_DECISION_STORAGE_KEY, String(accepted));
+  store('localStorage', COOKIE_DECISION_STORAGE_KEY, String(accepted));
   startAnalyticsIfAccepted();
 }
 
@@ -99,11 +100,11 @@ function currentCampaign() {
   ]);
   if (fromUrl.length) {
     const campaign = Object.fromEntries(fromUrl);
-    store(sessionStorage, CAMPAIGN_STORAGE_KEY, JSON.stringify(campaign));
+    store('sessionStorage', CAMPAIGN_STORAGE_KEY, JSON.stringify(campaign));
     return campaign;
   }
   try {
-    return JSON.parse(readStored(sessionStorage, CAMPAIGN_STORAGE_KEY)) ?? undefined;
+    return JSON.parse(readStored('sessionStorage', CAMPAIGN_STORAGE_KEY)) ?? undefined;
   } catch {
     return undefined;
   }
@@ -114,13 +115,14 @@ export const captureEntryCampaign = currentCampaign;
 
 /** Lo que viaja con POST /api/pedidos (TRD §3): el client_id de GA4 solo con el aviso aceptado, y la campaña. */
 export function orderAttribution() {
-  const gaClientId = hasAcceptedCookies() ? readStored(localStorage, GA_CLIENT_ID_STORAGE_KEY) : null;
+  const gaClientId = hasAcceptedCookies() ? readStored('localStorage', GA_CLIENT_ID_STORAGE_KEY) : null;
   const utm = currentCampaign();
   return { ...(gaClientId && { ga_client_id: gaClientId }), ...(utm && { utm }) };
 }
 
+// El SKU, no el _id: el purchase que manda el Core API usa el SKU y GA4 une vistas y compras por item_id.
 const toGaItem = (product, { listName, position }) => ({
-  item_id: product._id,
+  item_id: product.sku,
   item_name: product.titulo,
   price: product.precio,
   ...(listName && { item_list_name: listName }),

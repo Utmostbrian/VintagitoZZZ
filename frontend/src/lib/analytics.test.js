@@ -5,7 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setAccessToken } from '@/services/apiClient';
 import { apiPath } from '@/mocks/http';
 import { server } from '@/mocks/server';
-import { EVENT_NAMES, hasAnsweredCookieNotice, orderAttribution, saveCookieDecision, startAnalyticsIfAccepted, track } from './analytics';
+import {
+  captureEntryCampaign,
+  EVENT_NAMES,
+  hasAnsweredCookieNotice,
+  orderAttribution,
+  saveCookieDecision,
+  startAnalyticsIfAccepted,
+  track,
+} from './analytics';
+import { blockBrowserStorage } from '@/test/blockedStorage';
 import { answerClientIdRequest, gaCalls, gaEvent, GA4_TEST_ID, gtagScripts, resetGa4 } from '@/test/ga4';
 import { env } from './env';
 
@@ -98,8 +107,8 @@ describe('Google Analytics 4 con el aviso de cookies (TRD §5, RNF-07)', () => {
   });
 });
 
-const PRODUCT = { _id: 'aaaaaaaaaaaaaaaaaaaaaaaa', titulo: 'Solera sintética', precio: 45 };
-const OTHER_PRODUCT = { _id: 'bbbbbbbbbbbbbbbbbbbbbbbb', titulo: 'Chompa sintética', precio: 30 };
+const PRODUCT = { _id: 'aaaaaaaaaaaaaaaaaaaaaaaa', sku: 'VTZ-9001', titulo: 'Solera sintética', precio: 45 };
+const OTHER_PRODUCT = { _id: 'bbbbbbbbbbbbbbbbbbbbbbbb', sku: 'VTZ-9002', titulo: 'Chompa sintética', precio: 30 };
 
 describe('GA4 con Consent Mode v2, client_id y eventos ecommerce (RF-25, RNF-07)', () => {
   let ownEvents;
@@ -147,13 +156,13 @@ describe('GA4 con Consent Mode v2, client_id y eventos ecommerce (RF-25, RNF-07)
     expect(orderAttribution()).toEqual({});
   });
 
-  it('view_item manda a GA4 currency, value e items y al registro propio solo tipo y product_id', async () => {
+  it('view_item manda a GA4 el SKU como item_id, igual que la compra del Core API, y al registro propio solo tipo y product_id', async () => {
     saveCookieDecision(true);
     track(EVENT_NAMES.viewItem, { product: PRODUCT });
     expect(gaEvent('view_item')).toEqual({
       currency: env.currencyCode,
       value: 45,
-      items: [{ item_id: PRODUCT._id, item_name: PRODUCT.titulo, price: 45 }],
+      items: [{ item_id: PRODUCT.sku, item_name: PRODUCT.titulo, price: 45 }],
     });
     await waitFor(() => expect(ownEvents).toEqual([{ tipo: 'view_item', product_id: PRODUCT._id }]));
   });
@@ -165,11 +174,11 @@ describe('GA4 con Consent Mode v2, client_id y eventos ecommerce (RF-25, RNF-07)
     expect(gaEvent('view_item_list')).toMatchObject({
       item_list_name: 'catalogo',
       value: 75,
-      items: [{ item_id: PRODUCT._id }, { item_id: OTHER_PRODUCT._id }],
+      items: [{ item_id: PRODUCT.sku }, { item_id: OTHER_PRODUCT.sku }],
     });
     expect(gaEvent('select_item')).toMatchObject({
       item_list_name: 'catalogo',
-      items: [{ item_id: OTHER_PRODUCT._id, item_list_name: 'catalogo', index: 2 }],
+      items: [{ item_id: OTHER_PRODUCT.sku, item_list_name: 'catalogo', index: 2 }],
     });
   });
 
@@ -189,5 +198,27 @@ describe('GA4 con Consent Mode v2, client_id y eventos ecommerce (RF-25, RNF-07)
   it('recorta una UTM más larga que el tope del servidor para no rechazar el pedido', () => {
     window.history.replaceState(null, '', `/?utm_source=${'x'.repeat(MAX_TRACKING_FIELD_LENGTH + 20)}`);
     expect(orderAttribution().utm.source).toHaveLength(MAX_TRACKING_FIELD_LENGTH);
+  });
+});
+
+describe('con el almacenamiento del navegador bloqueado (cookies bloqueadas en Chrome o Brave)', () => {
+  beforeEach(() => {
+    server.use(http.post(apiPath('/api/eventos'), () => new HttpResponse(null, { status: 204 })));
+    blockBrowserStorage();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('el arranque, el aviso, los eventos y el pedido siguen funcionando con GA4 apagado', () => {
+    window.history.replaceState(null, '', '/?utm_source=instagram');
+    expect(() => captureEntryCampaign()).not.toThrow();
+    expect(hasAnsweredCookieNotice()).toBe(false);
+    expect(() => saveCookieDecision(true)).not.toThrow();
+    expect(() => track(EVENT_NAMES.viewItem, { product: PRODUCT })).not.toThrow();
+    expect(orderAttribution()).toEqual({ utm: { source: 'instagram' } });
+    expect(gtagScripts()).toHaveLength(0);
   });
 });

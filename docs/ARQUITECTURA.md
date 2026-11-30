@@ -203,9 +203,10 @@ La capa de datos (`database/`: modelos, migraciones, índices y seed en Atlas; e
   (`vtz-utm`) y se recortan al tope del Core API.
 - `track(name, { product | products, listName, position })` manda cada evento del PRD por dos vías:
   a GA4, con los parámetros ecommerce recomendados (`currency` de `VITE_CURRENCY_CODE`, `value`,
-  `items` con `item_id`, `item_name`, `price`, `item_list_name` e `index`, y `campaign_source`,
-  `campaign_medium` y `campaign_name`), y a `POST /api/eventos`, solo con los campos que guarda el
-  Core API (`tipo`, `product_id` y `utm`).
+  `items` con `item_id` (el SKU, igual que el `purchase` del Core API), `item_name`, `price`,
+  `item_list_name` e `index`, y `campaign_source`, `campaign_medium` y `campaign_name`), y a
+  `POST /api/eventos`, solo con los campos que guarda el Core API (`tipo`, `product_id` y `utm`).
+  Sin almacenamiento (cookies bloqueadas) GA4 queda apagado y la tienda sigue funcionando.
 
 | Evento | Dónde se dispara | Prendas |
 |---|---|---|

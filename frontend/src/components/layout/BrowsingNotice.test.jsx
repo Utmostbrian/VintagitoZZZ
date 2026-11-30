@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hasAnsweredCookieNotice, saveCookieDecision } from '@/lib/analytics';
 import { env } from '@/lib/env';
 import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
+import { blockBrowserStorage } from '@/test/blockedStorage';
 import { GA4_TEST_ID, gtagScripts, resetGa4 } from '@/test/ga4';
 import { BrowsingNotice } from './BrowsingNotice';
 
@@ -78,6 +79,13 @@ describe('BrowsingNotice (wireframe cookies)', () => {
     });
     render(<BrowsingNotice />);
     await userEvent.click(screen.getByRole('button', { name: 'Rechazar' }));
+    expect(noticeRegion()).toBeNull();
+  });
+
+  it('con las cookies bloqueadas el aviso se muestra y se cierra sin romper la página', async () => {
+    blockBrowserStorage();
+    render(<BrowsingNotice />);
+    await userEvent.click(within(noticeRegion()).getByRole('button', { name: 'Aceptar' }));
     expect(noticeRegion()).toBeNull();
   });
 
