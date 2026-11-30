@@ -25,6 +25,7 @@ class Settings(ForecastSettings):
     ai_service_token: SecretStr = Field(min_length=MIN_TOKEN_LENGTH)
     service_version: str = Field("dev", validation_alias=AliasChoices("SERVICE_VERSION", "RENDER_GIT_COMMIT"))
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
 
     llm_provider: ProviderName = "gemini"
     llm_timeout_seconds: float = Field(3.5, gt=0)
@@ -60,10 +61,15 @@ class Settings(ForecastSettings):
         return getattr(self, f"{name}_api_key") is not None
 
 
-class ExperimentSettings(ForecastSettings):
-    """Entorno de los experimentos y del generador de fixtures (no lo usa la API)."""
+class DatasetSettings(ForecastSettings):
+    """Entorno del generador de fixtures (no lo usa la API)."""
 
     datasets_dir: DirectoryPath
+
+
+class ExperimentSettings(DatasetSettings):
+    """Entorno de los experimentos: además de los datasets, dónde escribir el reporte."""
+
     experiments_report_dir: Path
 
 

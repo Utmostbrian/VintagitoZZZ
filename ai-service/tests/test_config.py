@@ -2,6 +2,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.config import Settings
+from experiments import build_fixtures
 from tests.conftest import make_settings
 
 
@@ -28,3 +29,19 @@ def test_blank_variables_copied_from_env_example_leave_providers_unconfigured(mo
     assert not settings.is_provider_configured("gemini")
     assert not settings.is_provider_configured("groq")
     assert settings.service_version == "dev"
+
+
+def test_fixture_builder_only_needs_datasets_dir(monkeypatch, tmp_path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("DATASETS_DIR", str(tmp_path))
+    monkeypatch.delenv("EXPERIMENTS_REPORT_DIR", raising=False)
+    received = []
+
+    def stop_after_settings(datasets_dir, _workdir):
+        received.append(datasets_dir)
+        raise InterruptedError
+
+    monkeypatch.setattr(build_fixtures, "regenerate_synthetic", stop_after_settings)
+    with pytest.raises(InterruptedError):
+        build_fixtures.main()
+    assert received == [tmp_path]

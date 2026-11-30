@@ -6,8 +6,9 @@ from typing import Protocol
 import httpx
 
 from app.config import PROVIDER_NAMES, Settings
+from app.service_logging import LOGGER_NAME
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"{LOGGER_NAME}.inference")
 
 
 @dataclass(frozen=True)

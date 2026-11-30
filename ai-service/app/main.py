@@ -13,13 +13,15 @@ from app.forecast.pipeline import build_forecast, rows_to_frame
 from app.forecast.schemas import ForecastRequest, ForecastResponse
 from app.inference import InferenceProvider, ProvidersUnavailableError, build_provider
 from app.security import require_internal_token
+from app.service_logging import LOGGER_NAME, configure_logging, current_request_id
 
 REQUEST_ID_HEADER = "X-Request-Id"
-logger = logging.getLogger("ai_service")
+logger = logging.getLogger(LOGGER_NAME)
 
 
 def create_app(settings: Settings | None = None, provider: InferenceProvider | None = None) -> FastAPI:
     settings = settings or get_settings()
+    configure_logging(settings.log_level)
     app = FastAPI(title="VintagitoZZZ ai-service", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.provider = provider or build_provider(settings)
@@ -37,13 +39,14 @@ def create_app(settings: Settings | None = None, provider: InferenceProvider | N
 
 async def propagate_request_id(request: Request, call_next):
     request_id = request.headers.get(REQUEST_ID_HEADER) or uuid.uuid4().hex
-    response = await call_next(request)
-    response.headers[REQUEST_ID_HEADER] = request_id
-    logger.info(
-        "solicitud",
-        extra={"request_id": request_id, "ruta": request.url.path, "estado": response.status_code},
-    )
-    return response
+    context_token = current_request_id.set(request_id)
+    try:
+        response = await call_next(request)
+        response.headers[REQUEST_ID_HEADER] = request_id
+        logger.info("solicitud", extra={"ruta": request.url.path, "estado": response.status_code})
+        return response
+    finally:
+        current_request_id.reset(context_token)
 
 
 async def providers_unavailable(_request: Request, _error: ProvidersUnavailableError) -> JSONResponse:

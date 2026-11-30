@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.config import ExperimentSettings
+from app.config import DatasetSettings
 from experiments.datasets import CSV_ENCODING, ROW_KEY, regenerate_synthetic, synthetic_weekly_rows
 
 FIXTURES_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
@@ -44,7 +44,7 @@ def build_evaluation(evaluation: dict, products: pd.DataFrame) -> dict:
 
 
 def main() -> None:
-    settings = ExperimentSettings()
+    settings = DatasetSettings()
     with tempfile.TemporaryDirectory() as workdir:
         output = regenerate_synthetic(settings.datasets_dir, Path(workdir))
         products = pd.read_csv(output / "csv" / "productos.csv", encoding=CSV_ENCODING)
