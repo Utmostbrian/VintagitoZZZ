@@ -2,6 +2,160 @@
 
 Cada sección la mantiene una unidad distinta; se fusionan sin pisarse.
 
+Resumen de lo que hace la tienda para que buscadores, redes y Google Merchant Center la encuentren, y de
+los pasos manuales que quedan en cada consola. El frontend (Vite, en Vercel) es una SPA; lo que un bot
+necesita leer sin JavaScript lo sirve el Core API (Express, en Render).
+
+## Mapa
+
+| Pieza | Dónde vive | Qué hace |
+|---|---|---|
+| `/sitemap.xml` | `SeoService.sitemapXml` (Core API), memorizado 20 min | Portada, estilos, colecciones y prendas publicadas con sus imágenes; tope de 50 000 URL |
+| `robots.txt` | Plugin de Vite del frontend, generado en el build | `Disallow` de `/admin`, `/carrito` y `/dev`, más la línea `Sitemap:` con `VITE_SITE_URL` |
+| Canonical, Open Graph y Twitter | `SeoHead` del frontend (etiquetas de React 19) y plantillas de `backend/src/utils/seoTemplates.js` | Canonical absoluta con la URL pública; `noindex` en `/admin` y `/carrito` |
+| JSON-LD | `database/src/lib/seo.js`, compartido por frontend y Core API | `Organization`/`WebSite` en portada, `BreadcrumbList` en catálogo y `Product` con `Offer` en cada prenda |
+| Páginas para bots | `GET /api/seo/render/landing`, `/api/seo/render/catalogo/:estilo/:coleccion?`, `/api/seo/render/prenda/:id` | HTML con metadatos y JSON-LD para crawlers y vistas previas; slug histórico → 301; inexistente → 404 con `noindex` |
+| Rutas de bots en Vercel | `vercel.ts` (`buildVercelConfig` de `frontend/scripts/deployConfig.js`) | Googlebot, bingbot, WhatsApp, facebookexternalhit, Facebot, Twitterbot, Discordbot, LinkedInBot, Slackbot, TelegramBot y Applebot van al render del Core API antes de servir archivos; con `VITE_API_MOCK=true` no hay rutas de bots |
+| Feed de Merchant Center | `GET /api/seo/merchant-feed.xml` | RSS 2.0 con el namespace `g:` (ver abajo) |
+| IndexNow | `IndexNowService` y `GET /indexnow-key.txt` | Avisa a Bing, Yandex y demás motores IndexNow cuando cambia una prenda pública |
+| Analítica | GA4 en el navegador con consentimiento; compra por Measurement Protocol | Sección «Analítica del servidor» |
+
+Las respuestas HTML y XML públicas llevan `Cache-Control: public, s-maxage=3600, stale-while-revalidate=86400`.
+
+## Políticas comerciales (envío y devoluciones)
+
+Viven en `site_content`, bloque `politicas_comerciales` (constante `MERCHANT_POLICIES_BLOCK`), con dos
+subdocumentos opcionales. Los valores de `seed/site.json` son sintéticos: en cada ambiente los carga
+el administrador.
+
+| Campo | Contenido |
+|---|---|
+| `envio` | `pais` (ISO 3166-1 alfa-2), `costo` (≥ 0, en `CURRENCY_CODE`), `dias_preparacion` y `dias_transito` (`{ min, max }`, enteros con `min ≤ max`) |
+| `devoluciones` | `pais`, `categoria` (`plazo_limitado`, `sin_plazo`, `no_permitidas`), `dias` (obligatorio con `plazo_limitado`), `metodo` (`correo`, `tienda`, `kiosco` o `null`) y `cargo` (`gratis`, `cliente` o `null`) |
+
+- **Edición:** `PATCH /api/admin/sitio` con `{ "politicas_comerciales": { "envio": …, "devoluciones": … } }`,
+  solo admin. Zod rechaza con 422 lo que no cumple; `null` quita una política. Mongo valida lo mismo con
+  `$jsonSchema` (migración `20261201120000-politicas-comerciales`).
+- **Lectura:** `GET /api/sitio` las expone en `bloques.politicas_comerciales` para que el frontend arme el
+  mismo JSON-LD.
+- **JSON-LD:** `productJsonLd` agrega `offers.shippingDetails` (`OfferShippingDetails`) y
+  `offers.hasMerchantReturnPolicy` (`MerchantReturnPolicy`); si una política no está cargada, su
+  propiedad se omite. La prenda siempre declara `itemCondition: UsedCondition`.
+
+## Feed de Google Merchant Center
+
+`GET /api/seo/merchant-feed.xml` responde RSS 2.0 (`application/xml`) con
+`xmlns:g="http://base.google.com/ns/1.0"`. Se genera por streaming con un cursor sobre `products`, sin
+cargar el catálogo en memoria.
+
+**Qué prendas entran:** publicadas, no vendidas, con precio mayor que 0 y al menos una foto.
+
+| Atributo | Origen |
+|---|---|
+| `g:id` | `sku` |
+| `g:title`, `g:description` | `titulo` y `descripcion` (cortada a 5000 caracteres) |
+| `g:link` | `SITE_URL/prenda/:id` |
+| `g:image_link`, `g:additional_image_link` | Fotos de Cloudinary (hasta 10 adicionales) |
+| `g:availability` | `in_stock`; `out_of_stock` mientras la reserva está vigente |
+| `g:price` | `precio` con dos decimales y `CURRENCY_CODE` |
+| `g:condition` | `used` |
+| `g:identifier_exists` | `no`: prendas únicas sin GTIN ni MPN |
+| `g:product_type` | `Tipo > Estilo > Colección` |
+| `g:size` | `talla_etiqueta` |
+| `g:shipping` | Del bloque `politicas_comerciales.envio`, si está cargado |
+
+**Antes de darlo de alta, revisar:**
+
+- Bolivia no figura en la lista de países admitidos de Merchant Center
+  ([answer/160637](https://support.google.com/merchants/answer/160637)). Hay que confirmar en la cuenta
+  si acepta el país de venta y la moneda; si no, el feed queda listo pero Google no lo publica.
+- Para ropa Google pide `color`, `gender`, `age_group` y `brand`
+  ([especificación de datos de productos](https://support.google.com/merchants/answer/7052112)). El modelo `Product` no los
+  tiene: agregarlos es una decisión de producto pendiente. Sin ellos Merchant Center marca advertencias
+  o rechaza los artículos.
+- Las devoluciones de Merchant Center se configuran en la cuenta
+  ([answer/13692890](https://support.google.com/merchants/answer/13692890)); el feed no las lleva.
+
+## IndexNow
+
+Con `INDEXNOW_KEY` definida, el Core API avisa a `https://api.indexnow.org/indexnow` las URL de prenda
+que cambian: al crear o publicar una prenda, al editar una publicada (también al despublicarla), al
+eliminarla, cuando el job de programadas la publica y cuando un pedido pasa a `pagado`. Manda
+`{ host, key, keyLocation, urlList }` en lotes de hasta 10 000 URL; `host` sale de `SITE_URL` y
+`keyLocation` es `SITE_URL/indexnow-key.txt`.
+
+- **Archivo de clave:** `GET /indexnow-key.txt` devuelve la clave en texto plano; sin clave, 404. Como
+  `keyLocation` está en el dominio de la tienda, Vercel tiene que reenviar esa ruta al Core API.
+- **Best-effort:** nadie espera el aviso. Se corta a los `INDEXNOW_TIMEOUT_MS`, y un error de red o una
+  respuesta no 2xx se registran con `logger.warn` (solo el estado); la operación sigue.
+- **Fuera de alcance:** editar las políticas comerciales y cancelar un pedido no avisan.
+- **Clave:** entre 8 y 128 caracteres `[A-Za-z0-9-]`, una por ambiente. Se genera con
+  `node -e "console.log(crypto.randomUUID())"`. Es pública por diseño (se sirve en el archivo), pero no
+  se versiona: cambia por ambiente.
+
+Google no usa IndexNow; para Google cuentan el sitemap y Search Console.
+
+## Variables por ambiente
+
+| Variable | Dónde | Dev | Staging | Producción |
+|---|---|---|---|---|
+| `VITE_SITE_URL` | Frontend (Vercel) | `http://localhost:5173` | URL de staging | Dominio público |
+| `SITE_URL` | Core API (Render) | Igual que `VITE_SITE_URL` | Igual que `VITE_SITE_URL` | Igual que `VITE_SITE_URL` |
+| `CURRENCY_CODE` / `VITE_CURRENCY_CODE` | Core API / frontend | `BOB` | `BOB` | `BOB` |
+| `INDEXNOW_KEY` | Core API | Vacía | Vacía, o una clave propia solo para probar | Clave propia |
+| `INDEXNOW_TIMEOUT_MS` | Core API | 3000 por defecto | 3000 | 3000 |
+| `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `VITE_GA4_MEASUREMENT_ID` | Core API / frontend | Vacías | Propiedad de prueba | Propiedad real |
+
+Staging no debe indexarse: no se da de alta en Search Console, Bing Webmaster ni Merchant Center, y
+sin `INDEXNOW_KEY` no avisa a nadie.
+
+## Pasos manuales en cada consola
+
+**Google Search Console**
+
+1. Agregar la propiedad de dominio y verificarla con el registro TXT de DNS.
+2. En «Sitemaps», enviar `https://<dominio>/sitemap.xml`.
+3. Con «Inspección de URLs», probar la portada, un catálogo y una prenda; la prenda debe mostrar
+   «Fichas de comerciante» válidas en «Resultados enriquecidos».
+4. Revisar «Páginas» y «Fichas de comerciante» la semana siguiente.
+
+**Bing Webmaster Tools** ([IndexNow en Bing](https://www.bing.com/indexnow/getstarted))
+
+1. Importar el sitio desde Search Console o verificarlo por DNS.
+2. Enviar el mismo sitemap.
+3. Definir `INDEXNOW_KEY` en el Core API de producción y comprobar que
+   `https://<dominio>/indexnow-key.txt` devuelve la clave.
+4. Publicar o editar una prenda y verla en «IndexNow» dentro de Bing Webmaster.
+
+**Google Merchant Center** ([formato RSS del feed](https://support.google.com/merchants/answer/160589))
+
+1. Confirmar país de venta y moneda (ver «Antes de darlo de alta»).
+2. Verificar y reclamar el dominio de la tienda (se puede vincular con Search Console).
+3. Configurar envío y devoluciones en la cuenta con los mismos valores que `politicas_comerciales`.
+4. Crear una fuente de datos programada con `https://<api>/api/seo/merchant-feed.xml`, una vez al día.
+
+## Pruebas
+
+- `database/src/lib/seo.test.js`: JSON-LD de envío y devoluciones, y su omisión.
+- `database/src/test/migrations.test.js` y `database/src/models/models.test.js`: validador de
+  `politicas_comerciales`.
+- `backend/test/seo.test.js`: sitemap, renders, canonical, 301, 404 y `/indexnow-key.txt` sin clave.
+- `backend/test/merchantListing.test.js`: feed, JSON-LD con políticas, edición por el panel e IndexNow
+  sin clave.
+- `backend/test/indexNow.test.js`: avisos por prenda, job y pedido pagado; tolerancia a cortes y
+  rechazos.
+
+## Referencias
+
+- [Datos estructurados de fichas de comerciante](https://developers.google.com/search/docs/appearance/structured-data/merchant-listing)
+- [Especificación de datos de productos de Merchant Center](https://support.google.com/merchants/answer/7052112)
+- [Envío en Merchant Center](https://support.google.com/merchants/answer/6324484)
+- [Países admitidos por Merchant Center](https://support.google.com/merchants/answer/160637)
+- [Políticas de devolución en Merchant Center](https://support.google.com/merchants/answer/13692890)
+- [IndexNow en Bing](https://www.bing.com/indexnow/getstarted)
+- [Formato RSS del feed](https://support.google.com/merchants/answer/160589)
+- [Documentación de IndexNow](https://www.indexnow.org/documentation)
+
 ## Analítica del servidor: compra por GA4 Measurement Protocol
 
 La compra (`purchase`) no la manda el navegador: la manda el Core API cuando el administrador pasa un

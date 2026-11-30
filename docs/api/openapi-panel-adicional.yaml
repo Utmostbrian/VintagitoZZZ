@@ -130,6 +130,31 @@ paths:
                   type: array
                   maxItems: 4
                   items: { type: object, required: [estilo, cloudinary_public_id, orden, visible], properties: { estilo: { type: string }, cloudinary_public_id: { type: string }, texto_alternativo: { type: string }, orden: { type: integer }, visible: { type: boolean } } }
+                politicas_comerciales:
+                  type: object
+                  additionalProperties: false
+                  description: Envío y devoluciones del JSON-LD de prenda y del feed de Merchant Center (docs/SEO.md). null quita una política.
+                  properties:
+                    envio:
+                      type: object
+                      nullable: true
+                      required: [pais, costo, dias_preparacion, dias_transito]
+                      properties:
+                        pais: { type: string, pattern: '^[A-Z]{2}$', example: BO }
+                        costo: { type: number, minimum: 0 }
+                        dias_preparacion: { $ref: '#/components/schemas/RangoDias' }
+                        dias_transito: { $ref: '#/components/schemas/RangoDias' }
+                    devoluciones:
+                      type: object
+                      nullable: true
+                      required: [pais, categoria]
+                      description: dias es obligatorio cuando categoria es plazo_limitado.
+                      properties:
+                        pais: { type: string, pattern: '^[A-Z]{2}$', example: BO }
+                        categoria: { type: string, enum: [plazo_limitado, sin_plazo, no_permitidas] }
+                        dias: { type: integer, minimum: 1, nullable: true }
+                        metodo: { type: string, enum: [correo, tienda, kiosco], nullable: true }
+                        cargo: { type: string, enum: [gratis, cliente], nullable: true }
       responses:
         '200': { description: Contenido guardado; GET /api/sitio ya lo refleja }
         '403': { description: Rol sin permiso }
@@ -259,6 +284,11 @@ components:
     Usuario:
       type: object
       properties: { id: { type: string }, nombre: { type: string }, email: { type: string }, rol: { type: string, enum: [admin, curador] } }
+    RangoDias:
+      type: object
+      required: [min, max]
+      description: Días hábiles, con min menor o igual que max.
+      properties: { min: { type: integer, minimum: 0 }, max: { type: integer, minimum: 0 } }
     Error:
       type: object
       properties: { error: { type: object, properties: { codigo: { type: string }, mensaje: { type: string }, detalles: { type: object } } } }
