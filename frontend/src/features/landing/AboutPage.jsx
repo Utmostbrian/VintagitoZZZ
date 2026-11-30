@@ -69,7 +69,7 @@ function CallToCatalog({ title, text }) {
         loading="lazy"
         className="absolute bottom-full left-1/2 h-auto translate-y-[19%] max-lg:w-[221.43px] max-lg:-translate-x-1/2 lg:w-[261px] lg:-translate-x-[48.07%]"
       />
-      <div className="relative bg-ink text-paper max-lg:rounded-[5.38px] max-lg:pt-[49px] max-lg:pr-[46px] max-lg:pb-[44px] max-lg:pl-[46px] lg:rounded-[6.34px] lg:pt-[62.5px] lg:pr-14 lg:pb-[52px] lg:pl-[54px]">
+      <div className="relative bg-ink text-paper max-lg:rounded-[5.38px] max-lg:px-[46px] max-lg:pt-[49px] max-lg:pb-[44px] lg:rounded-[6.34px] lg:pt-[62.5px] lg:pr-14 lg:pb-[52px] lg:pl-[54px]">
         <h2 className="font-display max-lg:text-[39.09px] lg:text-[40.5px] lg:leading-[48.6px]">{title}</h2>
         <p className="max-w-2xl font-heading max-lg:mt-[5px] max-lg:text-[25.03px] max-lg:leading-[32px] lg:mt-[22.5px] lg:text-[25.3px] lg:leading-[31px]">
           {text}

@@ -6,6 +6,7 @@ import { renderCatalogRoute } from '@/features/catalog/testing';
 import { PRESENCE_RISE_CLASS } from '@/hooks/usePresence';
 
 const renderAbout = () => renderCatalogRoute({ path: '*', element: <AboutPage />, url: '/nosotros' });
+const callCard = (title) => screen.getByRole('heading', { level: 2, name: title }).parentElement.parentElement;
 
 describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
   it('muestra los textos de bloques.nosotros y el llamado al catálogo', async () => {
@@ -45,9 +46,8 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     expect(firstPhoto).toHaveAttribute('sizes', '(min-width: 1024px) 33vw, 32vw');
     expect(screen.getByAltText(secondSection.imagenes[0].texto_alternativo).parentElement).toHaveClass('max-lg:ml-[62.986px]');
     expect(screen.getByRole('heading', { level: 2, name: firstSection.titulo })).toHaveClass('max-lg:text-[55.76px]');
-    const card = screen.getByRole('heading', { level: 2, name: nosotros.llamado.titulo }).parentElement.parentElement;
+    const card = callCard(nosotros.llamado.titulo);
     expect(card).toHaveClass('max-lg:mx-[38px]');
-    // Button trae md:text-[2rem], que sin el ! le ganaría al tamaño móvil entre 768 y 1023 px.
     expect(screen.getByRole('link', { name: 'Ver Catálogo' })).toHaveClass('max-lg:text-[27.05px]!');
     expect(container.querySelector('img[src="/assets/mascot/gato-asomandose.webp"]')).toHaveClass('max-lg:w-[221.43px]');
     const pageClasses = [...container.querySelectorAll('[class]')].filter((element) => element.tagName !== 'A').map((element) => element.className);
@@ -61,7 +61,7 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     const blocks = [
       (await screen.findByRole('heading', { level: 1 })).closest('header'),
       ...nosotros.secciones.map((section) => screen.getByRole('heading', { level: 2, name: section.titulo }).closest('section')),
-      screen.getByRole('heading', { level: 2, name: nosotros.llamado.titulo }).parentElement.parentElement,
+      callCard(nosotros.llamado.titulo),
     ];
     for (const block of blocks) expect(block).toHaveClass(...PRESENCE_RISE_CLASS.split(' '));
   });
@@ -78,7 +78,7 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     // Títulos y textos 6 px a la izquierda del centro, como en el SVG.
     expect(screen.getByRole('heading', { level: 2, name: nosotros.secciones[0].titulo })).toHaveClass('lg:-left-[6px]', 'lg:leading-[60px]');
     expect(screen.getByRole('heading', { level: 2, name: nosotros.llamado.titulo })).toHaveClass('lg:leading-[48.6px]');
-    const card = screen.getByRole('heading', { level: 2, name: nosotros.llamado.titulo }).parentElement.parentElement;
+    const card = callCard(nosotros.llamado.titulo);
     expect(card).toHaveClass('lg:ml-[262px]', 'lg:mr-[273px]', 'lg:mt-[308.5px]');
     // Texto de la cabecera a 147 px del borde izquierdo y logo a 121 del derecho.
     expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveClass('lg:ml-[147px]');
