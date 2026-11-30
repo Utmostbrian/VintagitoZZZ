@@ -83,7 +83,11 @@
       "url": "https://www.instagram.com/vintagito07",
       "lema": "Prendas e inspiración",
       "visible": true,
-      "orden": 1
+      "orden": 1,
+      "captura": {
+        "cloudinary_public_id": "site/social-instagram-profile",
+        "texto_alternativo": "Perfil de Instagram de VintagitoZzz: gato de la marca, 66 publicaciones, 38 seguidores, historias Drop y Envíos y las primeras publicaciones"
+      }
     },
     {
       "plataforma": "tiktok",
@@ -91,7 +95,11 @@
       "url": "https://www.tiktok.com/@vintagitozzz",
       "lema": "El vintage en movimiento",
       "visible": true,
-      "orden": 2
+      "orden": 2,
+      "captura": {
+        "cloudinary_public_id": "site/social-tiktok-profile",
+        "texto_alternativo": "Perfil de TikTok de vintagitozzz: gato de la marca, 139 seguidores, 8905 me gusta, historia Drop y los videos Drop 04 y Drop 03"
+      }
     }
   ],
   "publicaciones": [
