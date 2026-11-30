@@ -22,7 +22,7 @@ export default function CatalogPage() {
   return (
     <>
       {banner && <PageBanner variant="catalog" photo={banner} title={banner.titulo} subtitle={banner.subtitulo} />}
-      {site.status === 'error' && <h1 className="sr-only">Catálogo</h1>}
+      {site.status !== 'loading' && !banner && <h1 className="sr-only">Catálogo</h1>}
       <div className={`${CATALOG_BOX} flex flex-col pt-12 pb-16 lg:pt-14 lg:pb-[76px]`}>
         <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:ml-[90px] lg:text-[50.5px]">
           Todo

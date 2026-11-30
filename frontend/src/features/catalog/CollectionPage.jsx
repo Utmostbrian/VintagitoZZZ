@@ -5,9 +5,12 @@ import { CATALOG_BOX } from './pageContainer';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
 
-/** P-02 por estilo (/colecciones/:slug, wireframes «Colección …»): banner «Colección <Estilo>» con la portada de su colección y sus prendas (RF-01). */
+/**
+ * P-02 por estilo (/colecciones/:slug y /catalogo/:slug, wireframes «Colección …»): banner «Colección <Estilo>» con la
+ * portada de su colección y sus prendas (RF-01). /catalogo/:slug/:collectionSlug muestra una sola colección del estilo.
+ */
 export default function CollectionPage() {
-  const { slug } = useParams();
+  const { slug, collectionSlug } = useParams();
   const site = useSite();
 
   if (site.status === 'loading') return <p role="status" className={`${CATALOG_BOX} py-16`}>Cargando colección…</p>;
@@ -20,18 +23,20 @@ export default function CollectionPage() {
   }
 
   const style = site.data.styles.find((item) => item.slug === slug);
-  if (!style) return <NotFound />;
-  const banner = style.colecciones.find((collection) => collection.portada);
+  const collection = collectionSlug ? style?.colecciones.find((item) => item.slug === collectionSlug) : undefined;
+  if (!style || (collectionSlug && !collection)) return <NotFound />;
+  const banner = collection ?? style.colecciones.find((item) => item.portada);
+  const filters = collection ? { estilo: [slug], coleccion: [collectionSlug] } : { estilo: [slug] };
 
   return (
     <div className={`${CATALOG_BOX} flex flex-col gap-12 pb-16 lg:gap-[74px] lg:pb-[92px]`}>
       <PageBanner
         variant="collection"
-        photo={banner && { cloudinary_public_id: banner.portada, texto_alternativo: '' }}
+        photo={banner?.portada && { cloudinary_public_id: banner.portada, texto_alternativo: `Portada de la colección ${banner.nombre}` }}
         title="Colección"
-        titleDetail={style.nombre}
+        titleDetail={collection?.nombre ?? style.nombre}
       />
-      <ProductBrowser filters={{ estilo: [slug] }} listName={`coleccion_${slug}`} variant="collection" />
+      <ProductBrowser filters={filters} listName={`coleccion_${[slug, collectionSlug].filter(Boolean).join('_')}`} variant="collection" />
     </div>
   );
 }

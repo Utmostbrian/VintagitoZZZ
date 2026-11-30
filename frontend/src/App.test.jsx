@@ -40,6 +40,22 @@ describe('App', () => {
     },
   );
 
+  // SEO: el Core API pre-renderiza estas URL para los bots y manda a las personas a la misma dirección.
+  it('/prenda/:id abre la ficha de la prenda sobre el catálogo', async () => {
+    const { db } = await import('@/mocks/db');
+    const product = db.products.find((item) => item.estado_stock === 'disponible');
+    await renderAppAt(`/prenda/${product._id}`);
+    expect(await screen.findByRole('dialog', { name: product.titulo })).toBeInTheDocument();
+    expect(window.location.pathname).toBe('/catalogo');
+  });
+
+  it('/catalogo/:estilo muestra la colección de ese estilo', async () => {
+    const { db } = await import('@/mocks/db');
+    const style = db.styles[0];
+    await renderAppAt(`/catalogo/${style.slug}`);
+    expect(await screen.findByRole('heading', { level: 1, name: `Colección ${style.nombre}` })).toBeInTheDocument();
+  });
+
   it.each(['/', '/catalogo', '/no-existe'])('%s muestra el aviso de cookies en la primera visita', async (url) => {
     await renderAppAt(url);
     expect(await screen.findByRole('region', { name: 'COOKIES DE NAVEGACIÓN' })).toBeInTheDocument();

@@ -20,6 +20,14 @@ const failingNextPages = () =>
   );
 
 describe('CatalogPage (P-02)', () => {
+  it('sin el bloque del catálogo en el sitio igual tiene su h1 (RNF-04)', async () => {
+    delete db.site.bloques.catalogo;
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1, name: 'Catálogo' })).toBeInTheDocument();
+  });
+
   it('muestra el banner del sitio y las prendas publicadas', async () => {
     renderCatalog();
     expect(await screen.findByRole('heading', { level: 1, name: db.site.bloques.catalogo.titulo })).toBeInTheDocument();

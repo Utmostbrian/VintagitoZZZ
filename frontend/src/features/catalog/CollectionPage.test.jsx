@@ -63,4 +63,40 @@ describe('CollectionPage (P-02 por estilo)', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'ERROR 404' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/colecciones/no-existe');
   });
+
+  it('la foto del banner describe la colección, no queda con alt vacío (RNF-04)', async () => {
+    const style = stylesWithBanner[0];
+    const { nombre, portada } = db.collections.find((item) => item.estilo_id === style._id && item.portada);
+    renderCollection(style.slug);
+    const banner = (await screen.findByRole('heading', { level: 1 })).closest('section');
+    await waitFor(() => expect(banner.querySelector(`img[src="${portada}"]`)).toHaveAttribute('alt', `Portada de la colección ${nombre}`));
+  });
+
+  describe('URL del catálogo (/catalogo/:estilo/:coleccion?)', () => {
+    const renderCatalogPath = (path) =>
+      renderCatalogRoute({ path: 'catalogo/:slug/:collectionSlug?', element: <CollectionPage />, url: `/catalogo/${path}` });
+
+    it('/catalogo/:estilo muestra la misma colección que /colecciones/:estilo', async () => {
+      const style = db.styles.find((item) => item.slug === 'vintage');
+      renderCatalogPath(style.slug);
+      expect(await screen.findByRole('heading', { level: 1, name: `Colección ${style.nombre}` })).toBeInTheDocument();
+      const expected = db.products.filter((product) => product.estilo === 'vintage' && product.estado_stock !== 'vendida').length;
+      await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(expected));
+    });
+
+    it('/catalogo/:estilo/:coleccion muestra solo las prendas de esa colección', async () => {
+      const style = db.styles.find((item) => item.slug === 'vintage');
+      const collection = db.collections.find((item) => item.estilo_id === style._id);
+      const listed = db.products.filter((product) => product.estilo === 'vintage' && product.estado_stock !== 'vendida');
+      listed[0].coleccion_id = null;
+      renderCatalogPath(`${style.slug}/${collection.slug}`);
+      expect(await screen.findByRole('heading', { level: 1, name: `Colección ${collection.nombre}` })).toBeInTheDocument();
+      await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(listed.length - 1));
+    });
+
+    it('una colección que no pertenece al estilo muestra la 404', async () => {
+      renderCatalogPath('vintage/no-existe');
+      expect(await screen.findByRole('heading', { level: 1, name: 'ERROR 404' })).toBeInTheDocument();
+    });
+  });
 });
