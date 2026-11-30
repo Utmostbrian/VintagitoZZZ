@@ -1,0 +1,9 @@
+{"_id": {"$oid": "61d7ac2775234f6856ef86da"}, "nombre": "Poleras", "slug": "poleras", "categoria": "Poleras", "orden": 1}
+{"_id": {"$oid": "c1111b72d9799747078b3489"}, "nombre": "Camisas", "slug": "camisas", "categoria": "Poleras", "orden": 2}
+{"_id": {"$oid": "ff1af0a16da1195871b6d364"}, "nombre": "Chaquetas", "slug": "chaquetas", "categoria": "Chaquetas", "orden": 3}
+{"_id": {"$oid": "11d77816af37fc62f1e90869"}, "nombre": "Polerones", "slug": "polerones", "categoria": "Chaquetas", "orden": 4}
+{"_id": {"$oid": "933caaa8c82cd516795c7894"}, "nombre": "Jeans", "slug": "jeans", "categoria": "Pantalones", "orden": 5}
+{"_id": {"$oid": "f0cb52b86bb3758504a0bd44"}, "nombre": "Pantalones deportivos", "slug": "pantalones-deportivos", "categoria": "Pantalones", "orden": 6}
+{"_id": {"$oid": "2aca76239e060f16157270ab"}, "nombre": "Gorras", "slug": "gorras", "categoria": "Accesorios", "orden": 7}
+{"_id": {"$oid": "6b6c3a3947dcedaf5d515372"}, "nombre": "Bolsos", "slug": "bolsos", "categoria": "Accesorios", "orden": 8}
+{"_id": {"$oid": "741182139063265aaa7dd3c1"}, "nombre": "Zapatillas", "slug": "zapatillas", "categoria": "Calzado", "orden": 9}

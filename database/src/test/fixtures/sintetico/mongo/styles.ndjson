@@ -1,0 +1,8 @@
+{"_id": {"$oid": "641899aee873463c647ffa59"}, "nombre": "Y2K", "slug": "y2k", "descripcion": "Estilo Y2K", "imagen": "styles/y2k.webp", "orden": 1}
+{"_id": {"$oid": "9c70a23d2a94aced75e64737"}, "nombre": "Streetwear 90s", "slug": "streetwear-90s", "descripcion": "Estilo Streetwear 90s", "imagen": "styles/streetwear-90s.webp", "orden": 2}
+{"_id": {"$oid": "7a9fea1c3204ba12a56c9509"}, "nombre": "Oversize", "slug": "oversize", "descripcion": "Estilo Oversize", "imagen": "styles/oversize.webp", "orden": 3}
+{"_id": {"$oid": "bb231a4ac3193839a638886c"}, "nombre": "Deportivo retro", "slug": "deportivo-retro", "descripcion": "Estilo Deportivo retro", "imagen": "styles/deportivo-retro.webp", "orden": 4}
+{"_id": {"$oid": "bdd157ba4dd8d6bb4c5f5505"}, "nombre": "Grunge", "slug": "grunge", "descripcion": "Estilo Grunge", "imagen": "styles/grunge.webp", "orden": 5}
+{"_id": {"$oid": "f98dc37aee645ebfcccedbfb"}, "nombre": "Western", "slug": "western", "descripcion": "Estilo Western", "imagen": "styles/western.webp", "orden": 6}
+{"_id": {"$oid": "98d3342c29db6109e8dbb4d9"}, "nombre": "Preppy", "slug": "preppy", "descripcion": "Estilo Preppy", "imagen": "styles/preppy.webp", "orden": 7}
+{"_id": {"$oid": "e0f5961bbdeb717857ed6a93"}, "nombre": "Boho 70s", "slug": "boho-70s", "descripcion": "Estilo Boho 70s", "imagen": "styles/boho-70s.webp", "orden": 8}
