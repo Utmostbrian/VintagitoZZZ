@@ -1132,6 +1132,8 @@ escritorio también se ve la captura, adaptando la composición actual sin eleme
 - Un perfil sin captura muestra «Aún no cargamos la captura de {red}.» en la misma caja.
 
 **Pendiente del responsable:** el wireframe 06 del panel no dibuja un campo para subir la captura y el
-panel no tiene endpoint de subida para perfiles; hasta que se decida, la captura se cambia por seed o
-migración. La vista en vivo del panel sigue mostrando publicaciones, como su wireframe. Antes de
+panel no tiene endpoint de subida para perfiles; hasta que se decida, en una base existente la captura
+se cambia con una migración nueva (el seed solo inserta perfiles que faltan). Si el panel cambia el enlace a
+otra cuenta, la captura se quita y la tarjeta muestra el aviso. La vista en vivo del panel sigue mostrando
+publicaciones, como su wireframe. Antes de
 producción hay que subir las dos capturas a la carpeta de Cloudinary de producción.
