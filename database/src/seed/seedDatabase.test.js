@@ -35,6 +35,18 @@ describe('seedDatabase', () => {
     expect(await Order.countDocuments()).toBe(orders.pedidos.length);
   });
 
+  it('usa las fotos de los wireframes con public_id propio, sin tomar la foto de una prenda', async () => {
+    const about = await SiteContent.findOne({ bloque: 'nosotros' }).lean();
+    expect(about.secciones.map((section) => section.imagenes.map((image) => image.cloudinary_public_id))).toEqual([
+      ['site/about-what-we-do-left', 'site/about-what-we-do-center', 'site/about-what-we-do-right'],
+      ['site/about-our-vision-left', 'site/about-our-vision-center', 'site/about-our-vision-right'],
+    ]);
+    const categories = await SiteContent.findOne({ bloque: 'categorias_portada' }).lean();
+    expect(categories.items.find((card) => card.tipo === 'chompas').cloudinary_public_id).toBe('site/home-category-sweaters');
+    const covers = await SiteContent.findOne({ bloque: 'colecciones_portada' }).lean();
+    expect(covers.items.find((card) => card.estilo === 'deportivos').cloudinary_public_id).toBe('site/home-collection-sports');
+  });
+
   it('marca vendidas las prendas de pedidos pagados o entregados', async () => {
     const delivered = orders.pedidos.find((order) => order.estado_flujo === 'entregado');
     const sold = await Product.findOne({ sku: delivered.items[0].sku });
