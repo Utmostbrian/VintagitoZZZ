@@ -878,4 +878,10 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     for (const arrow of arrows) expect(arrow).toHaveClass('tap-area');
   });
 
+  it('los tramos de la barra de categorías conservan su área táctil', async () => {
+    renderLanding();
+    const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
+    for (const step of await within(categories).findAllByRole('button', { name: /^Mostrar / })) expect(step).toHaveClass('tap-area');
+  });
+
 });
