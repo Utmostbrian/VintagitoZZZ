@@ -58,7 +58,7 @@ export function CollectionModal({ styles, onClose, onSaved }) {
       <form onSubmit={handleSubmit} className={COLLECTION_DIALOG.form}>
         <p className={COLLECTION_DIALOG.subtitle}>Personaliza la imagen y el nombre de esta colección</p>
         <p className="mt-6 text-xl font-semibold sm:mt-5.75 sm:text-[22px]/9">Imagen de tarjeta (página principal)</p>
-        <div className={`mt-6 sm:mt-5.5 ${COLLECTION_DIALOG.grid}`}>
+        <div className={COLLECTION_DIALOG.grid}>
           <ImageUploadField
             label="Subir imagen"
             source={draft.portada}

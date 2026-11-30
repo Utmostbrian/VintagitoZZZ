@@ -22,7 +22,7 @@ export const COLLECTION_DIALOG = {
   box: 'sm:rounded-[28.5px]',
   form: 'px-6 pb-13.5 sm:pr-9 sm:pl-7.5',
   subtitle: 'mt-2 text-lg font-medium sm:mt-1',
-  grid: 'grid gap-6 sm:grid-cols-[420fr_402fr] sm:gap-7.25',
+  grid: 'mt-6 grid gap-6 sm:mt-5.5 sm:grid-cols-[420fr_402fr] sm:gap-7.25',
   image: 'h-38.75 rounded-[15.4px]',
   field: 'h-11 w-full rounded-[9.5px] border border-field-border bg-receipt px-4 lg:pointer-fine:h-10',
   actions: 'mt-16 flex flex-wrap justify-end gap-5.5',

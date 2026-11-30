@@ -117,7 +117,7 @@ export function CollectionCardModal({ card, styles, usedSlugs, onApply, onClose 
       <form onSubmit={apply} noValidate className={COLLECTION_DIALOG.form}>
         <p className={COLLECTION_DIALOG.subtitle}>Personaliza la imagen y el nombre de esta colección</p>
         <h3 className="mt-6 text-xl font-semibold sm:mt-5.75 sm:text-[22px]/9 sm:font-bold sm:[font-variation-settings:'opsz'_14]">Imagen de tarjeta (página principal)</h3>
-        <div className={`mt-6 sm:mt-5.5 ${COLLECTION_DIALOG.grid}`}>
+        <div className={COLLECTION_DIALOG.grid}>
           <ImageUploadField file={upload} source={card.cloudinary_public_id} alt={altText} onSelect={setUpload} className={COLLECTION_DIALOG.image} />
           <div className="sm:-mt-2">
             <CollectionPicker styles={styles} value={styleSlug} usedSlugs={usedSlugs} onChange={setStyleSlug} />
