@@ -16,6 +16,8 @@ const envSchema = z.object({
   CORS_ORIGINS: originList,
   COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']),
   COOKIE_SECURE: booleanFlag,
+  // URL pública de la tienda: canonical, Open Graph y sitemap no dependen del Host que llega al API.
+  SITE_URL: z.url().transform((url) => url.replace(/\/+$/, '')),
 
   MONGODB_URI: requiredText,
   MONGODB_DB: requiredText,
