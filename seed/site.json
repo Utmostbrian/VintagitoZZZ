@@ -27,18 +27,18 @@
           "titulo": "¿Qué Hacemos?",
           "texto": "Nos dedicamos a la venta de ropa de segunda mano, seleccionando prendas vintage, streetwear y deportivas. Buscamos ofrecer piezas únicas, con buenos estilos y a precios accesibles, para que encuentres algo que realmente vaya contigo.",
           "imagenes": [
-            { "cloudinary_public_id": "products/polo_ralph_lauren_azul1", "texto_alternativo": "Polo Ralph Lauren azul" },
-            { "cloudinary_public_id": "site/conjunto-2", "texto_alternativo": "Conjunto de poleras vintage" },
-            { "cloudinary_public_id": "products/russell_sudadera_chompa1", "texto_alternativo": "Chompa Russell" }
+            { "cloudinary_public_id": "site/about-what-we-do-left", "texto_alternativo": "Poleras blanca, gris y negra sobre el piso" },
+            { "cloudinary_public_id": "site/about-what-we-do-center", "texto_alternativo": "Conjunto con sudadera café, chompa clara, short y pantalón negro" },
+            { "cloudinary_public_id": "site/about-what-we-do-right", "texto_alternativo": "Sudaderas con capucha de colores apiladas" }
           ]
         },
         {
           "titulo": "Nuestra visión",
           "texto": "Creemos que no necesitas ropa nueva para tener un buen estilo. Vintagitozzz nace con la idea de darle una segunda oportunidad a las prendas, ofrecer una alternativa diferente a la moda tradicional y demostrar que cada persona puede crear su propio estilo sin seguir reglas.",
           "imagenes": [
-            { "cloudinary_public_id": "products/nike_sudadera_negra1", "texto_alternativo": "Sudadera Nike negra con capucha" },
-            { "cloudinary_public_id": "site/conjunto-3", "texto_alternativo": "Conjunto de prendas deportivas vintage" },
-            { "cloudinary_public_id": "products/polo_ralph_lauren_sudadera_azul1", "texto_alternativo": "Sudadera Polo Ralph Lauren azul" }
+            { "cloudinary_public_id": "site/about-our-vision-left", "texto_alternativo": "Dos chompas Nike azul marino" },
+            { "cloudinary_public_id": "site/about-our-vision-center", "texto_alternativo": "Sudadera café con capucha y mangas verdes" },
+            { "cloudinary_public_id": "site/about-our-vision-right", "texto_alternativo": "Chompas deportivas Nike y Adidas" }
           ]
         }
       ],
@@ -67,12 +67,12 @@
   "categorias_portada": [
     { "tipo": "camisetas", "cloudinary_public_id": "products/star_treck_poelra_negra1", "orden": 1 },
     { "tipo": "soleras", "cloudinary_public_id": "products/nike_90s_solera1", "orden": 2 },
-    { "tipo": "chompas", "cloudinary_public_id": "products/nike_sudadera_negra1", "orden": 3 },
+    { "tipo": "chompas", "cloudinary_public_id": "site/home-category-sweaters", "orden": 3 },
     { "tipo": "pantalones", "cloudinary_public_id": "products/polo_jeans_company_azul1", "orden": 4 }
   ],
   "colecciones_portada": [
     { "estilo": "streetwear", "cloudinary_public_id": "products/nike_sudadera_morada1", "orden": 1, "visible": true },
-    { "estilo": "deportivos", "cloudinary_public_id": "products/adidas_nfl_solera1", "orden": 2, "visible": true },
+    { "estilo": "deportivos", "cloudinary_public_id": "site/home-collection-sports", "orden": 2, "visible": true },
     { "estilo": "vintage", "cloudinary_public_id": "products/liquid_blue_90s1", "orden": 3, "visible": true },
     { "estilo": "old-money", "cloudinary_public_id": "products/polo_ralph_lauren_big_logo_azul1", "orden": 4, "visible": true }
   ],

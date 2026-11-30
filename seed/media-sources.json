@@ -1,5 +1,5 @@
 {
-  "_nota": "Origen de cada imagen dentro de la carpeta Assets del equipo UI. Lo usa scripts/cloudinary/upload-media.mjs para subir cada archivo con su clave como public_id.",
+  "_nota": "Origen de cada imagen dentro de la carpeta Assets del equipo UI. Lo usa scripts/cloudinary/upload-media.sh para subir cada archivo con su clave como public_id. Las fotos site/about-* de Acerca de no tienen archivo en Assets: vienen incrustadas en los wireframes «05 · Acerca de Nosotros» y se suben aparte.",
   "imagenes": {
     "products/polo_ralph_lauren_azul1": "FOTOS/Nombre de Prendas/Camisetas/Con cuello/polo_ralph_lauren_azul1.HEIC",
     "products/polo_ralph_lauren_azul2": "FOTOS/Nombre de Prendas/Camisetas/Con cuello/polo_ralph_lauren_azul2.HEIC",
@@ -127,6 +127,7 @@
     "products/nike_90s_solera4": "FOTOS/Nombre de Prendas/Soleras/Deportivos/nike_90s_solera4.HEIC",
     "site/conjunto-1": "FOTOS/Prendas en conjunto/IMG_5902.HEIC",
     "site/conjunto-2": "FOTOS/Prendas en conjunto/IMG_7053.HEIC",
-    "site/conjunto-3": "FOTOS/Prendas en conjunto/IMG_7391.HEIC"
+    "site/home-category-sweaters": "FOTOS/Nombre de Prendas/Chompas/Y2k/russell_sudadera_chompa1.HEIC",
+    "site/home-collection-sports": "FOTOS/Nombre de Prendas/Soleras/Deportivos/fubu_solera1.HEIC"
   }
 }
