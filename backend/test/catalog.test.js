@@ -329,6 +329,20 @@ describe('Bloque 1: Panel de administración de inventario y taxonomías', () =>
     expect(prendaActualizada.estilo_id.toString()).toBe(nuevoEstilo._id.toString());
   });
 
+  it('RF-16: cambiar el slug de una colección guarda el anterior para redirigirlo', async () => {
+    const coleccion = await Coleccion.create({ nombre: 'Colección Renombrada', slug: 'slug-original', estilo_id: style._id });
+
+    const res = await request(app)
+      .patch(`/api/admin/colecciones/${coleccion._id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ slug: 'slug-nuevo' });
+
+    expect(res.status).toBe(200);
+    const guardada = await Coleccion.findById(coleccion._id).lean();
+    expect(guardada.slug).toBe('slug-nuevo');
+    expect(guardada.slugs_previos).toEqual(['slug-original']);
+  });
+
   it('No permite eliminar un estilo que tiene colecciones (409)', async () => {
     const estiloConColeccion = await Style.create({
       nombre: 'Estilo Con Coleccion',

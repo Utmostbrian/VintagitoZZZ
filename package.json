@@ -18,7 +18,10 @@
     "media:upload": "scripts/cloudinary/upload-media.sh",
     "db:migrate": "npm run migrate --workspace database",
     "db:migrate:status": "npm run migrate:status --workspace database",
+    "db:migrate:up": "npm run migrate:up --workspace database",
     "db:seed": "npm run seed --workspace database",
+    "db:seed:sintetico": "npm run seed:sintetico --workspace database",
+    "db:seed:sintetico:limpiar": "npm run seed:sintetico:limpiar --workspace database",
     "db:admin:create": "npm run admin:create --workspace database",
     "db:indexes:check": "npm run indexes:check --workspace database"
   }

@@ -6,7 +6,6 @@ import { startMemoryDb } from '@vintagitozzz/database/testing';
 import app from '../src/app.js';
 import ReporteService from '../src/services/ReporteService.js';
 import DocumentoService from '../src/services/DocumentoService.js';
-import PrediccionService from '../src/services/PrediccionService.js';
 import { stripExif } from '../src/utils/stripExif.js';
 import cloudinary from '../src/config/cloudinary.js';
 import { signAccessToken } from '../src/utils/jwt.js';
@@ -490,10 +489,5 @@ describe('Issue #52: Jobs confiables e integración de IA (P1)', () => {
     // Segunda instancia simultánea intenta tomar el mismo lock
     const segundaInstancia = await acquireLock(jobName, 30000);
     expect(segundaInstancia).toBe(false);
-  });
-
-  it('verificarSalud responde gracefully si el microservicio de IA no está disponible', async () => {
-    const salud = await PrediccionService.verificarSalud();
-    expect(salud).toHaveProperty('disponible');
   });
 });

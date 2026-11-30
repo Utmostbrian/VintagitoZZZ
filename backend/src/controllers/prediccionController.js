@@ -11,7 +11,7 @@ export async function consultar(req, res, next) {
 
 export async function entrenar(req, res, next) {
   try {
-    const resultado = await PrediccionService.entrenar();
+    const resultado = await PrediccionService.entrenar({ requestId: req.id });
     res.status(202).json(resultado);
   } catch (error) {
     next(error);
