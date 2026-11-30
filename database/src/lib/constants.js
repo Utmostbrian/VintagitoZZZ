@@ -34,9 +34,10 @@ export const MAX_ASSISTANT_MESSAGE_LENGTH = 500;
 
 export const MAX_ITEMS_PER_ORDER = 20;
 export const MAX_CUSTOMER_NAME_LENGTH = 200;
-// El pedido acepta el teléfono como lo escribe el cliente; el modelo Customer exige solo dígitos (E.164: hasta 15).
-export const ORDER_PHONE_LENGTH = { min: 7, max: 20 };
-export const PHONE_DIGITS_PATTERN = /^\d{8,15}$/;
+// Formato internacional sin separadores, con código de país (E.164: hasta 15 dígitos).
+export const PHONE_DIGITS_LENGTH = { min: 8, max: 15 };
+export const PHONE_DIGITS_PATTERN = new RegExp(`^\\d{${PHONE_DIGITS_LENGTH.min},${PHONE_DIGITS_LENGTH.max}}$`);
+export const PHONE_FORMAT_MESSAGE = `El teléfono debe llevar código de país y tener entre ${PHONE_DIGITS_LENGTH.min} y ${PHONE_DIGITS_LENGTH.max} dígitos`;
 export const MAX_TRACKING_FIELD_LENGTH = 100;
 
 export const PRODUCT_PAGE_SIZE = { default: 24, max: 60 };

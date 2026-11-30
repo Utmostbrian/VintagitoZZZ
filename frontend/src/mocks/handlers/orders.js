@@ -1,4 +1,5 @@
-import { PHONE_DIGITS_PATTERN } from '@vintagitozzz/database/constants';
+import { PHONE_DIGITS_PATTERN, PHONE_FORMAT_MESSAGE } from '@vintagitozzz/database/constants';
+import { normalizePhone } from '@vintagitozzz/database/phone';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/lib/env';
 import { db } from '../db';
@@ -8,7 +9,7 @@ function validateOrder(body) {
   const missing = [];
   if (!Array.isArray(body?.ids) || !body.ids.length) missing.push('ids');
   if (!body?.nombre?.trim()) missing.push('nombre');
-  if (!PHONE_DIGITS_PATTERN.test(body?.telefono ?? '')) missing.push('telefono');
+  if (!PHONE_DIGITS_PATTERN.test(normalizePhone(String(body?.telefono ?? '')))) missing.push('telefono');
   if (body?.consentimiento?.aceptado !== true) missing.push('consentimiento');
   return missing;
 }
@@ -55,7 +56,10 @@ export const orderHandlers = [
 
     const body = await request.json();
     const missing = validateOrder(body);
-    if (missing.length) return errorResponse(422, 'DATOS_INVALIDOS', 'Faltan datos del pedido', { campos: missing });
+    if (missing.length) {
+      const message = missing.includes('telefono') ? PHONE_FORMAT_MESSAGE : 'Faltan datos del pedido';
+      return errorResponse(422, 'DATOS_INVALIDOS', message, { campos: missing });
+    }
 
     const orderId = `ord-${crypto.randomUUID()}`;
     const until = new Date(Date.now() + env.mockReservationMinutes * 60_000).toISOString();
@@ -64,7 +68,7 @@ export const orderHandlers = [
       return errorResponse(409, 'NO_DISPONIBLE', 'Algunas prendas ya no están disponibles', { ids: reservation.unavailable });
     }
 
-    const customer = upsertCustomer(body);
+    const customer = upsertCustomer({ ...body, telefono: normalizePhone(body.telefono) });
     const items = reservation.products.map((product) => ({
       product_id: product._id,
       titulo: product.titulo,

@@ -3,9 +3,11 @@ import {
   MAX_CUSTOMER_NAME_LENGTH,
   MAX_ITEMS_PER_ORDER,
   MAX_TRACKING_FIELD_LENGTH,
-  ORDER_PHONE_LENGTH,
+  normalizePhone,
   ORDER_STATES,
   ORDER_TRANSITIONS,
+  PHONE_DIGITS_PATTERN,
+  PHONE_FORMAT_MESSAGE,
 } from '@vintagitozzz/database';
 import { z } from 'zod';
 import { objectIdList, requiredText, utmSchema } from './common.js';
@@ -22,7 +24,9 @@ export const crearPedidoSchema = z.object({
     max: MAX_ITEMS_PER_ORDER,
   }),
   nombre: requiredText({ message: 'El nombre es obligatorio', max: MAX_CUSTOMER_NAME_LENGTH }),
-  telefono: z.string({ error: 'El telefono es obligatorio' }).trim().min(ORDER_PHONE_LENGTH.min).max(ORDER_PHONE_LENGTH.max),
+  telefono: z.string({ error: 'El telefono es obligatorio' })
+    .transform(normalizePhone)
+    .pipe(z.string().regex(PHONE_DIGITS_PATTERN, PHONE_FORMAT_MESSAGE)),
   consentimiento: z.object({ aceptado: z.literal(true, { error: CONSENT_REQUIRED }) }, { error: CONSENT_REQUIRED }),
   utm: utmSchema.optional(),
   ga_client_id: z.string().trim().max(MAX_TRACKING_FIELD_LENGTH).optional(),

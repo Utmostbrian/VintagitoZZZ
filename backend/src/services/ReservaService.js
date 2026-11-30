@@ -39,9 +39,10 @@ class ReservaService {
             nombre,
             consentimiento: { aceptado: true, fecha: ahora, version_aviso: config.PRIVACY_NOTICE_VERSION },
           },
-          $setOnInsert: { origen_utm: utm || {}, segmento: 'nuevo' },
+          // telefono va también aquí para que runValidators le aplique el patrón del modelo al insertar.
+          $setOnInsert: { telefono, origen_utm: utm || {}, segmento: 'nuevo' },
         },
-        { upsert: true, session, returnDocument: 'after' },
+        { upsert: true, session, returnDocument: 'after', runValidators: true },
       );
 
       const itemsReservados = [];
