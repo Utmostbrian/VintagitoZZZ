@@ -1,11 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import catalog from '../../../seed/catalog.json' with { type: 'json' };
+import site from '../../../seed/site.json' with { type: 'json' };
 import { migrations, startMemoryDb } from './memoryDb';
 import { INDEXES } from '../../migrations/20261123120000-crear-colecciones-e-indices';
 import { EXPENSES_INDEX } from '../../migrations/20261123190000-indice-gastos-de-documentos';
 import * as collectionBanners from '../../migrations/20261124120000-portadas-de-colecciones';
 import * as schemaValidators from '../../migrations/20261130120000-validadores-de-esquema';
 import * as merchantPolicies from '../../migrations/20261201120000-politicas-comerciales';
+import * as socialCaptures from '../../migrations/20261202120000-capturas-de-perfiles-sociales';
 
 let memory;
 beforeAll(async () => {
@@ -96,5 +98,30 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await siteContent.deleteOne({ bloque: invalidReturns.bloque });
     await merchantPolicies.up(memory.db);
     await expect(siteContent.insertOne(invalidReturns)).rejects.toThrow(/Document failed validation/);
+  });
+
+  // «01 · Home — MÓVIL» (29/11/2026): cada tarjeta de «¡Nuestras Redes!» muestra la captura de su perfil.
+  it('da a los perfiles del seed su captura sin pisar la que cargó el panel ni tocar otros perfiles, y down la quita', async () => {
+    const links = memory.db.collection('social_links');
+    const [instagram, tiktok] = site.perfiles;
+    const panelCapture = { cloudinary_public_id: 'site/subida-desde-el-panel', texto_alternativo: 'Captura subida desde el panel' };
+    const otherUrl = 'https://www.instagram.com/otra-cuenta';
+    await links.insertMany([
+      { plataforma: instagram.plataforma, usuario: instagram.usuario, url: instagram.url },
+      { plataforma: tiktok.plataforma, usuario: tiktok.usuario, url: tiktok.url, captura: panelCapture },
+      { plataforma: 'instagram', usuario: 'otra-cuenta', url: otherUrl },
+    ]);
+    const captureOf = async (url) => (await links.findOne({ url })).captura;
+
+    await socialCaptures.up(memory.db);
+    expect(instagram.captura).toBeTruthy();
+    expect(await captureOf(instagram.url)).toEqual(instagram.captura);
+    expect(await captureOf(tiktok.url)).toEqual(panelCapture);
+    expect(await captureOf(otherUrl)).toBeUndefined();
+
+    await socialCaptures.down(memory.db);
+    expect(await captureOf(instagram.url)).toBeNull();
+    expect(await captureOf(tiktok.url)).toEqual(panelCapture);
+    await links.deleteMany({});
   });
 });

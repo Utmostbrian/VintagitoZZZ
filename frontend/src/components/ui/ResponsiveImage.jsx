@@ -6,7 +6,7 @@ import { imageSrcSet, imageUrl } from '@/utils/cloudinary';
  * salvo que sea la del primer pantallazo (`priority`). Las diferidas aparecen con un fundido al terminar de
  * descargar en vez de pintarse a trozos; la del primer pantallazo se pinta sin esperar para no retrasar el LCP.
  */
-export function ResponsiveImage({ source, alt, width, height, sizes = '100vw', priority = false, className = '' }) {
+export function ResponsiveImage({ source, alt, width, height, sizes = '100vw', priority = false, className = '', onError }) {
   const [settled, setSettled] = useState(false);
   const reveal = () => setSettled(true);
   const fadeClass = priority ? '' : settled ? 'animate-fade-in' : 'opacity-0';
@@ -22,7 +22,10 @@ export function ResponsiveImage({ source, alt, width, height, sizes = '100vw', p
       fetchPriority={priority ? 'high' : undefined}
       decoding="async"
       onLoad={reveal}
-      onError={reveal}
+      onError={() => {
+        reveal();
+        onError?.();
+      }}
       className={`${className} ${fadeClass}`}
     />
   );

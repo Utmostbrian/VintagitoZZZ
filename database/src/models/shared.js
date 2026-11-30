@@ -9,7 +9,9 @@ export const nullable = (type, options = {}) => ({ type, default: null, ...optio
 
 export const requiredString = { type: String, required: true, trim: true };
 
-export const utmSchema = new Schema({ source: String, medium: String, campaign: String }, { _id: false });
+export const subdocument = (fields) => new Schema(fields, { _id: false });
+
+export const utmSchema = subdocument({ source: String, medium: String, campaign: String });
 
 /** Campos comunes de estilos, colecciones y tipos de prenda. El slug anterior redirige (RF-16). */
 export const taxonomyFields = {

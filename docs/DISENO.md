@@ -126,7 +126,9 @@ existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada
   `translate` y `scale` desde la caja central, no con `left` ni `width`.
 - **Carruseles bajo lg.** Ninguna tarjeta aparece ni desaparece de golpe: la que sale de la pantalla se
   desvanece quieta en la caja donde estaba y la que entra aparece con un fundido en la suya. En favoritas,
-  las extremas esperan invisibles en la caja de la vecina de su lado (siguen fuera del orden de foco).
+  las extremas esperan invisibles en la caja de la vecina de su lado (siguen fuera del orden de foco). En categorías,
+  la que salta de un lado al otro (tramo lejano o loop de tres) no cruza la pantalla: entra desde opacidad 0 en su caja
+  nueva, con la duración de su transición.
   La pausa del carrusel de favoritas, de la cascada de colecciones y de la franja de marcas es invisible y
   solo la causa un cursor encima (o el foco de teclado en favoritas y colecciones); un toque no las deja
   detenidas.

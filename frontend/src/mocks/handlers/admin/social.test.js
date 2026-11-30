@@ -40,6 +40,15 @@ describe('perfiles sociales del panel (mock, RF-28)', () => {
     expect(site.perfiles.map((profile) => profile.url)).toEqual([first.url]);
   });
 
+  it('quita la captura si el enlace nuevo es de otra cuenta y la conserva si es la misma', async () => {
+    const [instagram] = await adminSocialProfiles.list();
+    expect(instagram.captura).toBeTruthy();
+    expect((await adminSocialProfiles.update(instagram._id, { url: `${instagram.url}/?igsh=compartido`, lema: 'Otro lema' })).captura).toEqual(instagram.captura);
+    expect((await adminSocialProfiles.update(instagram._id, { url: 'https://www.instagram.com/otra.cuenta' })).captura).toBeNull();
+    const site = await getSiteContent();
+    expect(site.perfiles.find((profile) => profile._id === instagram._id).captura).toBeNull();
+  });
+
   it('elimina un perfil con 204 y responde 404 si no existe', async () => {
     const [first] = await adminSocialProfiles.list();
     await expect(adminSocialProfiles.remove(first._id)).resolves.toBeNull();

@@ -3,13 +3,13 @@ import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
 import { canonicalUrl, jsonLdOfType } from '@/test/head';
-import { imageUrl } from '@/utils/cloudinary';
+import { imageSrcSet, imageUrl } from '@/utils/cloudinary';
 import { AUTOPLAY_INTERVAL_MS } from '@/hooks/useAutoplay';
 import { BrandStrip } from './BrandStrip';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
@@ -806,7 +806,9 @@ describe('LandingPage (P-01)', () => {
     });
   });
 
-  it('enlaza los perfiles y lleva cada publicación a su red social (RF-13)', async () => {
+  it('enlaza los perfiles y muestra la captura de cada uno, que también lleva a su red social (RF-13)', async () => {
+    const requestedPaths = [];
+    server.events.on('request:start', ({ request }) => requestedPaths.push(new URL(request.url).pathname));
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     expect(social).toHaveAttribute('id', 'redes');
@@ -815,12 +817,35 @@ describe('LandingPage (P-01)', () => {
         'href',
         profile.url,
       );
+      const capture = within(social).getByRole('img', { name: profile.captura.texto_alternativo });
+      expect(capture).toHaveAttribute('srcset', imageSrcSet(profile.captura.cloudinary_public_id));
+      expect(capture.closest('a')).toHaveAttribute('href', profile.url);
     }
-    for (const post of db.site.publicaciones) {
-      await waitFor(() =>
-        expect(within(social).getAllByRole('link').map((link) => link.getAttribute('href'))).toContain(post.url),
-      );
-    }
+    // La portada ya no muestra publicaciones: ni las pide ni pinta sus fotos.
+    await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    server.events.removeAllListeners();
+    expect(requestedPaths).toContain('/api/sitio');
+    expect(requestedPaths).not.toContain('/api/social/publicaciones');
+  });
+
+  it('si la captura no descarga, la tarjeta muestra el aviso en vez de una imagen rota', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    const [instagram] = db.site.perfiles;
+    fireEvent.error(within(social).getByRole('img', { name: instagram.captura.texto_alternativo }));
+    expect(await within(social).findByText('Aún no cargamos la captura de Instagram.')).toBeInTheDocument();
+    expect(within(social).queryByRole('img', { name: instagram.captura.texto_alternativo })).toBeNull();
+    expect(within(social).getByRole('img', { name: db.site.perfiles[1].captura.texto_alternativo })).toBeInTheDocument();
+  });
+
+  it('sin captura cargada, la tarjeta lo dice en su lugar y sigue enlazando el perfil', async () => {
+    for (const profile of db.site.perfiles) profile.captura = null;
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    expect(within(social).getByText('Aún no cargamos la captura de Instagram.')).toBeInTheDocument();
+    expect(within(social).getByText('Aún no cargamos la captura de TikTok.')).toBeInTheDocument();
+    expect([...social.querySelectorAll('img')].every((image) => image.getAttribute('src').startsWith('/assets/mascot/'))).toBe(true);
+    expect(within(social).getAllByRole('link', { name: /^Abrir .+ de @/ })).toHaveLength(db.site.perfiles.length);
   });
 
   it('muestra una línea de texto mientras carga la portada, sin bloques de esqueleto (cambio 7)', () => {
@@ -958,6 +983,9 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       const { categories, cards } = await renderCategories();
       const FADE = 'max-lg:transition-[opacity,visibility]';
       const SLIDE = 'max-lg:transition-[translate,scale,opacity,visibility]';
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      onTestFinished(() => delete Element.prototype.animate);
 
       fireEvent.click(within(categories).getAllByRole('button', { name: /^Mostrar / })[2]);
 
@@ -966,6 +994,15 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       for (const card of [cards[1], cards[3]]) expect(card).not.toHaveClass(SLIDE);
       expect(cards[0]).toHaveClass('max-lg:invisible', FADE);
       isCentered(cards[0]);
+      // Cambian de lado sin cruzar la pantalla: entran desde opacidad 0 en la caja nueva, no aparecen de golpe.
+      const crossing = animate.mock.contexts;
+      expect(crossing).toHaveLength(2);
+      expect(crossing).toEqual(expect.arrayContaining([cards[1], cards[3]]));
+      for (const [keyframes] of animate.mock.calls) expect(keyframes).toEqual([{ opacity: 0, offset: 0 }]);
+
+      // Un render sin movimiento no repite el fundido.
+      fireEvent.click(within(categories).getAllByRole('button', { name: /^Mostrar / })[2]);
+      expect(animate).toHaveBeenCalledTimes(2);
     });
 
     it('al deslizar con el dedo pasa a la vecina y ese gesto no abre el catálogo', async () => {
@@ -1067,21 +1104,25 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
   });
 
   // El lienzo se dibuja a 360/892 del tamaño en el teléfono más angosto: un texto del lienzo debe medir 12 px reales ahí.
-  it('los textos de las publicaciones miden 12 px reales o más a 360 px', async () => {
+  it('el aviso de captura pendiente mide 12 px reales o más a 360 px', async () => {
     const mobileWireframeWidth = Number(
       readFileSync(path.resolve(import.meta.dirname, '../../styles/theme.css'), 'utf8').match(/--mobile-wireframe-width: (\d+);/)[1],
     );
     const realSizeAt360 = (element) => (Number(element.className.match(/max-lg:text-\[(\d+(?:\.\d+)?)px\]/)?.[1]) * 360) / mobileWireframeWidth;
-    const posts = (platform) => db.site.publicaciones.filter((post) => post.plataforma === platform);
+    for (const profile of db.site.perfiles) profile.captura = null;
     renderLanding();
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
-    const [instagramPost] = posts('instagram');
-    const instagramCaption = (await within(social).findByText(instagramPost.texto)).closest('p');
-    const [tiktokPost] = posts('tiktok');
-    const tiktokTexts = [within(social).getByText(tiktokPost.titulo), within(social).getByText(tiktokPost.texto)];
+    for (const notice of within(social).getAllByText(/^Aún no cargamos la captura de /)) expect(realSizeAt360(notice)).toBeGreaterThanOrEqual(12);
+  });
 
-    for (const element of [instagramCaption, ...tiktokTexts]) expect(realSizeAt360(element)).toBeGreaterThanOrEqual(12);
-    for (const element of tiktokTexts) expect(element).toHaveClass('max-lg:line-clamp-2');
+  it('la captura llena el panel blanco de la tarjeta y su anillo de foco queda por dentro del recorte', async () => {
+    renderLanding();
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    for (const profile of db.site.perfiles) {
+      const capture = within(social).getByRole('img', { name: profile.captura.texto_alternativo });
+      expect(capture).toHaveClass('size-full', 'object-cover', 'object-top');
+      expect(capture.closest('a')).toHaveClass('focus-visible:outline-offset-[-3px]');
+    }
   });
 
   it('la flecha de cada red da 44 px reales de área táctil', async () => {

@@ -1,6 +1,6 @@
 import { model, Schema } from 'mongoose';
 import { SOCIAL_PLATFORMS, SOCIAL_POST_ORIGINS } from '../lib/constants.js';
-import { nullable, ObjectId, requiredString, schemaOptions } from './shared.js';
+import { nullable, ObjectId, requiredString, schemaOptions, subdocument } from './shared.js';
 
 const platform = { type: String, enum: SOCIAL_PLATFORMS, required: true };
 
@@ -19,6 +19,9 @@ const socialPostSchema = new Schema(
   schemaOptions('social_posts'),
 );
 
+// Captura del perfil que muestra la tarjeta de «¡Nuestras Redes!» («01 · Home — MÓVIL»).
+const profileCaptureSchema = subdocument({ cloudinary_public_id: requiredString, texto_alternativo: requiredString });
+
 const socialLinkSchema = new Schema(
   {
     plataforma: platform,
@@ -27,6 +30,7 @@ const socialLinkSchema = new Schema(
     lema: nullable(String),
     visible: { type: Boolean, default: true },
     orden: { type: Number, default: 0 },
+    captura: nullable(profileCaptureSchema),
   },
   schemaOptions('social_links'),
 );

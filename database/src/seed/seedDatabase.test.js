@@ -8,6 +8,7 @@ import { Counter } from '../models/counter';
 import { Order } from '../models/order';
 import { Product } from '../models/product';
 import { SiteContent } from '../models/siteContent';
+import { SocialLink } from '../models/social';
 import { User } from '../models/user';
 import { startMemoryDb } from '../test/memoryDb';
 import { seedDatabase } from './seedDatabase';
@@ -48,6 +49,15 @@ describe('seedDatabase', () => {
     expect(categories.items.find((card) => card.tipo === 'chompas').cloudinary_public_id).toBe('site/home-category-sweaters');
     const covers = await SiteContent.findOne({ bloque: 'colecciones_portada' }).lean();
     expect(covers.items.find((card) => card.estilo === 'deportivos').cloudinary_public_id).toBe('site/home-collection-sports');
+  });
+
+  it('da a cada perfil social la captura de «01 · Home — MÓVIL» con public_id propio y texto alternativo', async () => {
+    const profiles = await SocialLink.find().sort({ orden: 1 }).lean();
+    expect(profiles.map(({ plataforma, captura }) => [plataforma, captura?.cloudinary_public_id])).toEqual([
+      ['instagram', 'site/social-instagram-profile'],
+      ['tiktok', 'site/social-tiktok-profile'],
+    ]);
+    for (const { captura } of profiles) expect(captura.texto_alternativo).toMatch(/\S/);
   });
 
   it('marca vendidas las prendas de pedidos pagados o entregados', async () => {

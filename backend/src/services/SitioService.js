@@ -59,6 +59,7 @@ class SitioService {
         lema: p.lema || '',
         visible: p.visible,
         orden: p.orden,
+        captura: p.captura ?? null,
       })),
     };
   }
