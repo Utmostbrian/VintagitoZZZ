@@ -1106,3 +1106,32 @@ actual del frontend; la confirmación final del cliente sigue pendiente. `fronte
 `backend/.env.example` declaran BOB para dev/staging. Antes de producción se confirma un único código
 ISO 4217 y se alinean `VITE_CURRENCY_CODE` y `CURRENCY_CODE`; si el cliente elige otra moneda, ambas
 variables se actualizan antes de habilitar ventas. Los importes se persisten como valores numéricos.
+
+## 44. Capturas de perfil en «¡Nuestras Redes!» (30/11/2026)
+
+**Hoy:** cada tarjeta de «¡Nuestras Redes!» mostraba publicaciones de `GET /api/social/publicaciones`
+(RF-14). El wireframe «01 · Home — MÓVIL» dibuja en su lugar una captura del perfil de Instagram y otra del
+de TikTok.
+
+**Decisión del responsable (30/11/2026):** las capturas se toman del SVG, como excepción puntual, se suben a
+Cloudinary (`vintagitozzz/dev` y `vintagitozzz/staging`) sin metadatos y quedan como dato del seed. En
+escritorio también se ve la captura, adaptando la composición actual sin elementos nuevos.
+
+**Cambio:**
+
+- `social_links.captura` (`{ cloudinary_public_id, texto_alternativo }`, ambos requeridos, o `null`) guarda
+  la captura de cada perfil; `GET /api/sitio` la entrega en `perfiles[].captura`.
+- `scripts/assets/social-captures.py` saca las dos capturas de «01 · Home — MÓVIL» con el recorte de sus
+  patterns (la de Instagram une los dos tramos que muestra el SVG, sin la franja de seguidores) y sin
+  metadatos. `seed/site.json` trae `site/social-instagram-profile` y `site/social-tiktok-profile`; la
+  migración `20261202120000-capturas-de-perfiles-sociales` las carga en las bases que ya tenían los
+  perfiles, solo donde la captura está vacía.
+- Bajo lg la captura llena el panel blanco del marco con las medidas del SVG. Desde lg ocupa la caja de las
+  publicaciones del SVG Home (604 × 292 y 600 × 292) y muestra la cabecera del perfil; se quita la línea de
+  corazón y comentario, que describía una publicación. La captura enlaza al perfil.
+- Un perfil sin captura muestra «Aún no cargamos la captura de {red}.» en la misma caja.
+
+**Pendiente del responsable:** el wireframe 06 del panel no dibuja un campo para subir la captura y el
+panel no tiene endpoint de subida para perfiles; hasta que se decida, la captura se cambia por seed o
+migración. La vista en vivo del panel sigue mostrando publicaciones, como su wireframe. Antes de
+producción hay que subir las dos capturas a la carpeta de Cloudinary de producción.
