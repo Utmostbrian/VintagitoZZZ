@@ -95,6 +95,16 @@ describe('escala de diseño 0,67 desde lg', () => {
     expect(css).toMatch(/@utility tap-area \{ position: relative; &::after \{[^}]*--tap-size: max\(100%, calc\(44px \/ var\(--design-scale\)\)\);/);
   });
 
+  // Los tramos de la barra de avance de Categorías van pegados: crecen solo en alto para no taparse entre sí.
+  it('tap-area deja fijar el ancho del área con --tap-width y por defecto la hace cuadrada', () => {
+    const css = compact(themeCss);
+    expect(css).toMatch(/@utility tap-area \{[^}]*width: var\(--tap-width, var\(--tap-size\)\);[^}]*height: var\(--tap-size\);/);
+  });
+
+  it('las colecciones móviles recortan el paralelogramo del SVG «01 · Home — MÓVIL»', () => {
+    expect(compact(themeCss)).toContain('--clip-collection-card: polygon(0 0, 100% 31.067%, 100% 100%, 0 66.505%);');
+  });
+
   it('solo el panel y sus pantallas de acceso llevan la marca que activa su escala', () => {
     const marked = sourceFiles.filter(({ source }) => /data-admin-panel/.test(source)).map(({ file }) => file);
     expect(marked.sort()).toEqual([path.join('features', 'admin', 'auth', 'AuthLayout.jsx'), path.join('features', 'admin', 'shell', 'AdminLayout.jsx')]);

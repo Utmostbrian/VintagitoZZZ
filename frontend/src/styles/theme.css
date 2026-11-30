@@ -55,6 +55,7 @@
   --color-strong: #292735;
   --color-chart-secondary: #7d7d7d;
   --color-chart-tertiary: #d9d9d9;
+  --color-progress-track: #d9d9d9;
   --color-field-border: #999999;
   /* P-13 Redes: campo bloqueado y textos de las tarjetas de la vista en vivo. */
   --color-locked-field: #e3e3e3;
@@ -247,7 +248,7 @@
 }
 
 /* Cambio 43: bajo lg la página que lo pide se dibuja sobre el lienzo de 892 px de su wireframe móvil escalado al ancho
-   de la ventana. La barra, el pie y las páginas sin maqueta móvil siguen a escala 1. Divide por la escala de html para
+   de la ventana, igual que la barra y el pie; las páginas sin maqueta móvil siguen a escala 1. Divide por la escala de html para
    no escalar dos veces y les deja a sus hijos la escala resultante. Sin división de longitudes en zoom (Firefox,
    Safari anterior a 18.2) el lienzo se centra y baja al escalón de ancho de ventana más cercano, sin recortarse. */
 @utility mobile-canvas {
@@ -288,7 +289,7 @@
 }
 
 /* Área táctil de 44 px reales alrededor de un control que el wireframe dibuja más chico: el pseudo-elemento crece
-   centrado sobre el dibujo sin moverlo ni cambiar su caja. */
+   centrado sobre el dibujo sin moverlo ni cambiar su caja. Controles pegados fijan --tap-width para no taparse. */
 @utility tap-area {
   position: relative;
   &::after {
@@ -297,7 +298,7 @@
     position: absolute;
     top: 50%;
     left: 50%;
-    width: var(--tap-size);
+    width: var(--tap-width, var(--tap-size));
     height: var(--tap-size);
     translate: -50% -50%;
   }
@@ -320,6 +321,8 @@
   --clip-favorite-near-right: path('M266 17C266 6.87 257.2 -1.01 247.13 0.1L15.13 25.83C6.51 26.79 0 34.07 0 42.73V354.71C0 363.19 6.25 370.38 14.66 371.55L246.66 403.82C256.88 405.24 266 397.3 266 386.98V17Z');
   --clip-favorite-far-left: path('M0 17C0 6.87 8.8 -1.02 18.87 0.1L344.87 36.2C353.48 37.15 360 44.43 360 53.09V485.21C360 493.7 353.74 500.88 345.34 502.05L19.34 547.32C9.12 548.74 0 540.8 0 530.49V17Z');
   --clip-favorite-far-right: path('M360 17C360 6.87 351.2 -1.02 341.13 0.1L15.13 36.2C6.52 37.15 0 44.43 0 53.09V485.21C0 493.7 6.26 500.88 14.66 502.05L340.66 547.32C350.88 548.74 360 540.8 360 530.49V17Z');
+  /* Paralelogramo de las colecciones bajo lg: el trazo M0 0 L406.836 184.66 V594.38 L0 395.29 Z del SVG móvil en %. */
+  --clip-collection-card: polygon(0 0, 100% 31.067%, 100% 100%, 0 66.505%);
 }
 
 /* Fuera de capa para ganarle a cualquier rounded-* de las utilidades: ningún botón queda con otro radio. */
