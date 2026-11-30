@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Product, Customer, Order, Counter } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import config from '../config/env.js';
+import { availableStockFilter } from '../utils/stockState.js';
 import { MINUTE_MS } from '../utils/time.js';
 
 class ReservaService {
@@ -63,10 +64,7 @@ class ReservaService {
         {
           _id: id,
           estado_publicacion: 'publicada',
-          $or: [
-            { estado_stock: 'disponible' },
-            { estado_stock: 'reservada', reservado_hasta: { $lt: ahora } },
-          ],
+          ...availableStockFilter(ahora),
         },
         {
           $set: {

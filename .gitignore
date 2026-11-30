@@ -9,3 +9,4 @@ coverage/
 .qa-tmp/
 !frontend/.env.test
 __pycache__/
+.venv/

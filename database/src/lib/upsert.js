@@ -6,6 +6,8 @@ export async function toInsertable(Model, doc) {
   return fields;
 }
 
+export const prepareAll = (Model, docs) => Promise.all(docs.map((doc) => toInsertable(Model, doc)));
+
 /**
  * Inserta solo los documentos que faltan según `keys`. Lo que ya existe no se toca, así que
  * correrlo de nuevo no pisa lo que el administrador editó desde el panel.

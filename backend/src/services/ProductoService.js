@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE_SIZE } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
+import { effectiveStockState } from '../utils/stockState.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 
 const pageSize = (limite) =>
@@ -163,16 +164,7 @@ class ProductoService {
     }
 
     const ahora = new Date();
-    const items = datos.map((p) => {
-      let stock = p.estado_stock;
-      if (stock === 'reservada' && p.reservado_hasta && new Date(p.reservado_hasta) < ahora) {
-        stock = 'disponible';
-      }
-      return {
-        ...p,
-        estado_stock: stock,
-      };
-    });
+    const items = datos.map((p) => ({ ...p, estado_stock: effectiveStockState(p, ahora) }));
 
     const facetas_talla = facetasTallaAgg.map((f) => ({ talla: f._id, cantidad: f.total }));
 
@@ -214,16 +206,11 @@ class ProductoService {
       throw AppError.notFound('Prenda no encontrada o no disponible');
     }
 
-    let estadoReal = prenda.estado_stock;
-    if (prenda.estado_stock === 'reservada' && prenda.reservado_hasta && new Date(prenda.reservado_hasta) < new Date()) {
-      estadoReal = 'disponible';
-    }
-
     const publicaciones = await SocialPost.find({ product_ids: id }).lean();
 
     return {
       ...prenda,
-      estado_stock: estadoReal,
+      estado_stock: effectiveStockState(prenda),
       publicaciones,
     };
   }
@@ -281,11 +268,7 @@ class ProductoService {
       if (!product || product.estado_publicacion !== 'publicada') {
         return { id, estado_stock: 'vendida' };
       }
-      let stock = product.estado_stock;
-      if (stock === 'reservada' && product.reservado_hasta && new Date(product.reservado_hasta) < ahora) {
-        stock = 'disponible';
-      }
-      return { id, estado_stock: stock };
+      return { id, estado_stock: effectiveStockState(product, ahora) };
     });
   }
 
@@ -339,12 +322,7 @@ class ProductoService {
 
     const ahora = new Date();
     const items = datos.map((item) => {
-      const visible = { ...item };
-      let stock = visible.estado_stock;
-      if (stock === 'reservada' && visible.reservado_hasta && new Date(visible.reservado_hasta) < ahora) {
-        stock = 'disponible';
-      }
-      visible.estado_stock = stock;
+      const visible = { ...item, estado_stock: effectiveStockState(item, ahora) };
       if (rol !== 'admin') {
         delete visible.costo;
       }
@@ -354,10 +332,7 @@ class ProductoService {
     const counts = { disponible: 0, reservada: 0, vendida: 0 };
     let unsoldValue = 0;
     todos.forEach((p) => {
-      let s = p.estado_stock;
-      if (s === 'reservada' && p.reservado_hasta && new Date(p.reservado_hasta) < ahora) {
-        s = 'disponible';
-      }
+      const s = effectiveStockState(p, ahora);
       counts[s] = (counts[s] || 0) + 1;
       if (s !== 'vendida') {
         unsoldValue += Number(p.precio) || 0;
@@ -395,11 +370,7 @@ class ProductoService {
       throw AppError.notFound('Prenda no encontrada');
     }
 
-    let stock = prenda.estado_stock;
-    if (stock === 'reservada' && prenda.reservado_hasta && new Date(prenda.reservado_hasta) < new Date()) {
-      stock = 'disponible';
-    }
-    prenda.estado_stock = stock;
+    prenda.estado_stock = effectiveStockState(prenda);
 
     if (rol !== 'admin') {
       delete prenda.costo;
