@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
@@ -21,6 +21,20 @@ describe('Cambio de sección del panel', () => {
   it('la sección nueva entra con un fundido, sin mover el layout', async () => {
     renderAdmin('/admin');
     expect(await screen.findByRole('main')).toHaveClass('[&>*]:animate-fade-in');
+  });
+});
+
+describe('Menú lateral', () => {
+  it('las secciones usan la letra de 14 px del SVG (Inventario mide 58 px en el wireframe)', async () => {
+    renderAdmin('/admin');
+    expect(await screen.findByRole('link', { name: 'Inventario' })).toHaveClass('text-[14px]');
+  });
+
+  it('desde lg cada sección sube su texto 2 px, a la línea del SVG, sin mover el ícono ni el recuadro', async () => {
+    renderAdmin('/admin');
+    const link = await screen.findByRole('link', { name: 'Inventario' });
+    expect(within(link).getByText('Inventario')).toHaveClass('lg:-translate-y-0.5');
+    expect(link).not.toHaveClass('lg:-translate-y-0.5');
   });
 });
 

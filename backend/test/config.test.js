@@ -17,7 +17,7 @@ describe('parseEnv', () => {
     expect(Object.isFrozen(config)).toBe(true);
   });
 
-  it.each(['WHATSAPP_BUSINESS_PHONE', 'CURRENCY_CODE', 'PRIVACY_NOTICE_VERSION', 'CLOUDINARY_FOLDER', 'MONGODB_DB', 'BREVO_API_KEY', 'MAIL_FROM'])(
+  it.each(['WHATSAPP_BUSINESS_PHONE', 'CURRENCY_CODE', 'PRIVACY_NOTICE_VERSION', 'CLOUDINARY_FOLDER', 'MONGODB_DB', 'BREVO_API_KEY', 'MAIL_FROM', 'SITE_URL'])(
     'exige %s sin valor por defecto',
     (name) => {
       expect(() => parseEnv(withEnv({ [name]: undefined }))).toThrow(name);
@@ -50,6 +50,22 @@ describe('parseEnv', () => {
     const config = parseEnv(TEST_ENV);
     expect(config.FORECAST_HORIZON_WEEKS).toBe(4);
     expect(config.FORECAST_HISTORY_WEEKS).toBe(52);
+  });
+
+  it('deja GA4 apagado por defecto y espera 3000 ms a Measurement Protocol', () => {
+    const config = parseEnv(withEnv({}));
+    expect(config.GA4_MEASUREMENT_ID).toBeUndefined();
+    expect(config.GA4_API_SECRET).toBeUndefined();
+    expect(config.GA4_TIMEOUT_MS).toBe(3000);
+  });
+
+  it('rechaza un GA4_TIMEOUT_MS que no es un entero positivo', () => {
+    expect(() => parseEnv(withEnv({ GA4_TIMEOUT_MS: '0' }))).toThrow('GA4_TIMEOUT_MS');
+  });
+
+  it('exige SITE_URL absoluta y le quita la barra final para armar URLs canónicas', () => {
+    expect(() => parseEnv(withEnv({ SITE_URL: 'tienda.example.test' }))).toThrow('SITE_URL');
+    expect(parseEnv(withEnv({ SITE_URL: 'https://tienda.example.test/' })).SITE_URL).toBe('https://tienda.example.test');
   });
 
   it('rechaza un teléfono de WhatsApp con caracteres que no son dígitos', () => {

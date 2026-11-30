@@ -1,6 +1,7 @@
 # Integración continua: cada push y pull request a dev o main corre lint, pruebas y build
 # del frontend, y lint y pruebas de la base de datos y del Core API, con la misma versión de Node que fija
-# .nvmrc (TRD §8, «Control de versiones»). En los PR, además, rechaza commits atribuidos a un asistente de IA.
+# .nvmrc (TRD §8, «Control de versiones»); el ai-service corre formato, lint, pruebas y auditoría con la versión
+# de Python que fija ai-service/.python-version. En los PR, además, rechaza commits atribuidos a un asistente de IA.
 name: CI
 
 on:
@@ -58,6 +59,25 @@ jobs:
       - run: npm ci
       - run: npm run lint --workspace backend
       - run: npm run test --workspace backend
+
+  ai-service:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai-service
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: ai-service/.python-version
+          cache: pip
+          cache-dependency-path: ai-service/requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: ruff format --check .
+      - run: ruff check .
+      - run: pytest
+      - name: Auditoría de dependencias
+        run: pip-audit -r requirements.txt
 
   atribucion:
     if: github.event_name == 'pull_request'

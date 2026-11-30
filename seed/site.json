@@ -1,6 +1,10 @@
 {
   "_nota": "Contenido editable de la landing (colección site_content, social_links y social_posts del TRD). En producción lo carga el administrador desde el panel; este archivo solo alimenta desarrollo y pruebas. cloudinary_public_id es relativo a la carpeta de Cloudinary del entorno (TRD v1.4 4.7).",
   "bloques": {
+    "seo": {
+      "titulo": "VintagitoZZZ",
+      "texto": "Ropa de segunda mano vintage, streetwear y deportiva: prendas únicas a precios accesibles."
+    },
     "portada": {
       "cloudinary_public_id": "site/conjunto-1",
       "texto_alternativo": "Prendas vintage de VintagitoZZZ extendidas sobre una manta gris"

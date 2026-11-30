@@ -2,14 +2,12 @@ import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { adminCollections, adminStyles } from '@/services/adminService';
-import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
+import { COLLECTION_DIALOG } from '../wireframeDialog';
 import { ImageUploadField } from './ImageUploadField';
 import { uploadImages } from './uploadImages';
 
-// Rect del diálogo en el wireframe P-10 «Añadir colección» (lienzo de 1440 con la barra lateral).
-const COLLECTION_FRAME = `sm:max-w-[923px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:358px] lg:[--dialog-right:159px] lg:[--dialog-height:406px] [--radius-modal:30px]`;
-const FIELD_CLASS = 'min-h-11 w-full rounded-[9.5px] border border-line bg-receipt px-4 text-base lg:min-h-[39px]';
-const ACTION_CLASS = 'w-[138px] lg:pointer-fine:h-[42px] lg:pointer-fine:min-h-0 px-0 font-sans! text-2xl! font-semibold';
+// El SVG de Inventario titula en Coolvetica de 30 px; el de Mi página, en DM Sans.
+const TITLE_CLASS = 'px-6 pt-6 font-heading text-[1.875rem] leading-none sm:px-7.5 sm:pt-[25px] sm:pb-0.75';
 
 const isSameName = (left, right) => left.localeCompare(right, 'es', { sensitivity: 'base' }) === 0;
 
@@ -49,38 +47,42 @@ export function CollectionModal({ styles, onClose, onSaved }) {
   }
 
   return (
-    <Modal open onClose={onClose} title="Editar presentación de la colección" hideClose classNames={{ frame: COLLECTION_FRAME }}>
-      <form onSubmit={handleSubmit} className="px-6 pt-6 pb-8 sm:px-[30px] sm:pt-[23.5px] sm:pb-[53px]">
-        <p aria-hidden="true" className="font-heading text-[1.875rem] leading-none">
-          Editar presentación de la colección
-        </p>
-        <p className="mt-3 text-lg leading-none">Personaliza la imagen y el nombre de esta colección</p>
-        <p className="mt-[35px] text-[1.375rem] leading-none font-medium">Imagen de tarjeta (página principal)</p>
-        <div className="mt-[28.5px] grid gap-8 md:grid-cols-[420fr_401fr] md:gap-x-[29.5px]">
+    <Modal
+      open
+      onClose={onClose}
+      title="Editar presentación de la colección"
+      hideClose
+      classNames={{ frame: COLLECTION_DIALOG.frame, box: COLLECTION_DIALOG.box, title: TITLE_CLASS }}
+      className="text-ink"
+    >
+      <form onSubmit={handleSubmit} className={COLLECTION_DIALOG.form}>
+        <p className={COLLECTION_DIALOG.subtitle}>Personaliza la imagen y el nombre de esta colección</p>
+        <p className="mt-6 text-xl font-semibold sm:mt-5.75 sm:text-[22px]/9">Imagen de tarjeta (página principal)</p>
+        <div className={COLLECTION_DIALOG.grid}>
           <ImageUploadField
             label="Subir imagen"
             source={draft.portada}
             alt={`Portada de ${draft.nombre || 'la colección'}`}
             busy={status.busy}
             onFiles={handleCover}
-            className="aspect-[420/155] rounded-[15.37px] lg:aspect-auto lg:h-[155px]"
-            captionClassName="pb-[7px] text-xl"
+            className={COLLECTION_DIALOG.image}
+            captionClassName="from-21% to-ink/88 to-89% pb-[7px] text-xl"
           />
-          <div className="flex flex-col gap-2">
-            <label className="text-[1.375rem] leading-none font-medium md:-mt-0.5">
-              <span className="md:pl-[3px]">Nombre de visualización</span>
-              <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-[9px] md:mt-[11px] ${FIELD_CLASS}`} />
+          <div className="sm:-mt-2">
+            <label>
+              <span className="block text-xl font-semibold sm:pl-1 sm:text-[22px]/[32.2px]">Nombre de visualización</span>
+              <input value={draft.nombre} onChange={(event) => update({ nombre: event.target.value })} className={`mt-1.5 text-2xl font-semibold ${COLLECTION_DIALOG.field}`} />
             </label>
             {status.error && (
-              <p role="alert" className="font-semibold">
+              <p role="alert" className="mt-4 text-sm">
                 {status.error}
               </p>
             )}
-            <div className="mt-auto flex justify-end gap-[22px] pt-3 md:pt-[58px]">
-              <Button type="submit" disabled={status.busy} className={ACTION_CLASS}>
+            <div className={COLLECTION_DIALOG.actions}>
+              <Button type="submit" size="sm" disabled={status.busy} className={COLLECTION_DIALOG.action}>
                 Guardar
               </Button>
-              <Button variant="outline" onClick={onClose} className={`${ACTION_CLASS} border-2`}>
+              <Button variant="outline" size="sm" onClick={onClose} className={COLLECTION_DIALOG.action}>
                 Cancelar
               </Button>
             </div>
