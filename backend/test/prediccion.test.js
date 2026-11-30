@@ -118,7 +118,7 @@ describe('buildForecastDataset', () => {
     expect(rowsA).toEqual([
       {
         semana: '2026-11-02', estilo_id: String(taxonomy.estiloA._id), tipo_id: tipoId, vendidas: 0, disponibles_inicio: 0,
-        publicadas: 2, precio_mediano: 150, dias_hasta_venta_mediana: 0, mes: 11,
+        publicadas: 2, precio_mediano: 150, dias_hasta_venta_mediana: null, mes: 11,
       },
       {
         semana: '2026-11-09', estilo_id: String(taxonomy.estiloA._id), tipo_id: tipoId, vendidas: 1, disponibles_inicio: 2,
@@ -131,14 +131,42 @@ describe('buildForecastDataset', () => {
     ]);
   });
 
-  it('completa con ceros las semanas sin movimiento para que la serie no tenga huecos', async () => {
+  it('completa con ceros las semanas sin movimiento y deja en null las medianas sin dato', async () => {
     await seedSales();
 
     const rows = await buildForecastDataset(NOW);
 
     const rowsB = rows.filter((row) => row.estilo_id === String(taxonomy.estiloB._id));
-    const summary = rowsB.map((row) => [row.semana, row.vendidas, row.publicadas, row.precio_mediano]);
-    expect(summary).toEqual([['2026-11-02', 0, 0, 0], ['2026-11-09', 0, 0, 0], ['2026-11-16', 1, 1, 80]]);
+    const summary = rowsB.map((row) => [
+      row.semana, row.vendidas, row.publicadas, row.precio_mediano, row.dias_hasta_venta_mediana,
+    ]);
+    expect(summary).toEqual([
+      ['2026-11-02', 0, 0, null, null],
+      ['2026-11-09', 0, 0, null, null],
+      ['2026-11-16', 1, 1, 80, 1],
+    ]);
+  });
+
+  it('saca del stock la prenda vendida por importación desde la semana siguiente a la venta', async () => {
+    await createProduct({ sku: 'SYN-IMP-1', precio: 300, fecha_publicacion: new Date('2026-10-05T12:00:00Z') });
+    await createOrder({
+      origen: 'importado',
+      items: [{ product_id: null, titulo: 'Importada', sku: 'syn-imp-1', precio_unitario: 300 }],
+      fecha_pago: new Date('2026-10-14T12:00:00Z'),
+    });
+
+    const rows = await buildForecastDataset(NOW);
+
+    const summary = rows.map((row) => [
+      row.semana, row.vendidas, row.disponibles_inicio, row.publicadas,
+      row.precio_mediano, row.dias_hasta_venta_mediana,
+    ]);
+    const emptyWeeks = ['2026-10-19', '2026-10-26', '2026-11-02', '2026-11-09', '2026-11-16'];
+    expect(summary).toEqual([
+      ['2026-10-05', 0, 0, 1, 300, null],
+      ['2026-10-12', 1, 1, 0, 300, 9],
+      ...emptyWeeks.map((week) => [week, 0, 0, 0, null, null]),
+    ]);
   });
 
   it('no incluye semanas anteriores a la ventana de historial configurada', async () => {

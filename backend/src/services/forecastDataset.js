@@ -34,14 +34,29 @@ function weeklySales(window) {
   ]);
 }
 
-function stockByWeek(window) {
-  return Product.aggregate([
-    {
-      $match: {
-        fecha_publicacion: { $ne: null, $lt: window.end },
-        $or: [{ fecha_venta: null }, { fecha_venta: { $gte: window.start } }],
-      },
+// Las ventas importadas por CSV enlazan la prenda por SKU sin marcarla vendida: su fecha de pago cierra el stock.
+const linkedSaleDateStages = () => [
+  {
+    $lookup: {
+      from: Order.collection.name,
+      let: { sku: '$sku' },
+      as: 'linked_sales',
+      pipeline: [
+        { $match: { estado_flujo: { $in: SOLD_ORDER_STATES }, fecha_pago: { $ne: null } } },
+        { $match: { $expr: { $in: ['$$sku', { $map: { input: { $ifNull: ['$items.sku', []] }, in: { $toUpper: '$$this' } } }] } } },
+        { $group: { _id: null, fecha_pago: { $min: '$fecha_pago' } } },
+      ],
     },
+  },
+  { $set: { fecha_venta: { $ifNull: ['$fecha_venta', { $first: '$linked_sales.fecha_pago' }] } } },
+];
+
+function stockByWeek(window) {
+  const unsoldBeforeWindow = { $or: [{ fecha_venta: null }, { fecha_venta: { $gte: window.start } }] };
+  return Product.aggregate([
+    { $match: { fecha_publicacion: { $ne: null, $lt: window.end }, ...unsoldBeforeWindow } },
+    ...linkedSaleDateStages(),
+    { $match: unsoldBeforeWindow },
     {
       $group: {
         _id: {
