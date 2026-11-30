@@ -50,7 +50,7 @@ export function Dropdown({ label, legend, type, options, onSelect }) {
           id={listId}
           tabIndex={-1}
           {...presenceProps}
-          className={`absolute top-[34px] left-0 z-20 w-32 bg-ink py-[4.5px] text-xs text-paper ${PRESENCE_RISE_CLASS}`}
+          className={`absolute top-full left-0 z-20 w-32 bg-ink py-[4.5px] text-xs text-paper ${PRESENCE_RISE_CLASS}`}
         >
           <legend className="sr-only">{legend}</legend>
           {options.map((option) => (
