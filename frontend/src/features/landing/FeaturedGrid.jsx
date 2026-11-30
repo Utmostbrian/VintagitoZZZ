@@ -263,7 +263,7 @@ function FeaturedCarousel({ products }) {
                   to={productHref(location, product._id)}
                   aria-current
                   aria-label={product.titulo}
-                  onClick={() => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: FEATURED_LIST, posicion: index })}
+                  onClick={() => track(EVENT_NAMES.selectItem, { product, listName: FEATURED_LIST, position: index })}
                   className={CARD_CONTROL_CLASS}
                 />
               ) : (
@@ -288,8 +288,8 @@ export function FeaturedGrid() {
   const featured = useAsync(listFeaturedProducts, []);
 
   useEffect(() => {
-    if (featured.status === 'success') track(EVENT_NAMES.viewItemList, { lista: FEATURED_LIST });
-  }, [featured.status]);
+    if (featured.status === 'success') track(EVENT_NAMES.viewItemList, { products: featured.data, listName: FEATURED_LIST });
+  }, [featured.status, featured.data]);
 
   return (
     <section aria-labelledby={titleId} className="flex flex-col items-center py-16 text-center lg:pt-[57px] lg:pb-0">

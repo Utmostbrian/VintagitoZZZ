@@ -1,9 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
+import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
 import CatalogPage from './CatalogPage';
 import { renderCatalogRoute, scrollToGridEnd } from './testing';
 
@@ -20,6 +21,8 @@ const failingNextPages = () =>
   );
 
 describe('CatalogPage (P-02)', () => {
+  afterEach(resetGa4);
+
   it('muestra el banner del sitio y las prendas publicadas', async () => {
     renderCatalog();
     expect(await screen.findByRole('heading', { level: 1, name: db.site.bloques.catalogo.titulo })).toBeInTheDocument();
@@ -174,10 +177,12 @@ describe('CatalogPage (P-02)', () => {
     await waitFor(() => expect(screen.queryByText(/no pudimos cargar más prendas/i)).not.toBeInTheDocument());
   });
 
-  it('registra view_item_list con las prendas mostradas (RF-25)', async () => {
+  it('registra view_item_list con las prendas mostradas: en GA4 como items de la lista del catálogo (RF-25)', async () => {
+    acceptGa4();
     renderCatalog();
     await waitFor(() => expect(db.events.some((event) => event.tipo === 'view_item_list')).toBe(true));
-    const event = db.events.find((item) => item.tipo === 'view_item_list');
-    expect(event.product_ids).toHaveLength(db.products.filter(listed).length);
+    const event = gaEvent('view_item_list');
+    expect(event.item_list_name).toBe('catalogo');
+    expect(event.items).toHaveLength(db.products.filter(listed).length);
   });
 });

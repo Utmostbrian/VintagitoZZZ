@@ -652,7 +652,8 @@ describe('LandingPage (P-01)', () => {
   it('registra view_item_list de destacados sin pedir consentimiento (RF-25)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toContain('view_item_list'));
-    expect(db.events.find((event) => event.tipo === 'view_item_list')).toMatchObject({ lista: 'destacados' });
+    // El registro propio solo guarda tipo, prenda y campaña (eventoSchema del Core API); la lista y las prendas van a GA4.
+    expect(db.events.find((event) => event.tipo === 'view_item_list')).not.toHaveProperty('items');
   });
 
   it('enlaza los perfiles y lleva cada publicación a su red social (RF-13)', async () => {

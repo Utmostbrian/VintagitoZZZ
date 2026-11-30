@@ -104,7 +104,7 @@ function ProductDialog({ productId, onClose }) {
   const product = useAsync(() => getProduct(productId), [productId]);
 
   useEffect(() => {
-    if (product.status === 'success') track(EVENT_NAMES.viewItem, { product_id: product.data._id, precio: product.data.precio });
+    if (product.status === 'success') track(EVENT_NAMES.viewItem, { product: product.data });
   }, [product.status, product.data]);
 
   const notFound = product.status === 'error' && product.error?.status === 404;

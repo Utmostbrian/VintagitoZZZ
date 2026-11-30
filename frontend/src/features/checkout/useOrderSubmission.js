@@ -1,13 +1,13 @@
 import { useCallback, useRef, useState } from 'react';
 import { useCart } from '@/hooks/useCart';
-import { EVENT_NAMES, track } from '@/lib/analytics';
+import { EVENT_NAMES, orderAttribution, track } from '@/lib/analytics';
 import { createOrder } from '@/services/orderService';
 
 const CONFLICT_STATUS = 409;
 const IDLE = { status: 'idle', result: null, error: null };
 
 /** La Idempotency-Key y begin_checkout duran lo que el contenido del carrito, para que el reintento manual no duplique el pedido (TRD 4.1, CP-05). */
-export function useOrderSubmission({ items, total, verify, announceLost }) {
+export function useOrderSubmission({ items, verify, announceLost }) {
   const { clear, removeMany } = useCart();
   const attemptRef = useRef(null);
   const sendingRef = useRef(false);
@@ -18,11 +18,11 @@ export function useOrderSubmission({ items, total, verify, announceLost }) {
       const cartSignature = ids.join(',');
       if (attemptRef.current?.cartSignature !== cartSignature) {
         attemptRef.current = { cartSignature, key: crypto.randomUUID() };
-        track(EVENT_NAMES.beginCheckout, { prendas: ids, total });
+        track(EVENT_NAMES.beginCheckout, { products: items });
       }
       return attemptRef.current.key;
     },
-    [total],
+    [items],
   );
 
   const submit = useCallback(
@@ -39,7 +39,7 @@ export function useOrderSubmission({ items, total, verify, announceLost }) {
           setState(IDLE);
           return lostIds;
         }
-        const result = await createOrder({ ids, ...customer, consentimiento: { aceptado: true } }, keyForAttempt(ids));
+        const result = await createOrder({ ids, ...customer, consentimiento: { aceptado: true }, ...orderAttribution() }, keyForAttempt(ids));
         attemptRef.current = null;
         clear();
         // TRD 4.3: el enlace lo arma el servidor; el cliente solo lo abre.

@@ -22,7 +22,7 @@ export function useProductPages(query, listName) {
 
   useEffect(() => {
     if (firstPage.status !== 'success') return;
-    track(EVENT_NAMES.viewItemList, { lista: listName, product_ids: firstPage.data.items.map((item) => item._id) });
+    track(EVENT_NAMES.viewItemList, { products: firstPage.data.items, listName });
   }, [firstPage.status, firstPage.data, listName]);
 
   const loadMore = useCallback(async () => {
@@ -35,7 +35,7 @@ export function useProductPages(query, listName) {
       const page = await listProducts({ ...JSON.parse(queryKey), cursor: nextCursor });
       if (!isLatest()) return;
       setExtraPages((current) => ({ key: queryKey, pages: [...(current.key === queryKey ? current.pages : []), page] }));
-      track(EVENT_NAMES.viewItemList, { lista: listName, product_ids: page.items.map((item) => item._id) });
+      track(EVENT_NAMES.viewItemList, { products: page.items, listName });
       setMore({ key: queryKey, status: 'idle' });
     } catch {
       if (isLatest()) setMore({ key: queryKey, status: 'error' });

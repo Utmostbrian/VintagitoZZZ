@@ -4,10 +4,12 @@ import { delay, http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
+import { env } from '@/lib/env';
 import { formatPrice } from '@/lib/money';
 import { db } from '@/mocks/db';
 import { orderHandlers } from '@/mocks/handlers/orders';
 import { server } from '@/mocks/server';
+import { acceptGa4, answerClientIdRequest, gaEvent, resetGa4 } from '@/test/ga4';
 import CartPage from './CartPage';
 
 const availableProducts = () => db.products.filter((product) => product.estado_stock === 'disponible' && product.estado_publicacion === 'publicada');
@@ -570,5 +572,50 @@ describe('CartPage (P-04 a P-06)', () => {
     renderCart([sold._id, 'prenda-inexistente-1']);
 
     await waitFor(() => expect(announcement()).toHaveTextContent(`Ya no está disponible y la retiramos de tu carrito: ${sold.titulo}, otra prenda.`));
+  });
+
+  describe('atribución del pedido a GA4 (RF-25, RNF-07)', () => {
+    afterEach(() => {
+      resetGa4();
+      sessionStorage.clear();
+      window.history.replaceState(null, '', '/');
+    });
+
+    it('con el aviso aceptado el pedido lleva el client_id de GA4 y la campaña, y begin_checkout va con currency, value e items', async () => {
+      const user = userEvent.setup();
+      const [product] = availableProducts();
+      window.history.replaceState(null, '', '/?utm_source=instagram&utm_campaign=primavera');
+      acceptGa4();
+      answerClientIdRequest('111111111.222222222');
+      renderCart([product._id]);
+
+      await goToOrderForm(user);
+      await user.click(sendOrderButton());
+
+      await screen.findByRole('region', { name: 'Pedido registrado' });
+      expect(db.orders.at(-1)).toMatchObject({
+        ga_client_id: '111111111.222222222',
+        origen_utm: { source: 'instagram', campaign: 'primavera' },
+      });
+      expect(gaEvent('begin_checkout')).toEqual({
+        currency: env.currencyCode,
+        value: product.precio,
+        items: [{ item_id: product._id, item_name: product.titulo, price: product.precio }],
+        campaign_source: 'instagram',
+        campaign_name: 'primavera',
+      });
+    });
+
+    it('sin el aviso aceptado el pedido sale sin client_id de GA4', async () => {
+      const user = userEvent.setup();
+      const [product] = availableProducts();
+      renderCart([product._id]);
+
+      await goToOrderForm(user);
+      await user.click(sendOrderButton());
+
+      await screen.findByRole('region', { name: 'Pedido registrado' });
+      expect(db.orders.at(-1)).toMatchObject({ ga_client_id: null, origen_utm: null });
+    });
   });
 });

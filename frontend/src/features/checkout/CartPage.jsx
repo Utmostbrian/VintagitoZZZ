@@ -37,7 +37,7 @@ export default function CartPage() {
   const { ids, remove } = useCart();
   const [announcement, announce] = useState('');
   const { status, items, total, verify, announceLost } = useCartItems(announce);
-  const order = useOrderSubmission({ items, total, verify, announceLost });
+  const order = useOrderSubmission({ items, verify, announceLost });
   const [step, setStep] = useState('cart');
   const titleRef = useRef(null);
   // El título no se desmonta entre pasos: recibe el foco cuando desaparece el control que lo tenía (WCAG 2.4.3).
