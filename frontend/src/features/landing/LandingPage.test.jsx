@@ -669,16 +669,17 @@ describe('LandingPage (P-01)', () => {
       expect(event.items.map((item) => item.item_id)).toEqual(featuredProducts().map((product) => product.sku));
     });
 
-    it('al abrir la prenda central manda select_item con esa prenda, la lista y su posición (RF-25)', async () => {
+    it('al abrir la prenda central manda select_item con esa prenda, la lista y su posición, también tras rotar el carrusel (RF-25)', async () => {
       const user = userEvent.setup();
-      const [first] = featuredProducts();
+      const [, second] = featuredProducts();
       acceptGa4();
       renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
       const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      await user.click(await within(carousel).findByRole('link', { name: first.titulo }));
+      await user.click(await within(carousel).findByRole('button', { name: `Ver ${second.titulo}` }));
+      await user.click(within(carousel).getByRole('link', { name: second.titulo }));
       expect(gaEvent('select_item')).toMatchObject({
         item_list_name: 'destacados',
-        items: [{ item_id: first.sku, item_list_name: 'destacados', index: 0 }],
+        items: [{ item_id: second.sku, item_list_name: 'destacados', index: 1 }],
       });
     });
   });
