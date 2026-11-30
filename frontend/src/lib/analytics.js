@@ -109,8 +109,8 @@ function currentCampaign() {
   }
 }
 
-// La URL de entrada trae las utm_*: se guardan al cargar la app, antes de que la SPA navegue y las pierda.
-currentCampaign();
+/** La URL de entrada trae las utm_*: main.jsx las guarda al arrancar, antes de que la SPA navegue y las pierda. */
+export const captureEntryCampaign = currentCampaign;
 
 /** Lo que viaja con POST /api/pedidos (TRD §3): el client_id de GA4 solo con el aviso aceptado, y la campaña. */
 export function orderAttribution() {
