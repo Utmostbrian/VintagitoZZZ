@@ -101,6 +101,14 @@ describe('Barra superior del panel', () => {
     expect(screen.queryByRole('button', { name: 'Abrir menú' })).not.toBeInTheDocument();
   });
 
+  it('desde lg el nombre y el rol suben 2 px, a la línea del SVG, sin mover el avatar', async () => {
+    renderAdmin('/admin');
+    const trigger = await screen.findByRole('button', { name: /Administrador/ });
+    const names = within(trigger).getByText(admin().nombre).parentElement;
+    expect(names).toHaveClass('lg:-translate-y-0.5');
+    expect(within(trigger).getByText('AD')).not.toHaveClass('lg:-translate-y-0.5');
+  });
+
   it('el avatar usa dos letras: las dos primeras de un nombre de una palabra o las iniciales de dos palabras', async () => {
     const user = userEvent.setup();
     await openProfile(user);

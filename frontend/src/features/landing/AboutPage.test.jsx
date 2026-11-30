@@ -4,6 +4,8 @@ import { db } from '@/mocks/db';
 import AboutPage from './AboutPage';
 import { renderCatalogRoute } from '@/features/catalog/testing';
 import { PRESENCE_RISE_CLASS } from '@/hooks/usePresence';
+import { siteUrl } from '@/components/seo/paths';
+import { canonicalUrl, jsonLdOfType, metaContent } from '@/test/head';
 
 const renderAbout = () => renderCatalogRoute({ path: '*', element: <AboutPage />, url: '/nosotros' });
 const callCard = (title) => screen.getByRole('heading', { level: 2, name: title }).parentElement.parentElement;
@@ -21,6 +23,17 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     }
     expect(screen.getByRole('heading', { level: 2, name: nosotros.llamado.titulo })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Ver Catálogo' })).toHaveAttribute('href', '/catalogo');
+  });
+
+  it('publica título, descripción, canónica y migas de bloques.nosotros para los buscadores', async () => {
+    const { nosotros } = db.site.bloques;
+    renderAbout();
+
+    await screen.findByRole('heading', { level: 1, name: nosotros.titulo });
+    expect(document.title).toContain(nosotros.titulo);
+    expect(metaContent('name="description"')).toBe(nosotros.texto);
+    expect(canonicalUrl()).toBe(siteUrl('/nosotros'));
+    expect(jsonLdOfType('BreadcrumbList').itemListElement.at(-1)).toMatchObject({ name: nosotros.titulo, item: siteUrl('/nosotros') });
   });
 
   it('la página ocupa todo el ancho, sin lienzo centrado, y llega al pie con la separación de cada SVG', async () => {

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
+import { metaContent } from '@/test/head';
 import { endMockSession, renderAdmin } from '@/test/renderAdmin';
 
 const emailOf = (role) => db.users.find((user) => user.rol === role).email;
@@ -18,6 +19,12 @@ async function submitLogin(user, { email, password }) {
 afterEach(endMockSession);
 
 describe('LoginPage (P-08)', () => {
+  it('el panel pide a los buscadores no indexarlo', async () => {
+    renderAdmin('/admin/login');
+    await screen.findByLabelText('Correo electrónico');
+    expect(metaContent('name="robots"')).toBe('noindex, nofollow');
+  });
+
   it('muestra el mismo mensaje para un correo inexistente y una clave incorrecta (RNF-06)', async () => {
     const user = userEvent.setup();
     renderAdmin('/admin/login');

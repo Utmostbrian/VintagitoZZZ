@@ -1,13 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { productJsonLd } from '@vintagitozzz/database/seo';
 import { useLocation, useSearchParams } from 'react-router';
+import { catalogPath, productPath, siteUrl } from '@/components/seo/paths';
+import { SeoHead } from '@/components/seo/SeoHead';
+import { useBrand } from '@/components/seo/useBrand';
 import { StockBadge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { Presence } from '@/components/ui/Presence';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { useAsync } from '@/hooks/useAsync';
 import { EVENT_NAMES, track } from '@/lib/analytics';
+import { env } from '@/lib/env';
 import { formatPrice } from '@/lib/money';
 import { getProduct } from '@/services/productService';
+import { publicImageUrl } from '@/utils/cloudinary';
 import { ConditionMeter } from './ConditionMeter';
 import { PRODUCT_QUERY_PARAM } from './productLink';
 import { useAddToCart } from './useAddToCart';
@@ -74,17 +80,54 @@ function CartAction({ product }) {
   );
 }
 
+// Mismo Product y migas que el HTML del Core API para bots, solo con los campos públicos de la prenda.
+function ProductSeo({ product }) {
+  const brand = useBrand();
+  if (!brand) return null;
+  const { estilo_id: style, coleccion_id: collection } = product;
+  const path = productPath(product._id);
+  const description = product.descripcion || brand.description;
+  const breadcrumbs = [
+    style && { name: style.nombre, path: catalogPath(style.slug) },
+    style && collection && { name: collection.nombre, path: catalogPath(style.slug, collection.slug) },
+    { name: product.titulo, path },
+  ].filter(Boolean);
+  const offer = productJsonLd({
+    name: product.titulo,
+    description,
+    sku: product.sku,
+    url: siteUrl(path),
+    images: product.imagenes.map((source) => publicImageUrl(source)),
+    price: product.precio,
+    currency: env.currencyCode,
+    inStock: product.estado_stock === 'disponible',
+  });
+  const [cover] = product.imagenes;
+  return (
+    <SeoHead
+      type="product"
+      path={path}
+      title={product.titulo}
+      description={description}
+      image={cover && { source: cover, alt: product.titulo }}
+      breadcrumbs={breadcrumbs}
+      jsonLd={[offer]}
+    />
+  );
+}
+
 function ProductDetails({ product }) {
   const { pecho, largo } = product.medidas_cm ?? {};
   return (
     <div className="grid gap-8 px-6 pt-16 pb-8 sm:px-10 md:grid-cols-[minmax(0,496px)_1fr] md:gap-[43px] md:pt-[78px] md:pr-10 md:pb-[84.5px] md:pl-[70px] lg:grid-cols-[calc(496*var(--wf-px))_1fr] lg:gap-[calc(43*var(--wf-px))] lg:pt-[calc(78*var(--wf-px))] lg:pr-[calc(40*var(--wf-px))] lg:pb-[calc(84.5*var(--wf-px))] lg:pl-[calc(70*var(--wf-px))]">
+      <ProductSeo product={product} />
       <Gallery key={product._id} title={product.titulo} images={product.imagenes} />
       <div className="flex flex-col text-2xl lg:h-[calc(760*var(--wf-px))] lg:text-[calc(32.5*var(--wf-px))] lg:leading-[calc(42*var(--wf-px))]">
         <p aria-hidden="true" className="max-w-[310px] font-display text-[3.5rem] leading-none uppercase lg:-mt-[calc(9.5*var(--wf-px))] lg:max-w-[calc(310*var(--wf-px))] lg:text-[calc(32*var(--wf-px))] lg:leading-[calc(59*var(--wf-px))]">
           {product.titulo}
         </p>
         <div className="mt-10 lg:mt-[calc(123*var(--wf-px))]">
-          {product.talla_etiqueta && <p>{`Talla ${product.talla_etiqueta}`}</p>}
+          {product.talla_etiqueta && <p>{`Talla: ${product.talla_etiqueta}`}</p>}
           {product.condicion && <ConditionMeter value={product.condicion} />}
           {largo != null && <p>{`Largo: ${largo} cm`}</p>}
           {pecho != null && <p>{`Ancho: ${pecho} cm`}</p>}

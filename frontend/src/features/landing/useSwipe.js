@@ -1,0 +1,38 @@
+import { useRef } from 'react';
+
+// En px reales: un toque con temblor no cambia de tarjeta ni le quita el clic al enlace.
+const SWIPE_MIN_DISTANCE = 30;
+
+/**
+ * Deslizamiento horizontal con el dedo o el mouse: llama a onSwipe(1) hacia la izquierda y onSwipe(-1) hacia la
+ * derecha, y anula el clic que el mismo gesto dispara al soltar sobre un enlace. El arrastre nativo de enlaces e
+ * imágenes queda anulado: si no, el navegador cancela los eventos de puntero del mouse a mitad del gesto.
+ */
+export function useSwipe(onSwipe) {
+  const startX = useRef(null);
+  const swiped = useRef(false);
+
+  return {
+    onPointerDown: (event) => {
+      startX.current = event.clientX;
+      swiped.current = false;
+    },
+    onPointerUp: (event) => {
+      if (startX.current === null) return;
+      const distance = event.clientX - startX.current;
+      startX.current = null;
+      if (Math.abs(distance) < SWIPE_MIN_DISTANCE) return;
+      swiped.current = true;
+      onSwipe(distance < 0 ? 1 : -1);
+    },
+    onPointerCancel: () => {
+      startX.current = null;
+    },
+    onDragStart: (event) => event.preventDefault(),
+    onClickCapture: (event) => {
+      if (!swiped.current) return;
+      swiped.current = false;
+      event.preventDefault();
+    },
+  };
+}

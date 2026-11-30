@@ -26,11 +26,11 @@ function Sidebar({ sections, onSignOut }) {
               to={section.path ? `/admin/${section.path}` : '/admin'}
               end={section.path === ''}
               className={({ isActive }) =>
-                `flex h-11 items-center gap-3 border-2 px-4 font-heading text-[0.95rem] whitespace-nowrap lg:-ml-0.5 lg:w-[231px] lg:pl-[26px] ${isActive ? 'border-paper bg-canvas text-ink' : 'border-transparent hover:bg-strong'}`
+                `flex h-11 items-center gap-3 border-2 px-4 font-heading text-[14px] whitespace-nowrap lg:-ml-0.5 lg:w-[231px] lg:pl-[26px] ${isActive ? 'border-paper bg-canvas text-ink' : 'border-transparent hover:bg-strong'}`
               }
             >
               <Icon name={section.icon} className="size-5" />
-              {section.label}
+              <span className="lg:-translate-y-0.5">{section.label}</span>
             </NavLink>
           </li>
         ))}
