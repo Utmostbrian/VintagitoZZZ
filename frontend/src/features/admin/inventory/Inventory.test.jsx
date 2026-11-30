@@ -105,6 +105,11 @@ describe('Inventario: resumen (P-10, RF-16)', () => {
     arcs.forEach((arc) => expect(arc).toHaveAttribute('stroke-linecap', 'round'));
   });
 
+  it('bajo lg la columna del resumen no crece con su contenido: a 320 px no empuja la página hacia los lados', async () => {
+    await renderInventory();
+    expect(screen.getByRole('region', { name: 'Resumen del inventario' })).toHaveClass('grid-cols-1');
+  });
+
   it('los textos grises del resumen y del encabezado cumplen contraste AA sobre el lienzo del panel', async () => {
     await renderInventory({ insidePanel: true });
     const summary = within(screen.getByRole('region', { name: 'Resumen del inventario' }));
@@ -152,6 +157,19 @@ describe('Inventario: tabla de productos', () => {
     await waitFor(() => expect(productRows(table)).toHaveLength(1));
     expect(productRows(table)[0]).toHaveTextContent(target.titulo);
     expect(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' })).toHaveValue(target.sku);
+  });
+
+  it('desde lg la tabla usa las letras del SVG de 04 Inventario: título 16, celdas 12 y cabecera 10 px', async () => {
+    const table = await renderInventory();
+    await waitFor(() => expect(productRows(table).length).toBeGreaterThan(0));
+    const cells = within(productRows(table)[0]).getAllByRole('cell');
+    expect(screen.getByRole('heading', { name: 'Productos' })).toHaveClass('text-base');
+    expect(screen.getByRole('searchbox', { name: 'Buscar por nombre o SKU' })).toHaveClass('lg:text-xs');
+    expect(screen.getByRole('button', { name: '+ Añadir producto' })).toHaveClass('lg:text-xs');
+    expect(screen.getByRole('table', { name: 'Productos' })).toHaveClass('lg:text-xs');
+    expect(screen.getByRole('columnheader', { name: 'Producto' }).closest('thead')).toHaveClass('lg:text-[10px]');
+    expect(cells[1]).toHaveClass('text-ink');
+    expect(cells[4].querySelector('span')).toHaveClass('text-xs');
   });
 
   it('conserva el foco en el buscador al buscar con Enter', async () => {
@@ -290,12 +308,13 @@ describe('Inventario: tabla de productos', () => {
     expect(screen.getByRole('dialog', { name: 'Añadir prenda' }).querySelector('.aspect-\\[378\\/491\\]')).toHaveClass('lg:aspect-auto', 'lg:h-[491px]');
     expectWireframePlacement(screen.getByRole('dialog', { name: 'Añadir prenda' }), { left: 394, right: 197, height: 780 });
     await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
+    // El rect del SVG de Inventario (358/159) y el de Mi página (367/150) dan el mismo margen al centrarse: comparten marco.
     expectWireframePlacement(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }), {
-      left: 358,
-      right: 159,
+      left: 367,
+      right: 150,
       height: 406,
     });
-    expect(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }).querySelector('.aspect-\\[420\\/155\\]')).toHaveClass('lg:aspect-auto', 'lg:h-[155px]');
+    expect(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }).querySelector('.h-38\\.75')).toBeInTheDocument();
   });
 
   it('tras borrar una prenda el foco pasa al título «Productos» en vez de perderse en la página', async () => {
@@ -623,6 +642,89 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     const form = within(screen.getByRole('dialog', { name: 'Añadir prenda' }));
     expect(form.getByRole('textbox', { name: 'Nombre de la prenda' })).toHaveValue(draftName);
     expect(screen.getByRole('table', { name: 'Productos', hidden: true })).toBeInTheDocument();
+  });
+});
+
+describe('Inventario: medidas de los SVG de Elegir colección y Añadir colección', () => {
+  it('la fila superior del formulario lleva Colección junto a + Añadir colección, a 20 px, y Categoría baja al hueco libre', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    const topRow = form.getByRole('button', { name: '+ Añadir colección' }).parentElement;
+    expect(topRow).toHaveClass('gap-x-5');
+    expect(within(topRow).getByRole('button', { name: 'Colección' })).toBeInTheDocument();
+    expect(within(topRow).queryByRole('button', { name: 'Categoría' })).not.toBeInTheDocument();
+    expect(form.getByRole('button', { name: 'Categoría' })).toBeInTheDocument();
+  });
+
+  it('«Editar presentación de la colección» titula con su encabezado visible en Coolvetica negra, sin repetirlo', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    const title = dialog.getByRole('heading', { name: 'Editar presentación de la colección' });
+    expect(title).toHaveClass('font-heading', 'text-[1.875rem]', 'sm:pb-0.75');
+    expect(title).not.toHaveClass('sr-only');
+    expect(title.parentElement).toHaveClass('text-ink');
+    expect(dialog.getAllByText('Editar presentación de la colección')).toHaveLength(1);
+  });
+
+  it('«Añadir colección» comparte con Mi página bajada, campo y botones, con los pesos del SVG de Inventario', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    expect(dialog.getByText('Personaliza la imagen y el nombre de esta colección')).toHaveClass('font-medium');
+    expect(dialog.getByText('Imagen de tarjeta (página principal)')).toHaveClass('font-semibold');
+    expect(dialog.getByText('Nombre de visualización')).toHaveClass('font-semibold');
+    const name = dialog.getByRole('textbox', { name: 'Nombre de visualización' });
+    expect(name).toHaveClass('text-2xl', 'font-semibold', 'border-field-border');
+    expect(name.closest('form')).toHaveClass('sm:pr-9', 'sm:pl-7.5');
+    expect(dialog.getByRole('button', { name: 'Guardar' })).toHaveClass('w-34.5');
+  });
+
+  it('«Productos» y los íconos de cada fila toman el gris y el tamaño de 15 px del SVG de Inventario', async () => {
+    await renderInventory();
+    const table = await screen.findByRole('table', { name: 'Productos' });
+    expect(screen.getByRole('heading', { name: 'Productos' })).toHaveClass('text-strong');
+    const [editButton] = within(table).getAllByRole('button', { name: /^Editar / });
+    const [deleteButton] = within(table).getAllByRole('button', { name: /^Eliminar / });
+    for (const button of [editButton, deleteButton]) {
+      expect(button).toHaveClass('size-11');
+      expect(button.firstElementChild).toHaveClass('size-[15px]', 'text-muted', 'lg:translate-y-[2.5px]');
+    }
+  });
+
+  it('la lista de «Colección» se abre pegada bajo su botón, como en el SVG de Elegir colección de la prenda', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.click(form.getByRole('button', { name: 'Colección' }));
+    const list = form.getByRole('group', { name: 'Colección de la prenda' });
+    expect(list).toHaveClass('top-full');
+    expect(list).not.toHaveClass('top-[34px]');
+  });
+
+  it('la franja de la foto de la prenda cubre el recuadro gris con el degradado del SVG: transparente hasta 61 % y negro a 95 %', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    const caption = form.getByText('Subir imágenes');
+    expect(caption).toHaveClass('inset-0', 'bg-linear-to-b', 'from-transparent', 'from-61%', 'to-ink', 'to-95%');
+    expect(caption.parentElement).toHaveClass('bg-field');
+  });
+
+  it('la portada de «Añadir colección» no lleva fondo gris y su degradado va de 21 % a negro 88 % en 89 %', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.click(form.getByRole('button', { name: '+ Añadir colección' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    const caption = dialog.getByText('Subir imagen');
+    expect(caption).toHaveClass('inset-0', 'bg-linear-to-b', 'from-transparent', 'from-21%', 'to-ink/88', 'to-89%');
+    expect(caption.parentElement).not.toHaveClass('bg-field');
   });
 });
 

@@ -325,6 +325,27 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect(screen.getByText('Los cambios se aplicarán al guardar.')).toHaveClass('text-strong');
   });
 
+  it('el título de la página, los de cada sección y «+ Añadir marca» van en negro, como en el SVG de 02 Mi página _ Inicio', async () => {
+    renderEditor();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Mi página' })).toHaveClass('text-ink');
+    for (const name of ['Carrusel de marcas', 'Productos destacados', 'Colecciones']) {
+      expect(screen.getByRole('heading', { level: 2, name })).toHaveClass('text-ink');
+    }
+    expect(screen.getByRole('button', { name: '+ Añadir marca' })).toHaveClass('text-ink');
+  });
+
+  it('con la lista «Elegir colección» abierta el botón no repite el nombre en pantalla, pero lo conserva para el lector', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const dialog = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
+    const picker = within(dialog).getByRole('button', { name: /Nombre de visualización/ });
+    expect(within(picker).getByText('Vintage')).not.toHaveClass('sr-only');
+    await user.click(picker);
+    expect(within(picker).getByText('Vintage')).toHaveClass('sr-only');
+    expect(picker).toHaveAccessibleName(/Vintage/);
+  });
+
   it('no ofrece añadir colecciones: la portada muestra las que ya tiene', async () => {
     renderEditor();
     await screen.findByRole('list', { name: 'Colecciones de portada' });
@@ -482,6 +503,45 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect(brands.firstElementChild).toHaveClass('lg:w-[calc((100%-5*--spacing(6.5))/6)]', 'lg:aspect-[164/70]');
   });
 
+  it('el aviso de salida dibuja título y texto en negro con las medidas del SVG de 02 Mi página _ Ventana guardar', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
+    await user.click(screen.getByRole('link', { name: 'Ir a inventario' }));
+    const dialog = screen.getByRole('dialog', { name: '¿Estás seguro de salir?' });
+    const title = within(dialog).getByRole('heading', { name: '¿Estás seguro de salir?' });
+    expect(title).toHaveClass('text-[39.5px]');
+    expect(within(dialog).getByText(/Tienes modificaciones pendientes/)).toHaveClass('text-[24.5px]');
+    expect(title.parentElement).toHaveClass('text-ink');
+    expect(within(dialog).getByRole('button', { name: 'Guardar' })).toHaveClass('text-[28px]!');
+    expect(within(dialog).getByRole('button', { name: 'Salir' })).toHaveClass('text-[28px]!');
+  });
+
+  it('el diálogo de salida reparte el alto como el SVG: aviso a 15.5 px del título, renglones de 31 px y botones a 27.5 px', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Streetwear').closest('li')).getByRole('button', { name: 'Quitar' }));
+    await user.click(screen.getByRole('link', { name: 'Ir a inventario' }));
+    const dialog = screen.getByRole('dialog', { name: '¿Estás seguro de salir?' });
+    expect(within(dialog).getByText(/Tienes modificaciones pendientes/)).toHaveClass('mt-[15.5px]', 'leading-[31px]');
+    expect(within(dialog).getByRole('button', { name: 'Salir' }).parentElement).toHaveClass('pt-[27.5px]');
+  });
+
+  it('el diálogo de una colección dibuja en negro el SVG de Colecciones: título DM Sans de 31 px, bajada medium y bloques a su altura', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Editar presentación de la colección' }));
+    const title = dialog.getByRole('heading', { name: 'Editar presentación de la colección' });
+    expect(title).toHaveClass('font-bold', 'sm:text-[31px]', 'sm:pt-[27px]');
+    expect(title).not.toHaveClass('font-heading');
+    expect(title.parentElement).toHaveClass('text-ink');
+    expect(dialog.getByText('Personaliza la imagen y el nombre de esta colección')).toHaveClass('font-medium');
+    const section = dialog.getByRole('heading', { name: 'Imagen de tarjeta (página principal)' });
+    expect(section).toHaveClass('sm:mt-5.75');
+    expect(section.nextElementSibling).toHaveClass('sm:mt-5.5');
+  });
+
   it('el aviso de salida no lleva la huella de cerrar', async () => {
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
@@ -489,6 +549,11 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await user.click(screen.getByRole('link', { name: 'Ir a inventario' }));
     const dialog = screen.getByRole('dialog', { name: '¿Estás seguro de salir?' });
     expect(within(dialog).queryByRole('button', { name: 'Cerrar' })).not.toBeInTheDocument();
+  });
+
+  it('«Rotación automática» queda a 30 px de las marcas, como en el SVG de 02 Mi página _ Inicio', async () => {
+    renderEditor();
+    expect(await screen.findByText('Rotación automática')).toHaveClass('mt-7.5');
   });
 
   it('mientras carga muestra una sola línea de texto', async () => {

@@ -112,7 +112,7 @@ export function BrandCarouselSection({ brands, onChange }) {
       title="Carrusel de marcas"
       description="Arrastra para cambiar el orden de las marcas."
       action={
-        <TextAction onClick={() => addInput.current?.click()} className="text-xs font-medium lg:pointer-fine:mt-2 lg:pointer-fine:mr-0.5">
+        <TextAction onClick={() => addInput.current?.click()} className="text-xs font-medium text-ink lg:pointer-fine:mt-2 lg:pointer-fine:mr-0.5">
           + Añadir marca
         </TextAction>
       }
@@ -158,7 +158,7 @@ export function BrandCarouselSection({ brands, onChange }) {
         </ul>
         <ScrollArrow label="Ver marcas siguientes" icon="chevron-right" onClick={() => scrollBy(1)} className="-right-2.5 translate-x-1/2" />
       </div>
-      <p className="mt-9 text-[0.625rem] text-muted">Rotación automática</p>
+      <p className="mt-7.5 text-[0.625rem] text-muted">Rotación automática</p>
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>

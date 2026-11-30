@@ -114,7 +114,7 @@ export function ProfileMenu() {
         <span aria-hidden="true" className="flex size-9 items-center justify-center rounded-full bg-paper text-xs font-semibold text-ink">
           {initialsOf(user.nombre)}
         </span>
-        <span className="sr-only sm:not-sr-only sm:leading-tight">
+        <span className="sr-only sm:not-sr-only sm:leading-tight lg:-translate-y-0.5">
           <span className="block text-[0.82rem] font-medium">{user.nombre}</span>
           <span className="mt-[3px] block text-[0.68rem] text-paper/80">{user.rol === ROLES.admin ? 'Cuenta principal' : 'Curador'}</span>
         </span>

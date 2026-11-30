@@ -34,7 +34,7 @@ const TOTALS_COLUMNS = 'grid-cols-3 lg:grid-cols-[179fr_149fr_136fr]';
 export function InventorySummary({ summary: counts }) {
   const summary = withReservedInStock(counts);
   return (
-    <section aria-label="Resumen del inventario" className="relative grid items-center gap-10 lg:block lg:h-[429px]">
+    <section aria-label="Resumen del inventario" className="relative grid grid-cols-1 items-center gap-10 lg:block lg:h-[429px]">
       <div className="mx-auto w-full max-w-[360px] lg:contents">
         <Donut
           design={SUMMARY_DONUT}

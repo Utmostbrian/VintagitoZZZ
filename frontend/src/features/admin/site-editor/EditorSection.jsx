@@ -7,7 +7,7 @@ export function EditorSection({ title, description, action, children }) {
     <section aria-labelledby={titleId} className="rounded-(--radius-panel) bg-paper px-4 pt-4 pb-3 sm:px-5">
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
-          <h2 id={titleId} className="text-base font-semibold">
+          <h2 id={titleId} className="text-base font-semibold text-ink">
             {title}
           </h2>
           <p className="mt-0.5 text-xs text-muted">{description}</p>

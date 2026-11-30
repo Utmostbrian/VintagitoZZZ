@@ -11,4 +11,14 @@ describe('assertNotProduction', () => {
     expect(() => assertNotProduction('vintagitozzz_prod')).toThrow(/bloqueada/);
     expect(() => assertNotProduction('vintagitozzz')).toThrow(/bloqueada/);
   });
+
+  it('bloquea también dev cuando NODE_ENV=production', () => {
+    const previous = process.env.NODE_ENV;
+    process.env.NODE_ENV = 'production';
+    try {
+      expect(() => assertNotProduction('vintagitozzz_dev')).toThrow(/bloqueada/);
+    } finally {
+      process.env.NODE_ENV = previous;
+    }
+  });
 });
