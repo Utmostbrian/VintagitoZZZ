@@ -105,6 +105,13 @@ describe('CatalogPage (P-02)', () => {
     expect(within(card).getByRole('button').querySelector('[aria-hidden]')).toHaveClass('max-lg:in-[.mobile-canvas]:w-[39.4px]', 'aspect-[28.96/25.13]', 'max-lg:in-[.mobile-canvas]:scale-y-[1.073]');
   });
 
+  // Con solo aspect-ratio el ícono de escritorio medía 16,81 px de alto en vez de 16,83 a escala 0,67 y se corría el trazo.
+  it('desde lg el ícono del carrito conserva su alto fijo de escritorio', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    expect(within(cards()[0]).getByRole('button').querySelector('[aria-hidden]')).toHaveClass('w-[28.96px]', 'lg:h-[25.13px]');
+  });
+
   // Carrito (64 px del lienzo) y «Filtrar» (65 px de alto) miden menos de 30 px reales a 390. El área del carrito va en
   // un span propio porque la máscara del ícono recortaría la del pseudo-elemento.
   it('el carrito y «Filtrar» llevan el área táctil de 44 px reales', async () => {

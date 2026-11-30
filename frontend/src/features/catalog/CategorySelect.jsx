@@ -74,7 +74,7 @@ export function CategorySelect({ label, options, value, onChange, className = ''
         aria-activedescendant={open ? optionId(activeIndex) : undefined}
         onClick={() => (open ? close() : setActiveIndex(selectedIndex))}
         onKeyDown={handleKeyDown}
-        className="absolute -top-(--frame) -left-(--frame) h-[59px] w-[calc(100%+2*var(--frame))] bg-transparent pl-[7px] text-left font-heading text-[35px] outline-none lg:-top-[6px] lg:h-12 lg:pb-[3px] lg:pl-[9px] lg:text-[19.5px] max-lg:pr-[54px]"
+        className="absolute -top-(--frame) -left-(--frame) h-[59px] w-[calc(100%+2*var(--frame))] bg-transparent pl-[7px] text-left font-heading text-[35px] outline-none lg:-top-[6px] lg:h-12 lg:pb-[3px] lg:pl-[9px] lg:text-[19.5px] lg:leading-(--text-lg--line-height) max-lg:pr-[54px]"
       >
         {/* El recorte va en un span interior: overflow-hidden en el de tap-area recortaría su área táctil. */}
         <span className="tap-area max-lg:block">

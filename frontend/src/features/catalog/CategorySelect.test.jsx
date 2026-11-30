@@ -217,6 +217,13 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     });
   });
 
+  // En f3f8e1a el text-lg daba al botón de escritorio el interlineado de 1,556 (30,33 px a 19,5); el text-[35px] móvil no
+  // lo trae y el interlineado caía a 29,25 px.
+  it('desde lg el botón conserva el interlineado de escritorio anterior a la versión móvil', () => {
+    render(<Harness />);
+    expect(combobox()).toHaveClass('lg:text-[19.5px]', 'lg:leading-(--text-lg--line-height)');
+  });
+
   it('el triángulo gira al abrir, como el del desplegable de Colecciones', async () => {
     const user = userEvent.setup();
     const { container } = render(<Harness />);
