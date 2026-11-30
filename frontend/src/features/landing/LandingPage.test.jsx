@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
@@ -24,6 +24,12 @@ const mockFocusVisible = (isKeyboardFocus) => {
   return vi.spyOn(Element.prototype, 'matches').mockImplementation(function matchesFocusVisible(selector) {
     return selector === ':focus-visible' ? isKeyboardFocus(this) : matches.call(this, selector);
   });
+};
+
+// Un toque dispara el puntero táctil y después los eventos de mouse de compatibilidad, sin salida.
+const tap = (element) => {
+  fireEvent.pointerEnter(element, { pointerType: 'touch' });
+  fireEvent.mouseEnter(element);
 };
 
 describe('LandingPage (P-01)', () => {
@@ -48,13 +54,22 @@ describe('LandingPage (P-01)', () => {
     }
   });
 
-  it('cada categoría crece con una transición suave solo bajo el cursor o el foco de teclado (hot feature 26/11/2026)', async () => {
+  it('cada categoría crece con una transición suave solo bajo el cursor, el foco de teclado o el dedo que la toca (hot feature 26/11/2026)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
     const type = db.types.find((item) => item.slug === db.site.categorias_portada[0].tipo);
     const card = await within(categories).findByRole('link', { name: new RegExp(type.nombre) });
-    expect(card).toHaveClass('transition-transform', 'pointer-fine:hover:scale-108', 'focus-visible:scale-108');
+    expect(card).toHaveClass('transition-transform', 'pointer-fine:hover:scale-108', 'focus-visible:scale-108', 'active:scale-108');
     expect(card).not.toHaveClass('scale-108');
+  });
+
+  it('la foto de cada colección crece bajo el cursor o el dedo, sin quedar crecida tras un toque', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const [card] = await within(collections).findAllByRole('link');
+    const photo = card.querySelector('img');
+    expect(photo).toHaveClass('transition-transform', 'pointer-fine:group-hover:scale-105', 'group-active:scale-105');
+    expect(photo).not.toHaveClass('group-hover:scale-105');
   });
 
   it('el degradé negro de cada categoría aparece recién con el cursor encima, como en Nuestras Colecciones (hot fix 26/11/2026)', async () => {
@@ -138,10 +153,22 @@ describe('LandingPage (P-01)', () => {
     const strip = brands.parentElement;
     expect(within(strip).queryByRole('button')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Pausar|Reanudar/ })).not.toBeInTheDocument();
-    expect(strip).toHaveClass('hover:*:[animation-play-state:paused]');
     for (const list of container.querySelectorAll('ul.animate-marquee')) expect(list).toHaveClass('motion-reduce:animate-none');
   });
 
+  it('la franja se detiene bajo el cursor y un toque no la deja detenida', () => {
+    render(<BrandStrip brands={[{ nombre: 'Levis', imagen: 'site/marca-levis' }]} />);
+    const strip = screen.getByRole('list', { name: 'Marcas' }).parentElement;
+    const PAUSED = '*:[animation-play-state:paused]';
+
+    tap(strip);
+    expect(strip).not.toHaveClass(PAUSED);
+
+    fireEvent.pointerEnter(strip, { pointerType: 'mouse' });
+    expect(strip).toHaveClass(PAUSED);
+    fireEvent.pointerLeave(strip, { pointerType: 'mouse' });
+    expect(strip).not.toHaveClass(PAUSED);
+  });
 
   it('como en el SVG Home, «Favoritos» se centra sobre la tarjeta central, a la izquierda de «Algunos de Nuestros»', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
@@ -185,8 +212,10 @@ describe('LandingPage (P-01)', () => {
     const outerCards = [featured[2], featured.at(-2)].map((product) =>
       within(carousel).getByRole('button', { name: `Ver ${product.titulo}` }),
     );
-    for (const card of outerCards) expect(card.parentElement).toHaveClass('max-lg:hidden');
-    expect(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }).parentElement).not.toHaveClass('max-lg:hidden');
+    // Invisibles y no ocultas: así la que sale puede desvanecerse en su lugar en vez de desaparecer de un cuadro al otro.
+    for (const card of outerCards) expect(card.parentElement).toHaveClass('max-lg:invisible');
+    expect(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }).parentElement).not.toHaveClass('max-lg:invisible');
+    expect(carousel.innerHTML).not.toMatch(/max-lg:hidden/);
   });
 
   describe('carrusel de favoritos en loop', () => {
@@ -228,6 +257,26 @@ describe('LandingPage (P-01)', () => {
       const centerLink = within(carousel).getByRole('link', { name: featured[1].titulo });
       await user.hover(centerLink);
       await user.unhover(centerLink);
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      isCenter(featured[2]);
+    });
+
+    it('se detiene mientras el mouse está encima y un toque no la deja detenida', async () => {
+      const featured = featuredProducts();
+      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+      const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
+      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
+      const area = centerLink.parentElement.parentElement.parentElement;
+
+      tap(area);
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      isCenter(featured[1]);
+
+      fireEvent.pointerEnter(area, { pointerType: 'mouse' });
+      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      isCenter(featured[1]);
+      fireEvent.pointerLeave(area, { pointerType: 'mouse' });
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
       isCenter(featured[2]);
     });
@@ -337,6 +386,18 @@ describe('LandingPage (P-01)', () => {
       return { carousel, featured };
     };
 
+    // jsdom no evalúa Tailwind: bajo lg las cartas de los extremos tienen visibility: hidden, salvo mientras su fundido
+    // de salida (que anima visibility) las muestra.
+    const hideOuterCardsBelowLg = (isBelowLg = () => true) => {
+      const computedStyle = window.getComputedStyle;
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+        const style = computedStyle(element, pseudo);
+        if (!isBelowLg() || !element.classList.contains('max-lg:invisible') || running.has(element)) return style;
+        return new Proxy(style, { get: (target, key) => (key === 'visibility' ? 'hidden' : Reflect.get(target, key)) });
+      });
+    };
+    const animationsOf = (animate, card) => animate.mock.contexts.filter((context) => context === card).length;
+
     const translateOf = (transform) => transform.match(/^translate\((-?[\d.]+)px, (-?[\d.]+)px\)$/)?.slice(1).map(Number);
 
     // Pedido del 26/11/2026: sin giro ni achique a mitad del cambio, y sin scale, que estiraba el trazo de 3 px.
@@ -360,7 +421,7 @@ describe('LandingPage (P-01)', () => {
       for (const [keyframes, options] of animate.mock.calls) {
         expect(options).toEqual({ duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING });
         const animated = new Set(keyframes.flatMap((frame) => Object.keys(frame)));
-        expect([...animated].every((key) => ['transform', 'opacity', 'width', 'height'].includes(key))).toBe(true);
+        expect([...animated].every((key) => ['transform', 'opacity', 'visibility', 'width', 'height'].includes(key))).toBe(true);
         expect(keyframes.map((frame) => frame.transform ?? '').join()).not.toMatch(/scale|rotate/);
         const last = keyframes.at(-1);
         expect(last.transform === 'none' || last.opacity !== undefined).toBe(true);
@@ -542,6 +603,11 @@ describe('LandingPage (P-01)', () => {
       const { carousel, featured } = await renderCarousel();
       const strokeOf = (product) => photoOf(cardOf(carousel, product)).parentElement;
       expect(strokeOf(featured[0])).toHaveClass('transition-transform', 'lg:scale-130');
+      // El giro y el crecimiento terminan junto con el desplazamiento de la carta, no a los 200 ms del tema.
+      for (const product of featured) {
+        expect(strokeOf(product).style.transitionDuration).toBe(`${FEATURED_TRANSITION_MS}ms`);
+        expect(strokeOf(product).style.transitionTimingFunction).toBe(FEATURED_EASING);
+      }
       expect(strokeOf(featured[1])).toHaveClass('transition-transform');
       expect(strokeOf(featured[1])).not.toHaveClass('lg:scale-130');
 
@@ -599,9 +665,63 @@ describe('LandingPage (P-01)', () => {
       expect(keyframesOf(animate, entering)).toEqual([{ opacity: 0 }, { opacity: 1 }]);
       const leftInPlace = 'translate(-1330px, 5px)';
       expect(keyframesOf(animate, leaving)).toEqual([
-        { transform: leftInPlace, opacity: 1 },
-        { transform: leftInPlace, opacity: 0 },
+        { transform: leftInPlace, opacity: 1, visibility: 'visible' },
+        { transform: leftInPlace, opacity: 0, visibility: 'visible' },
       ]);
+    });
+
+    it('bajo lg la carta que sale por un lado se desvanece en su lugar y la que entra por el otro aparece con un fundido', async () => {
+      hideOuterCardsBelowLg();
+      const user = userEvent.setup();
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      const { carousel, featured } = await renderCarousel();
+      const leaving = cardOf(carousel, featured.at(-1));
+      const entering = cardOf(carousel, featured[2]);
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+
+      expect(leaving).toHaveClass('max-lg:invisible');
+      const [from, to] = keyframesOf(animate, leaving);
+      expect(from).toMatchObject({ opacity: 1, visibility: 'visible' });
+      expect(to).toEqual({ ...from, opacity: 0 });
+      expect(entering).not.toHaveClass('max-lg:invisible');
+      expect(keyframesOf(animate, entering)).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    });
+
+    it('bajo lg la carta que ya se ocultó no vuelve a aparecer si la página se redibuja mientras se desvanece', async () => {
+      hideOuterCardsBelowLg();
+      const user = userEvent.setup();
+      const animate = runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const leaving = cardOf(carousel, featured.at(-1));
+      const carouselArea = leaving.parentElement.parentElement;
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+      expect(animationsOf(animate, leaving)).toBe(1);
+      // Sacar el cursor redibuja sin mover ninguna carta mientras el fundido de salida sigue en curso.
+      fireEvent.pointerLeave(carouselArea, { pointerType: 'mouse' });
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }));
+
+      expect(leaving).toHaveClass('opacity-0');
+      expect(animationsOf(animate, leaving)).toBe(1);
+    });
+
+    it('al cruzar lg con un cambio de ancho las cartas extremas no reaparecen en el siguiente cambio', async () => {
+      const width = { belowLg: false };
+      hideOuterCardsBelowLg(() => width.belowLg);
+      const animate = runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const outerLeft = cardOf(carousel, featured.at(-2));
+
+      width.belowLg = true;
+      viewport.stretch = 0.5;
+      resizeWindow({ width: windowSize.width / 2 });
+      // Un clic sin pasar el cursor, como el avance automático: ningún render entre el cambio de ancho y el movimiento.
+      fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}`, hidden: true }));
+
+      expect(outerLeft).toHaveClass('max-lg:invisible');
+      expect(animationsOf(animate, outerLeft)).toBe(0);
     });
 
     it('con siete favoritos la carta que pasa de un lado oculto al otro no se anima', async () => {
@@ -784,13 +904,37 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       const cards = within(categories).getAllByRole('listitem');
       return { categories, cards, router };
     };
+    const LEFT_BOX = 'max-lg:translate-x-[calc(-313px_-_196px)]';
+    const RIGHT_BOX = 'max-lg:translate-x-[calc(751px_-_196px)]';
+    const isCentered = (card) => {
+      expect(card).toHaveClass('max-lg:left-[196px]', 'max-lg:w-[500px]', 'max-lg:h-[650px]');
+      expect(card.className).not.toMatch(/max-lg:(translate|scale)-/);
+    };
 
     it('deja la primera al centro, la última asomando a la izquierda y la segunda a la derecha, en loop', async () => {
       const { cards } = await renderCategories();
-      expect(cards[0]).toHaveClass('max-lg:left-[196px]', 'max-lg:w-[500px]', 'max-lg:h-[650px]');
-      expect(cards[1]).toHaveClass('max-lg:left-[751px]', 'max-lg:opacity-70');
-      expect(cards.at(-1)).toHaveClass('max-lg:left-[-313px]', 'max-lg:opacity-80');
+      isCentered(cards[0]);
+      expect(cards[1]).toHaveClass(RIGHT_BOX, 'max-lg:translate-y-[31px]', 'max-lg:scale-x-[calc(458/500)]', 'max-lg:scale-y-[calc(594/650)]', 'max-lg:opacity-70');
+      expect(cards.at(-1)).toHaveClass(LEFT_BOX, 'max-lg:translate-y-[29px]', 'max-lg:scale-x-[calc(454/500)]', 'max-lg:scale-y-[calc(588/650)]', 'max-lg:opacity-80');
       for (const card of cards.slice(2, -1)) expect(card).toHaveClass('max-lg:invisible');
+    });
+
+    // DISENO.md §Movimiento: nada anima la posición ni el tamaño; la caja de cada lugar se arma con translate y scale.
+    it('al pasar a la vecina las cartas se deslizan con transform, la que sale se desvanece en su lugar y la que entra aparece con un fundido', async () => {
+      const { cards } = await renderCategories();
+      const leaving = cards.at(-1);
+      const entering = cards[2];
+
+      fireEvent.pointerDown(cards[0].parentElement, { clientX: 600, pointerId: 1 });
+      fireEvent.pointerUp(cards[0].parentElement, { clientX: 300, pointerId: 1 });
+
+      isCentered(cards[1]);
+      expect(cards[1]).toHaveClass('max-lg:transition-[translate,scale,opacity,visibility]');
+      expect(cards[0]).toHaveClass(LEFT_BOX, 'max-lg:transition-[translate,scale,opacity,visibility]');
+      expect(leaving).toHaveClass(LEFT_BOX, 'max-lg:invisible', 'max-lg:opacity-0', 'max-lg:transition-[opacity,visibility]');
+      expect(entering).toHaveClass(RIGHT_BOX, 'max-lg:opacity-70', 'max-lg:transition-[opacity,visibility]');
+      expect(entering).not.toHaveClass('max-lg:invisible');
+      for (const card of cards) expect(card.className).not.toMatch(/transition-\[[^\]]*(left|top|width|height)/);
     });
 
     it('la barra de avance marca la categoría al centro y cada tramo la trae con el teclado', async () => {
@@ -805,8 +949,34 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
 
       expect(steps[2]).toHaveAttribute('aria-pressed', 'true');
       expect(steps[0]).toHaveAttribute('aria-pressed', 'false');
-      expect(cards[2]).toHaveClass('max-lg:left-[196px]');
+      isCentered(cards[2]);
       expect(cards[2]).not.toHaveClass('max-lg:invisible');
+    });
+
+    it('en un salto de dos lugares las que cruzan de lado aparecen con un fundido y la central se desvanece en el centro', async () => {
+      const { categories, cards } = await renderCategories();
+      const FADE = 'max-lg:transition-[opacity,visibility]';
+      const SLIDE = 'max-lg:transition-[translate,scale,opacity,visibility]';
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      onTestFinished(() => delete Element.prototype.animate);
+
+      fireEvent.click(within(categories).getAllByRole('button', { name: /^Mostrar / })[2]);
+
+      expect(cards[1]).toHaveClass(LEFT_BOX, FADE);
+      expect(cards[3]).toHaveClass(RIGHT_BOX, FADE);
+      for (const card of [cards[1], cards[3]]) expect(card).not.toHaveClass(SLIDE);
+      expect(cards[0]).toHaveClass('max-lg:invisible', FADE);
+      isCentered(cards[0]);
+      // Cambian de lado sin cruzar la pantalla: entran desde opacidad 0 en la caja nueva, no aparecen de golpe.
+      const crossing = animate.mock.contexts;
+      expect(crossing).toHaveLength(2);
+      expect(crossing).toEqual(expect.arrayContaining([cards[1], cards[3]]));
+      for (const [keyframes] of animate.mock.calls) expect(keyframes).toEqual([{ opacity: 0, offset: 0 }]);
+
+      // Un render sin movimiento no repite el fundido.
+      fireEvent.click(within(categories).getAllByRole('button', { name: /^Mostrar / })[2]);
+      expect(animate).toHaveBeenCalledTimes(2);
     });
 
     it('al deslizar con el dedo pasa a la vecina y ese gesto no abre el catálogo', async () => {
@@ -819,11 +989,11 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       fireEvent.click(link);
 
       expect(router.state.location.pathname).toBe('/');
-      expect(cards[1]).toHaveClass('max-lg:left-[196px]');
+      isCentered(cards[1]);
 
       fireEvent.pointerDown(list, { clientX: 300, pointerId: 1 });
       fireEvent.pointerUp(list, { clientX: 600, pointerId: 1 });
-      expect(cards[0]).toHaveClass('max-lg:left-[196px]');
+      isCentered(cards[0]);
       expect(within(categories).getAllByRole('button', { name: /^Mostrar / })[0]).toHaveAttribute('aria-pressed', 'true');
     });
 

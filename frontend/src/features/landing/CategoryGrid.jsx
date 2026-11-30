@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
@@ -13,26 +13,59 @@ import { useSwipe } from './useSwipe';
 // Bajo lg la tarjeta central ocupa 500 de los 892 px del lienzo; desde lg, una de las cuatro columnas fluidas.
 const CARD_IMAGE_SIZES = '(min-width: 1024px) 21vw, 56vw';
 
-// Bajo lg, las cajas del SVG «01 · Home — MÓVIL»: la categoría activa al centro y sus vecinas asomando a los lados.
-const SLOT_CLASSES = {
-  [-1]: 'max-lg:top-[29px] max-lg:left-[-313px] max-lg:h-[588px] max-lg:w-[454px] max-lg:opacity-80',
-  0: 'max-lg:top-0 max-lg:left-[196px] max-lg:h-[650px] max-lg:w-[500px]',
-  1: 'max-lg:top-[31px] max-lg:left-[751px] max-lg:h-[594px] max-lg:w-[458px] max-lg:opacity-70',
+// Bajo lg, las cajas del SVG «01 · Home — MÓVIL»: la categoría activa al centro (500×650 en x 196) y sus vecinas
+// asomando a los lados. Cada vecina es la caja central llevada a la suya con translate y scale desde su esquina superior
+// izquierda: así el cambio de lugar se anima solo con transform y opacity (DISENO.md §Movimiento).
+const CENTER_BOX_CLASS =
+  'max-lg:absolute max-lg:top-0 max-lg:left-[196px] max-lg:h-[650px] max-lg:w-[500px] max-lg:origin-top-left';
+const SLOT_BOXES = {
+  [-1]: 'max-lg:translate-x-[calc(-313px_-_196px)] max-lg:translate-y-[29px] max-lg:scale-x-[calc(454/500)] max-lg:scale-y-[calc(588/650)]',
+  0: '',
+  1: 'max-lg:translate-x-[calc(751px_-_196px)] max-lg:translate-y-[31px] max-lg:scale-x-[calc(458/500)] max-lg:scale-y-[calc(594/650)]',
 };
+const SLOT_OPACITY = { [-1]: 'max-lg:opacity-80', 0: '', 1: 'max-lg:opacity-70' };
 // Las que no asoman esperan ocultas en la caja de la vecina de su lado, por donde van a entrar.
-const PARKED_CLASS = 'max-lg:invisible';
-// Se desliza entre lugares vecinos; la que salta más de uno (vuelta del loop o tramo lejano) cambia sin transición
-// para no cruzar la pantalla.
-const SLIDE_CLASS = 'max-lg:transition-[left,top,width,height,opacity]';
+const PARKED_CLASS = 'max-lg:invisible max-lg:opacity-0';
+const SLIDE_CLASS = 'max-lg:transition-[translate,scale,opacity,visibility]';
+const FADE_CLASS = 'max-lg:transition-[opacity,visibility]';
+const isPeeking = (offset) => Math.abs(offset) <= 1;
 
-function slotClass(offset, jumped) {
-  const box = Math.abs(offset) > 1 ? `${SLOT_CLASSES[Math.sign(offset)]} ${PARKED_CLASS}` : SLOT_CLASSES[offset];
-  return jumped ? box : `${box} ${SLIDE_CLASS}`;
+// La que se va se desvanece quieta en la caja donde estaba; la que llega aparece con un fundido en la suya. Entre
+// lugares vecinos se desliza; la que salta más de uno (vuelta del loop o tramo lejano) cambia de caja sin deslizarse
+// para no cruzar la pantalla y, si sigue a la vista, entra con un fundido (useFadeInOnSideSwap).
+function slotClass(offset, previousOffset) {
+  const wasPeeking = isPeeking(previousOffset);
+  if (!isPeeking(offset)) {
+    const box = SLOT_BOXES[wasPeeking ? previousOffset : Math.sign(offset)];
+    return `${box} ${PARKED_CLASS} ${FADE_CLASS}`;
+  }
+  const slides = wasPeeking && Math.abs(offset - previousOffset) <= 1;
+  return `${SLOT_BOXES[offset]} ${SLOT_OPACITY[offset]} ${slides ? SLIDE_CLASS : FADE_CLASS}`;
 }
 
-function CategoryCard({ card, type, offset, jumped }) {
+const swapsSides = (offset, previousOffset) =>
+  isPeeking(offset) && isPeeking(previousOffset) && Math.abs(offset - previousOffset) > 1;
+
+// Al pasar de un lado al otro la opacidad apenas cambia (de 0,7 a 0,8): sin esto la tarjeta saltaría de golpe. Dura lo
+// que la transición CSS de la tarjeta, así con movimiento reducido y desde lg (sin transición) es instantáneo.
+function useFadeInOnSideSwap(offset, previousOffset) {
+  const cardRef = useRef(null);
+  const lastOffset = useRef(offset);
+  useLayoutEffect(() => {
+    if (lastOffset.current === offset) return;
+    lastOffset.current = offset;
+    if (!swapsSides(offset, previousOffset)) return;
+    const { transitionDuration, transitionTimingFunction } = getComputedStyle(cardRef.current);
+    const timing = { duration: parseFloat(transitionDuration) * 1000 || 0, easing: transitionTimingFunction || 'linear' };
+    cardRef.current.animate?.([{ opacity: 0, offset: 0 }], timing);
+  }, [offset, previousOffset]);
+  return cardRef;
+}
+
+function CategoryCard({ card, type, offset, previousOffset }) {
+  const cardRef = useFadeInOnSideSwap(offset, previousOffset);
   return (
-    <li className={`max-lg:absolute ${slotClass(offset, jumped)}`}>
+    <li ref={cardRef} className={`${CENTER_BOX_CLASS} ${slotClass(offset, previousOffset)}`}>
       <Link
         to={`/catalogo?tipo=${type.slug}`}
         className={`group relative block overflow-hidden border-4 border-ink max-lg:size-full lg:aspect-266/342 ${HOVER_GROW_CLASS}`}
@@ -120,7 +153,7 @@ export function CategoryGrid({ cards }) {
               card={card}
               type={typeBySlug.get(card.tipo)}
               offset={slots[index].offset}
-              jumped={Math.abs(slots[index].offset - slotsBefore[index].offset) > 1}
+              previousOffset={slotsBefore[index].offset}
             />
           ))}
         </ul>

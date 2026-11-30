@@ -5,6 +5,7 @@ import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { GROW_TRANSITION_CLASS } from '@/components/ui/hoverGrow';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
+import { useMouseHover } from '@/hooks/useMouseHover';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
@@ -19,25 +20,31 @@ export const FEATURED_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 // Bajo lg: las tres cajas del SVG «01 · Home — MÓVIL» en px del lienzo de 892, con las vecinas giradas sobre su esquina
 // superior izquierda (--card-turn) y la sombra de la central. Desde lg: las cinco cajas, recortes, sombras y
-// desenfoques del SVG Home (tarjeta central de 266×342 que arranca 127 px a la izquierda del centro); las extremas se
-// ocultan bajo lg para que el teclado no enfoque nada fuera de la pantalla (WCAG 2.4.11). El carril va con zoom
+// desenfoques del SVG Home (tarjeta central de 266×342 que arranca 127 px a la izquierda del centro). Bajo lg las
+// extremas esperan invisibles en la caja de la vecina de su lado: el teclado no enfoca nada fuera de la pantalla
+// (WCAG 2.4.11) y la que sale se desvanece donde estaba en vez de desaparecer de golpe. El carril va con zoom
 // --carousel-scale: cajas, recortes y sombras crecen con él y cada hueco entre cartas se divide por la escala para
 // quedar en sus px del wireframe (45 y 37).
+const MOBILE_LEFT_BOX =
+  'max-lg:left-[-170px] max-lg:top-[102.87px] max-lg:w-[386.372px] max-lg:h-[498.193px] max-lg:[--card-turn:-12.233deg] max-lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))]';
+const MOBILE_RIGHT_BOX =
+  'max-lg:left-[226.354px] max-lg:top-[20.82px] max-lg:w-[400px] max-lg:h-[516px] max-lg:[--card-turn:8.303deg] max-lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))]';
 const SLOT_CLASSES = {
-  [-2]: 'z-8 max-lg:hidden lg:left-[calc(50%-753px-90px/var(--carousel-scale))] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-left)]',
-  [-1]: 'z-9 max-lg:left-[-170px] max-lg:top-[102.87px] max-lg:w-[386.372px] max-lg:h-[498.193px] max-lg:[--card-turn:-12.233deg] max-lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:left-[calc(50%-393px-45px/var(--carousel-scale))] lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-left)]',
+  [-2]: `z-8 ${MOBILE_LEFT_BOX} max-lg:invisible lg:left-[calc(50%-753px-90px/var(--carousel-scale))] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-left)]`,
+  [-1]: `z-9 ${MOBILE_LEFT_BOX} lg:left-[calc(50%-393px-45px/var(--carousel-scale))] lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-left)]`,
   0: 'z-10 [filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:left-[calc(50%-127px)] lg:top-0 lg:w-[266px] lg:h-[342px] lg:[--card-clip:var(--clip-favorite-center)]',
-  1: 'z-9 max-lg:left-[226.354px] max-lg:top-[20.82px] max-lg:w-[400px] max-lg:h-[516px] max-lg:[--card-turn:8.303deg] max-lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:left-[calc(50%+139px+37px/var(--carousel-scale))] lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-right)]',
-  2: 'z-8 max-lg:hidden lg:left-[calc(50%+405px+82px/var(--carousel-scale))] lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-right)]',
+  1: `z-9 ${MOBILE_RIGHT_BOX} lg:left-[calc(50%+139px+37px/var(--carousel-scale))] lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-right)]`,
+  2: `z-8 ${MOBILE_RIGHT_BOX} max-lg:invisible lg:left-[calc(50%+405px+82px/var(--carousel-scale))] lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-right)]`,
 };
 
 const SLOT_BASE_CLASS = 'absolute inset-0 lg:inset-auto';
 const PARKED_CLASS = 'pointer-events-none opacity-0';
 const CARD_CONTROL_CLASS = 'absolute inset-0';
 const FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
+// Visible mientras se desvanece: bajo lg el lugar al que va la deja con visibility: hidden.
 const fadeOutInPlace = (transform) => [
-  { transform, opacity: 1 },
-  { transform, opacity: 0 },
+  { transform, opacity: 1, visibility: 'visible' },
+  { transform, opacity: 0, visibility: 'visible' },
 ];
 
 // En el SVG Home el carril mide 1440 px y la carta extrema izquierda arranca 123 px fuera de la pantalla. Con escala k
@@ -74,9 +81,16 @@ const IMAGE_STROKE_CLASS =
 // no alterar las cajas que mide la FLIP.
 const FEATURED_GROWN_CLASS = 'lg:scale-130';
 
+// El giro (bajo lg) y el crecimiento (desde lg) duran lo que el desplazamiento de la carta y no los 200 ms del tema:
+// con su propio tiempo la carta llegaba girada a mitad de camino. Con movimiento reducido la hoja global los anula.
+const CARD_TURN_TIMING = { transitionDuration: `${FEATURED_TRANSITION_MS}ms`, transitionTimingFunction: FEATURED_EASING };
+
 function FeaturedImage({ product, featured }) {
   return (
-    <span className={`${IMAGE_STROKE_CLASS} ${GROW_TRANSITION_CLASS} origin-top-left rotate-(--card-turn) lg:origin-center ${featured ? FEATURED_GROWN_CLASS : ''}`}>
+    <span
+      style={CARD_TURN_TIMING}
+      className={`${IMAGE_STROKE_CLASS} ${GROW_TRANSITION_CLASS} origin-top-left rotate-(--card-turn) lg:origin-center ${featured ? FEATURED_GROWN_CLASS : ''}`}
+    >
       <span data-card-clip className="block size-full overflow-hidden rounded-(--radius-card) lg:rounded-none lg:[clip-path:var(--card-clip)]">
         <ResponsiveImage
           source={product.imagenes[0]}
@@ -112,18 +126,20 @@ function visualBox(restBefore, live, rest) {
 }
 
 // FLIP: cada carta arranca en su caja anterior y llega a la del wireframe moviéndose con translate y cambiando su
-// tamaño real, sin scale: el trazo de 3 px y el recorte nunca se estiran. La que se estaciona se desvanece quieta donde
-// estaba; la que llega de estacionada o salta más de un lugar aparece con un fundido.
-function cardKeyframes(before, after, offset) {
-  const measured = before.box.width > 0 && after.width > 0;
-  const start = `translate(${before.box.x - after.x}px, ${before.box.y - after.y}px)`;
-  if (isParked(offset)) return isParked(before.offset) || !measured ? null : fadeOutInPlace(start);
-  if (isParked(before.offset) || Math.abs(offset - before.offset) > 1 || !measured) return FADE_IN;
+// tamaño real, sin scale: el trazo de 3 px y el recorte nunca se estiran. La que deja de verse (estacionada, o extrema
+// bajo lg) se desvanece quieta donde estaba; la que no se veía o salta más de un lugar aparece con un fundido.
+function cardKeyframes(before, after) {
+  const measured = before.box.width > 0 && after.box.width > 0;
+  const start = `translate(${before.box.x - after.box.x}px, ${before.box.y - after.box.y}px)`;
+  if (!after.shown) return before.shown && measured ? fadeOutInPlace(start) : null;
+  if (!before.shown || Math.abs(after.offset - before.offset) > 1 || !measured) return FADE_IN;
   return [
     { transform: start, width: `${before.box.width}px`, height: `${before.box.height}px` },
-    { transform: 'none', width: `${after.width}px`, height: `${after.height}px` },
+    { transform: 'none', width: `${after.box.width}px`, height: `${after.box.height}px` },
   ];
 }
+// Visible en reposo: ni estacionada ni oculta por el ancho (las extremas bajo lg).
+const isShown = (element, offset) => !isParked(offset) && getComputedStyle(element).visibility !== 'hidden';
 const resizes = (keyframes) => keyframes?.[0].width !== undefined;
 
 const CARD_TIMING = { duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING };
@@ -151,17 +167,19 @@ function useCardTransitions(slots, reducedMotion) {
       const live = moved && running.length ? layoutBox(element) : undefined;
       const clip = clipOf(element);
       if (moved) [...running, ...(clip.getAnimations?.() ?? [])].forEach((animation) => animation.cancel());
-      // A mitad de un cambio la caja medida trae el transform de la animación: vale la de reposo ya guardada. En la
-      // primera medida no hay caja guardada y la animación que corre es solo una transición CSS, sin transform.
-      const box = before && element.getAnimations?.().length ? before.box : layoutBox(element);
+      // A mitad de un cambio la caja medida trae el transform de la animación y la visibilidad la del fundido: valen las
+      // de reposo ya guardadas. En la primera medida no hay nada guardado y lo que corre es solo una transición CSS.
+      const animating = before && element.getAnimations?.().length;
+      const box = animating ? before.box : layoutBox(element);
+      const shown = animating ? before.shown : isShown(element, offset);
       const clipPath = before && clip.getAnimations?.().length ? before.clipPath : getComputedStyle(clip).clipPath;
       if (moved && !reducedMotion) {
         const origin = live ? visualBox(before.box, live, box) : before.box;
-        const keyframes = cardKeyframes({ offset: before.offset, box: origin }, box, offset);
+        const keyframes = cardKeyframes({ ...before, box: origin }, { box, offset, shown });
         if (keyframes) element.animate?.(keyframes, CARD_TIMING);
         if (resizes(keyframes)) animateClip(clip, before.clipPath);
       }
-      current.set(id, { box, offset, clipPath });
+      current.set(id, { box, offset, clipPath, shown });
     }
     previous.current = current;
   });
@@ -180,6 +198,8 @@ function useCardTransitions(slots, reducedMotion) {
         if (!element) continue;
         [...(element.getAnimations?.() ?? []), ...(clipOf(element).getAnimations?.() ?? [])].forEach((animation) => animation.finish());
         saved.box = layoutBox(element);
+        // Al cruzar lg las extremas pasan a verse o a ocultarse.
+        saved.shown = isShown(element, saved.offset);
       }
     };
     window.addEventListener('resize', remeasure);
@@ -193,7 +213,7 @@ function useCardTransitions(slots, reducedMotion) {
 }
 
 function useAutoplay(count, setActive, reducedMotion) {
-  const [hovered, setHovered] = useState(false);
+  const [hovered, hoverHandlers] = useMouseHover();
   const [focused, setFocused] = useState(false);
   const interrupted = hovered || focused;
 
@@ -204,10 +224,9 @@ function useAutoplay(count, setActive, reducedMotion) {
   }, [reducedMotion, interrupted, count, setActive]);
 
   // Se detiene solo con el cursor encima (pedido del responsable, 24/11/2026) o con foco de teclado, que la rotación
-  // perdería al desmontar el enlace central (WCAG 2.2.2). El foco que deja un clic no la detiene.
+  // perdería al desmontar el enlace central (WCAG 2.2.2). El foco que deja un clic o un toque no la detiene.
   const interruptionHandlers = {
-    onMouseEnter: () => setHovered(true),
-    onMouseLeave: () => setHovered(false),
+    ...hoverHandlers,
     onFocus: (event) => setFocused(event.target.matches(':focus-visible')),
     onBlur: (event) => {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);

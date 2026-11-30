@@ -55,6 +55,12 @@ describe('Footer', () => {
     expect(within(navigation).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
   });
 
+  it('cada enlace se subraya bajo el cursor y también mientras el dedo lo toca', () => {
+    renderFooter();
+    const navigation = screen.getByRole('navigation', { name: 'Navegación' });
+    for (const link of within(navigation).getAllByRole('link')) expect(link).toHaveClass('hover:underline', 'active:underline');
+  });
+
   it('muestra cada perfil social con el logo de la red del equipo UI (RF-28)', async () => {
     renderFooter();
     for (const profile of db.site.perfiles) {

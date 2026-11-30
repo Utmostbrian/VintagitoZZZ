@@ -69,7 +69,7 @@ export function StyleGrid({ cards, styles }) {
                   width={569}
                   height={688}
                   sizes={CARD_IMAGE_SIZES}
-                  className="size-full object-cover transition-transform group-hover:scale-105"
+                  className="size-full object-cover transition-transform pointer-fine:group-hover:scale-105 group-active:scale-105"
                 />
                 <span aria-hidden="true" className={HOVER_SCRIM_CLASS} />
                 <span className={`absolute font-heading leading-none text-paper max-lg:sr-only lg:text-[35px] ${layout.label}`}>
