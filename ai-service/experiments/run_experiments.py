@@ -14,6 +14,7 @@ from pathlib import Path
 import pandas as pd
 
 from app.config import ExperimentSettings
+from app.forecast.constants import KEY_COLUMNS
 from app.forecast.pipeline import build_forecast, rows_to_frame
 from app.forecast.schemas import ForecastRequest
 from experiments.datasets import load_abc, load_hm, load_synthetic, load_uci
@@ -53,7 +54,7 @@ def evaluate(name: str, rows: pd.DataFrame, settings: ExperimentSettings) -> dic
     return {
         "dataset": name,
         "filas": len(rows),
-        "combinaciones": len(rows.groupby(["estilo_id", "tipo_id"])),
+        "combinaciones": len(rows.groupby(KEY_COLUMNS)),
         "semanas": result.weeks_used,
         "origen": result.origin,
         "mae_modelo": result.mae_model,

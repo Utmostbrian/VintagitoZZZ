@@ -1,12 +1,13 @@
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated, Literal, Self
+from typing import Annotated, Literal, Self, get_args
 
 from pydantic import AliasChoices, DirectoryPath, Field, HttpUrl, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 MIN_TOKEN_LENGTH = 32
-PROVIDER_NAMES = ("gemini", "groq")
+ProviderName = Literal["gemini", "groq"]
+PROVIDER_NAMES = get_args(ProviderName)
 
 
 class ForecastSettings(BaseSettings):
@@ -25,7 +26,7 @@ class Settings(ForecastSettings):
     service_version: str = Field("dev", validation_alias=AliasChoices("SERVICE_VERSION", "RENDER_GIT_COMMIT"))
     cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
 
-    llm_provider: Literal["gemini", "groq"] = "gemini"
+    llm_provider: ProviderName = "gemini"
     llm_timeout_seconds: float = Field(3.5, gt=0)
     gemini_api_key: SecretStr | None = None
     gemini_model: str | None = None

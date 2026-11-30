@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 
 from app.config import ExperimentSettings
-from experiments.datasets import CSV_ENCODING, regenerate_synthetic, synthetic_weekly_rows
+from experiments.datasets import CSV_ENCODING, ROW_KEY, regenerate_synthetic, synthetic_weekly_rows
 
 FIXTURES_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 WEEKLY_FIXTURE = FIXTURES_DIR / "synthetic_weekly.csv"
@@ -20,7 +20,7 @@ AVAILABILITY_QUERY = "inventario_estado"
 
 def assert_matches_weekly_sales(rows: pd.DataFrame, weekly_sales: pd.DataFrame) -> None:
     """Las ventas derivadas de productos.csv deben coincidir con ventas_semanales_estilo_tipo.csv."""
-    derived = rows[rows["vendidas"] > 0].set_index(["semana", "estilo_id", "tipo_id"])["vendidas"]
+    derived = rows[rows["vendidas"] > 0].set_index(ROW_KEY)["vendidas"]
     published = weekly_sales.set_index(["semana", "estilo", "tipo"])["unidades"]
     published.index.names = derived.index.names
     pd.testing.assert_series_equal(derived.sort_index(), published.sort_index(), check_names=False)

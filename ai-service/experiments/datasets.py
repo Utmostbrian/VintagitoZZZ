@@ -6,6 +6,9 @@ from pathlib import Path
 
 import pandas as pd
 
+from app.forecast.constants import KEY_COLUMNS
+from app.forecast.schemas import ForecastRow
+
 SYNTHETIC_DIR = "01_sintetico_vintagitozzz"
 SYNTHETIC_SCRIPTS = ("generar.py", "asistente.py")
 SYNTHETIC_OUTPUT = "dataset_sintetico_vintagitozzz"
@@ -19,17 +22,8 @@ HM_DIR = "03_hm_fashion_recommendations"
 HM_ARTICLES = "articles.parquet"
 HM_TRANSACTIONS_GLOB = "transactions_train_part*.parquet"
 CSV_ENCODING = "utf-8-sig"
-ROW_COLUMNS = [
-    "semana",
-    "estilo_id",
-    "tipo_id",
-    "vendidas",
-    "disponibles_inicio",
-    "publicadas",
-    "precio_mediano",
-    "dias_hasta_venta_mediana",
-    "mes",
-]
+ROW_COLUMNS = list(ForecastRow.model_fields)
+ROW_KEY = ["semana", *KEY_COLUMNS]
 
 
 def week_start(dates: pd.Series) -> pd.Series:
@@ -58,7 +52,7 @@ def synthetic_weekly_rows(products: pd.DataFrame) -> pd.DataFrame:
     on_offer = pairs[
         (pairs["semana_publicada"] <= pairs["semana"]) & ~(pairs["semana_vendida"] < pairs["semana"])
     ]
-    rows = on_offer.groupby(["semana", "estilo_id", "tipo_id"]).apply(summarize_week, include_groups=False)
+    rows = on_offer.groupby(ROW_KEY).apply(summarize_week, include_groups=False)
     return finish_rows(rows.reset_index())
 
 
@@ -86,7 +80,7 @@ def aggregate_transactions(sales: pd.DataFrame) -> pd.DataFrame:
         semana=lambda frame: week_start(frame["fecha"])
     )
     rows = (
-        valid.groupby(["semana", "estilo_id", "tipo_id"], observed=True)
+        valid.groupby(ROW_KEY, observed=True)
         .agg(vendidas=("cantidad", "sum"), precio_mediano=("precio", "median"))
         .reset_index()
         .assign(disponibles_inicio=0, publicadas=0, dias_hasta_venta_mediana=None)
@@ -100,7 +94,7 @@ def finish_rows(rows: pd.DataFrame) -> pd.DataFrame:
     rows = rows.astype(
         {"vendidas": int, "disponibles_inicio": int, "publicadas": int, "estilo_id": str, "tipo_id": str}
     )
-    return rows[ROW_COLUMNS].sort_values(["semana", "estilo_id", "tipo_id"], ignore_index=True)
+    return rows[ROW_COLUMNS].sort_values(ROW_KEY, ignore_index=True)
 
 
 def longest_contiguous_weeks(frame: pd.DataFrame) -> pd.DataFrame:
