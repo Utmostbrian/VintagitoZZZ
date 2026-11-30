@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/mocks/db';
@@ -848,6 +850,24 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     expect(screen.getByRole('status').closest('.mobile-canvas')).toBeNull();
     const hero = await screen.findByRole('region', { name: 'Portada' });
     expect(hero.closest('.mobile-canvas').parentElement).toHaveClass('overflow-x-clip');
+  });
+
+  // El lienzo se dibuja a 360/892 del tamaño en el teléfono más angosto: un texto del lienzo debe medir 12 px reales ahí.
+  it('los textos de las publicaciones miden 12 px reales o más a 360 px', async () => {
+    const mobileWireframeWidth = Number(
+      readFileSync(path.resolve(import.meta.dirname, '../../styles/theme.css'), 'utf8').match(/--mobile-wireframe-width: (\d+);/)[1],
+    );
+    const realSizeAt360 = (element) => (Number(element.className.match(/max-lg:text-\[(\d+(?:\.\d+)?)px\]/)?.[1]) * 360) / mobileWireframeWidth;
+    const posts = (platform) => db.site.publicaciones.filter((post) => post.plataforma === platform);
+    renderLanding();
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    const [instagramPost] = posts('instagram');
+    const instagramCaption = (await within(social).findByText(instagramPost.texto)).closest('p');
+    const [tiktokPost] = posts('tiktok');
+    const tiktokTexts = [within(social).getByText(tiktokPost.titulo), within(social).getByText(tiktokPost.texto)];
+
+    for (const element of [instagramCaption, ...tiktokTexts]) expect(realSizeAt360(element)).toBeGreaterThanOrEqual(12);
+    for (const element of tiktokTexts) expect(element).toHaveClass('max-lg:line-clamp-2');
   });
 
 });

@@ -70,7 +70,7 @@ function InstagramPosts({ posts, captionClass }) {
         ))}
       </ul>
       {posts[0] && (
-        <p className="mt-3 flex items-center gap-3 text-[0.8125rem] lg:mt-[12px] lg:text-[13.4px] lg:gap-[14px] lg:pl-[5px]">
+        <p className="mt-3 flex items-center gap-3 max-lg:text-[30px] lg:mt-[12px] lg:text-[13.4px] lg:gap-[14px] lg:pl-[5px]">
           <Icon name="heart" className="size-5" />
           <Icon name="message-circle" className="size-5" />
           <span className={captionClass}>{posts[0].texto}</span>
@@ -91,8 +91,8 @@ function TiktokPosts({ posts }) {
               <Icon name="play" className="size-3.5 lg:size-[17px] lg:translate-x-[2px]" />
             </span>
             <span className="absolute inset-x-0 bottom-0 flex flex-col bg-linear-to-b from-transparent to-ink/85 px-[17px] pt-10 pb-3 text-left lg:pb-[11.25px] text-paper">
-              {post.titulo && <span className="text-lg leading-tight font-medium lg:text-[25.5px]">{post.titulo}</span>}
-              <span className="text-[0.8125rem] text-social-caption-dark lg:text-[12.2px]">{post.texto}</span>
+              {post.titulo && <span className="leading-tight font-medium max-lg:line-clamp-2 max-lg:text-[32px] lg:text-[25.5px]">{post.titulo}</span>}
+              <span className="text-social-caption-dark max-lg:line-clamp-2 max-lg:text-[30px] max-lg:leading-tight lg:text-[12.2px]">{post.texto}</span>
             </span>
           </PostLink>
         </li>
