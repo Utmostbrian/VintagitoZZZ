@@ -892,4 +892,12 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     expect(fireEvent.dragStart(link.querySelector('img'))).toBe(false);
   });
 
+  it('sin colecciones en la portada su lista no reserva alto bajo lg', async () => {
+    db.site.colecciones_portada = [];
+    renderLanding();
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const list = collections.querySelector('ul');
+    expect(list).toBeEmptyDOMElement();
+    expect(list).toHaveClass('max-lg:h-[878.6px]', 'max-lg:empty:hidden');
+  });
 });

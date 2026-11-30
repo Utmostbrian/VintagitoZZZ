@@ -47,7 +47,7 @@ export function StyleGrid({ cards, styles }) {
       <h2 id={titleId} className="self-start font-heading text-[70px] leading-none max-lg:mt-[6px] max-lg:ml-[121px] lg:relative lg:mt-[3px] lg:wf-cx-739">
         Nuestras Colecciones
       </h2>
-      <ul className="max-lg:relative max-lg:mt-[50px] max-lg:h-[878.6px] max-lg:w-full lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:grid lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-[5px_auto_22px_auto_5px] lg:gap-x-[34px] lg:gap-y-0">
+      <ul className="max-lg:relative max-lg:mt-[50px] max-lg:h-[878.6px] max-lg:w-full max-lg:empty:hidden lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:grid lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-[5px_auto_22px_auto_5px] lg:gap-x-[34px] lg:gap-y-0">
         {shownCards.map((card, index) => {
           const style = styleBySlug.get(card.estilo);
           const layout = CARD_LAYOUTS[index % CARD_LAYOUTS.length];
