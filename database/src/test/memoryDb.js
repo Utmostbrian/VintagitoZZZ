@@ -6,9 +6,10 @@ import * as expensesIndex from '../../migrations/20261123190000-indice-gastos-de
 import * as collectionBanners from '../../migrations/20261124120000-portadas-de-colecciones.js';
 import * as schemaValidators from '../../migrations/20261130120000-validadores-de-esquema.js';
 import * as merchantPolicies from '../../migrations/20261201120000-politicas-comerciales.js';
+import * as socialCaptures from '../../migrations/20261202120000-capturas-de-perfiles-sociales.js';
 import { connect, disconnect } from '../lib/connection.js';
 
-export const migrations = [createCollections, loadTaxonomies, expensesIndex, collectionBanners, schemaValidators, merchantPolicies];
+export const migrations = [createCollections, loadTaxonomies, expensesIndex, collectionBanners, schemaValidators, merchantPolicies, socialCaptures];
 
 /** Replica set en memoria como Atlas M0, para probar transacciones. `migrate` aplica las migraciones. */
 export async function startMemoryDb({ migrate = true } = {}) {
