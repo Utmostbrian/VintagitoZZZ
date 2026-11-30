@@ -33,7 +33,8 @@ const BRAND_BLOCKS = { seo: 'seo', cover: 'portada' };
 
 const siteUrl = (path) => `${config.SITE_URL}${path}`;
 const productUrl = (id) => siteUrl(`/prenda/${id}`);
-const catalogPath = (...slugs) => ['/catalogo', ...slugs].join('/');
+// Un slug ausente (catálogo sin colección) no agrega segmento.
+const catalogPath = (...slugs) => ['/catalogo', ...slugs.filter(Boolean)].join('/');
 
 /** Rutas «/…» son recursos estáticos de la tienda; el resto, public_id relativo a la carpeta de Cloudinary. */
 function publicImageUrl(source, transforms) {
@@ -116,7 +117,7 @@ function landingPage(brand, styles) {
 
 function catalogPage({ brand, style, collection, products }) {
   const taxonomy = collection ?? style;
-  const url = siteUrl(catalogPath(style.slug, ...(collection ? [collection.slug] : [])));
+  const url = siteUrl(catalogPath(style.slug, collection?.slug));
   const title = `${taxonomy.nombre} | ${brand.name}`;
   const description = taxonomy.descripcion || brand.description;
   const coverSource = taxonomy.portada || taxonomy.imagen;
@@ -224,9 +225,8 @@ class SeoService {
       ? await findBySlug(Coleccion, { activa: true, estilo_id: style._id }, collectionSlug)
       : null;
     if (collectionSlug && !collection) return null;
-    const canonicalSlugs = [style.slug, ...(collection ? [collection.slug] : [])];
-    const requestedSlugs = [styleSlug, ...(collectionSlug ? [collectionSlug] : [])];
-    if (canonicalSlugs.join('/') !== requestedSlugs.join('/')) return { redirectTo: siteUrl(catalogPath(...canonicalSlugs)) };
+    const canonicalPath = catalogPath(style.slug, collection?.slug);
+    if (canonicalPath !== catalogPath(styleSlug, collectionSlug)) return { redirectTo: siteUrl(canonicalPath) };
     const filter = collection ? { coleccion_id: collection._id } : { estilo_id: style._id };
     const [brand, products] = await Promise.all([loadBrand(), findAvailableProducts(filter, PRODUCT_PAGE_SIZE.max)]);
     return { page: catalogPage({ brand, style, collection, products }) };
