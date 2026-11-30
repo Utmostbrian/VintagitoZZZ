@@ -23,6 +23,10 @@ const CARD_LAYOUTS = [
   { card: 'max-lg:mt-[284.2px] max-lg:-ml-[247px] lg:col-start-3 lg:row-span-4 lg:row-start-1', label: 'lg:left-[31.25px] lg:bottom-[43px]' },
 ];
 
+// Bajo lg el clip-path del paralelogramo recorta el outline del enlace (WCAG 2.4.7): con foco de teclado el li dibuja el
+// trazo que sigue la forma recortada y sube sobre la tarjeta que lo tapa en la cascada.
+const FOCUS_STROKE_CLASS = 'max-lg:has-focus-visible:z-10 max-lg:has-focus-visible:focus-stroke';
+
 function SleepingCat() {
   return (
     <div
@@ -54,7 +58,7 @@ export function StyleGrid({ cards, styles }) {
           const style = styleBySlug.get(card.estilo);
           const layout = CARD_LAYOUTS[index % CARD_LAYOUTS.length];
           return (
-            <li key={card.estilo} className={`max-lg:col-start-1 max-lg:row-start-1 max-lg:h-[594.4px] max-lg:w-[406.8px] ${layout.card}`}>
+            <li key={card.estilo} className={`max-lg:col-start-1 max-lg:row-start-1 max-lg:h-[594.4px] max-lg:w-[406.8px] ${FOCUS_STROKE_CLASS} ${layout.card}`}>
               <Link
                 to={`/colecciones/${style.slug}`}
                 className="group relative block size-full overflow-hidden border-ink max-lg:[clip-path:var(--clip-collection-card)] lg:border-4"

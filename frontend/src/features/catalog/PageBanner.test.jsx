@@ -18,6 +18,12 @@ describe('PageBanner', () => {
     expect(textBox).toHaveClass('absolute', 'lg:static', 'lg:pt-[199px]');
   });
 
+  // En f3f8e1a el sm:px-8 dejaba 32 px a la derecha del texto también desde lg; un nombre largo corta en el mismo punto.
+  it('variante collection: desde lg el texto conserva el relleno derecho de 32 px', () => {
+    render(<PageBanner variant="collection" photo={null} title="Colección" titleDetail="Old Money" />);
+    expect(screen.getByRole('heading', { level: 1 }).parentElement).toHaveClass('lg:pl-[35px]', 'lg:pr-8');
+  });
+
   it('variante catalog: bajo lg guarda las medidas del wireframe móvil y el gato no abre scroll lateral', () => {
     render(<PageBanner variant="catalog" photo={null} title="Catálogo" subtitle="El estilo que buscas" />);
     const title = screen.getByRole('heading', { level: 1 });

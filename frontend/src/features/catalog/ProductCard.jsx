@@ -91,7 +91,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
           className={`absolute bottom-[9px] flex size-11 items-center justify-center disabled:opacity-40 max-lg:in-[.mobile-canvas]:size-16 ${card.cart}`}
         >
           <span className="tap-area flex">
-            <Icon name="cart-card" className={`aspect-[28.96/25.13] w-[28.96px] max-lg:in-[.mobile-canvas]:scale-y-[1.073] ${card.cartIcon}`} />
+            <Icon name="cart-card" className={`aspect-[28.96/25.13] w-[28.96px] lg:h-[25.13px] max-lg:in-[.mobile-canvas]:scale-y-[1.073] ${card.cartIcon}`} />
           </span>
         </button>
       </div>
