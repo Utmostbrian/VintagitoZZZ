@@ -90,6 +90,13 @@ describe('Recuperación de contraseña (P-08)', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Las contraseñas no coinciden.'));
   });
 
+  it('la bajada de «Cambia tu contraseña» corta tras «caracteres,» y ocupa dos renglones, como su SVG', async () => {
+    renderAdmin('/admin/recuperar/nueva-clave', { state: { resetToken: 'token-sintetico' } });
+    const intro = await screen.findByText(/Crea una contraseña de al menos/);
+    expect(intro.innerHTML).toMatch(/caracteres,<br>combinando/);
+    expect(intro).toHaveClass('max-w-[360px]');
+  });
+
   // El SVG dibuja «Cambiar contraseña» de 200 px y los otros dos botones de 141; el texto solo llega a 199.
   it('«Cambiar contraseña» toma los 200 px de ancho de su SVG', async () => {
     renderAdmin('/admin/recuperar/nueva-clave', { state: { resetToken: 'token-sintetico' } });

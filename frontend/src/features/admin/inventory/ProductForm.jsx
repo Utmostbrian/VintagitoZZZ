@@ -179,7 +179,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
               multiple
               busy={status.uploading}
               onFiles={handleImages}
-              className="aspect-[378/491] lg:aspect-auto lg:h-[491px]"
+              className="aspect-[378/491] bg-field lg:aspect-auto lg:h-[491px]"
             />
             {draft.imagenes[0] && <RemovePhotoButton number={1} onClick={() => removeImage(draft.imagenes[0])} />}
             <Gallery images={draft.imagenes} onRemove={removeImage} onMakeCover={makeCover} />
@@ -193,13 +193,13 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
               {...bind('titulo')}
               className="resize-none bg-transparent font-display text-[2rem] leading-[1.35] uppercase lg:leading-[44px] placeholder:text-muted"
             />
-            <div className="mt-3 flex flex-wrap gap-x-[25px] gap-y-3 lg:mt-px">
+            <div className="mt-3 flex flex-wrap gap-x-5 gap-y-3 lg:mt-px">
               <Dropdown
-                label="Categoría"
-                legend="Categoría de la prenda"
+                label="Colección"
+                legend="Colección de la prenda"
                 type="radio"
-                options={radioOptions(taxonomies.types, draft.tipo_id)}
-                onSelect={(tipo_id) => update({ tipo_id })}
+                options={radioOptions(taxonomies.collections, draft.coleccion_id)}
+                onSelect={(coleccion_id) => update({ coleccion_id })}
               />
               <button
                 type="button"
@@ -217,14 +217,14 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
               <SpecField label="Ancho" type="number" min="0" suffix="cm" {...bind('ancho')} />
             </div>
 
-            {/* La prenda exige categoría y colección (TRD §3), pero la fila del wireframe solo tiene dos lugares: la colección baja al hueco libre. */}
+            {/* La prenda exige categoría y colección (TRD §3); el SVG «Elegir colección de la prenda» pone Colección junto a + Añadir colección, así que la categoría baja al hueco libre. */}
             <div className="mt-6">
               <Dropdown
-                label="Colección"
-                legend="Colección de la prenda"
+                label="Categoría"
+                legend="Categoría de la prenda"
                 type="radio"
-                options={radioOptions(taxonomies.collections, draft.coleccion_id)}
-                onSelect={(coleccion_id) => update({ coleccion_id })}
+                options={radioOptions(taxonomies.types, draft.tipo_id)}
+                onSelect={(tipo_id) => update({ tipo_id })}
               />
             </div>
 
