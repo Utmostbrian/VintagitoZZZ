@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { db } from '@/mocks/db';
@@ -29,7 +27,7 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     const { nosotros } = db.site.bloques;
     renderAbout();
 
-    const page = (await screen.findByRole('heading', { level: 2, name: nosotros.llamado.titulo })).closest('.overflow-x-clip');
+    const page = (await screen.findByRole('heading', { level: 2, name: nosotros.llamado.titulo })).closest('.mobile-canvas');
     expect(page.className).not.toMatch(/max-w-|\bpx-/);
     expect(page).toHaveClass('lg:pb-[105px]', 'max-lg:pb-[173px]');
   });
@@ -56,10 +54,20 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     expect(pageClasses.join(' ')).not.toMatch(/\b(sm|md):/);
   });
 
-  it('los px móviles se dibujan sobre el lienzo de 892 px que theme.css escala al ancho de la ventana', () => {
-    const theme = readFileSync(path.resolve(import.meta.dirname, '../../styles/theme.css'), 'utf8').replace(/\s+/g, ' ');
-    expect(theme).toMatch(/--mobile-wireframe-width: 892;/);
-    expect(theme).toMatch(/@variant max-lg \{ --design-scale: calc\(100vw \/ \(var\(--mobile-wireframe-width\) \* 1px\)\); \}/);
+  it('solo el contenido se dibuja en el lienzo móvil de 892 px; el aviso de carga queda a escala 1', async () => {
+    const { nosotros } = db.site.bloques;
+    renderAbout();
+
+    expect(screen.getByRole('status').closest('.mobile-canvas')).toBeNull();
+    const canvas = (await screen.findByRole('heading', { level: 1, name: nosotros.titulo })).closest('.mobile-canvas');
+    expect(canvas).toHaveClass('max-lg:pt-[141px]', 'lg:pt-[100.5px]');
+    expect(canvas.parentElement).toHaveClass('overflow-x-clip');
+  });
+
+  it('«Ver Catálogo» amplía su área táctil a 44 px reales sin cambiar el botón del wireframe', async () => {
+    renderAbout();
+
+    expect(await screen.findByRole('link', { name: 'Ver Catálogo' })).toHaveClass('tap-area', 'max-lg:min-h-[49.21px]');
   });
 
   it('cabecera, secciones y llamado entran con la subida común de la interfaz', async () => {

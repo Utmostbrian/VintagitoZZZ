@@ -80,7 +80,7 @@ function CallToCatalog({ title, text }) {
           to="/catalogo"
           variant="inverse"
           size="lg"
-          className="max-lg:mt-[42px] max-lg:min-h-[49.21px] max-lg:min-w-[235px] max-lg:rounded-[10.18px] max-lg:pr-[36.9px] max-lg:pl-[30.54px] max-lg:text-[27.05px]! lg:mt-[62.5px] lg:min-h-[58px] lg:min-w-[277px] lg:pr-[43.5px] lg:text-[31.75px]"
+          className="tap-area max-lg:mt-[42px] max-lg:min-h-[49.21px] max-lg:min-w-[235px] max-lg:rounded-[10.18px] max-lg:pr-[36.9px] max-lg:pl-[30.54px] max-lg:text-[27.05px]! lg:mt-[62.5px] lg:min-h-[58px] lg:min-w-[277px] lg:pr-[43.5px] lg:text-[31.75px]"
         >
           Ver Catálogo
         </Button>
@@ -91,7 +91,7 @@ function CallToCatalog({ title, text }) {
 
 function AboutContent({ about }) {
   return (
-    <>
+    <div className="mobile-canvas max-lg:pt-[141px] max-lg:pb-[173px] lg:pt-[100.5px] lg:pb-[105px]">
       <header className={`relative ${PRESENCE_RISE_CLASS}`}>
         <div className="max-lg:ml-[54px] lg:ml-[147px] lg:w-[745px]">
           {/* Sangría francesa: la segunda línea del título entra a la derecha como en el wireframe. */}
@@ -124,7 +124,7 @@ function AboutContent({ about }) {
         );
       })}
       <CallToCatalog title={about.llamado.titulo} text={about.llamado.texto} />
-    </>
+    </div>
   );
 }
 
@@ -132,7 +132,7 @@ function AboutContent({ about }) {
 export default function AboutPage() {
   const { status, data } = useSite();
   return (
-    <div className="overflow-x-clip max-lg:pt-[141px] max-lg:pb-[173px] lg:pt-[100.5px] lg:pb-[105px]">
+    <div className="overflow-x-clip">
       <AsyncStatus status={status} errorText="No pudimos cargar esta página." />
       {status === 'success' && <AboutContent about={data.site.bloques.nosotros} />}
     </div>

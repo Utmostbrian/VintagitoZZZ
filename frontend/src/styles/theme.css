@@ -120,7 +120,7 @@
 
 @layer base {
   /* Escala pedida por el responsable (23/11/2026): desde lg todo se dibuja al 67 % del wireframe, lo mismo que el zoom
-     de 67 % del navegador. Bajo lg vale 1 solo donde el navegador no puede dividir longitudes en zoom. */
+     de 67 % del navegador. Bajo lg queda en 1 para no achicar los objetivos táctiles de 44 px. */
   :root {
     --design-scale: 1;
     /* 100dvh se escala junto con la página; dividirlo por la escala devuelve el alto real de la ventana. */
@@ -138,16 +138,6 @@
     :root:has([data-admin-panel], [data-not-found]) {
       @variant lg {
         --design-scale: calc(min(100vw, var(--admin-panel-max-width)) / (var(--wireframe-width) * 1px));
-      }
-    }
-  }
-
-  /* Cambio 43: bajo lg la tienda se maqueta sobre el lienzo de 892 px de los wireframes móviles escalado al ancho de
-     la ventana. El panel y la 404 no tienen wireframe móvil y siguen en 1. */
-  @supports (zoom: calc(100vw / 1px)) {
-    :root:not(:has([data-admin-panel], [data-not-found])) {
-      @variant max-lg {
-        --design-scale: calc(100vw / (var(--mobile-wireframe-width) * 1px));
       }
     }
   }
@@ -254,6 +244,47 @@
 @utility wf-cx-* {
   left: calc(--value(number) / var(--wireframe-width) * 100%);
   translate: -50% 0;
+}
+
+/* Cambio 43: bajo lg la página que lo pide se dibuja sobre el lienzo de 892 px de su wireframe móvil escalado al ancho
+   de la ventana. La barra, el pie y las páginas sin maqueta móvil siguen a escala 1. Divide por la escala de html para
+   no escalar dos veces y les deja a sus hijos la escala resultante. Sin división de longitudes en zoom (Firefox,
+   Safari anterior a 18.2) el lienzo se centra y baja al escalón de ancho de ventana más cercano, sin recortarse. */
+@utility mobile-canvas {
+  @variant max-lg {
+    zoom: calc(var(--mobile-canvas-scale) / var(--design-scale));
+
+    & > * {
+      --design-scale: var(--mobile-canvas-scale);
+    }
+
+    @supports (zoom: calc(100vw / 1px)) {
+      --mobile-canvas-scale: calc(100vw / (var(--mobile-wireframe-width) * 1px));
+    }
+
+    @supports not (zoom: calc(100vw / 1px)) {
+      --mobile-canvas-step: 320;
+      --mobile-canvas-scale: calc(var(--mobile-canvas-step) / var(--mobile-wireframe-width));
+      width: calc(var(--mobile-wireframe-width) * 1px);
+      margin-inline: auto;
+
+      @media (min-width: 360px) {
+        --mobile-canvas-step: 360;
+      }
+      @media (min-width: 390px) {
+        --mobile-canvas-step: 390;
+      }
+      @media (min-width: 430px) {
+        --mobile-canvas-step: 430;
+      }
+      @media (min-width: 640px) {
+        --mobile-canvas-step: 640;
+      }
+      @media (min-width: 768px) {
+        --mobile-canvas-step: 768;
+      }
+    }
+  }
 }
 
 /* Área táctil de 44 px reales alrededor de un control que el wireframe dibuja más chico: el pseudo-elemento crece
