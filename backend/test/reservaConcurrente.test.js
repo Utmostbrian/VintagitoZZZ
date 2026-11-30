@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
+import mongoose from 'mongoose';
 import { Product, Order, Style, Coleccion, GarmentType } from '@vintagitozzz/database';
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import app from '../src/app.js';
@@ -17,7 +18,7 @@ afterAll(async () => {
 });
 
 async function createPublishedProduct() {
-  const suffix = Date.now();
+  const suffix = new mongoose.Types.ObjectId().toString();
   const style = await Style.create({ nombre: 'Estilo concurrencia', slug: `estilo-concurrencia-${suffix}` });
   const collection = await Coleccion.create({ nombre: 'Colección concurrencia', estilo_id: style._id, slug: `coleccion-concurrencia-${suffix}` });
   const garmentType = await GarmentType.create({ nombre: 'Chaqueta', slug: `tipo-concurrencia-${suffix}` });
@@ -65,5 +66,20 @@ describe('Reservas concurrentes de la misma prenda con claves distintas', () => 
       expect(response.body.error.detalles).toEqual({ ids: [productId] });
     }
     expect(await Order.countDocuments({ 'items.product_id': product._id })).toBe(1);
+  });
+
+  it('reserva prendas distintas a la vez para todos, con códigos de orden consecutivos y sin saltos', async () => {
+    const products = await Promise.all(Array.from({ length: CONCURRENT_BUYERS }, createPublishedProduct));
+
+    const responses = await Promise.all(
+      products.map((product, buyerIndex) => reserve(product._id.toString(), CONCURRENT_BUYERS + buyerIndex)),
+    );
+
+    expect(responses.map((response) => response.status)).toEqual(Array(CONCURRENT_BUYERS).fill(201));
+    const sequences = responses
+      .map((response) => Number(response.body.pedido.codigo_orden.split('-').at(-1)))
+      .sort((left, right) => left - right);
+    const first = sequences[0];
+    expect(sequences).toEqual(Array.from({ length: CONCURRENT_BUYERS }, (_, offset) => first + offset));
   });
 });
