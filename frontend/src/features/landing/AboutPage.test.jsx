@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { db } from '@/mocks/db';
@@ -52,6 +54,12 @@ describe('AboutPage (P-01, ¿Quiénes Somos?)', () => {
     expect(container.querySelector('img[src="/assets/mascot/gato-asomandose.webp"]')).toHaveClass('max-lg:w-[221.43px]');
     const pageClasses = [...container.querySelectorAll('[class]')].filter((element) => element.tagName !== 'A').map((element) => element.className);
     expect(pageClasses.join(' ')).not.toMatch(/\b(sm|md):/);
+  });
+
+  it('los px móviles se dibujan sobre el lienzo de 892 px que theme.css escala al ancho de la ventana', () => {
+    const theme = readFileSync(path.resolve(import.meta.dirname, '../../styles/theme.css'), 'utf8').replace(/\s+/g, ' ');
+    expect(theme).toMatch(/--mobile-wireframe-width: 892;/);
+    expect(theme).toMatch(/@variant max-lg \{ --design-scale: calc\(100vw \/ \(var\(--mobile-wireframe-width\) \* 1px\)\); \}/);
   });
 
   it('cabecera, secciones y llamado entran con la subida común de la interfaz', async () => {
