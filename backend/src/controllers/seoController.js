@@ -1,3 +1,4 @@
+import config from '../config/env.js';
 import { SeoService } from '../services/index.js';
 import { renderNotFoundPage, renderSeoPage } from '../utils/seoTemplates.js';
 
@@ -41,4 +42,17 @@ export async function sitemap(req, res, next) {
   } catch (error) {
     next(error);
   }
+}
+
+export async function merchantFeed(req, res, next) {
+  try {
+    res.set('Cache-Control', PAGE_CACHE_CONTROL).type('application/xml').send(await SeoService.merchantFeedXml());
+  } catch (error) {
+    next(error);
+  }
+}
+
+export function indexNowKey(req, res) {
+  if (!config.INDEXNOW_KEY) return sendNotFound(res);
+  return res.type('text/plain').send(config.INDEXNOW_KEY);
 }

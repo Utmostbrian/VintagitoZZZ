@@ -54,3 +54,21 @@ describe('SiteContent', () => {
     await expect(new SiteContent({ bloque: 'nosotros', titulo: '¿Quiénes Somos?' }).validate()).resolves.toBeUndefined();
   });
 });
+
+describe('SiteContent: políticas comerciales', () => {
+  const shipping = { pais: 'BO', costo: 15, dias_preparacion: { min: 0, max: 1 }, dias_transito: { min: 1, max: 3 } };
+  const policies = (fields) => new SiteContent({ bloque: 'politicas_comerciales', ...fields });
+
+  it('acepta envío y devoluciones completos, o ninguno', async () => {
+    const returns = { pais: 'BO', categoria: 'plazo_limitado', dias: 7, metodo: 'tienda', cargo: 'cliente' };
+    await expect(policies({ envio: shipping, devoluciones: returns }).validate()).resolves.toBeUndefined();
+    await expect(policies({}).validate()).resolves.toBeUndefined();
+  });
+
+  it('exige los días cuando el plazo de devolución es limitado y rechaza categorías y costos inválidos', async () => {
+    await expect(policies({ devoluciones: { pais: 'BO', categoria: 'plazo_limitado' } }).validate()).rejects.toThrow(/dias/);
+    await expect(policies({ devoluciones: { pais: 'BO', categoria: 'canje' } }).validate()).rejects.toThrow(/categoria/);
+    await expect(policies({ envio: { ...shipping, costo: -1 } }).validate()).rejects.toThrow(/costo/);
+    await expect(policies({ envio: { ...shipping, pais: 'Bolivia' } }).validate()).rejects.toThrow(/pais/);
+  });
+});

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Coleccion, PRODUCT_PAGE_SIZE, Product, SiteContent, Style } from '@vintagitozzz/database';
+import { Coleccion, GarmentType, MERCHANT_POLICIES_BLOCK, PRODUCT_PAGE_SIZE, Product, SiteContent, Style } from '@vintagitozzz/database';
 import {
   breadcrumbJsonLd,
   cloudinaryImageUrl,
@@ -12,11 +12,13 @@ import {
 } from '@vintagitozzz/database/seo';
 import config from '../config/env.js';
 import { memoizeFor } from '../utils/memoizeFor.js';
-import { renderSitemap } from '../utils/seoTemplates.js';
+import { MERCHANT_FEED_END, renderMerchantFeedItem, renderMerchantFeedStart, renderSitemap } from '../utils/seoTemplates.js';
+import { productUrl, siteUrl } from '../utils/siteUrls.js';
 import { availableStockFilter, effectiveStockState } from '../utils/stockState.js';
 import { MINUTE_MS } from '../utils/time.js';
 
-const SITEMAP_TTL_MS = 20 * MINUTE_MS;
+// Sitemap y feed son públicos y recorren el catálogo: la caché evita que un bucle anónimo sature la base.
+const PUBLIC_XML_TTL_MS = 20 * MINUTE_MS;
 // Límite del protocolo sitemaps por archivo (sitemaps.org).
 const SITEMAP_MAX_URLS = 50_000;
 const SITEMAP_PRIORITY = { home: '1.0', style: '0.9', collection: '0.85', product: '0.8' };
@@ -31,8 +33,18 @@ const TAXONOMY_FIELDS = 'nombre slug descripcion imagen portada estilo_id';
 const LINK_FIELDS = 'titulo';
 const BRAND_BLOCKS = { seo: 'seo', cover: 'portada' };
 
-const siteUrl = (path) => `${config.SITE_URL}${path}`;
-const productUrl = (id) => siteUrl(`/prenda/${id}`);
+// Especificación de datos de Merchant Center (support.google.com/merchants/answer/7052112).
+const FEED_PRODUCT_FIELDS = 'titulo descripcion sku precio imagenes estado_stock reservado_hasta talla_etiqueta tipo_id estilo_id coleccion_id';
+const FEED_MAX_DESCRIPTION_LENGTH = 5000;
+const FEED_MAX_ADDITIONAL_IMAGES = 10;
+const FEED_AVAILABILITY = { disponible: 'in_stock', reservada: 'out_of_stock' };
+// Una prenda vendida no vuelve: sale del feed. Sin foto o sin precio, Merchant Center la rechaza.
+const FEED_FILTER = {
+  ...PUBLISHED,
+  'estado_stock': { $ne: 'vendida' },
+  'precio': { $gt: 0 },
+  'imagenes.0': { $exists: true },
+};
 // Un slug ausente (catálogo sin colección) no agrega segmento.
 const catalogPath = (...slugs) => ['/catalogo', ...slugs.filter(Boolean)].join('/');
 
@@ -66,6 +78,12 @@ async function loadBrand() {
     description: seo?.texto ?? '',
     image: socialImage(cover?.cloudinary_public_id, cover?.texto_alternativo),
   };
+}
+
+// Envío y devoluciones del panel; lo que el administrador no cargó se omite en vez de inventarlo.
+async function loadMerchantPolicies() {
+  const block = await SiteContent.findOne({ bloque: MERCHANT_POLICIES_BLOCK }, 'envio devoluciones').lean();
+  return { shipping: block?.envio ?? null, returnPolicy: block?.devoluciones ?? null };
 }
 
 const homeCrumb = (brand) => ({ name: brand.name, url: siteUrl('/') });
@@ -138,7 +156,7 @@ function catalogPage({ brand, style, collection, products }) {
   };
 }
 
-function productPage({ brand, product, related }) {
+function productPage({ brand, policies, product, related }) {
   const { estilo_id: style, coleccion_id: collection } = product;
   const url = productUrl(product._id);
   const title = `${product.titulo} | ${brand.name}`;
@@ -166,6 +184,7 @@ function productPage({ brand, product, related }) {
         price: product.precio,
         currency: config.CURRENCY_CODE,
         inStock,
+        ...policies,
       }),
       breadcrumbJsonLd(crumbs),
     ],
@@ -203,10 +222,72 @@ async function sitemapEntries() {
   ];
 }
 
+const feedPrice = (amount) => `${amount.toFixed(2)} ${config.CURRENCY_CODE}`;
+
+function feedShipping(shipping) {
+  if (!shipping) return undefined;
+  return {
+    country: shipping.pais,
+    price: feedPrice(shipping.costo),
+    min_handling_time: shipping.dias_preparacion.min,
+    max_handling_time: shipping.dias_preparacion.max,
+    min_transit_time: shipping.dias_transito.min,
+    max_transit_time: shipping.dias_transito.max,
+  };
+}
+
+// Las prendas no traen marca ni GTIN: identifier_exists=no evita que Merchant Center los exija.
+function feedItem(product, { brand, taxonomyNames, shipping }) {
+  const [imageLink, ...additionalImages] = product.imagenes.map((source) => publicImageUrl(source));
+  const taxonomyIds = [product.tipo_id, product.estilo_id, product.coleccion_id];
+  const productType = taxonomyIds.map((id) => taxonomyNames.get(String(id)));
+  return {
+    id: product.sku,
+    title: product.titulo,
+    description: (product.descripcion || brand.description || product.titulo).slice(0, FEED_MAX_DESCRIPTION_LENGTH),
+    link: productUrl(product._id),
+    image_link: imageLink,
+    additional_image_link: additionalImages.slice(0, FEED_MAX_ADDITIONAL_IMAGES),
+    availability: FEED_AVAILABILITY[effectiveStockState(product)],
+    price: feedPrice(product.precio),
+    condition: 'used',
+    identifier_exists: 'no',
+    product_type: productType.filter(Boolean).join(' > '),
+    size: product.talla_etiqueta,
+    shipping: feedShipping(shipping),
+  };
+}
+
+// Los tres catálogos son chicos; las prendas, no: se leen con cursor para no tener todos los documentos a la vez.
+async function loadTaxonomyNames() {
+  const catalogs = await Promise.all([GarmentType, Style, Coleccion].map((Model) => Model.find({}, 'nombre').lean()));
+  return new Map(catalogs.flat().map(({ _id, nombre }) => [String(_id), nombre]));
+}
+
+async function* merchantFeedChunks(context) {
+  const { brand } = context;
+  yield renderMerchantFeedStart({ title: brand.name, link: siteUrl('/'), description: brand.description });
+  const products = Product.find(FEED_FILTER, FEED_PRODUCT_FIELDS).sort({ _id: 1 }).lean().cursor();
+  for await (const product of products) yield renderMerchantFeedItem(feedItem(product, context));
+  yield MERCHANT_FEED_END;
+}
+
+/** Feed RSS 2.0 de Merchant Center, completo en un string para memorizarlo como el sitemap. */
+async function merchantFeedXml() {
+  const [brand, { shipping }, taxonomyNames] = await Promise.all([
+    loadBrand(),
+    loadMerchantPolicies(),
+    loadTaxonomyNames(),
+  ]);
+  const chunks = await Array.fromAsync(merchantFeedChunks({ brand, shipping, taxonomyNames }));
+  return chunks.join('');
+}
+
 /** Páginas pre-renderizadas para bots y sitemap: solo contenido público y publicado. */
 class SeoService {
   constructor() {
-    this.sitemapXml = memoizeFor(SITEMAP_TTL_MS, async () => renderSitemap(await sitemapEntries()));
+    this.sitemapXml = memoizeFor(PUBLIC_XML_TTL_MS, async () => renderSitemap(await sitemapEntries()));
+    this.merchantFeedXml = memoizeFor(PUBLIC_XML_TTL_MS, merchantFeedXml);
   }
 
   async renderLanding() {
@@ -244,8 +325,12 @@ class SeoService {
       .lean();
     if (!product) return null;
     const isSold = effectiveStockState(product) === 'vendida';
-    const [brand, related] = await Promise.all([loadBrand(), isSold ? findRelatedProducts(product) : []]);
-    return { page: productPage({ brand, product, related }) };
+    const [brand, policies, related] = await Promise.all([
+      loadBrand(),
+      loadMerchantPolicies(),
+      isSold ? findRelatedProducts(product) : [],
+    ]);
+    return { page: productPage({ brand, policies, product, related }) };
   }
 }
 

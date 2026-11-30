@@ -1,10 +1,10 @@
 export { default as AsistenteService } from './AsistenteService.js';
 export { default as DocumentoService } from './DocumentoService.js';
 export { default as EventoService } from './EventoService.js';
+export { default as IndexNowService } from './IndexNowService.js';
 export { default as PedidoService } from './PedidoService.js';
 export { default as PrediccionService } from './PrediccionService.js';
 export { default as ProductoService } from './ProductoService.js';
-export { default as PublicacionService } from './PublicacionService.js';
 export { default as ReporteService } from './ReporteService.js';
 export { default as ReservaService } from './ReservaService.js';
 export { default as SeoService } from './SeoService.js';

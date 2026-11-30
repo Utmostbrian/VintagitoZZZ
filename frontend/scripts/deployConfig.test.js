@@ -35,9 +35,9 @@ describe('buildVercelConfig', () => {
     });
   });
 
-  it('manda /sitemap.xml al Core API para cualquier visitante', () => {
+  it.each(['/sitemap.xml', '/indexnow-key.txt'])('manda %s al Core API para cualquier visitante', (path) => {
     const routes = routesOf({ VITE_API_URL: `${API_URL}/` });
-    expect(routes).toContainEqual({ src: '/sitemap.xml', dest: `${API_URL}/sitemap.xml` });
+    expect(routes).toContainEqual({ src: path, dest: `${API_URL}${path}` });
   });
 
   it.each([

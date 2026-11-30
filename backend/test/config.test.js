@@ -72,6 +72,14 @@ describe('parseEnv', () => {
     expect(() => parseEnv(withEnv({ WHATSAPP_BUSINESS_PHONE: '+591 7000' }))).toThrow('WHATSAPP_BUSINESS_PHONE');
   });
 
+  it('trata INDEXNOW_KEY vacía (como en .env.example) como ausente: arranca sin IndexNow', () => {
+    expect(parseEnv(withEnv({ INDEXNOW_KEY: '' })).INDEXNOW_KEY).toBeUndefined();
+  });
+
+  it('rechaza una INDEXNOW_KEY con formato inválido', () => {
+    expect(() => parseEnv(withEnv({ INDEXNOW_KEY: 'clave con espacios' }))).toThrow('INDEXNOW_KEY');
+  });
+
   it('no arranca con los valores de .env.example', () => {
     const example = parseEnvFile(readFileSync(new URL('../.env.example', import.meta.url), 'utf8'));
     expect(() => parseEnv(example)).toThrow('JWT_SECRET');

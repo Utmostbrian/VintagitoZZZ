@@ -43,7 +43,8 @@ function seoRoutes(apiUrl) {
   const api = absoluteUrl(apiUrl, 'VITE_API_URL');
   const fromBot = [{ type: 'header', key: 'user-agent', value: `.*(${BOT_USER_AGENTS.join('|')}).*` }];
   return [
-    { src: '/sitemap.xml', dest: `${api}/sitemap.xml` },
+    // Rutas que el Core API sirve a cualquier visitante; IndexNow verifica su clave en el host de la tienda.
+    ...['/sitemap.xml', '/indexnow-key.txt'].map((path) => ({ src: path, dest: `${api}${path}` })),
     { src: '/', has: fromBot, dest: `${api}/api/seo/render/landing` },
     { src: '/catalogo/([^/]+)', has: fromBot, dest: `${api}/api/seo/render/catalogo/$1` },
     { src: '/catalogo/([^/]+)/([^/]+)', has: fromBot, dest: `${api}/api/seo/render/catalogo/$1/$2` },

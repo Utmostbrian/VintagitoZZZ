@@ -4,6 +4,7 @@ import { serializeJsonLd } from '@vintagitozzz/database/seo';
 const MARKUP_ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', '\'': '&#39;' };
 const SITEMAP_NAMESPACE = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 const SITEMAP_IMAGE_NAMESPACE = 'http://www.google.com/schemas/sitemap-image/1.1';
+const MERCHANT_NAMESPACE = 'http://base.google.com/ns/1.0';
 
 /** Escapa texto para HTML y XML: ningún dato de la base puede abrir etiquetas ni cerrar atributos. */
 export const escapeMarkup = (text) => String(text ?? '').replace(/[&<>"']/g, (char) => MARKUP_ESCAPES[char]);
@@ -77,3 +78,21 @@ function sitemapEntry({ loc, lastmod, changefreq, priority, images = [] }) {
 export function renderSitemap(entries) {
   return `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="${SITEMAP_NAMESPACE}" xmlns:image="${SITEMAP_IMAGE_NAMESPACE}">${entries.map(sitemapEntry).join('')}</urlset>`;
 }
+
+// Atributo g:<name> del feed: un arreglo repite la etiqueta, un objeto anida sub-atributos y lo vacío se omite.
+function merchantField(name, value) {
+  if (value == null || value === '') return '';
+  if (Array.isArray(value)) return value.map((entry) => merchantField(name, entry)).join('');
+  if (typeof value === 'object') return `<g:${name}>${merchantFields(value)}</g:${name}>`;
+  return xmlTag(`g:${name}`, value);
+}
+
+const merchantFields = (attributes) => Object.entries(attributes).map(([name, value]) => merchantField(name, value)).join('');
+
+/** Feed RSS 2.0 de Merchant Center (support.google.com/merchants/answer/160589), en fragmentos para transmitirlo. */
+export const renderMerchantFeedStart = ({ title, link, description }) =>
+  `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:g="${MERCHANT_NAMESPACE}"><channel>${xmlTag('title', title)}${xmlTag('link', link)}${xmlTag('description', description)}`;
+
+export const renderMerchantFeedItem = (attributes) => `<item>${merchantFields(attributes)}</item>`;
+
+export const MERCHANT_FEED_END = '</channel></rss>';

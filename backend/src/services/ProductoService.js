@@ -3,10 +3,13 @@ import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
 import { effectiveStockState } from '../utils/stockState.js';
+import IndexNowService from './IndexNowService.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 
 const pageSize = (limite) =>
   Math.min(Math.max(parseInt(limite, 10) || PRODUCT_PAGE_SIZE.default, 1), PRODUCT_PAGE_SIZE.max);
+
+const isPublished = (product) => product.estado_publicacion === 'publicada';
 
 class ProductoService {
   /**
@@ -439,6 +442,7 @@ class ProductoService {
     });
 
     await prenda.save();
+    if (isPublished(prenda)) IndexNowService.notifyProductsChanged([prenda._id]);
 
     const resultado = prenda.toObject();
     if (rol !== 'admin') {
@@ -474,6 +478,7 @@ class ProductoService {
       prenda.imagenes = [...prenda.imagenes, ...nuevasImagenes];
     }
 
+    const wasPublished = isPublished(prenda);
     if (
       datos.estado_publicacion === 'publicada'
       && prenda.estado_publicacion !== 'publicada'
@@ -511,6 +516,8 @@ class ProductoService {
     }
 
     await prenda.save();
+    // Despublicar también cambia la URL pública: el buscador debe enterarse de que ya no existe.
+    if (wasPublished || isPublished(prenda)) IndexNowService.notifyProductsChanged([prenda._id]);
 
     const resultado = prenda.toObject();
     if (rol !== 'admin') {
@@ -535,6 +542,7 @@ class ProductoService {
     }
 
     await Product.findByIdAndDelete(id);
+    if (isPublished(prenda)) IndexNowService.notifyProductsChanged([prenda._id]);
     return true;
   }
 

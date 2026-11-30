@@ -198,6 +198,7 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 | `FEATURE_PREDICCION`, `FEATURE_ASISTENTE`, `IA_SERVICE_URL`, `AI_SERVICE_TOKEN`, `AI_TIMEOUT_MS` | Funciones de IA; con alguna activa, `IA_SERVICE_URL` y `AI_SERVICE_TOKEN` (secreto compartido con el servicio de IA, 32 caracteres como mínimo) son obligatorias |
 | `FORECAST_HORIZON_WEEKS`, `FORECAST_HISTORY_WEEKS` | Semanas que predice el modelo y semanas de historial del dataset de entrenamiento |
 | `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `GA4_TIMEOUT_MS` | Opcionales: compra a GA4 por Measurement Protocol al pasar un pedido a pagado; sin ID o secreto no se envía nada. Espera máxima de 3000 ms por defecto ([`docs/SEO.md`](docs/SEO.md)) |
+| `INDEXNOW_KEY`, `INDEXNOW_TIMEOUT_MS` | Opcionales: clave de IndexNow (8 a 128 caracteres `[A-Za-z0-9-]`, una por ambiente) para avisar a Bing y demás motores cuando cambia una prenda pública; sin clave no se avisa. Espera máxima de 3000 ms por defecto ([`docs/SEO.md`](docs/SEO.md)) |
 | `INSTAGRAM_ACCESS_TOKEN` | Opcional: sincronización de Instagram |
 
 **Base de datos** (`database/.env`)
@@ -355,7 +356,7 @@ responsable del proyecto**.
 ### SEO en Vercel
 
 - `vercel.ts` (en la raíz) arma la configuración con `frontend/scripts/deployConfig.js`. Antes del
-  sistema de archivos manda `/sitemap.xml` y, solo para los user-agents de buscadores y redes, `/`,
+  sistema de archivos manda `/sitemap.xml` y `/indexnow-key.txt` y, solo para los user-agents de buscadores y redes, `/`,
   `/catalogo/:estilo[/:coleccion]` y `/prenda/:id` al HTML que renderiza el Core API de `VITE_API_URL`.
   Todo lo demás sigue en el fallback SPA a `index.html`. Con `VITE_API_MOCK=true` no hay rutas de bots.
 - `robots.txt` no se versiona: lo genera el build de Vite con `VITE_SITE_URL` (bloquea `/admin`,
@@ -377,6 +378,7 @@ Ramas `feat/<modulo>` desde `dev`, pull request hacia `dev` y commits en españo
 | [`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md) | Frontend y Core API: capas, datos, configuración, autenticación, mock, seguridad y despliegue |
 | [`docs/BASE_DE_DATOS.md`](docs/BASE_DE_DATOS.md) | Colecciones, índices, migraciones, entornos de Atlas y datos semilla |
 | [`docs/AVANCE_BASE_DE_DATOS.md`](docs/AVANCE_BASE_DE_DATOS.md) | Avance del área de base de datos: hecho, verificado y pendiente |
+| [`docs/SEO.md`](docs/SEO.md) | Sitemap, robots, canonical, Open Graph, JSON-LD, rutas de bots, feed de Merchant Center, IndexNow, GA4 y pasos en Search Console y Bing |
 | [`docs/DISENO.md`](docs/DISENO.md) | Tokens, tipografías, recursos por pantalla y medidas de los wireframes |
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Ramas, commits y revisión |
 | [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml) | Endpoints del panel que no están en el TRD v1.4, con su estado en el Core API |
