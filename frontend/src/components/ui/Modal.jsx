@@ -87,7 +87,7 @@ export function Modal({ open: requestedOpen, onClose, title, children, className
   return (
     <div
       {...presenceProps}
-      className={`group fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 lg:px-0 ${PRESENCE_FADE_CLASS}`}
+      className={`group fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 lg:px-0 ${PRESENCE_FADE_CLASS}`}
     >
       {/* Bajo lg el oscuro va del borde inferior de la cabecera al superior del pie (Ventana MÓVIL) para dejar la barra a la
           vista; el botón sigue cubriendo toda la pantalla para cerrar con un clic fuera de la ventana. */}

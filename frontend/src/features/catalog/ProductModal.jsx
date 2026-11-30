@@ -80,7 +80,7 @@ function CartAction({ product }) {
       type="button"
       onClick={addToCart}
       disabled={inCart}
-      className="h-[76.26px] w-full rounded-xl bg-ink pb-[8.86px] font-heading text-[40px] text-paper max-lg:tap-area lg:h-[calc(77*var(--wf-px))] lg:max-w-[calc(336*var(--wf-px))] lg:pb-0 lg:font-sans lg:text-[calc(36*var(--wf-px))] lg:font-semibold hover:bg-strong disabled:opacity-60"
+      className="h-[76.26px] w-full rounded-xl bg-ink text-[40px] text-paper max-lg:tap-area max-lg:pb-[8.86px] max-lg:font-heading lg:h-[calc(77*var(--wf-px))] lg:max-w-[calc(336*var(--wf-px))] lg:text-[calc(36*var(--wf-px))] lg:font-semibold hover:bg-strong disabled:opacity-60"
     >
       <span className="lg:hidden">{inCart ? 'En el carrito' : 'Agregar'}</span>
       <span className="max-lg:hidden">{inCart ? 'Ya está en el carrito' : 'Llevar al carrito'}</span>
@@ -143,7 +143,7 @@ function ProductDetails({ product }) {
         <p className="mt-auto flex items-baseline gap-3 font-medium lg:gap-[calc(24*var(--wf-px))]">
           Precio: <span className="text-[48px] leading-none lg:text-[calc(64*var(--wf-px))] lg:tracking-[calc(3*var(--wf-px))]">{formatPrice(product.precio)}</span>
         </p>
-        <div className="mt-[49.76px] mb-[18.34px] lg:mt-[calc(24.5*var(--wf-px))] lg:mb-0">
+        <div className="mt-[49.76px] max-lg:mb-[18.34px] lg:mt-[calc(24.5*var(--wf-px))]">
           <CartAction product={product} />
         </div>
       </div>

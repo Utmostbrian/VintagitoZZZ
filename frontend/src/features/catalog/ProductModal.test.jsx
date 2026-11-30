@@ -138,7 +138,8 @@ describe('ProductModal (P-03)', () => {
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     const button = within(dialog).getByRole('button', { name: /Llevar al carrito/ });
-    expect(button).toHaveClass('h-[76.26px]', 'w-full', 'font-heading', 'text-[40px]', 'max-lg:tap-area', 'lg:font-sans');
+    expect(button).toHaveClass('h-[76.26px]', 'w-full', 'max-lg:font-heading', 'text-[40px]', 'max-lg:tap-area');
+    expect(button).not.toHaveClass('font-heading');
     expect(within(button).getByText('Agregar')).toHaveClass('lg:hidden');
     expect(within(button).getByText('Llevar al carrito')).toHaveClass('max-lg:hidden');
     await user.click(button);
