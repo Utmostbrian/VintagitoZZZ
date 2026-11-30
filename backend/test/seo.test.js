@@ -351,6 +351,19 @@ describe('GET /sitemap.xml', () => {
   });
 });
 
+// Este archivo no crea el bloque politicas_comerciales ni pide el feed antes: la caché del feed arranca vacía.
+describe('GET /api/seo/merchant-feed.xml sin el bloque politicas_comerciales', () => {
+  it('publica las prendas sin g:shipping en vez de fallar', async () => {
+    const res = await request(app).get('/api/seo/merchant-feed.xml');
+
+    expect(res.status).toBe(200);
+    const document = new JSDOM(res.text, { contentType: 'application/xml' }).window.document;
+    const ids = [...document.getElementsByTagName('g:id')].map(({ textContent }) => textContent);
+    expect(ids).toContain('VTZ-SEO-DISPONIBLE');
+    expect(document.getElementsByTagName('g:shipping')).toHaveLength(0);
+  });
+});
+
 describe('GET /indexnow-key.txt sin INDEXNOW_KEY', () => {
   it('no existe: IndexNow queda apagado', async () => {
     const res = await request(app).get('/indexnow-key.txt');
