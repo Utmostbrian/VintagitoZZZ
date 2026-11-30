@@ -1,7 +1,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { http } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { server } from '@/mocks/server';
+import { acceptGa4, gaCalls, resetGa4 } from '@/test/ga4';
 import { useProductPages } from './useProductPages';
 
 const archive = { estado: ['disponible', 'reservada', 'vendida'] };
@@ -46,5 +47,26 @@ describe('useProductPages', () => {
     const productIds = result.current.items.map((item) => item._id);
     expect(productIds).toHaveLength(result.current.total);
     expect(new Set(productIds).size).toBe(productIds.length);
+  });
+
+  describe('con el aviso de cookies aceptado', () => {
+    afterEach(resetGa4);
+
+    it('registra view_item_list de la página que carga «Ver más» con sus prendas (RF-25)', async () => {
+      acceptGa4();
+      const { result } = renderHook(() => useProductPages(archive, 'catalogo'));
+      await waitFor(() => expect(result.current.status).toBe('success'));
+      const firstPageSize = result.current.items.length;
+      const listEvents = () => gaCalls().filter(([command, name]) => command === 'event' && name === 'view_item_list');
+      expect(listEvents()).toHaveLength(1);
+
+      await act(() => result.current.loadMore());
+
+      const [, loaded] = listEvents();
+      const loadedItems = result.current.items.slice(firstPageSize);
+      expect(loadedItems.length).toBeGreaterThan(0);
+      expect(loaded[2]).toMatchObject({ item_list_name: 'catalogo' });
+      expect(loaded[2].items.map((item) => item.item_id)).toEqual(loadedItems.map((item) => item.sku));
+    });
   });
 });

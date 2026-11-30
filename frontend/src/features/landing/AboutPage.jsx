@@ -1,4 +1,6 @@
 import { Link } from 'react-router';
+import { ABOUT_PATH } from '@/components/seo/paths';
+import { SeoHead } from '@/components/seo/SeoHead';
 import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
@@ -128,13 +130,24 @@ function AboutContent({ about }) {
   );
 }
 
+function AboutSeo({ about }) {
+  return (
+    <SeoHead path={ABOUT_PATH} title={about.titulo} description={about.texto} breadcrumbs={[{ name: about.titulo, path: ABOUT_PATH }]} />
+  );
+}
+
 /** «¿Quiénes Somos?» (P-01, wireframes Acerca de Nosotros de escritorio y móvil) con los textos de bloques.nosotros (RF-12). */
 export default function AboutPage() {
   const { status, data } = useSite();
   return (
     <div className="overflow-x-clip">
       <AsyncStatus status={status} errorText="No pudimos cargar esta página." />
-      {status === 'success' && <AboutContent about={data.site.bloques.nosotros} />}
+      {status === 'success' && (
+        <>
+          <AboutSeo about={data.site.bloques.nosotros} />
+          <AboutContent about={data.site.bloques.nosotros} />
+        </>
+      )}
     </div>
   );
 }

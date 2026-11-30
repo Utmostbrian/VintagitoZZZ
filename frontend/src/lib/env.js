@@ -11,6 +11,7 @@ function readRequired(name) {
 
 export const env = {
   apiUrl: import.meta.env.VITE_API_URL ?? '',
+  siteUrl: readRequired('VITE_SITE_URL').replace(/\/+$/, ''),
   apiMock: import.meta.env.VITE_API_MOCK === 'true',
   apiTimeoutMs: Number(readRequired('VITE_API_TIMEOUT_MS')),
   uploadMaxMb: Number(readRequired('VITE_UPLOAD_MAX_MB')),

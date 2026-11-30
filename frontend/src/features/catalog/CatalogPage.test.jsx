@@ -1,9 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
+import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
+import { canonicalUrl, jsonLdOfType, metaContent } from '@/test/head';
 import CatalogPage from './CatalogPage';
 import { renderCatalogRoute, scrollToGridEnd } from './testing';
 
@@ -20,6 +23,16 @@ const failingNextPages = () =>
   );
 
 describe('CatalogPage (P-02)', () => {
+  afterEach(resetGa4);
+
+  it('sin el bloque del catálogo en el sitio igual tiene su h1 (RNF-04)', async () => {
+    delete db.site.bloques.catalogo;
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole('heading', { level: 1, name: 'Catálogo' })).toBeInTheDocument();
+  });
+
   it('muestra el banner del sitio y las prendas publicadas', async () => {
     renderCatalog();
     expect(await screen.findByRole('heading', { level: 1, name: db.site.bloques.catalogo.titulo })).toBeInTheDocument();
@@ -68,13 +81,66 @@ describe('CatalogPage (P-02)', () => {
     );
   });
 
+  // SVG Catálogo móvil (lienzo de 892 px): tarjetas de 352 × 563 desde x 56 hasta 53 px del borde, huecos de 79 y 67 px,
+  // trazo de 3 px, foto de 385 px por fuera y título en dos líneas; desde lg, una línea cortada con puntos suspensivos.
+  it('bajo lg la grilla y las tarjetas guardan las medidas del wireframe móvil', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const card = cards()[0];
+    const grid = card.closest('ul');
+    expect(grid).toHaveClass('grid-cols-2', 'ml-[56px]', 'mr-[53px]', 'gap-x-[79px]', 'gap-y-[67px]', 'lg:gap-y-[75px]');
+    expect(grid.className).not.toMatch(/(^|\s)sm:/);
+    const [photo, body] = [card.querySelector('a'), card.lastElementChild];
+    expect(photo).toHaveClass('max-lg:in-[.mobile-canvas]:border-3', 'border-2', 'max-lg:in-[.mobile-canvas]:aspect-[352/385]', 'aspect-[263/287]');
+    expect(body).toHaveClass('max-lg:in-[.mobile-canvas]:h-[178px]', 'h-[111px]', 'max-lg:in-[.mobile-canvas]:border-3', 'border-2');
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('max-lg:in-[.mobile-canvas]:line-clamp-2', 'max-lg:in-[.mobile-canvas]:whitespace-normal', 'truncate');
+  });
+
+  // El SVG móvil dibuja el título a 22 px en renglones de 29 y estira el carrito de escritorio a 39,4 × 36,7.
+  it('bajo lg el título y el carrito de la tarjeta tienen el tamaño del wireframe móvil', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const card = cards()[0];
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('max-lg:in-[.mobile-canvas]:text-[22px]', 'max-lg:in-[.mobile-canvas]:leading-[29px]');
+    expect(within(card).getByRole('button').querySelector('[aria-hidden]')).toHaveClass('max-lg:in-[.mobile-canvas]:w-[39.4px]', 'aspect-[28.96/25.13]', 'max-lg:in-[.mobile-canvas]:scale-y-[1.073]');
+  });
+
+  // Carrito (64 px del lienzo) y «Filtrar» (65 px de alto) miden menos de 30 px reales a 390. El área del carrito va en
+  // un span propio porque la máscara del ícono recortaría la del pseudo-elemento.
+  it('el carrito y «Filtrar» llevan el área táctil de 44 px reales', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const cartTarget = within(cards()[0]).getByRole('button').firstElementChild;
+    expect(cartTarget).toHaveClass('tap-area');
+    expect(cartTarget).not.toHaveAttribute('style');
+    expect(screen.getByRole('button', { name: 'Filtrar' })).toHaveClass('tap-area');
+  });
+
+  // El título mide una o dos líneas de 13 px reales a 390: su enlace se estira sobre el cuerpo de la tarjeta (78 px), y el
+  // carrito, que va después en el DOM, queda por encima.
+  it('el enlace del título cubre el cuerpo de la tarjeta para tener un área táctil de 44 px reales', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const titleLink = within(within(cards()[0]).getByRole('heading', { level: 3 })).getByRole('link');
+    expect(titleLink).toHaveClass('after:absolute', 'after:inset-0');
+  });
+
+  it('bajo lg banner, filtros y prendas se dibujan sobre el lienzo de 892 px del wireframe móvil (cambio 43)', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const canvas = cards()[0].closest('.mobile-canvas');
+    expect(canvas).not.toBeNull();
+    expect(canvas).toContainElement(screen.getByRole('heading', { level: 1 }));
+    expect(canvas).toContainElement(screen.getByRole('combobox', { name: 'Categorías' }));
+  });
+
   // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px y
   // crecen por igual hasta 60 px del borde derecho, a 28 px entre sí: no sobra espacio a la derecha en pantallas anchas.
   it('desde lg las píldoras siguen al selector y llenan la fila hasta el margen derecho', async () => {
     renderCatalog();
     const styles = await screen.findByRole('group', { name: 'Estilos' });
     const allTitle = screen.getByRole('heading', { level: 2, name: 'Todo' });
-    const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).closest('.border-2');
+    const selectBox = screen.getByRole('combobox', { name: 'Categorías' }).parentElement;
     expect(allTitle).toHaveClass('lg:ml-[90px]');
     expect(styles.parentElement).toHaveClass('lg:pl-[88px]', 'lg:gap-x-[55px]');
     expect(styles.parentElement).toHaveClass('lg:pr-[60px]');
@@ -90,6 +156,83 @@ describe('CatalogPage (P-02)', () => {
     const styles = await screen.findByRole('group', { name: 'Estilos' });
     expect(styles).toHaveClass('flex-wrap');
     expect(styles.className).not.toMatch(/nowrap/);
+  });
+
+  // La píldora dibuja los 40 px del wireframe; el pseudo-elemento la desborda 4 px arriba y abajo para dar 48 de área táctil.
+  it('cada píldora de estilo amplía su área táctil sin cambiar el dibujo', async () => {
+    renderCatalog();
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    within(styles)
+      .getAllByRole('button')
+      .forEach((chip) => expect(chip).toHaveClass('h-[40px]', 'before:absolute', 'before:-inset-y-[4px]'));
+  });
+
+  // Wireframe Catálogo móvil: sin «Todo» visible ni píldoras; Categorías y «Filtrar» comparten la fila.
+  it('bajo lg cambia el título «Todo» y las píldoras por la caja «Filtrar»', async () => {
+    renderCatalog();
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    expect(screen.getByRole('heading', { level: 2, name: 'Todo' })).toHaveClass('max-lg:sr-only');
+    expect(styles).toHaveClass('max-lg:hidden');
+    const filter = screen.getByRole('button', { name: 'Filtrar' });
+    expect(filter).toHaveAttribute('aria-expanded', 'false');
+    expect(filter.parentElement).toHaveClass('lg:hidden');
+  });
+
+  it('«Filtrar» abre las casillas de estilo y «Aplicar» filtra y cierra (RF-01, wireframe Filtrar estilos móvil)', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    expect(screen.getByRole('button', { name: 'Filtrar' })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('checkbox', { name: 'Todo' })).toBeChecked();
+    db.styles.forEach((style) => expect(screen.getByRole('checkbox', { name: style.nombre })).not.toBeChecked());
+    await user.click(screen.getByRole('checkbox', { name: 'Vintage' }));
+    expect(screen.getByRole('checkbox', { name: 'Todo' })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Aplicar' }));
+    expect(screen.queryByRole('checkbox', { name: 'Vintage' })).not.toBeInTheDocument();
+    const expected = db.products.filter((product) => product.estilo === 'vintage' && listed(product)).length;
+    await waitFor(() => expect(cards()).toHaveLength(expected));
+  });
+
+  // SVG Catálogo móvil: «Filtrar» sube 2 px sobre el centro de la caja y el triángulo mide 28,58 × 15,75 a 20,3 px del
+  // borde de arriba y 12,2 del derecho.
+  it('bajo lg «Filtrar» y su triángulo quedan donde los dibuja el wireframe móvil', async () => {
+    renderCatalog();
+    const filter = await screen.findByRole('button', { name: 'Filtrar' });
+    expect(filter).toHaveClass('pb-[4px]');
+    expect(filter.querySelector('[aria-hidden]')).toHaveClass('top-[20.3px]', 'right-[12.2px]', 'h-[15.75px]', 'w-[28.58px]');
+  });
+
+  // El PNG Filtrar estilos dibuja «Aplicar» y «Quitar» con esquinas rectas: le gana al radio común de los botones.
+  it('en «Filtrar», «Aplicar» y «Quitar» tienen esquinas rectas como el wireframe', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    ['Aplicar', 'Quitar'].forEach((name) => expect(screen.getByRole('button', { name })).toHaveClass('max-lg:rounded-none!'));
+  });
+
+  it('en «Filtrar», «Todo» desmarca los estilos y «Quitar» borra el filtro aplicado', async () => {
+    const user = userEvent.setup();
+    renderCatalog('/catalogo?estilo=vintage');
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    expect(screen.getByRole('checkbox', { name: 'Vintage' })).toBeChecked();
+    await user.click(screen.getByRole('checkbox', { name: 'Todo' }));
+    expect(screen.getByRole('checkbox', { name: 'Vintage' })).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Quitar' }));
+    expect(screen.queryByRole('checkbox', { name: 'Todo' })).not.toBeInTheDocument();
+    await waitFor(() => expect(cards()).toHaveLength(db.products.filter(listed).length));
+  });
+
+  it('Escape cierra «Filtrar» sin aplicar y devuelve el foco a la caja', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const filter = screen.getByRole('button', { name: 'Filtrar' });
+    await user.click(filter);
+    await user.click(screen.getByRole('checkbox', { name: 'Vintage' }));
+    await user.keyboard('{Escape}');
+    expect(filter).toHaveAttribute('aria-expanded', 'false');
+    expect(filter).toHaveFocus();
+    expect(cards()).toHaveLength(db.products.filter(listed).length);
   });
 
   it('filtra por estilo con los chips sin recargar (RF-01)', async () => {
@@ -174,10 +317,22 @@ describe('CatalogPage (P-02)', () => {
     await waitFor(() => expect(screen.queryByText(/no pudimos cargar más prendas/i)).not.toBeInTheDocument());
   });
 
-  it('registra view_item_list con las prendas mostradas (RF-25)', async () => {
+  it('registra view_item_list con las prendas mostradas: en GA4 como items de la lista del catálogo (RF-25)', async () => {
+    acceptGa4();
     renderCatalog();
     await waitFor(() => expect(db.events.some((event) => event.tipo === 'view_item_list')).toBe(true));
-    const event = db.events.find((item) => item.tipo === 'view_item_list');
-    expect(event.product_ids).toHaveLength(db.products.filter(listed).length);
+    const event = gaEvent('view_item_list');
+    expect(event.item_list_name).toBe('catalogo');
+    expect(event.items).toHaveLength(db.products.filter(listed).length);
+  });
+
+  it('para buscadores la canónica es /catalogo aunque la URL lleve filtros, con el título y la foto del banner', async () => {
+    renderCatalog('/catalogo?estilo=vintage&q=polera');
+    const { catalogo: banner, seo } = db.site.bloques;
+
+    await waitFor(() => expect(canonicalUrl()).toBe(`${env.siteUrl}/catalogo`));
+    expect(document.title).toBe(`${banner.titulo} | ${seo.titulo}`);
+    expect(metaContent('property="og:image:alt"')).toBe(banner.texto_alternativo);
+    expect(jsonLdOfType('BreadcrumbList').itemListElement.map((crumb) => crumb.item)).toEqual([`${env.siteUrl}/`, `${env.siteUrl}/catalogo`]);
   });
 });

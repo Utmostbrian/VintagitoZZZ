@@ -63,7 +63,9 @@ Reglas de negocio que el frontend respeta y el mock reproduce:
 - El carrito guarda solo IDs y fechas en `localStorage`; el token de acceso vive en memoria.
 - Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
   visitante. GA4 se carga solo después de «Aceptar» en el aviso de cookies y solo si el entorno define
-  `VITE_GA4_MEASUREMENT_ID` (`docs/CAMBIOS_PRD_TRD.md`, cambio 30).
+  `VITE_GA4_MEASUREMENT_ID` (`docs/CAMBIOS_PRD_TRD.md`, cambio 30), con Consent Mode v2: publicidad
+  siempre denegada y solo `analytics_storage` concedido. Con el aviso aceptado, el pedido lleva el
+  `client_id` de GA4 para que el Core API mande la compra (`purchase`).
 
 ## Stack
 
@@ -164,12 +166,14 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 | Variable | Uso |
 |---|---|
 | `VITE_API_URL` | URL base del Core API |
+| `VITE_SITE_URL` | URL pública del sitio, sin `/` final: base de las URL canónicas, Open Graph, JSON-LD y `robots.txt` |
 | `VITE_API_TIMEOUT_MS` | Tiempo máximo por petición; holgado por el arranque en frío de Render |
 | `VITE_API_MOCK` | `true` usa el mock de MSW |
 | `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_FOLDER` | Nube y carpeta del entorno (`vintagitozzz/dev`, `/staging`, `/prod`) |
 | `VITE_UPLOAD_MAX_MB`, `VITE_DOCS_MAX_MB` | Topes de subida que valida el panel antes de enviar |
 | `VITE_CURRENCY_CODE`, `VITE_LOCALE` | Moneda (ISO 4217) y formato de precios |
 | `VITE_GA4_MEASUREMENT_ID` | ID de medición de GA4; vacío no carga GA4 |
+| `VITE_GOOGLE_SITE_VERIFICATION` | Token de verificación de Search Console; vacío no agrega la meta |
 | `VITE_MOCK_WHATSAPP_PHONE`, `VITE_MOCK_RESERVA_MINUTOS`, `VITE_MOCK_ADMIN_PASSWORD` | Solo para el mock |
 
 **Core API** (`backend/.env`; las que tienen valor por defecto en `env.js` son opcionales)
@@ -348,6 +352,18 @@ Un pull request entra solo con la integración en verde.
 El trabajo diario ocurre en desarrollo y staging. Producción forma parte del repositorio, pero
 cada publicación en `main` y cada despliegue de producción requieren **permiso explícito del
 responsable del proyecto**.
+
+### SEO en Vercel
+
+- `vercel.ts` (en la raíz) arma la configuración con `frontend/scripts/deployConfig.js`. Antes del
+  sistema de archivos manda `/sitemap.xml` y, solo para los user-agents de buscadores y redes, `/`,
+  `/catalogo/:estilo[/:coleccion]` y `/prenda/:id` al HTML que renderiza el Core API de `VITE_API_URL`.
+  Todo lo demás sigue en el fallback SPA a `index.html`. Con `VITE_API_MOCK=true` no hay rutas de bots.
+- `robots.txt` no se versiona: lo genera el build de Vite con `VITE_SITE_URL` (bloquea `/admin`,
+  `/carrito` y `/dev`, y anuncia el sitemap).
+- En el navegador, `components/seo/SeoHead.jsx` pone título, descripción, canónica sin query string,
+  Open Graph y JSON-LD con los mismos builders que el Core API (`@vintagitozzz/database/seo`). El panel
+  y el carrito llevan `noindex, nofollow`.
 
 ## Contribuir
 

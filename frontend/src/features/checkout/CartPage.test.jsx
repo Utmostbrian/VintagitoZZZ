@@ -4,10 +4,13 @@ import { delay, http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
+import { env } from '@/lib/env';
 import { formatPrice } from '@/lib/money';
 import { db } from '@/mocks/db';
 import { orderHandlers } from '@/mocks/handlers/orders';
 import { server } from '@/mocks/server';
+import { acceptGa4, answerClientIdRequest, gaEvent, resetGa4 } from '@/test/ga4';
+import { metaContent } from '@/test/head';
 import CartPage from './CartPage';
 
 const availableProducts = () => db.products.filter((product) => product.estado_stock === 'disponible' && product.estado_publicacion === 'publicada');
@@ -68,6 +71,12 @@ afterEach(() => {
 });
 
 describe('CartPage (P-04 a P-06)', () => {
+  it('pide a los buscadores no indexar el carrito', async () => {
+    renderCart([]);
+    await screen.findByRole('heading', { level: 1, name: 'Mi carrito' });
+    expect(metaContent('name="robots"')).toBe('noindex, nofollow');
+  });
+
   it('vacío muestra la tarjeta «Producto» con una línea de texto y «Seguir comprando», sin resumen', async () => {
     renderCart([]);
     expect(await within(await screen.findByRole('region', { name: 'Producto' })).findByText('Tu carrito está vacío')).toBeInTheDocument();
@@ -98,6 +107,46 @@ describe('CartPage (P-04 a P-06)', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar Compra' }));
     expect(screen.getByRole('form', { name: 'Tus datos' }).parentElement).toBe(layout);
+  });
+
+  // El carrito no usa el lienzo de 892 px: bajo lg las recomendadas guardan las medidas de escritorio. Con las del lienzo,
+  // a 390 px la etiqueta «Disponible» medía 198 × 45 y abría scroll horizontal.
+  it('las recomendadas, fuera del lienzo móvil, solo toman sus medidas dentro de .mobile-canvas', async () => {
+    renderCart([]);
+    const card = (await recommendedAddButtons())[0].closest('article');
+    expect(card.closest('.mobile-canvas')).toBeNull();
+    const belowLgClasses = [card, ...card.querySelectorAll('*')].flatMap((element) =>
+      [...element.classList].filter((name) => name.startsWith('max-lg:')),
+    );
+    expect(belowLgClasses.length).toBeGreaterThan(0);
+    expect(belowLgClasses.filter((name) => !name.startsWith('max-lg:in-[.mobile-canvas]:'))).toEqual([]);
+    expect(card.querySelector('a')).toHaveClass('aspect-[263/287]', 'border-2');
+    expect(within(card).getByText('Disponible')).toHaveClass('h-[27px]', 'w-[119px]', 'text-xl');
+    expect(card.lastElementChild).toHaveClass('h-[111px]');
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('truncate', 'text-base');
+    expect(within(card).getByRole('button')).toHaveClass('size-11');
+  });
+
+  // Con las medidas del lienzo sin prefijo (text-[41px] en 9b51b72) el precio pasaba de 29,6 a 41 px en /carrito y en
+  // escritorio. Fuera del lienzo la etiqueta, el precio, el cuerpo y el ícono solo llevan sus clases sin prefijo de escritorio.
+  it('fuera del lienzo móvil la etiqueta, el precio, el cuerpo y el ícono de la recomendada no llevan medidas del lienzo sin prefijo', async () => {
+    renderCart([]);
+    const addButton = (await recommendedAddButtons())[0];
+    const card = addButton.closest('article');
+    const unprefixedClasses = (element) => [...element.classList].filter((name) => !name.includes(':'));
+    expect(unprefixedClasses(within(card).getByText(price(productAddedBy(addButton).precio)))).toEqual([
+      'mt-[11px]',
+      'font-heading',
+      'text-[1.85rem]',
+      'leading-none',
+    ]);
+    expect(unprefixedClasses(within(card).getByText('Disponible'))).toEqual([
+      'inline-block', 'bg-ink', 'px-1.5', 'py-0.5', 'font-heading', 'text-base', 'leading-tight', 'text-paper',
+      'absolute', 'top-[calc(100%-114px)]', 'flex', 'h-[27px]', 'w-[119px]', 'items-center', 'pt-0', 'pr-[6px]', 'pb-[3px]',
+      'pl-[7.5px]', 'text-xl', 'leading-none', 'left-[3px]',
+    ]);
+    expect(unprefixedClasses(card.lastElementChild)).toEqual(['relative', 'h-[111px]', 'border-2', 'border-t-0', 'border-ink', 'pt-[40px]', 'pr-11', 'pl-[14px]']);
+    expect(unprefixedClasses(addButton.querySelector('[aria-hidden]'))).toEqual(['inline-block', 'shrink-0', 'bg-current', 'aspect-[28.96/25.13]', 'w-[28.96px]']);
   });
 
   it('mientras carga muestra una línea de texto y no bloques de esqueleto', async () => {
@@ -570,5 +619,50 @@ describe('CartPage (P-04 a P-06)', () => {
     renderCart([sold._id, 'prenda-inexistente-1']);
 
     await waitFor(() => expect(announcement()).toHaveTextContent(`Ya no está disponible y la retiramos de tu carrito: ${sold.titulo}, otra prenda.`));
+  });
+
+  describe('atribución del pedido a GA4 (RF-25, RNF-07)', () => {
+    afterEach(() => {
+      resetGa4();
+      sessionStorage.clear();
+      window.history.replaceState(null, '', '/');
+    });
+
+    it('con el aviso aceptado el pedido lleva el client_id de GA4 y la campaña, y begin_checkout va con currency, value e items', async () => {
+      const user = userEvent.setup();
+      const [product] = availableProducts();
+      window.history.replaceState(null, '', '/?utm_source=instagram&utm_campaign=primavera');
+      acceptGa4();
+      answerClientIdRequest('111111111.222222222');
+      renderCart([product._id]);
+
+      await goToOrderForm(user);
+      await user.click(sendOrderButton());
+
+      await screen.findByRole('region', { name: 'Pedido registrado' });
+      expect(db.orders.at(-1)).toMatchObject({
+        ga_client_id: '111111111.222222222',
+        origen_utm: { source: 'instagram', campaign: 'primavera' },
+      });
+      expect(gaEvent('begin_checkout')).toEqual({
+        currency: env.currencyCode,
+        value: product.precio,
+        items: [{ item_id: product.sku, item_name: product.titulo, price: product.precio }],
+        campaign_source: 'instagram',
+        campaign_name: 'primavera',
+      });
+    });
+
+    it('sin el aviso aceptado el pedido sale sin client_id de GA4', async () => {
+      const user = userEvent.setup();
+      const [product] = availableProducts();
+      renderCart([product._id]);
+
+      await goToOrderForm(user);
+      await user.click(sendOrderButton());
+
+      await screen.findByRole('region', { name: 'Pedido registrado' });
+      expect(db.orders.at(-1)).toMatchObject({ ga_client_id: null, origen_utm: null });
+    });
   });
 });

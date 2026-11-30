@@ -4,19 +4,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hasAnsweredCookieNotice, saveCookieDecision } from '@/lib/analytics';
 import { env } from '@/lib/env';
 import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
+import { blockBrowserStorage } from '@/test/blockedStorage';
+import { GA4_TEST_ID, gtagScripts, resetGa4 } from '@/test/ga4';
 import { BrowsingNotice } from './BrowsingNotice';
 
-const GA4_TEST_ID = 'G-TEST000000';
 const noticeRegion = () => screen.queryByRole('region', { name: 'COOKIES DE NAVEGACIÓN' });
-const gtagScripts = () => document.head.querySelectorAll('script[src^="https://www.googletagmanager.com/gtag/js"]');
 
 describe('BrowsingNotice (wireframe cookies)', () => {
   afterEach(() => {
     vi.restoreAllMocks();
-    env.ga4MeasurementId = '';
-    gtagScripts().forEach((script) => script.remove());
-    delete window.gtag;
-    delete window.dataLayer;
+    resetGa4();
   });
 
   it('muestra el título, los dos párrafos del wireframe y el gato asomándose mientras no hay decisión', () => {
@@ -82,6 +79,13 @@ describe('BrowsingNotice (wireframe cookies)', () => {
     });
     render(<BrowsingNotice />);
     await userEvent.click(screen.getByRole('button', { name: 'Rechazar' }));
+    expect(noticeRegion()).toBeNull();
+  });
+
+  it('con las cookies bloqueadas el aviso se muestra y se cierra sin romper la página', async () => {
+    blockBrowserStorage();
+    render(<BrowsingNotice />);
+    await userEvent.click(within(noticeRegion()).getByRole('button', { name: 'Aceptar' }));
     expect(noticeRegion()).toBeNull();
   });
 

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
+import { NoIndex } from '@/components/seo/SeoHead';
 import { ROLES } from '@/context/AuthContext';
 import { AdminLayout } from './shell/AdminLayout';
 import { RequireRole } from './shell/RequireRole';
@@ -17,10 +18,11 @@ const SocialEditor = lazy(() => import('./social/SocialEditor'));
 
 const adminOnly = (element) => <RequireRole roles={[ROLES.admin]}>{element}</RequireRole>;
 
-/** Rutas del panel; los permisos por sección salen de shell/sections.js y los repite el servidor. */
+/** Rutas del panel, fuera de los buscadores; los permisos por sección salen de shell/sections.js y los repite el servidor. */
 export default function AdminRoutes() {
   return (
     <Suspense fallback={<p role="status" className="p-8">Cargando…</p>}>
+      <NoIndex />
       <Routes>
         <Route path="login" element={<LoginPage />} />
         <Route path="recuperar" element={<ForgotPasswordPage />} />

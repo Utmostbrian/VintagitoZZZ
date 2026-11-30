@@ -1,8 +1,13 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { productJsonLd } from '@vintagitozzz/database/seo';
+import { afterEach, describe, expect, it } from 'vitest';
+import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { stubExitAnimation } from '@/test/exitAnimation';
+import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
+import { canonicalUrl, jsonLdOfType, metaContent } from '@/test/head';
+import { publicImageUrl } from '@/utils/cloudinary';
 import CatalogPage from './CatalogPage';
 import { renderCatalogRoute } from './testing';
 
@@ -30,13 +35,13 @@ describe('ProductModal (P-03)', () => {
     expect(thumbnails).toHaveClass('grid-flow-col', 'auto-cols-[calc((100%-4rem)/3)]', 'overflow-x-auto');
   });
 
-  it('muestra talla, estado y medidas cuando están cargados (RF-04)', async () => {
+  it('muestra talla, estado y medidas con los rótulos del wireframe Detalle de producto (RF-04)', async () => {
     const product = available();
     Object.assign(product, { talla_etiqueta: 'L - XL', condicion: 10, medidas_cm: { pecho: 69, largo: 74, cintura: null } });
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    expect(within(dialog).getByText('Talla L - XL')).toBeInTheDocument();
-    expect(within(dialog).getByText('Estado 10/10')).toBeInTheDocument();
+    expect(within(dialog).getByText('Talla: L - XL')).toBeInTheDocument();
+    expect(within(dialog).getByText('Estado: 10/10')).toBeInTheDocument();
     expect(within(dialog).getByText('Largo: 74 cm')).toBeInTheDocument();
     expect(within(dialog).getByText('Ancho: 69 cm')).toBeInTheDocument();
     expect(within(dialog).queryByText(/cintura/i)).not.toBeInTheDocument();
@@ -95,6 +100,26 @@ describe('ProductModal (P-03)', () => {
   });
 
 
+  describe('con el aviso de cookies aceptado', () => {
+    afterEach(resetGa4);
+
+    it('manda view_item y add_to_cart a GA4 con currency, value e items de la prenda (RF-25)', async () => {
+      const product = available();
+      const user = userEvent.setup();
+      acceptGa4();
+      openProduct(product);
+      const dialog = await screen.findByRole('dialog', { name: product.titulo });
+      await user.click(within(dialog).getByRole('button', { name: 'Llevar al carrito' }));
+      const expected = {
+        currency: env.currencyCode,
+        value: product.precio,
+        items: [{ item_id: product.sku, item_name: product.titulo, price: product.precio }],
+      };
+      await waitFor(() => expect(gaEvent('view_item')).toEqual(expected));
+      expect(gaEvent('add_to_cart')).toEqual(expected);
+    });
+  });
+
   it('cambia la foto principal con las miniaturas', async () => {
     const product = db.products.find((item) => item.estado_stock === 'disponible' && item.imagenes.length > 1);
     const user = userEvent.setup();
@@ -146,5 +171,45 @@ describe('ProductModal (P-03)', () => {
   it('avisa si la prenda no existe', async () => {
     renderCatalogRoute({ path: 'catalogo', element: <CatalogPage />, url: '/catalogo?prenda=prd-inexistente' });
     expect(await screen.findByText(/esta prenda ya no está publicada/i)).toBeInTheDocument();
+  });
+
+  it('la ficha abierta deja una sola cabecera: canónica /prenda/:id, Product con la moneda del sitio y sus migas', async () => {
+    const product = available();
+    const style = db.styles.find((item) => item._id === product.estilo_id);
+    const collection = db.collections.find((item) => item._id === product.coleccion_id);
+    const url = `${env.siteUrl}/prenda/${product._id}`;
+    openProduct(product);
+    await screen.findByRole('dialog', { name: product.titulo });
+
+    await waitFor(() => expect(canonicalUrl()).toBe(url));
+    expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+    expect(document.title).toBe(`${product.titulo} | ${db.site.bloques.seo.titulo}`);
+    expect(metaContent('property="og:type"')).toBe('product');
+    // Igual que el Core API: solo los campos públicos de la proyección, nunca costo ni datos internos.
+    expect(jsonLdOfType('Product')).toEqual(
+      productJsonLd({
+        name: product.titulo,
+        description: product.descripcion || db.site.bloques.seo.texto,
+        sku: product.sku,
+        url,
+        images: product.imagenes.map((source) => publicImageUrl(source)),
+        price: product.precio,
+        currency: env.currencyCode,
+        inStock: true,
+      }),
+    );
+    expect(jsonLdOfType('BreadcrumbList').itemListElement.map((crumb) => crumb.item)).toEqual([
+      `${env.siteUrl}/`,
+      `${env.siteUrl}/catalogo/${style.slug}`,
+      `${env.siteUrl}/catalogo/${style.slug}/${collection.slug}`,
+      url,
+    ]);
+  });
+
+  it('una prenda vendida figura agotada para los buscadores', async () => {
+    const product = db.products.find((item) => item.estado_stock === 'vendida' && item.estado_publicacion === 'publicada');
+    openProduct(product);
+
+    await waitFor(() => expect(jsonLdOfType('Product')?.offers.availability).toBe('https://schema.org/OutOfStock'));
   });
 });
