@@ -61,6 +61,21 @@ describe('escala de diseño 0,67 desde lg', () => {
     expect(css).toMatch(/--admin-panel-max-width: 2560px;/);
   });
 
+  // Cambio 43 (30/11/2026): bajo lg la tienda se maqueta sobre el lienzo de 892 px de los wireframes móviles.
+  it('bajo lg la tienda escala con el ancho de la ventana sobre el lienzo móvil, sin tocar el panel ni la 404', () => {
+    const css = compact(themeCss);
+    expect(css).toMatch(
+      /@supports \(zoom: calc\(100vw \/ 1px\)\) \{ :root:not\(:has\(\[data-admin-panel\], \[data-not-found\]\)\) \{ @variant max-lg \{ --design-scale: calc\(100vw \/ \(var\(--mobile-wireframe-width\) \* 1px\)\); \} \}/,
+    );
+    expect(css).toMatch(/--mobile-wireframe-width: 892;/);
+  });
+
+  // Bajo lg un ícono del wireframe mide unos 17 px reales a 390: el área táctil se agranda sin mover el dibujo.
+  it('tap-area da al menos 44 px reales de área táctil a cualquier escala', () => {
+    const css = compact(themeCss);
+    expect(css).toMatch(/@utility tap-area \{ position: relative; &::after \{[^}]*--tap-size: max\(100%, calc\(44px \/ var\(--design-scale\)\)\);/);
+  });
+
   it('solo el panel y sus pantallas de acceso llevan la marca que activa su escala', () => {
     const marked = sourceFiles.filter(({ source }) => /data-admin-panel/.test(source)).map(({ file }) => file);
     expect(marked.sort()).toEqual([path.join('features', 'admin', 'auth', 'AuthLayout.jsx'), path.join('features', 'admin', 'shell', 'AdminLayout.jsx')]);
