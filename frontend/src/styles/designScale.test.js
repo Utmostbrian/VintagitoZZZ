@@ -102,12 +102,13 @@ describe('escala de diseño 0,67 desde lg', () => {
   });
 
   // El outline de foco no sirve en una caja recortada: el trazo sigue la forma con 3 px reales, blanco por dentro y negro por fuera.
-  it('focus-stroke dibuja con drop-shadow un trazo de 3 px reales, primero blanco y después negro', () => {
+  it('focus-stroke dibuja con drop-shadow un trazo de 3 px reales en los cuatro sentidos, primero blanco y después negro', () => {
     const css = compact(themeCss);
     expect(css).toMatch(/@utility focus-stroke \{ --stroke: calc\(3px \/ var\(--design-scale\)\);/);
     const filter = css.match(/@utility focus-stroke \{[^}]*filter: ([^;]*);/)?.[1] ?? '';
-    expect(filter.match(/drop-shadow\(/g)).toHaveLength(8);
-    expect([...filter.matchAll(/var\(--color-(\w+)\)/g)].map(([, color]) => color)).toEqual([...Array(4).fill('paper'), ...Array(4).fill('ink')]);
+    const offsets = ['var(--stroke) 0', 'calc(-1 * var(--stroke)) 0', '0 var(--stroke)', '0 calc(-1 * var(--stroke))'];
+    const expectedFilter = ['paper', 'ink'].flatMap((color) => offsets.map((offset) => `drop-shadow(${offset} 0 var(--color-${color}))`));
+    expect(filter).toBe(expectedFilter.join(' '));
   });
 
   it('las colecciones móviles recortan el paralelogramo del SVG «01 · Home — MÓVIL»', () => {
