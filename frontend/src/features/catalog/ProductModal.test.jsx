@@ -108,6 +108,15 @@ describe('ProductModal (P-03)', () => {
     );
   });
 
+  // Sin división de longitudes en zoom (Firefox, Safari anterior a 18.2) mobile-canvas fija el ancho del lienzo y lo
+  // centra, pero el w-full del marco del Modal le ganaba: el marco ocupaba la ventana y la huella se separaba de la caja.
+  it('bajo lg el marco de la ficha mide el ancho del lienzo para que la huella monte la caja también sin zoom fluido', async () => {
+    const product = available();
+    openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    expect(dialog).toHaveClass('max-lg:w-[calc(var(--mobile-wireframe-width)*1px)]');
+  });
+
   it('bajo lg la foto va a la izquierda con tres miniaturas debajo y el título, los datos y el precio a la derecha', async () => {
     const product = available();
     product.imagenes = [product.imagenes[0], product.imagenes[0], product.imagenes[0]];
