@@ -17,7 +17,8 @@ import { productUrl, siteUrl } from '../utils/siteUrls.js';
 import { availableStockFilter, effectiveStockState } from '../utils/stockState.js';
 import { MINUTE_MS } from '../utils/time.js';
 
-const SITEMAP_TTL_MS = 20 * MINUTE_MS;
+// Sitemap y feed son públicos y recorren el catálogo: la caché evita que un bucle anónimo sature la base.
+const PUBLIC_XML_TTL_MS = 20 * MINUTE_MS;
 // Límite del protocolo sitemaps por archivo (sitemaps.org).
 const SITEMAP_MAX_URLS = 50_000;
 const SITEMAP_PRIORITY = { home: '1.0', style: '0.9', collection: '0.85', product: '0.8' };
@@ -257,7 +258,7 @@ function feedItem(product, { brand, taxonomyNames, shipping }) {
   };
 }
 
-// Los tres catálogos son chicos; las prendas, no: se leen con cursor y salen una por una.
+// Los tres catálogos son chicos; las prendas, no: se leen con cursor para no tener todos los documentos a la vez.
 async function loadTaxonomyNames() {
   const catalogs = await Promise.all([GarmentType, Style, Coleccion].map((Model) => Model.find({}, 'nombre').lean()));
   return new Map(catalogs.flat().map(({ _id, nombre }) => [String(_id), nombre]));
@@ -271,10 +272,22 @@ async function* merchantFeedChunks(context) {
   yield MERCHANT_FEED_END;
 }
 
+/** Feed RSS 2.0 de Merchant Center, completo en un string para memorizarlo como el sitemap. */
+async function merchantFeedXml() {
+  const [brand, { shipping }, taxonomyNames] = await Promise.all([
+    loadBrand(),
+    loadMerchantPolicies(),
+    loadTaxonomyNames(),
+  ]);
+  const chunks = await Array.fromAsync(merchantFeedChunks({ brand, shipping, taxonomyNames }));
+  return chunks.join('');
+}
+
 /** Páginas pre-renderizadas para bots y sitemap: solo contenido público y publicado. */
 class SeoService {
   constructor() {
-    this.sitemapXml = memoizeFor(SITEMAP_TTL_MS, async () => renderSitemap(await sitemapEntries()));
+    this.sitemapXml = memoizeFor(PUBLIC_XML_TTL_MS, async () => renderSitemap(await sitemapEntries()));
+    this.merchantFeedXml = memoizeFor(PUBLIC_XML_TTL_MS, merchantFeedXml);
   }
 
   async renderLanding() {
@@ -318,19 +331,6 @@ class SeoService {
       isSold ? findRelatedProducts(product) : [],
     ]);
     return { page: productPage({ brand, policies, product, related }) };
-  }
-
-  /**
-   * Feed RSS 2.0 de Merchant Center. Carga primero lo compartido (un fallo ahí aún puede responder 500) y
-   * devuelve los fragmentos XML para transmitirlos sin juntar el catálogo en memoria.
-   */
-  async merchantFeed() {
-    const [brand, { shipping }, taxonomyNames] = await Promise.all([
-      loadBrand(),
-      loadMerchantPolicies(),
-      loadTaxonomyNames(),
-    ]);
-    return merchantFeedChunks({ brand, shipping, taxonomyNames });
   }
 }
 

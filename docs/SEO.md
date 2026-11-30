@@ -16,7 +16,7 @@ necesita leer sin JavaScript lo sirve el Core API (Express, en Render).
 | JSON-LD | `database/src/lib/seo.js`, compartido por frontend y Core API | `Organization`/`WebSite` en portada, `BreadcrumbList` en catálogo y `Product` con `Offer` en cada prenda |
 | Páginas para bots | `GET /api/seo/render/landing`, `/api/seo/render/catalogo/:estilo/:coleccion?`, `/api/seo/render/prenda/:id` | HTML con metadatos y JSON-LD para crawlers y vistas previas; slug histórico → 301; inexistente → 404 con `noindex` |
 | Rutas de bots en Vercel | `vercel.ts` (`buildVercelConfig` de `frontend/scripts/deployConfig.js`) | Googlebot, bingbot, WhatsApp, facebookexternalhit, Facebot, Twitterbot, Discordbot, LinkedInBot, Slackbot, TelegramBot y Applebot van al render del Core API antes de servir archivos; con `VITE_API_MOCK=true` no hay rutas de bots |
-| Feed de Merchant Center | `GET /api/seo/merchant-feed.xml` | RSS 2.0 con el namespace `g:` (ver abajo) |
+| Feed de Merchant Center | `GET /api/seo/merchant-feed.xml` (`SeoService.merchantFeedXml`), memorizado 20 min | RSS 2.0 con el namespace `g:` (ver abajo) |
 | IndexNow | `IndexNowService` y `GET /indexnow-key.txt` | Avisa a Bing, Yandex y demás motores IndexNow cuando cambia una prenda pública |
 | Analítica | GA4 en el navegador con consentimiento; compra por Measurement Protocol | Sección «Analítica del servidor» |
 
@@ -45,8 +45,9 @@ el administrador.
 ## Feed de Google Merchant Center
 
 `GET /api/seo/merchant-feed.xml` responde RSS 2.0 (`application/xml`) con
-`xmlns:g="http://base.google.com/ns/1.0"`. Se genera por streaming con un cursor sobre `products`, sin
-cargar el catálogo en memoria.
+`xmlns:g="http://base.google.com/ns/1.0"`. Se arma con un cursor sobre `products` y queda memorizado
+20 minutos, igual que el sitemap: la ruta es pública y sin la caché cada petición recorrería el catálogo.
+Un cambio de prenda o de políticas se ve en el feed cuando vence esa caché.
 
 **Qué prendas entran:** publicadas, no vendidas, con precio mayor que 0 y al menos una foto.
 

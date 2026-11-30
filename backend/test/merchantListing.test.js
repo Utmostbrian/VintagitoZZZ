@@ -16,9 +16,12 @@ const CACHE_CONTROL = 'public, s-maxage=3600, stale-while-revalidate=86400';
 const IMAGE_BASE = `https://res.cloudinary.com/${TEST_ENV.CLOUDINARY_CLOUD_NAME}/image/upload/${TEST_ENV.CLOUDINARY_FOLDER}`;
 const SHIPPING = { pais: 'BO', costo: 15, dias_preparacion: { min: 0, max: 1 }, dias_transito: { min: 1, max: 3 } };
 const RETURNS = { pais: 'BO', categoria: 'plazo_limitado', dias: 7, metodo: 'tienda', cargo: 'cliente' };
+const XML_BREAKING_TITLE = 'Falda <b>larga</b> & ]]> corta';
+const XML_BREAKING_DESCRIPTION = 'Lino & seda ]]><item><g:id>FALSO</g:id></item>';
 
 let memoryDb;
 let adminToken;
+let curatorToken;
 let garmentType;
 const products = {};
 
@@ -33,6 +36,8 @@ beforeAll(async () => {
   const collection = await Coleccion.create({ nombre: 'Colección Feed', slug: 'coleccion-feed', estilo_id: style._id });
   const admin = await User.create({ nombre: 'Admin Feed', email: 'admin-feed@example.test', rol: 'admin', password_hash: 'x'.repeat(60) });
   adminToken = signAccessToken({ id: admin.id, email: admin.email, rol: admin.rol });
+  const curator = await User.create({ nombre: 'Curador Feed', email: 'curador-feed@example.test', rol: 'curador', password_hash: 'x'.repeat(60) });
+  curatorToken = signAccessToken({ id: curator.id, email: curator.email, rol: curator.rol });
 
   const make = (key, overrides = {}) =>
     Product.create({
@@ -60,6 +65,7 @@ beforeAll(async () => {
     make('borrador', { estado_publicacion: 'borrador' }),
     make('programada', { estado_publicacion: 'programada', publicar_en: new Date(Date.now() + HOUR_MS) }),
     make('sinfoto', { imagenes: [] }),
+    make('escapada', { titulo: XML_BREAKING_TITLE, descripcion: XML_BREAKING_DESCRIPTION }),
   ]);
 });
 
@@ -67,18 +73,26 @@ afterAll(async () => {
   await memoryDb?.stop();
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 const parseXml = (xml) => new JSDOM(xml, { contentType: 'application/xml' }).window.document;
 const field = (element, name) => element.getElementsByTagName(name)[0]?.textContent;
 const fields = (element, name) => [...element.getElementsByTagName(name)].map(({ textContent }) => textContent);
 
 describe('GET /api/seo/merchant-feed.xml', () => {
+  const getFeed = () => request(app).get('/api/seo/merchant-feed.xml');
   let res;
   let items;
+  let catalogReads;
 
   beforeAll(async () => {
-    res = await request(app).get('/api/seo/merchant-feed.xml');
+    const productFind = vi.spyOn(Product, 'find');
+    res = await getFeed();
+    catalogReads = productFind.mock.calls.length;
+    productFind.mockRestore();
     const document = parseXml(res.text);
     items = new Map([...document.getElementsByTagName('item')].map((item) => [field(item, 'g:id'), item]));
   });
@@ -99,7 +113,36 @@ describe('GET /api/seo/merchant-feed.xml', () => {
 
   it('lista solo prendas publicadas, con foto y no vendidas', () => {
     expect([...items.keys()].filter((sku) => sku.startsWith('VTZ-FEED-')).sort())
-      .toEqual(['VTZ-FEED-DISPONIBLE', 'VTZ-FEED-RESERVADA', 'VTZ-FEED-VENCIDA']);
+      .toEqual(['VTZ-FEED-DISPONIBLE', 'VTZ-FEED-ESCAPADA', 'VTZ-FEED-RESERVADA', 'VTZ-FEED-VENCIDA']);
+  });
+
+  it('escapa <, & y ]]> de la base: el XML sigue válido y no admite ítems inyectados', () => {
+    const item = items.get('VTZ-FEED-ESCAPADA');
+    expect(field(item, 'g:title')).toBe(XML_BREAKING_TITLE);
+    expect(field(item, 'g:description')).toBe(XML_BREAKING_DESCRIPTION);
+    expect(items.has('FALSO')).toBe(false);
+    expect(res.text).not.toContain(']]>');
+    expect(res.text).toContain('Falda &lt;b&gt;larga&lt;/b&gt; &amp; ]]&gt; corta');
+  });
+
+  it('sirve desde la caché en memoria mientras no vence: una sola lectura del catálogo', async () => {
+    const productFind = vi.spyOn(Product, 'find');
+    const siteContentFind = vi.spyOn(SiteContent, 'find');
+    await Product.create({
+      sku: 'VTZ-FEED-NUEVA', slug: 'feed-nueva', titulo: 'Prenda nueva', precio: 10,
+      estilo_id: products.disponible.estilo_id, coleccion_id: products.disponible.coleccion_id,
+      tipo_id: garmentType._id, estado_publicacion: 'publicada', imagenes: ['products/foto-a'],
+    });
+
+    const again = await getFeed();
+
+    expect(catalogReads).toBe(1);
+    expect(productFind).not.toHaveBeenCalled();
+    expect(siteContentFind).not.toHaveBeenCalled();
+    expect(again.status).toBe(200);
+    expect(again.headers['cache-control']).toBe(CACHE_CONTROL);
+    expect(again.text).toBe(res.text);
+    expect(again.text).not.toContain('VTZ-FEED-NUEVA');
   });
 
   it('describe cada prenda con los atributos de Merchant Center y la moneda configurada', () => {
@@ -170,6 +213,23 @@ describe('políticas comerciales en /api/sitio y /api/admin/sitio', () => {
 
     const restored = await patchSite({ politicas_comerciales: { envio: SHIPPING, devoluciones: RETURNS } });
     expect(restored.body.bloques[MERCHANT_POLICIES_BLOCK]).toMatchObject({ envio: SHIPPING, devoluciones: RETURNS });
+  });
+
+  it('sin sesión responde 401 y no toca las políticas', async () => {
+    const res = await request(app).patch('/api/admin/sitio').send({ politicas_comerciales: { envio: null } });
+    expect(res.status).toBe(401);
+    const stored = await SiteContent.findOne({ bloque: MERCHANT_POLICIES_BLOCK }).lean();
+    expect(stored).toMatchObject({ envio: SHIPPING, devoluciones: RETURNS });
+  });
+
+  it('con un rol que no es admin responde 403 y no toca las políticas', async () => {
+    const res = await request(app)
+      .patch('/api/admin/sitio')
+      .set('Authorization', `Bearer ${curatorToken}`)
+      .send({ politicas_comerciales: { envio: null } });
+    expect(res.status).toBe(403);
+    const stored = await SiteContent.findOne({ bloque: MERCHANT_POLICIES_BLOCK }).lean();
+    expect(stored).toMatchObject({ envio: SHIPPING, devoluciones: RETURNS });
   });
 
   it.each([

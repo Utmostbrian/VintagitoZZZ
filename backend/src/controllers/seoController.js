@@ -1,7 +1,4 @@
-import { Readable } from 'node:stream';
-import { pipeline } from 'node:stream/promises';
 import config from '../config/env.js';
-import logger from '../config/logger.js';
 import { SeoService } from '../services/index.js';
 import { renderNotFoundPage, renderSeoPage } from '../utils/seoTemplates.js';
 
@@ -48,18 +45,10 @@ export async function sitemap(req, res, next) {
 }
 
 export async function merchantFeed(req, res, next) {
-  let chunks;
   try {
-    chunks = await SeoService.merchantFeed();
+    res.set('Cache-Control', PAGE_CACHE_CONTROL).type('application/xml').send(await SeoService.merchantFeedXml());
   } catch (error) {
-    return next(error);
-  }
-  res.set('Cache-Control', PAGE_CACHE_CONTROL).type('application/xml');
-  try {
-    await pipeline(Readable.from(chunks), res);
-  } catch (error) {
-    // Con el XML a medias ya no hay 500 posible: cortar la conexión evita que se lea como feed completo.
-    logger.warn({ err: error }, 'El feed de Merchant Center se cortó a mitad');
+    next(error);
   }
 }
 
