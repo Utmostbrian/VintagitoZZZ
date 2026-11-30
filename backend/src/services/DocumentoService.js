@@ -4,6 +4,28 @@ import cloudinary from '../config/cloudinary.js';
 import logger from '../config/logger.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 
+const MAX_CATEGORY_LENGTH = 100;
+
+const isBlank = (value) => value === undefined || value === null || String(value).trim() === '';
+
+function expenseFrom(datos) {
+  if (isBlank(datos.monto) && isBlank(datos.categoria)) {
+    return { monto: null, categoria: null };
+  }
+  if (isBlank(datos.monto) || isBlank(datos.categoria)) {
+    throw AppError.unprocessable('Para registrar un gasto, indica monto y categoría', { campos: ['monto', 'categoria'] });
+  }
+  const monto = Number(datos.monto);
+  if (!Number.isFinite(monto) || monto <= 0) {
+    throw AppError.unprocessable('El monto debe ser un número mayor a 0', { campos: ['monto'] });
+  }
+  const categoria = String(datos.categoria).trim();
+  if (categoria.length > MAX_CATEGORY_LENGTH) {
+    throw AppError.unprocessable(`La categoría admite hasta ${MAX_CATEGORY_LENGTH} caracteres`, { campos: ['categoria'] });
+  }
+  return { monto, categoria };
+}
+
 class DocumentoService {
   /**
    * Sube un documento privado a Cloudinary con type: "authenticated".
@@ -13,24 +35,14 @@ class DocumentoService {
       throw AppError.badRequest('Archivo requerido');
     }
 
+    const { monto, categoria } = expenseFrom(datos);
+
     // El middleware de subida ya verificó el tipo real por sus magic bytes.
     const resultadoCloudinary = await uploadToCloudinary(archivo.buffer, {
       folder: MEDIA_FOLDERS.documents,
       type: 'authenticated',
       resourceType: archivo.detectedMime === 'application/pdf' ? 'raw' : 'image',
     });
-
-    let monto = null;
-    let categoria = null;
-    if (datos.monto !== undefined && datos.monto !== null && datos.monto !== '') {
-      monto = Number(datos.monto);
-      if (Number.isNaN(monto) || monto <= 0) {
-        throw AppError.unprocessable('El monto debe ser un número mayor a 0', { campos: ['monto'] });
-      }
-      if (datos.categoria) {
-        categoria = String(datos.categoria).trim();
-      }
-    }
 
     const nuevoDocumento = new BusinessDocument({
       tipo: datos.tipo || 'otro',

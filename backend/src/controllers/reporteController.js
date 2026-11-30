@@ -24,7 +24,7 @@ export async function generar(req, res, next) {
 
 export async function dashboard(req, res, next) {
   try {
-    const kpis = await ReporteService.resumenDashboard(req.query);
+    const kpis = await ReporteService.resumenKpi(req.query);
     res.status(200).json(kpis);
   } catch (error) {
     next(error);

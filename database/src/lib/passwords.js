@@ -4,7 +4,7 @@ import argon2 from 'argon2';
 // Aquí y no en el Core API para que el seed, el primer administrador y AuthService usen el mismo hash.
 const ARGON2_OPTIONS = { type: argon2.argon2id };
 
-export const MIN_PASSWORD_LENGTH = 8;
+export const MIN_PASSWORD_LENGTH = 12;
 
 /** argon2id para contraseñas y códigos de recuperación de 6 dígitos (TRD §5). */
 export const hashPassword = (plain) => argon2.hash(plain, ARGON2_OPTIONS);

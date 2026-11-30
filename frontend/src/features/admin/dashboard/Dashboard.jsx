@@ -52,10 +52,10 @@ function SummaryError({ onRetry }) {
 }
 
 function Summary({ data, periodLabel }) {
-  const total = data.kpis.ventas.valor;
+  const total = data.kpis.ventas_totales.valor;
   return (
     <>
-      <KpiStrip weeks={data.ventas_semanales} total={total} periodLabel={periodLabel} />
+      <KpiStrip kpis={data.kpis} periodLabel={periodLabel} />
       <div className="mt-12 grid gap-12 lg:mt-[52px] lg:grid-cols-[729fr_310fr] lg:gap-16">
         <SalesChart weeks={data.ventas_semanales} total={total} periodLabel={periodLabel} />
         <InventoryDonut inventory={data.inventario} />
