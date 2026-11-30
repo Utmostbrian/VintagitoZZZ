@@ -1,9 +1,12 @@
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
+import { salesKpis } from '@vintagitozzz/database/dashboard-kpis';
 import { WEEK_MS } from '@/lib/time';
 import { db, SOLD_STATES } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { requireRole } from '../auth';
+
+export { salesKpis };
 
 /**
  * KPI del dashboard (RF-27, TRD 4 «GET /api/admin/dashboard») con las reglas de reportes del PRD
@@ -38,22 +41,6 @@ function inventoryDistribution() {
     counts[keyByStock[effectiveStock(product)]] += 1;
   });
   return { ...counts, total: db.products.length };
-}
-
-/** Los tres KPI del wireframe «Inicio» a partir de las ventas semanales del periodo. */
-export function salesKpis(weeks) {
-  const ventasTotales = weeks.reduce((total, week) => total + week.monto, 0);
-  const mejorPeriodo = weeks.reduce((best, week) => (week.monto > best.monto ? week : best));
-  return {
-    ventas_totales: { valor: ventasTotales },
-    promedio_periodo: { valor: ventasTotales / weeks.length, cantidad: weeks.length },
-    mejor_periodo: {
-      valor: mejorPeriodo.monto,
-      desde: mejorPeriodo.desde,
-      hasta: mejorPeriodo.hasta,
-      porcentaje: ventasTotales ? Math.round((mejorPeriodo.monto / ventasTotales) * 1000) / 10 : 0,
-    },
-  };
 }
 
 function dashboardSummary(range) {

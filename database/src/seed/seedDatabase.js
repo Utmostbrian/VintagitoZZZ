@@ -4,7 +4,7 @@ import orders from '../../../seed/orders.dev.json' with { type: 'json' };
 import users from '../../../seed/users.dev.json' with { type: 'json' };
 import { RESERVED_ORDER_STATES, SOLD_ORDER_STATES } from '../lib/constants.js';
 import { readRequired } from '../lib/env.js';
-import { MIN_PASSWORD_LENGTH } from '../lib/passwordPolicy.js';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../lib/passwordPolicy.js';
 import { hashPassword } from '../lib/passwords.js';
 import { idsBy, insertMissing, toInsertable } from '../lib/upsert.js';
 import { Counter } from '../models/counter.js';
@@ -120,7 +120,7 @@ async function seedSite() {
 
 async function seedUsers() {
   const password = readRequired('SEED_USER_PASSWORD');
-  if (password.length < MIN_PASSWORD_LENGTH) throw new Error(`SEED_USER_PASSWORD necesita ${MIN_PASSWORD_LENGTH} caracteres`);
+  if (!isStrongPassword(password)) throw new Error(`SEED_USER_PASSWORD: ${PASSWORD_POLICY_MESSAGE}`);
   const password_hash = await hashPassword(password);
   const docs = users.usuarios.map(({ id: _id, ...user }) => ({ ...user, password_hash }));
   await insertMissing(User.collection, ['email'], await prepareAll(User, docs));

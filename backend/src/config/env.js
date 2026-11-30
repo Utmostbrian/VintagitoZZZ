@@ -1,3 +1,4 @@
+import { PHONE_DIGITS_PATTERN } from '@vintagitozzz/database/constants';
 import { z } from 'zod';
 
 const requiredText = z.string().trim().min(1, 'es obligatoria');
@@ -36,7 +37,7 @@ const envSchema = z.object({
   EVENTS_RATE_LIMIT_PER_MIN: positiveInt.default(60),
   ASSISTANT_RATE_LIMIT_PER_MIN: positiveInt.default(20),
   RESERVA_MINUTOS: positiveInt.default(30),
-  WHATSAPP_BUSINESS_PHONE: z.string().regex(/^\d{8,15}$/, 'solo dígitos, con código de país'),
+  WHATSAPP_BUSINESS_PHONE: z.string().regex(PHONE_DIGITS_PATTERN, 'solo dígitos, con código de país'),
   CURRENCY_CODE: z.string().regex(/^[A-Z]{3}$/, 'código ISO 4217 de tres letras'),
   PRIVACY_NOTICE_VERSION: requiredText,
 

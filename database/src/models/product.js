@@ -1,5 +1,5 @@
 import { model, Schema } from 'mongoose';
-import { PUBLICATION_STATES, STOCK_STATES } from '../lib/constants.js';
+import { PRODUCT_CONDITION_RANGE, PUBLICATION_STATES, STOCK_STATES } from '../lib/constants.js';
 import { nullable, ObjectId, requiredString, schemaOptions } from './shared.js';
 
 const measurementsSchema = new Schema({ pecho: Number, largo: Number, cintura: Number }, { _id: false });
@@ -25,7 +25,7 @@ const productSchema = new Schema(
     tipo_id: { type: ObjectId, ref: 'GarmentType', required: true },
     talla_etiqueta: nullable(String),
     medidas_cm: nullable(measurementsSchema),
-    condicion: nullable(Number, { min: 1, max: 10 }),
+    condicion: nullable(Number, PRODUCT_CONDITION_RANGE),
     detalles_uso: nullable(String),
     precio: { type: Number, required: true, min: 0 },
     // Solo para el administrador (TRD §5): el servicio lo pide con select('+costo').

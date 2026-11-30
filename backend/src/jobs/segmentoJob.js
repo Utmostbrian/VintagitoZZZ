@@ -1,12 +1,19 @@
-import { Customer, Order, SOLD_ORDER_STATES } from '@vintagitozzz/database';
+import {
+  Customer,
+  CUSTOMER_AT_RISK_AFTER_DAYS,
+  CUSTOMER_INACTIVE_AFTER_DAYS,
+  Order,
+  RECURRING_CUSTOMER_MIN_ORDERS,
+  SOLD_ORDER_STATES,
+} from '@vintagitozzz/database';
 import logger from '../config/logger.js';
 import { DAY_MS } from '../utils/time.js';
 
 export async function recalcularSegmentos() {
   const log = logger.child({ job: 'recalcularSegmentos' });
   const ahora = new Date();
-  const hace60Dias = new Date(ahora.getTime() - 60 * DAY_MS);
-  const hace120Dias = new Date(ahora.getTime() - 120 * DAY_MS);
+  const atRiskBefore = new Date(ahora.getTime() - CUSTOMER_AT_RISK_AFTER_DAYS * DAY_MS);
+  const inactiveBefore = new Date(ahora.getTime() - CUSTOMER_INACTIVE_AFTER_DAYS * DAY_MS);
 
   try {
     const clientes = await Customer.find({});
@@ -27,11 +34,11 @@ export async function recalcularSegmentos() {
 
       if (totalOrdenes === 0) {
         segmento = 'nuevo';
-      } else if (ultimaOrden < hace120Dias) {
+      } else if (ultimaOrden < inactiveBefore) {
         segmento = 'inactivo';
-      } else if (ultimaOrden < hace60Dias && totalOrdenes > 1) {
+      } else if (ultimaOrden < atRiskBefore && totalOrdenes >= RECURRING_CUSTOMER_MIN_ORDERS) {
         segmento = 'en_riesgo';
-      } else if (totalOrdenes >= 2) {
+      } else if (totalOrdenes >= RECURRING_CUSTOMER_MIN_ORDERS) {
         segmento = 'recurrente';
       } else {
         segmento = 'nuevo';

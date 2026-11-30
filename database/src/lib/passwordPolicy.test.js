@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isStrongPassword, MIN_PASSWORD_LENGTH } from './passwordPolicy';
+import { isStrongPassword, MIN_PASSWORD_LENGTH, PASSWORD_POLICY_MESSAGE } from './passwordPolicy';
 
 describe('política de contraseña (TRD §5)', () => {
   it('acepta el largo mínimo con mayúscula y minúscula', () => {
@@ -13,5 +13,11 @@ describe('política de contraseña (TRD §5)', () => {
   it('rechaza una clave sin mayúscula o sin minúscula', () => {
     expect(isStrongPassword('a'.repeat(MIN_PASSWORD_LENGTH))).toBe(false);
     expect(isStrongPassword('A'.repeat(MIN_PASSWORD_LENGTH))).toBe(false);
+  });
+
+  it('describe la regla con el largo mínimo vigente', () => {
+    expect(PASSWORD_POLICY_MESSAGE).toBe(
+      `La contraseña necesita al menos ${MIN_PASSWORD_LENGTH} caracteres, una mayúscula y una minúscula`,
+    );
   });
 });

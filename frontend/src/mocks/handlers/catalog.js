@@ -1,9 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { db } from '../db';
-import { apiPath, effectiveStock, errorResponse, toPublicProduct } from '../http';
-
-const DEFAULT_PAGE_SIZE = 24;
-const MAX_PAGE_SIZE = 60;
+import { apiPath, effectiveStock, errorResponse, productPageSize, toPublicProduct } from '../http';
 
 const splitList = (value) => (value ? value.split(',').filter(Boolean) : []);
 const slugsToIds = (slugs, collection) =>
@@ -60,7 +57,7 @@ const toCard = (product) => ({
 });
 
 function paginate(items, url) {
-  const limit = Math.min(Number(url.searchParams.get('limite')) || DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE);
+  const limit = productPageSize(url.searchParams.get('limite'));
   const cursor = url.searchParams.get('cursor');
   const start = cursor ? items.findIndex((item) => item._id === cursor) + 1 : 0;
   const page = items.slice(start, start + limit);

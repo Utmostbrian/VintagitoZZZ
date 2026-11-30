@@ -14,6 +14,7 @@ vi.mock('../src/services/mediaStorage.js', () => ({
 }));
 
 import app from '../src/app.js';
+import { DAY_MS } from '../src/utils/time.js';
 import { uploadToCloudinary } from '../src/services/mediaStorage.js';
 
 const PASSWORD = `Clave-${randomUUID()}`;
@@ -130,6 +131,28 @@ describe('GET /api/admin/dashboard (RF-27)', () => {
     const response = await adminGet('/api/admin/dashboard?desde=2026-10-15T00%3A00%3A00.000Z&hasta=2026-10-01T00%3A00%3A00.000Z');
     expect(response.status).toBe(422);
     expect(response.body.error.codigo).toBe('DATOS_INVALIDOS');
+  });
+});
+
+describe('GET /api/admin/reportes/antiguedad (TRD 4.4)', () => {
+  it('reparte las prendas disponibles por tramos y marca para revisión las de más de 60 días', async () => {
+    const publishedDaysAgo = async (sku, days) => {
+      const product = await createProduct(sku, 'disponible');
+      product.fecha_publicacion = new Date(Date.now() - days * DAY_MS);
+      return product.save();
+    };
+    await Promise.all([
+      publishedDaysAgo('AGE-10', 10),
+      publishedDaysAgo('AGE-45', 45),
+      publishedDaysAgo('AGE-75', 75),
+      publishedDaysAgo('AGE-120', 120),
+    ]);
+
+    const response = await adminGet('/api/admin/reportes/antiguedad');
+
+    expect(response.status).toBe(200);
+    expect(response.body.tramos.map(({ count }) => count)).toEqual([1, 1, 1, 1]);
+    expect(response.body.revision_mayor_60.map(({ sku }) => sku).sort()).toEqual(['AGE-120', 'AGE-75']);
   });
 });
 

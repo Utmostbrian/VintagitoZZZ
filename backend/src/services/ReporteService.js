@@ -1,5 +1,14 @@
 import mongoose from 'mongoose';
-import { Order, Product, Customer, BusinessDocument, SOLD_ORDER_STATES } from '@vintagitozzz/database';
+import {
+  BusinessDocument,
+  Customer,
+  INVENTORY_AGE_BUCKETS_DAYS,
+  INVENTORY_REVIEW_AFTER_DAYS,
+  Order,
+  Product,
+  salesKpis,
+  SOLD_ORDER_STATES,
+} from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { DAY_MS } from '../utils/time.js';
 
@@ -301,9 +310,8 @@ class ReporteService {
 
   async _reporteAntiguedad(_filtros) {
     const ahora = new Date();
-    const d30 = new Date(ahora.getTime() - 30 * DAY_MS);
-    const d60 = new Date(ahora.getTime() - 60 * DAY_MS);
-    const d90 = new Date(ahora.getTime() - 90 * DAY_MS);
+    const daysAgo = (days) => new Date(ahora.getTime() - days * DAY_MS);
+    const oldestFirst = [...INVENTORY_AGE_BUCKETS_DAYS].reverse().map(daysAgo);
 
     const pipeline = [
       {
@@ -319,14 +327,14 @@ class ReporteService {
             {
               $bucket: {
                 groupBy: '$fecha_publicacion',
-                boundaries: [new Date(0), d90, d60, d30, ahora],
+                boundaries: [new Date(0), ...oldestFirst, ahora],
                 default: 'mas_antiguas',
                 output: { count: { $sum: 1 } },
               },
             },
           ],
           revision_mayor_60: [
-            { $match: { fecha_publicacion: { $lt: d60 } } },
+            { $match: { fecha_publicacion: { $lt: daysAgo(INVENTORY_REVIEW_AFTER_DAYS) } } },
             { $project: { sku: 1, titulo: 1, precio: 1, fecha_publicacion: 1 } },
           ],
         },
@@ -482,8 +490,6 @@ class ReporteService {
       ventasSemanales.push({ desde: desde.toISOString(), hasta: hasta.toISOString(), monto: ventas });
     }
 
-    const ventasTotales = ventasSemanales.reduce((total, week) => total + week.monto, 0);
-    const mejorPeriodo = ventasSemanales.reduce((best, week) => (week.monto > best.monto ? week : best));
     const inventory = Object.fromEntries(inventoryRows.map(({ _id, cantidad }) => [_id, cantidad]));
     const disponibles = inventory.disponible ?? 0;
     const reservadas = inventory.reservada ?? 0;
@@ -491,16 +497,7 @@ class ReporteService {
 
     return {
       periodo: { desde: range.from.toISOString(), hasta: range.to.toISOString() },
-      kpis: {
-        ventas_totales: { valor: ventasTotales },
-        promedio_periodo: { valor: ventasTotales / ventasSemanales.length, cantidad: ventasSemanales.length },
-        mejor_periodo: {
-          valor: mejorPeriodo.monto,
-          desde: mejorPeriodo.desde,
-          hasta: mejorPeriodo.hasta,
-          porcentaje: ventasTotales ? Math.round((mejorPeriodo.monto / ventasTotales) * 1000) / 10 : 0,
-        },
-      },
+      kpis: salesKpis(ventasSemanales),
       ventas_semanales: ventasSemanales,
       inventario: { disponibles, reservadas, vendidas, total: disponibles + reservadas + vendidas },
     };

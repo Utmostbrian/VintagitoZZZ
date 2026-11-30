@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Order, Product } from '@vintagitozzz/database';
+import { ADMIN_PAGE_SIZE, Order, Product } from '@vintagitozzz/database';
 import ReservaService from './ReservaService.js';
 import WhatsAppService from './WhatsAppService.js';
 import EventoService from './EventoService.js';
@@ -262,7 +262,7 @@ class PedidoService {
   }
 
   async listar(filtros = {}) {
-    const { estado, desde, hasta, limite = 50, pagina = 1 } = filtros;
+    const { estado, desde, hasta, limite = ADMIN_PAGE_SIZE.default, pagina = 1 } = filtros;
     const query = {};
 
     if (estado) query.estado_flujo = estado;

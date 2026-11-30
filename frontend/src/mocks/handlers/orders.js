@@ -1,15 +1,14 @@
+import { PHONE_DIGITS_PATTERN } from '@vintagitozzz/database/constants';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/lib/env';
 import { db } from '../db';
 import { apiPath, effectiveStock, errorResponse } from '../http';
 
-const PHONE_PATTERN = /^\d{8,15}$/;
-
 function validateOrder(body) {
   const missing = [];
   if (!Array.isArray(body?.ids) || !body.ids.length) missing.push('ids');
   if (!body?.nombre?.trim()) missing.push('nombre');
-  if (!PHONE_PATTERN.test(body?.telefono ?? '')) missing.push('telefono');
+  if (!PHONE_DIGITS_PATTERN.test(body?.telefono ?? '')) missing.push('telefono');
   if (body?.consentimiento?.aceptado !== true) missing.push('consentimiento');
   return missing;
 }

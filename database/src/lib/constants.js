@@ -18,8 +18,33 @@ export const ORDER_ORIGINS = ['web', 'importado'];
 
 export const CUSTOMER_SEGMENTS = ['recurrente', 'nuevo', 'en_riesgo', 'inactivo'];
 export const DOCUMENT_TYPES = ['comprobante_pago', 'recibo_compra', 'factura', 'otro'];
-export const MAX_DOCUMENT_CATEGORY_LENGTH = 100;
 export const EVENT_TYPES = ['view_item_list', 'select_item', 'view_item', 'add_to_cart', 'begin_checkout', 'purchase'];
 export const SOCIAL_PLATFORMS = ['instagram', 'tiktok', 'facebook'];
 export const SOCIAL_POST_ORIGINS = ['api', 'manual'];
 export const FORECAST_ORIGINS = ['modelo', 'promedio_movil'];
+
+export const MAX_DOCUMENT_CATEGORY_LENGTH = 100;
+export const MAX_TAXONOMY_NAME_LENGTH = 100;
+export const MAX_PRODUCT_TITLE_LENGTH = 120;
+export const MAX_PRODUCT_IDS_PER_REQUEST = 50;
+export const PRODUCT_CONDITION_RANGE = { min: 1, max: 10 };
+export const PRODUCT_CONDITION_MESSAGE = `El estado va de ${PRODUCT_CONDITION_RANGE.min} a ${PRODUCT_CONDITION_RANGE.max}`;
+export const MAX_ALT_TEXT_LENGTH = 300;
+export const MAX_ASSISTANT_MESSAGE_LENGTH = 500;
+
+export const MAX_ITEMS_PER_ORDER = 20;
+export const MAX_CUSTOMER_NAME_LENGTH = 200;
+// El pedido acepta el teléfono como lo escribe el cliente; el modelo Customer exige solo dígitos (E.164: hasta 15).
+export const ORDER_PHONE_LENGTH = { min: 7, max: 20 };
+export const PHONE_DIGITS_PATTERN = /^\d{8,15}$/;
+export const MAX_TRACKING_FIELD_LENGTH = 100;
+
+export const PRODUCT_PAGE_SIZE = { default: 24, max: 60 };
+export const ADMIN_PAGE_SIZE = { default: 50, max: 100 };
+
+export const CUSTOMER_AT_RISK_AFTER_DAYS = 60;
+export const CUSTOMER_INACTIVE_AFTER_DAYS = 120;
+export const RECURRING_CUSTOMER_MIN_ORDERS = 2;
+
+export const INVENTORY_REVIEW_AFTER_DAYS = 60;
+export const INVENTORY_AGE_BUCKETS_DAYS = [30, INVENTORY_REVIEW_AFTER_DAYS, 90];
