@@ -16,6 +16,10 @@ function mondayOf(date) {
 
 const comboKey = (estiloId, tipoId) => `${estiloId}|${tipoId}`;
 
+// Una venta importada puede ser anterior a la publicación de la prenda: ese plazo no mide nada y el
+// servicio de IA rechaza el dataset entero si llega negativo.
+const isMeasuredSaleDelay = (days) => days !== null && days >= 0;
+
 function weeklySales(window) {
   return Order.aggregate([
     { $match: { estado_flujo: { $in: SOLD_ORDER_STATES }, fecha_pago: { $gte: window.start, $lt: window.end } } },
@@ -124,7 +128,7 @@ export async function buildForecastDataset(now = new Date()) {
         tipo_id: tipoId,
         vendidas: sale?.vendidas ?? 0,
         ...stockRow(stockByCombo.get(combo) ?? [], week),
-        dias_hasta_venta_mediana: median((sale?.dias_hasta_venta ?? []).filter((days) => days !== null)),
+        dias_hasta_venta_mediana: median((sale?.dias_hasta_venta ?? []).filter(isMeasuredSaleDelay)),
         mes: week.getUTCMonth() + 1,
       });
     }

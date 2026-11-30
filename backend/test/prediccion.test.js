@@ -169,6 +169,37 @@ describe('buildForecastDataset', () => {
     ]);
   });
 
+  it('deja sin dato los días hasta la venta cuando la venta importada es anterior a la publicación', async () => {
+    await createProduct({ sku: 'SYN-HIST-1', precio: 100, fecha_publicacion: new Date('2026-10-12T12:00:00Z') });
+    await createOrder({
+      origen: 'importado',
+      items: [{ product_id: null, titulo: 'Importada', sku: 'syn-hist-1', precio_unitario: 100 }],
+      fecha_pago: new Date('2026-09-15T12:00:00Z'),
+    });
+
+    const rows = await buildForecastDataset(NOW);
+
+    const saleWeek = rows.find((row) => row.semana === '2026-09-14');
+    expect(saleWeek).toMatchObject({ vendidas: 1, dias_hasta_venta_mediana: null });
+    expect(rows.filter((row) => row.dias_hasta_venta_mediana < 0)).toEqual([]);
+  });
+
+  it('calcula la mediana de días solo con las ventas posteriores a la publicación', async () => {
+    await createProduct({ sku: 'SYN-HIST-1', precio: 100, fecha_publicacion: new Date('2026-10-12T12:00:00Z') });
+    const onTime = await createProduct({ sku: 'SYN-WEB-1', precio: 100, fecha_publicacion: new Date('2026-09-07T12:00:00Z') });
+    await createOrder({
+      origen: 'importado',
+      items: [{ product_id: null, titulo: 'Importada', sku: 'syn-hist-1', precio_unitario: 100 }],
+      fecha_pago: new Date('2026-09-15T12:00:00Z'),
+    });
+    await createOrder({ items: [soldItem(onTime)], fecha_pago: new Date('2026-09-16T12:00:00Z') });
+
+    const rows = await buildForecastDataset(NOW);
+
+    const saleWeek = rows.find((row) => row.semana === '2026-09-14');
+    expect(saleWeek).toMatchObject({ vendidas: 2, dias_hasta_venta_mediana: 9 });
+  });
+
   it('no incluye semanas anteriores a la ventana de historial configurada', async () => {
     await createProduct({ sku: 'OLD-1', precio: 50, fecha_publicacion: new Date('2020-01-06T12:00:00Z') });
 
