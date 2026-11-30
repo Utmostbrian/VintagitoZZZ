@@ -12,7 +12,7 @@ from app.config import PROVIDER_NAMES, Settings, get_settings
 from app.forecast.pipeline import build_forecast, rows_to_frame
 from app.forecast.schemas import ForecastRequest, ForecastResponse
 from app.inference import InferenceProvider, ProvidersUnavailableError, build_provider
-from app.security import require_internal_token
+from app.security import HEALTH_PATH, require_internal_token
 from app.service_logging import LOGGER_NAME, configure_logging, current_request_id
 
 REQUEST_ID_HEADER = "X-Request-Id"
@@ -25,15 +25,17 @@ def create_app(settings: Settings | None = None, provider: InferenceProvider | N
     app = FastAPI(title="VintagitoZZZ ai-service", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.state.provider = provider or build_provider(settings)
+    # Starlette ejecuta primero el último middleware agregado: el token queda dentro de CORS (el preflight
+    # no lleva cabeceras propias) y del request_id (los 401 también se registran).
+    app.middleware("http")(require_internal_token)
     if settings.cors_origins:
         app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST"])
     app.middleware("http")(propagate_request_id)
     app.add_exception_handler(ProvidersUnavailableError, providers_unavailable)
-    app.get("/health")(health)
-    protected = [Depends(require_internal_token)]
-    app.post("/forecast", dependencies=protected)(forecast)
-    app.post("/assistant/plan", dependencies=protected)(plan)
-    app.post("/assistant/answer", dependencies=protected)(answer)
+    app.get(HEALTH_PATH)(health)
+    app.post("/forecast")(forecast)
+    app.post("/assistant/plan")(plan)
+    app.post("/assistant/answer")(answer)
     return app
 
 
