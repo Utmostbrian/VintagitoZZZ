@@ -167,10 +167,15 @@ paths:
               properties:
                 archivo: { type: string, format: binary }
                 tipo: { type: string, enum: [comprobante_pago, recibo_compra, factura, otro] }
-                monto: { type: number, exclusiveMinimum: 0 }
-                categoria: { type: string, description: Solo se guarda si hay monto }
+                monto: { type: number, exclusiveMinimum: 0, description: Se envía junto con categoria o no se envía }
+                categoria: { type: string, maxLength: 100, description: Se envía junto con monto o no se envía }
+              dependentRequired:
+                monto: [categoria]
+                categoria: [monto]
       responses:
-        '201': { description: Documento creado }
+        '201': { description: Documento creado; sin monto ni categoria queda como documento que no es gasto }
+        '401': { description: Sin sesión }
+        '403': { description: Rol sin permiso }
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/dashboard:
     get:
@@ -230,6 +235,7 @@ paths:
                       vendidas: { type: integer }
                       total: { type: integer }
         '401': { description: Sin sesión }
+        '403': { description: Rol sin permiso }
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/reportes/{tipo}:
     get:

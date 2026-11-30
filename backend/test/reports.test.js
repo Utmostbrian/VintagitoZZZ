@@ -127,8 +127,11 @@ describe('GET /api/admin/dashboard (RF-27)', () => {
     expect(response.body.inventario).toEqual({ disponibles: 1, reservadas: 1, vendidas: 1, total: 3 });
   });
 
-  it('rechaza un período vacío o invertido', async () => {
-    const response = await adminGet('/api/admin/dashboard?desde=2026-10-15T00%3A00%3A00.000Z&hasta=2026-10-01T00%3A00%3A00.000Z');
+  it.each([
+    ['vacío', '2026-10-01T00%3A00%3A00.000Z', '2026-10-01T00%3A00%3A00.000Z'],
+    ['invertido', '2026-10-15T00%3A00%3A00.000Z', '2026-10-01T00%3A00%3A00.000Z'],
+  ])('rechaza un período %s', async (_caso, desde, hasta) => {
+    const response = await adminGet(`/api/admin/dashboard?desde=${desde}&hasta=${hasta}`);
     expect(response.status).toBe(422);
     expect(response.body.error.codigo).toBe('DATOS_INVALIDOS');
   });
@@ -204,16 +207,30 @@ describe('GET /api/admin/reportes/finanzas (RF-21)', () => {
     expect(report.body.kpis.gastos.valor).toBe(180);
   });
 
-  it('rechaza gastos sin categoría antes de subir el archivo', async () => {
-    const response = await request(app)
+  it.each([
+    ['sin categoría', { monto: '180' }],
+    ['sin monto', { categoria: 'Inventario' }],
+  ])('rechaza gastos %s antes de subir el archivo', async (_caso, fields) => {
+    const upload = request(app)
       .post('/api/admin/documentos')
       .set('Authorization', `Bearer ${token}`)
-      .field('tipo', 'recibo_compra')
-      .field('monto', '180')
-      .attach('archivo', Buffer.from('%PDF-1.4\nSynthetic invoice'), 'factura.pdf');
+      .field('tipo', 'recibo_compra');
+    Object.entries(fields).forEach(([name, value]) => upload.field(name, value));
+    const response = await upload.attach('archivo', Buffer.from('%PDF-1.4\nSynthetic invoice'), 'factura.pdf');
 
     expect(response.status).toBe(422);
     expect(uploadToCloudinary).not.toHaveBeenCalled();
+  });
+
+  it('guarda sin monto ni categoría un documento que no es gasto', async () => {
+    const response = await request(app)
+      .post('/api/admin/documentos')
+      .set('Authorization', `Bearer ${token}`)
+      .field('tipo', 'factura')
+      .attach('archivo', Buffer.from('%PDF-1.4\nSynthetic invoice'), 'factura.pdf');
+
+    expect(response.status).toBe(201);
+    expect(response.body).toMatchObject({ monto: null, categoria: null });
   });
 
   it('exporta el detalle con BOM, delimitador seguro y nombre por período', async () => {
