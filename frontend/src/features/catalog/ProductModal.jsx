@@ -28,8 +28,9 @@ const THUMBNAIL_SIZES = '144px';
 // Bajo lg es la caja de 791×664 del SVG «02 · Catálogo _ Ventana MÓVIL», en px del lienzo de 892 (así su contenido usa las
 // medidas del SVG sin prefijo): queda bajo los filtros, a 777,5 px del borde superior, y si la pantalla es baja sube hasta
 // dejar a la vista la huella, que asoma 48,94 px.
+// El marco mide el ancho del lienzo (no el w-full del Modal) para que el respaldo de mobile-canvas sin zoom fluido lo centre.
 const PRODUCT_DIALOG_FRAME =
-  'mobile-canvas max-lg:pointer-events-none max-lg:absolute max-lg:inset-x-0 max-lg:top-(--modal-top) max-lg:[--modal-top:max(48.94px,min(777.525px,calc(var(--viewport-height)-663.604px)))] max-lg:[--modal-max-height:calc(var(--viewport-height)-var(--modal-top))] max-lg:[--paw-top:-48.94px] max-lg:[--paw-right:16.38px] max-lg:[--paw-width:123.29px] lg:w-[calc(1076*var(--wf-px))] lg:[--wf-px:min(calc(100vw_/_var(--design-scale)_/_1440),calc((var(--viewport-height)_-_134px)_/_987))]';
+  'mobile-canvas max-lg:pointer-events-none max-lg:absolute max-lg:inset-x-0 max-lg:w-[calc(var(--mobile-wireframe-width)*1px)] max-lg:top-(--modal-top) max-lg:[--modal-top:max(48.94px,min(777.525px,calc(var(--viewport-height)-663.604px)))] max-lg:[--modal-max-height:calc(var(--viewport-height)-var(--modal-top))] max-lg:[--paw-top:-48.94px] max-lg:[--paw-right:16.38px] max-lg:[--paw-width:123.29px] lg:w-[calc(1076*var(--wf-px))] lg:[--wf-px:min(calc(100vw_/_var(--design-scale)_/_1440),calc((var(--viewport-height)_-_134px)_/_987))]';
 const PRODUCT_DIALOG_BOX =
   'max-lg:pointer-events-auto max-lg:ml-[52px] max-lg:w-[791.192px] max-lg:max-h-(--modal-max-height) max-lg:rounded-[39.6px] max-lg:border-[2.2px] lg:rounded-(--radius-modal)';
 const STATUS_MESSAGE_CLASS = 'px-[51.328px] py-[57.193px] text-center text-[24px] lg:px-6 lg:py-16 lg:text-lg';
