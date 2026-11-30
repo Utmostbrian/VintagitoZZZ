@@ -4,6 +4,7 @@ import { migrations, startMemoryDb } from './memoryDb';
 import { INDEXES } from '../../migrations/20261123120000-crear-colecciones-e-indices';
 import { EXPENSES_INDEX } from '../../migrations/20261123190000-indice-gastos-de-documentos';
 import * as collectionBanners from '../../migrations/20261124120000-portadas-de-colecciones';
+import * as schemaValidators from '../../migrations/20261130120000-validadores-de-esquema';
 
 let memory;
 beforeAll(async () => {
@@ -55,10 +56,27 @@ describe('migraciones (TRD v1.4 §8)', () => {
   it('no deja que dos pedidos web repitan la Idempotency-Key, pero sí varias ventas importadas sin clave', async () => {
     const orders = memory.db.collection('orders');
     await orders.insertMany([
-      { codigo_orden: 'IMP-1' },
-      { codigo_orden: 'IMP-2' },
-      { codigo_orden: 'WEB-1', idempotency_key: 'clave' },
+      { codigo_orden: 'IMP-1', total: 0 },
+      { codigo_orden: 'IMP-2', total: 0 },
+      { codigo_orden: 'WEB-1', total: 0, idempotency_key: 'clave' },
     ]);
-    await expect(orders.insertOne({ codigo_orden: 'WEB-2', idempotency_key: 'clave' })).rejects.toThrow(/duplicate key/);
+    await expect(orders.insertOne({ codigo_orden: 'WEB-2', total: 0, idempotency_key: 'clave' })).rejects.toThrow(/duplicate key/);
+  });
+
+  it('valida en la base los campos requeridos y los estados del TRD §3, y down lo revierte', async () => {
+    const products = memory.db.collection('products');
+    const orders = memory.db.collection('orders');
+    const invalidStock = { sku: 'VAL-1', estado_stock: 'regalada' };
+    await expect(products.insertOne(invalidStock)).rejects.toThrow(/Document failed validation/);
+    await expect(orders.insertOne({ codigo_orden: 'VAL-2' })).rejects.toThrow(/Document failed validation/);
+    await expect(orders.insertOne({ codigo_orden: 'VAL-3', total: 0, estado_flujo: 'en_envio' })).rejects.toThrow(
+      /Document failed validation/,
+    );
+
+    await schemaValidators.down(memory.db);
+    await products.insertOne(invalidStock);
+    await products.deleteOne({ sku: invalidStock.sku });
+    await schemaValidators.up(memory.db);
+    await expect(products.insertOne(invalidStock)).rejects.toThrow(/Document failed validation/);
   });
 });
