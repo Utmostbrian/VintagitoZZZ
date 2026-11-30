@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { buildRobotsTxt } from './scripts/deployConfig.js';
+import { googleSiteVerification } from './scripts/googleSiteVerification.js';
 
 // El seed vive en la raíz del monorepo para que backend y frontend lean los mismos datos.
 const seedDir = path.resolve(import.meta.dirname, '../seed');
@@ -23,7 +24,7 @@ function robotsTxt() {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), robotsTxt()],
+  plugins: [react(), tailwindcss(), robotsTxt(), googleSiteVerification()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),

@@ -1,10 +1,11 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { productJsonLd } from '@vintagitozzz/database/seo';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { stubExitAnimation } from '@/test/exitAnimation';
+import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
 import { canonicalUrl, jsonLdOfType, metaContent } from '@/test/head';
 import { publicImageUrl } from '@/utils/cloudinary';
 import CatalogPage from './CatalogPage';
@@ -98,6 +99,26 @@ describe('ProductModal (P-03)', () => {
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toEqual(expect.arrayContaining(['view_item', 'add_to_cart'])));
   });
 
+
+  describe('con el aviso de cookies aceptado', () => {
+    afterEach(resetGa4);
+
+    it('manda view_item y add_to_cart a GA4 con currency, value e items de la prenda (RF-25)', async () => {
+      const product = available();
+      const user = userEvent.setup();
+      acceptGa4();
+      openProduct(product);
+      const dialog = await screen.findByRole('dialog', { name: product.titulo });
+      await user.click(within(dialog).getByRole('button', { name: 'Llevar al carrito' }));
+      const expected = {
+        currency: env.currencyCode,
+        value: product.precio,
+        items: [{ item_id: product.sku, item_name: product.titulo, price: product.precio }],
+      };
+      await waitFor(() => expect(gaEvent('view_item')).toEqual(expected));
+      expect(gaEvent('add_to_cart')).toEqual(expected);
+    });
+  });
 
   it('cambia la foto principal con las miniaturas', async () => {
     const product = db.products.find((item) => item.estado_stock === 'disponible' && item.imagenes.length > 1);

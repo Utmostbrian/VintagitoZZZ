@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App';
+import { captureEntryCampaign } from './lib/analytics';
 import { env } from './lib/env';
 import './styles/theme.css';
 
@@ -10,6 +11,8 @@ async function startMockIfEnabled() {
   const { worker } = await import('./mocks/browser');
   await worker.start({ onUnhandledRequest: 'bypass' });
 }
+
+captureEntryCampaign();
 
 startMockIfEnabled().then(() => {
   createRoot(document.getElementById('root')).render(

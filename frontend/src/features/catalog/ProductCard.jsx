@@ -54,7 +54,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
   const available = product.estado_stock === 'disponible';
   const card = CARD_VARIANTS[variant];
   const href = productHref(location, product._id);
-  const trackSelect = () => track(EVENT_NAMES.selectItem, { product_id: product._id, lista: listName, posicion: position });
+  const trackSelect = () => track(EVENT_NAMES.selectItem, { product, listName, position });
 
   return (
     <article className="relative flex flex-col">

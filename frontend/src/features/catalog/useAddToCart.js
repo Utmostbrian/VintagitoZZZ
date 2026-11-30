@@ -6,7 +6,7 @@ export function useAddToCart(product) {
   const { add, has } = useCart();
   const addToCart = () => {
     add(product._id);
-    track(EVENT_NAMES.addToCart, { product_id: product._id, precio: product.precio });
+    track(EVENT_NAMES.addToCart, { product });
   };
   return { inCart: has(product._id), addToCart };
 }
