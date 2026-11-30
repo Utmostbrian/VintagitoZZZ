@@ -92,6 +92,15 @@ describe('CatalogPage (P-02)', () => {
     expect(styles.className).not.toMatch(/nowrap/);
   });
 
+  // La píldora dibuja los 40 px del wireframe; el pseudo-elemento la desborda 4 px arriba y abajo para dar 48 de área táctil.
+  it('cada píldora de estilo amplía su área táctil sin cambiar el dibujo', async () => {
+    renderCatalog();
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    within(styles)
+      .getAllByRole('button')
+      .forEach((chip) => expect(chip).toHaveClass('h-[40px]', 'before:absolute', 'before:-inset-y-[4px]'));
+  });
+
   it('filtra por estilo con los chips sin recargar (RF-01)', async () => {
     const user = userEvent.setup();
     renderCatalog();
