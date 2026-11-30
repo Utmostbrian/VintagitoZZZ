@@ -72,12 +72,12 @@ export function socialMetaTags({ type, siteName, title, description, url, image 
   const twitter = (name, content) => ({ name: `twitter:${name}`, content });
   const tags = [og('type', type), og('site_name', siteName), og('title', title), og('description', description), og('url', url)];
   if (image?.url) {
-    tags.push(
-      og('image', image.url),
-      og('image:width', String(SOCIAL_IMAGE_SIZE.width)),
-      og('image:height', String(SOCIAL_IMAGE_SIZE.height)),
-      og('image:alt', image.alt),
-    );
+    tags.push(og('image', image.url));
+    // El tamaño solo es cierto si la URL lleva la transformación social; un /assets o una URL externa van sin él.
+    if (image.url.includes(`/${SOCIAL_IMAGE_TRANSFORMS}/`)) {
+      tags.push(og('image:width', String(SOCIAL_IMAGE_SIZE.width)), og('image:height', String(SOCIAL_IMAGE_SIZE.height)));
+    }
+    tags.push(og('image:alt', image.alt));
   }
   tags.push(twitter('card', 'summary_large_image'), twitter('title', title), twitter('description', description));
   if (image?.url) tags.push(twitter('image', image.url), twitter('image:alt', image.alt));

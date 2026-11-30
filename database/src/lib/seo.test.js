@@ -95,10 +95,12 @@ describe('JSON-LD de schema.org', () => {
 });
 
 describe('socialMetaTags', () => {
+  const SOCIAL_IMAGE_URL = cloudinaryImageUrl({ cloudName: 'nube', folder: 'raiz', publicId: 'products/a1', transforms: SOCIAL_IMAGE_TRANSFORMS });
+
   it('genera Open Graph completo y la tarjeta summary_large_image de Twitter', () => {
     const tags = socialMetaTags({
       type: 'product', siteName: 'Marca', title: 'Chaqueta', description: 'Azul', url: `${SITE}/prenda/1`,
-      image: { url: 'https://img/1', alt: 'Chaqueta azul' },
+      image: { url: SOCIAL_IMAGE_URL, alt: 'Chaqueta azul' },
     });
     expect(tags).toEqual([
       { property: 'og:type', content: 'product' },
@@ -106,16 +108,27 @@ describe('socialMetaTags', () => {
       { property: 'og:title', content: 'Chaqueta' },
       { property: 'og:description', content: 'Azul' },
       { property: 'og:url', content: `${SITE}/prenda/1` },
-      { property: 'og:image', content: 'https://img/1' },
+      { property: 'og:image', content: SOCIAL_IMAGE_URL },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
       { property: 'og:image:alt', content: 'Chaqueta azul' },
       { name: 'twitter:card', content: 'summary_large_image' },
       { name: 'twitter:title', content: 'Chaqueta' },
       { name: 'twitter:description', content: 'Azul' },
-      { name: 'twitter:image', content: 'https://img/1' },
+      { name: 'twitter:image', content: SOCIAL_IMAGE_URL },
       { name: 'twitter:image:alt', content: 'Chaqueta azul' },
     ]);
+  });
+
+  it('una imagen sin la transformación social no declara un tamaño que no tiene', () => {
+    const tags = socialMetaTags({
+      type: 'website', siteName: 'Marca', title: 'T', description: 'D', url: SITE,
+      image: { url: `${SITE}/assets/collections/local.webp`, alt: 'Portada local' },
+    });
+    const properties = tags.map((tag) => tag.property ?? tag.name);
+    expect(properties).toEqual(expect.arrayContaining(['og:image', 'og:image:alt', 'twitter:image']));
+    expect(properties).not.toContain('og:image:width');
+    expect(properties).not.toContain('og:image:height');
   });
 
   it('sin imagen omite las etiquetas de imagen en vez de dejarlas vacías', () => {

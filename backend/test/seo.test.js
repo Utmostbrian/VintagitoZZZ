@@ -97,6 +97,8 @@ describe('GET /api/seo/render/prenda/:id', () => {
     expect(metaContent(document, 'og:type')).toBe('product');
     expect(metaContent(document, 'og:url')).toBe(url);
     expect(metaContent(document, 'og:image')).toBe(SOCIAL_IMAGE);
+    expect(metaContent(document, 'og:image:width')).toBe('1200');
+    expect(metaContent(document, 'og:image:height')).toBe('630');
     expect(metaContent(document, 'twitter:card')).toBe('summary_large_image');
     expect(document.querySelector('img').getAttribute('alt')).toBe('Chaqueta "única" <denim>');
 
@@ -136,6 +138,32 @@ describe('GET /api/seo/render/prenda/:id', () => {
     const available = ['disponible', 'r1', 'r2', 'r3', 'r4', 'r5', 'vencida'].map((key) => `${SITE}/prenda/${products[key]._id}`);
     expect(related).toHaveLength(4);
     related.forEach((href) => expect(available).toContain(href));
+  });
+
+  it('si la colección no alcanza, completa los 4 enlaces con disponibles del mismo estilo sin repetir ni salir de él', async () => {
+    const tipo_id = products.disponible.tipo_id;
+    const smallCollection = await Coleccion.create({ nombre: 'Colección Chica', slug: 'coleccion-chica', estilo_id: style._id });
+    const otherStyle = await Style.create({ nombre: 'Estilo Ajeno', slug: 'estilo-ajeno', orden: 93 });
+    const otherCollection = await Coleccion.create({ nombre: 'Colección Ajena', slug: 'coleccion-ajena', estilo_id: otherStyle._id });
+    const make = (key, overrides) => Product.create({
+      sku: `VTZ-SEO-${key.toUpperCase()}`, slug: `seo-${key}`, titulo: `Prenda ${key}`, precio: 10, tipo_id,
+      estilo_id: style._id, coleccion_id: smallCollection._id, estado_publicacion: 'publicada', ...overrides,
+    });
+    const sold = await make('chica-vendida', { estado_stock: 'vendida' });
+    const sibling = await make('chica-disponible');
+    // La más reciente de todas: aparecería primera si se perdiera el filtro por estilo.
+    const foreign = await make('ajena', { estilo_id: otherStyle._id, coleccion_id: otherCollection._id });
+
+    const res = await request(app).get(`/api/seo/render/prenda/${sold._id}`);
+
+    const related = [...parseHtml(res.text).querySelectorAll('nav a')].map((link) => link.getAttribute('href'));
+    const sameStyle = ['disponible', 'r1', 'r2', 'r3', 'r4', 'r5', 'vencida'].map((key) => `${SITE}/prenda/${products[key]._id}`);
+    expect(related).toHaveLength(4);
+    expect(new Set(related).size).toBe(4);
+    expect(related[0]).toBe(`${SITE}/prenda/${sibling._id}`);
+    related.slice(1).forEach((href) => expect(sameStyle).toContain(href));
+    expect(related).not.toContain(`${SITE}/prenda/${foreign._id}`);
+    expect(related).not.toContain(`${SITE}/prenda/${sold._id}`);
   });
 
   it('una reserva vigente no se anuncia en stock y una vencida sí', async () => {
@@ -188,6 +216,19 @@ describe('GET /api/seo/render/catalogo/:styleSlug/:collectionSlug?', () => {
     const document = parseHtml(res.text);
     expect(document.querySelector('h1').textContent).toBe('Colección SEO');
     expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(`${SITE}/catalogo/estilo-seo/coleccion-seo`);
+  });
+
+  it('una portada local (/assets) se comparte sin declarar el tamaño 1200x630 que solo garantiza Cloudinary', async () => {
+    await Coleccion.create({ nombre: 'Colección Local', slug: 'coleccion-local', estilo_id: style._id, portada: '/assets/collections/local.webp' });
+
+    const res = await request(app).get('/api/seo/render/catalogo/estilo-seo/coleccion-local');
+
+    expect(res.status).toBe(200);
+    const document = parseHtml(res.text);
+    expect(metaContent(document, 'og:image')).toBe(`${SITE}/assets/collections/local.webp`);
+    expect(metaContent(document, 'twitter:image')).toBe(`${SITE}/assets/collections/local.webp`);
+    expect(metaContent(document, 'og:image:width')).toBeUndefined();
+    expect(metaContent(document, 'og:image:height')).toBeUndefined();
   });
 
   it.each([
