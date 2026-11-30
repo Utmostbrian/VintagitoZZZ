@@ -7,7 +7,7 @@ las implementaciones se verifican contra el código y las pruebas del repositori
 
 | # | Documento y sección | Cambio | Estado |
 |---|---|---|---|
-| 1 | TRD §4 (contratos de API) | Endpoints del panel que piden los wireframes y no están en el TRD | Auth, dashboard, documentos y finanzas implementados; sitio e imágenes adicionales pendientes |
+| 1 | TRD §4 (contratos de API) | Endpoints del panel que piden los wireframes y no están en el TRD | Todos implementados en el Core API y el mock |
 | 2 | TRD §4 y §8, PRD (recuperar contraseña) | Envío del código de recuperación por correo con Brevo | Implementado en el Core API |
 | 3 | PRD P-01 (portada) | «Algunos de Nuestros Favoritos» y la franja de marcas como carruseles en loop | Implementado |
 | 4 | TRD §8 (control de versiones) | Rama de integración `dev` en lugar de `develop` | Aplicado en el repositorio |
