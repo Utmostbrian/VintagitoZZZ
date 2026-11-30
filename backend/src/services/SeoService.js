@@ -27,7 +27,7 @@ const NEWEST_FIRST = { _id: -1 };
 
 // Proyecciones explícitas: costo, teléfonos, clientes y campos internos nunca salen de la base.
 const PRODUCT_FIELDS = 'titulo descripcion sku precio imagenes estado_stock reservado_hasta estilo_id coleccion_id';
-const TAXONOMY_FIELDS = 'nombre slug descripcion imagen portada';
+const TAXONOMY_FIELDS = 'nombre slug descripcion imagen portada estilo_id';
 const LINK_FIELDS = 'titulo';
 const BRAND_BLOCKS = { seo: 'seo', cover: 'portada' };
 
@@ -219,12 +219,15 @@ class SeoService {
 
   /** Un slug histórico de estilo o colección devuelve redirectTo con la URL pública vigente. */
   async renderCatalog(styleSlug, collectionSlug) {
-    const style = await findBySlug(Style, { activo: true }, styleSlug);
-    if (!style) return null;
-    const collection = collectionSlug
-      ? await findBySlug(Coleccion, { activa: true, estilo_id: style._id }, collectionSlug)
-      : null;
+    const urlStyle = await findBySlug(Style, { activo: true }, styleSlug);
+    if (!urlStyle) return null;
+    // El slug de colección es único global: una colección movida a otro estilo (D-04) redirige a su estilo actual.
+    const collection = collectionSlug ? await findBySlug(Coleccion, { activa: true }, collectionSlug) : null;
     if (collectionSlug && !collection) return null;
+    const style = collection && !collection.estilo_id.equals(urlStyle._id)
+      ? await Style.findOne({ _id: collection.estilo_id, activo: true }, TAXONOMY_FIELDS).lean()
+      : urlStyle;
+    if (!style) return null;
     const canonicalPath = catalogPath(style.slug, collection?.slug);
     if (canonicalPath !== catalogPath(styleSlug, collectionSlug)) return { redirectTo: siteUrl(canonicalPath) };
     const filter = collection ? { coleccion_id: collection._id } : { estilo_id: style._id };

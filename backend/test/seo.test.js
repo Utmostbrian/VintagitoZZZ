@@ -201,6 +201,23 @@ describe('GET /api/seo/render/catalogo/:styleSlug/:collectionSlug?', () => {
     expect(res.headers.location).toBe(`${SITE}${target}`);
   });
 
+  it('una colección movida a otro estilo (D-04) redirige con 301 desde su URL anterior y no hacia un estilo inactivo', async () => {
+    const destino = await Style.create({ nombre: 'Estilo Destino', slug: 'estilo-destino', orden: 92 });
+    const movida = await Coleccion.create({ nombre: 'Colección Movida', slug: 'coleccion-movida', estilo_id: style._id });
+    await Coleccion.updateOne({ _id: movida._id }, { estilo_id: destino._id });
+
+    const res = await request(app).get('/api/seo/render/catalogo/estilo-seo/coleccion-movida');
+
+    expect(res.status).toBe(301);
+    expect(res.headers.location).toBe(`${SITE}/catalogo/estilo-destino/coleccion-movida`);
+
+    await Style.updateOne({ _id: destino._id }, { activo: false });
+    const hidden = await request(app).get('/api/seo/render/catalogo/estilo-seo/coleccion-movida');
+
+    expect(hidden.status).toBe(404);
+    expect(hidden.headers['x-robots-tag']).toBe('noindex');
+  });
+
   it.each(['/catalogo/no-existe', '/catalogo/estilo-oculto', '/catalogo/estilo-seo/no-existe'])('%s responde 404 con noindex', async (path) => {
     const res = await request(app).get(`/api/seo/render${path}`);
 
