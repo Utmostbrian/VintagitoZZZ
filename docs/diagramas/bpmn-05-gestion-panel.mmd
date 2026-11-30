@@ -1,0 +1,82 @@
+flowchart TB
+    subgraph POOL_PANEL["PROCESOS: CONTENIDO SOCIAL Y GESTIÓN DEL PANEL (BPMN 2.0)"]
+        subgraph LANE_PERSONAS["Carril: Administrador / Curador"]
+            startPanel((Inicio))
+            t_login["Iniciar sesión"]
+            gw_sesion{"¿Sesión válida?"}
+            gw_rol{"¿Rol administrador?"}
+            t_dashboard["Consultar dashboard"]
+            gw_seccion{"Elegir sección"}
+            t_inventario["Gestionar inventario y programar publicación"]
+            t_finanzas["Gestionar pedidos/estados, documentos y reportes"]
+            t_clientes["Consultar ficha de cliente"]
+            t_importarCsv["Importar ventas históricas CSV"]
+            t_contenido["Editar perfiles y publicaciones sociales o cambiar imagen de portada"]
+            t_ia["Consultar asistente o predicción"]
+            t_logout["Cerrar sesión"]
+            endPanel((Fin))
+        end
+
+        subgraph LANE_TIENDA["Carril: Comprador en la tienda pública"]
+            startSocial((Inicio: Abre la sección social))
+            t_publicSocial["Consultar publicaciones y perfiles visibles"]
+            endSocial((Fin: Contenido social mostrado))
+        end
+
+        subgraph LANE_UI_PANEL["Carril: Panel web"]
+            t_enviarLogin["Enviar credenciales"]
+            t_mostrarError["Mostrar error de acceso"]
+            t_mostrarDashboard["Mostrar indicadores"]
+            t_enviarSolicitud["Enviar operación a la API"]
+            t_mostrarResultado["Mostrar resultado"]
+        end
+
+        subgraph LANE_API_PANEL["Carril: Core API"]
+            t_validarSesion["Validar token y rol"]
+            t_procesarInventario["Validar y guardar prendas"]
+            t_procesarFinanzas["Guardar documento o generar reporte"]
+            t_consultarCliente["Consultar cliente y sus pedidos"]
+            t_importarVentas["Validar e importar filas del CSV"]
+            t_servirSocial["Entregar publicaciones y perfiles visibles"]
+            t_procesarContenido["Guardar cambios del sitio o redes"]
+            t_consultarIA["Preparar datos agregados"]
+            t_persistir["Leer o escribir datos en MongoDB"]
+            jobTimer((Temporizador: cada minuto))
+            t_programar["Publicar prendas programadas"]
+        end
+
+        subgraph LANE_SERVICIOS["Carril: Servicios externos"]
+            t_cloudinary["Almacenar archivos en Cloudinary"]
+            t_modelo["Calcular predicción o redactar respuesta"]
+        end
+    end
+
+    startPanel --> t_login --> t_enviarLogin --> t_validarSesion --> gw_sesion
+    gw_sesion -- "No" --> t_mostrarError --> t_login
+    gw_sesion -- "Sí" --> gw_rol
+    gw_rol -- "Administrador" --> t_dashboard --> t_mostrarDashboard --> gw_seccion
+    gw_rol -- "Curador: solo inventario" --> t_inventario
+
+    gw_seccion -- "Inventario" --> t_inventario --> t_enviarSolicitud --> t_validarSesion --> t_procesarInventario
+    t_procesarInventario -. "si incluye fotos" .-> t_cloudinary
+    t_procesarInventario --> t_persistir --> t_mostrarResultado
+
+    gw_seccion -- "Pedidos / Finanzas" --> t_finanzas --> t_enviarSolicitud --> t_validarSesion --> t_procesarFinanzas
+    t_procesarFinanzas -. "si adjunta documento" .-> t_cloudinary
+    t_procesarFinanzas --> t_persistir --> t_mostrarResultado
+
+    gw_seccion -- "Clientes" --> t_clientes --> t_enviarSolicitud --> t_validarSesion --> t_consultarCliente --> t_persistir --> t_mostrarResultado
+    gw_seccion -- "Importar ventas" --> t_importarCsv --> t_enviarSolicitud --> t_validarSesion --> t_importarVentas --> t_persistir --> t_mostrarResultado
+
+    startSocial --> t_publicSocial --> t_servirSocial --> t_persistir --> endSocial
+
+    gw_seccion -- "Redes / Mi página" --> t_contenido --> t_enviarSolicitud --> t_validarSesion --> t_procesarContenido
+    t_procesarContenido -. "si cambia una imagen" .-> t_cloudinary
+    t_procesarContenido --> t_persistir --> t_mostrarResultado
+
+    gw_seccion -- "Asistente / Predicción" --> t_ia --> t_enviarSolicitud --> t_validarSesion --> t_consultarIA --> t_persistir
+    t_persistir --> t_modelo --> t_mostrarResultado
+
+    t_mostrarResultado --> gw_seccion
+    gw_seccion -- "Salir" --> t_logout --> endPanel
+    jobTimer --> t_programar --> t_persistir

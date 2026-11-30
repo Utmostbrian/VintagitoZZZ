@@ -1,0 +1,34 @@
+flowchart LR
+    subgraph POOL_INVENTARIO["PROCESO: CURADURÍA Y PUBLICACIÓN DE PRENDA (BPMN 2.0)"]
+        subgraph LANE_CURADOR["Carril: Curador de Moda / Administrador"]
+            startCuracion((Inicio: Nueva Prenda en Tienda))
+            t_completarForm["Preparar prenda y completar formulario"]
+            t_corregirForm["Corregir datos o imágenes"]
+            endCuracion((Fin: Prenda Publicada en Catálogo))
+        end
+
+        subgraph LANE_PANEL_UI["Carril: Frontend Panel (React)"]
+            t_validarUI["Validar y enviar formulario e imágenes"]
+            t_mostrarError["Mostrar error de validación"]
+            t_mostrarResultado["Mostrar resultado en Inventario"]
+        end
+
+        subgraph LANE_BACKEND_INV["Carril: Backend Core API"]
+            t_validarAPI["Validar sesión, rol, datos y tipo de archivos"]
+            gw_archivos{"¿Datos válidos?"}
+            t_errorValidacion["Responder con error"]
+            t_guardarProducto["Guardar producto y public_id en MongoDB"]
+            t_publicacion["Publicar o programar"]
+            t_responder["Responder 201"]
+        end
+
+        subgraph LANE_CLOUDINARY["Carril: CDN Cloudinary"]
+            t_subirFotos["Guardar fotos y devolver public_id"]
+        end
+    end
+
+    startCuracion --> t_completarForm --> t_validarUI
+    t_validarUI --> t_validarAPI --> gw_archivos
+    gw_archivos -- "No" --> t_errorValidacion --> t_mostrarError --> t_corregirForm --> t_validarUI
+    gw_archivos -- "Sí" --> t_subirFotos --> t_guardarProducto
+    t_guardarProducto --> t_publicacion --> t_responder --> t_mostrarResultado --> endCuracion

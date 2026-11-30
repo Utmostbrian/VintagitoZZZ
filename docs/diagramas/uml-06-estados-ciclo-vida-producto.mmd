@@ -1,0 +1,27 @@
+stateDiagram-v2
+    direction LR
+
+    state "estado_publicacion" as Publicacion {
+        [*] --> borrador
+        borrador --> publicada : Publicar ahora
+        borrador --> programada : Definir fecha futura
+        programada --> publicada : Fecha cumplida
+        publicada --> archivada : Retiro manual por admin o curador
+    }
+
+    state "estado_stock" as Stock {
+        [*] --> disponible
+        disponible --> reservada : Pedido aceptado (30 minutos)
+        reservada --> disponible : Reserva vencida o pedido cancelado
+        reservada --> vendida : Pago confirmado
+    }
+
+    note right of vendida
+        RF-05: estado_stock='vendida' saca la prenda del catálogo activo y la muestra en Archivo.
+        No cambia estado_publicacion a 'archivada'.
+    end note
+
+    note right of archivada
+        Retirada manual del catálogo público.
+        Conserva historial y no marca vendida.
+    end note

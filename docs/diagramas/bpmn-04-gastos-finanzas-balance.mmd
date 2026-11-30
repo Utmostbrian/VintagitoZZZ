@@ -1,0 +1,50 @@
+flowchart LR
+    subgraph POOL_FINANZAS["PROCESO: REGISTRO DE GASTOS Y BALANCE FINANCIERO (BPMN 2.0)"]
+        subgraph LANE_CONTADOR["Carril: Administrador / Finanzas"]
+            startFin((Inicio: Factura de Gasto Operativo))
+            t_subirRecibo["Adjuntar Documento Digital (PDF/PNG)"]
+            t_ingresarMonto["Ingresar Monto (> 0) y Categoría del Gasto"]
+            t_solicitarBalance["Consultar Pestaña 'Finanzas'"]
+            t_exportarCsv["Hacer clic en 'Descargar CSV'"]
+            endFin((Fin: Reporte Contable Descargado))
+        end
+
+        subgraph LANE_FRONT_FIN["Carril: Frontend Finanzas"]
+            t_enviaDoc["POST /api/admin/documentos (Multipart)"]
+            t_getReporte["GET /api/admin/reportes/finanzas?desde=...&hasta=..."]
+            t_getCsv["GET /api/admin/reportes/finanzas?formato=csv"]
+            t_descargaArchivo["Iniciar Descarga de Archivo en Navegador"]
+        end
+
+        subgraph LANE_CORE_FIN["Carril: Backend Core API"]
+            t_authStaff["Verificar Permisos de Administrador"]
+            t_subeAuthCloud["Enviar a Cloudinary como 'authenticated'"]
+            t_guardaDocBD["Guardar en 'documents' (monto, categoria, public_id)"]
+            t_agregaVentas["Sumar ingresos<br/>de `orders` en estado<br/>`pagado` o `entregado`"]
+            t_agregaGastos["Sumar Gastos de 'documents' en Rango de Fechas"]
+            t_calculaNeto["Calcular Ganancia Neta = Ingresos - Gastos"]
+            t_formateaCsv["Sanitizar Celdas (Evitar =,+,-,@), Agregar BOM UTF-8 y ';'"]
+        end
+
+        subgraph LANE_CLOUD_AUTH["Carril: Cloudinary Authenticated"]
+            t_almacenaSeguro["Almacenar Archivo Cifrado sin Acceso Público"]
+        end
+    end
+
+    startFin --> t_subirRecibo
+    t_subirRecibo --> t_ingresarMonto
+    t_ingresarMonto --> t_enviaDoc
+    t_enviaDoc --> t_authStaff
+    t_authStaff --> t_subeAuthCloud
+    t_subeAuthCloud --> t_almacenaSeguro
+    t_almacenaSeguro --> t_guardaDocBD
+
+    t_solicitarBalance --> t_getReporte
+    t_getReporte --> t_agregaVentas
+    t_agregaVentas --> t_agregaGastos
+    t_agregaGastos --> t_calculaNeto
+
+    t_exportarCsv --> t_getCsv
+    t_getCsv --> t_formateaCsv
+    t_formateaCsv --> t_descargaArchivo
+    t_descargaArchivo --> endFin

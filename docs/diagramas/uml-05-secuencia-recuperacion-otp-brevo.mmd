@@ -1,0 +1,56 @@
+sequenceDiagram
+    autonumber
+    actor Admin as Administrador
+    participant UI as Vista Recuperación
+    participant Ctrl as AuthController
+    participant RecSvc as PasswordRecoveryService
+    participant Brevo as Brevo API (Mail)
+    participant DB as MongoDB
+
+    Admin->>UI: Ingresa correo y presiona "Recibir Código"
+    UI->>Ctrl: POST /api/auth/recuperar {email}
+    activate Ctrl
+    Ctrl->>RecSvc: solicitarCodigo(email)
+    activate RecSvc
+    RecSvc->>DB: User.findOne({email})
+    DB-->>RecSvc: Usuario encontrado
+    RecSvc->>RecSvc: Generar OTP 6 dígitos (ej. 849201)
+    RecSvc->>RecSvc: Hash Argon2id(codigo)
+    RecSvc->>DB: PasswordReset.create({user_id, codigo_hash, expira_en: +10m, intentos: 5})
+    RecSvc->>Brevo: POST https://api.brevo.com/v3/smtp/email (Código en plantilla)
+    Brevo-->>RecSvc: 201 Queued
+    RecSvc-->>Ctrl: Código encolado
+    deactivate RecSvc
+    Ctrl-->>UI: HTTP 202 Accepted (Respuesta Ciega)
+    deactivate Ctrl
+    UI-->>Admin: Pasa a pantalla de verificación de código
+
+    Note over Admin, UI: El usuario revisa su correo y obtiene el código
+    Admin->>UI: Ingresa código "849201"
+    UI->>Ctrl: POST /api/auth/recuperar/verificar {email, codigo: "849201"}
+    activate Ctrl
+    Ctrl->>RecSvc: verificarCodigo(email, "849201")
+    activate RecSvc
+    RecSvc->>DB: PasswordReset.findOne({user_id, expira_en: {$gt: now}})
+    DB-->>RecSvc: Registro de reseteo
+    RecSvc->>RecSvc: Verificar hash y restar intento
+    RecSvc->>RecSvc: Generar JWT reset_token (Vigencia 10 min)
+    RecSvc-->>Ctrl: {reset_token}
+    deactivate RecSvc
+    Ctrl-->>UI: HTTP 200 {reset_token}
+    deactivate Ctrl
+    UI-->>Admin: Abre formulario "Cambia tu contraseña"
+
+    Admin->>UI: Ingresa nueva clave de 12 caracteres
+    UI->>Ctrl: POST /api/auth/recuperar/cambiar {reset_token, password}
+    activate Ctrl
+    Ctrl->>RecSvc: cambiarPassword(reset_token, password)
+    activate RecSvc
+    RecSvc->>RecSvc: Validar reset_token y política de complejidad
+    RecSvc->>DB: User.updateOne({_id}, {password_hash: nuevoHash})
+    RecSvc->>DB: RefreshToken.updateMany({user_id}, {revocado_en: now})
+    RecSvc-->>Ctrl: Éxito
+    deactivate RecSvc
+    Ctrl-->>UI: HTTP 204 No Content
+    deactivate Ctrl
+    UI-->>Admin: Redirige al Login con mensaje de éxito

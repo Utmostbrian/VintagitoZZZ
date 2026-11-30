@@ -1,0 +1,82 @@
+flowchart LR
+    subgraph ACTORES["Actores del Sistema"]
+        direction TB
+        Cliente["Cliente (Visitante / Comprador)"]
+        Admin["Administrador General"]
+        Curador["Curador de Prendas"]
+        Brevo["Brevo Email API (Externo)"]
+        Gemini["Gemini AI Engine (Externo)"]
+    end
+
+    subgraph SISTEMA["LÍMITE DEL SISTEMA: VINTAGITOZZZ CORE"]
+        direction TB
+        subgraph COMPRA["Catálogo y compra"]
+            direction TB
+            UC01["CU-01: Explorar Catálogo y Filtrar"]
+            UC02["CU-02: Ver Detalle de Prenda (Modal)"]
+            UC03["CU-03: Gestionar Carrito de Compras"]
+            UC04["CU-04: Realizar Pedido y Checkout"]
+            UC05["CU-05: Reservar Prenda en Exclusividad"]
+            UC06["CU-06: Generar Enlace a WhatsApp"]
+            UC16["CU-16: Consultar Publicaciones y Perfiles Sociales"]
+            UC17["CU-17: Compartir Prenda y Ver Publicaciones Vinculadas"]
+            UC20["CU-20: Registrar Eventos de la Tienda"]
+        end
+        subgraph PANEL["Administración"]
+            direction TB
+            UC07["CU-07: Iniciar Sesión en Backoffice"]
+            UC08["CU-08: Recuperar Contraseña vía OTP"]
+            UC09["CU-09: Despachar Código Transaccional"]
+            UC10["CU-10: Curar y Publicar Prenda de Ropa"]
+            UC11["CU-11: Subir Fotos a Cloudinary"]
+            UC12["CU-12: Gestionar Estados de Pedidos"]
+            UC13["CU-13: Auditar Finanzas y Gastos"]
+            UC14["CU-14: Consultar Asistente Virtual IA"]
+            UC15["CU-15: Personalizar Portada (Mi Página)"]
+            UC18["CU-18: Consultar Predicción de Demanda"]
+            UC19["CU-19: Consultar Dashboard"]
+            UC21["CU-21: Gestionar Perfiles y Publicaciones Sociales"]
+            UC22["CU-22: Consultar Ficha de Cliente"]
+        end
+    end
+
+    %% Relaciones Cliente
+    Cliente --> UC01
+    Cliente --> UC02
+    Cliente --> UC03
+    Cliente --> UC04
+    Cliente --> UC16
+    Cliente --> UC17
+
+    %% Include / Extend Cliente
+    UC04 -. include .-> UC05
+    UC04 -. include .-> UC06
+    UC01 -. extend .-> UC02
+    UC17 -. include .-> UC16
+    UC01 -. include .-> UC20
+    UC02 -. include .-> UC20
+    UC04 -. include .-> UC20
+
+    %% Relaciones Admin y Curador
+    Admin --> UC07
+    Admin --> UC08
+    Admin --> UC10
+    Admin --> UC12
+    Admin --> UC13
+    Admin --> UC14
+    Admin --> UC15
+    Admin --> UC18
+    Admin --> UC19
+    Admin --> UC21
+    Admin --> UC22
+
+    Curador --> UC07
+    Curador --> UC10
+
+    %% Include de Backend
+    UC10 -. include .-> UC11
+    UC08 -. include .-> UC09
+
+    %% Relaciones Sistemas Externos
+    UC09 --> Brevo
+    UC14 --> Gemini

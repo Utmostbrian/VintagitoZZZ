@@ -1,0 +1,159 @@
+classDiagram
+direction TB
+
+class AuthService {
+  +login(credentials)
+  +refresh(refreshToken)
+  +logout(refreshToken)
+  +updateProfile(userId, changes)
+  +revokeAllSessions(userId)
+}
+
+class PasswordRecoveryService {
+  +requestCode(email)
+  +verifyCode(data)
+  +changePassword(data)
+}
+
+class ProductoService {
+  +listar(filtros)
+  +obtener(id)
+  +listarDestacados()
+  +verificarDisponibilidad(ids)
+  +crear(datos, archivos)
+  +editar(id, datos, archivos)
+}
+
+class ReservaService {
+  +siguienteCodigo(session)
+  +reservar(datos, idempotencyKey, session)
+  +liberarVencidas()
+  +extender(codigoOrden, minutos)
+}
+
+class PedidoService {
+  +crear(datos, idempotencyKey, session)
+  +cambiarEstado(codigo, nuevoEstado, actor)
+  +listar(filtros)
+}
+
+class WhatsAppService {
+  +construirTextoMensaje(pedido, nombreCliente)
+  +construirEnlace(pedido, nombreCliente)
+  +construirEnlaceDesdeTexto(textoMensaje)
+}
+
+class PublicacionService {
+  +programar(id, fecha)
+  +publicarProgramadas()
+}
+
+class DocumentoService {
+  +subir(archivo, datos, usuarioId)
+  +listar(filtros)
+  +generarUrlFirmada(id)
+  +eliminar(id)
+}
+
+class ReporteService {
+  +generar(tipo, filtros)
+  +resumenKpi(filtros)
+  +exportarCsv(tipo, filtros)
+  +importarVentas(lineasCsv)
+}
+
+class SocialService {
+  +listarPublicaciones()
+  +listarPerfiles()
+  +guardarPerfil(datos)
+  +sincronizarInstagram()
+  +vincular(publicacionId, productIds)
+}
+
+class SitioService {
+  +obtener()
+  +cambiarImagen(bloque, archivo, textoAlternativo, usuarioId)
+}
+
+class EventoService {
+  +registrar(datos)
+  +enviarCompra(pedido)
+}
+
+class PrediccionService {
+  +consultar()
+  +entrenar()
+}
+
+class AsistenteService {
+  +responder(mensaje)
+}
+
+class User
+class Style
+class Coleccion
+class GarmentType
+class Product {
+  +estado_stock: EstadoStock
+  +estado_publicacion: EstadoPublicacion
+}
+class EstadoStock {
+  <<enumeration>>
+  disponible
+  reservada
+  vendida
+}
+class EstadoPublicacion {
+  <<enumeration>>
+  borrador
+  programada
+  publicada
+  archivada
+}
+class Customer
+class Order
+class Counter
+class BusinessDocument
+class SocialPost
+class SocialLink
+class SiteContent
+class Event
+class Forecast
+
+Style "1" --> "0..*" Coleccion : agrupa
+Coleccion "1" --> "0..*" Product : clasifica
+GarmentType "1" --> "0..*" Product : tipifica
+Product --> EstadoStock : estado_stock
+Product --> EstadoPublicacion : estado_publicacion
+Customer "1" --> "0..*" Order : realiza
+Order "1" --> "1..*" Product : contiene
+Product "0..*" --> "0..*" SocialPost : publicaciones vinculadas
+
+AuthService ..> User
+PasswordRecoveryService ..> User
+ProductoService ..> Product
+ProductoService ..> SocialPost
+ReservaService ..> Product
+ReservaService ..> Customer
+ReservaService ..> Order
+ReservaService ..> Counter
+PedidoService ..> Order
+PedidoService ..> ReservaService
+PedidoService ..> WhatsAppService
+PedidoService ..> EventoService
+WhatsAppService ..> Order
+PublicacionService ..> Product
+DocumentoService ..> BusinessDocument
+ReporteService ..> Order
+ReporteService ..> Product
+ReporteService ..> Customer
+ReporteService ..> BusinessDocument
+SocialService ..> SocialPost
+SocialService ..> SocialLink
+SitioService ..> SiteContent
+EventoService ..> Event
+EventoService ..> Order
+PrediccionService ..> Order
+PrediccionService ..> Product
+PrediccionService ..> Forecast
+AsistenteService ..> ReporteService

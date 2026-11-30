@@ -1,0 +1,60 @@
+flowchart TB
+    subgraph CLIENT_TIER["CAPA DE PRESENTACIÓN (CLIENTE)"]
+        Browser["Navegador Web del Usuario (Brave, Chrome, Safari)"]
+        SPA["React SPA 19 + Tailwind CSS (Vite Build)"]
+        Browser --> SPA
+    end
+
+    subgraph CLOUD_FRONTEND["HOSTING ESTATICO (VERCEL)"]
+        VercelCDN["Vercel Global Edge Network"]
+        SPA -.->|"Despliegue CI/CD rama dev"| VercelCDN
+    end
+
+    subgraph CLOUD_BACKEND["CORE API ENGINE (RENDER CLOUD)"]
+        RenderService["Web Service Express 5 (Node.js 26 ESM)"]
+        Middlewares["Helmet | CORS | RateLimit | Auth JWT | Zod Validator"]
+        Controllers["Controladores de Dominio (Auth, Productos, Pedidos, Finanzas)"]
+        Services["Servicios de Negocio (Reserva, Pedido, Brevo, Cloudinary)"]
+        CronJobs["Node-Cron (Liberación reservas 1m, Recálculos 3am)"]
+
+        RenderService --> Middlewares
+        Middlewares --> Controllers
+        Controllers --> Services
+        RenderService --> CronJobs
+    end
+
+    subgraph CLOUD_AI["SERVICIO DE IA (RENDER CLOUD)"]
+        FastAPI["FastAPI (Python)"]
+        Prediction["Predicción: scikit-learn"]
+        Assistant["Asistente: catálogo cerrado de consultas"]
+        FastAPI --> Prediction
+        FastAPI --> Assistant
+    end
+
+    subgraph DATA_TIER["CAPA DE PERSISTENCIA (MONGODB ATLAS)"]
+        MongoCluster["Cluster vintagitoZZZ (AWS sa-east-1 São Paulo)"]
+        DB_Dev[("vintagitozzz_dev")]
+        DB_Staging[("vintagitozzz_staging")]
+        DB_Prod[("vintagitozzz_prod")]
+        MongoCluster --> DB_Dev
+        MongoCluster --> DB_Staging
+        MongoCluster --> DB_Prod
+    end
+
+    subgraph THIRD_PARTY["SERVICIOS EXTERNOS (SAAS)"]
+        CloudinaryCDN["Cloudinary Media Storage (Imágenes públicas y documentos autenticados)"]
+        BrevoSMTP["Brevo Transaccional (Envío de correos OTP)"]
+        WhatsAppAPI["WhatsApp Web / App (Canal de Venta Directo)"]
+        GeminiAPI["Google Gemini AI (Asistente Analítico)"]
+        GroqAPI["Groq API (Respaldo del asistente)"]
+    end
+
+    %% Conexiones entre capas
+    SPA ==>|"HTTPS REST JSON"| RenderService
+    Services ==>|"Mongoose Driver (TLS/SSL ReplicaSet)"| MongoCluster
+    Services ==>|"Cloudinary SDK (Upload/Signed URLs)"| CloudinaryCDN
+    Services ==>|"REST API HTTPS"| BrevoSMTP
+    Services ==>|"REST JSON HTTPS"| FastAPI
+    Assistant ==>|"InferenceProvider"| GeminiAPI
+    Assistant ==>|"Fallback"| GroqAPI
+    SPA -.->|"wa.me deep link"| WhatsAppAPI

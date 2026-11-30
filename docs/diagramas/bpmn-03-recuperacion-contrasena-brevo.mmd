@@ -1,0 +1,69 @@
+flowchart LR
+    subgraph POOL_RECOVERY["PROCESO: RECUPERACIÓN DE CONTRASEÑA (BPMN 2.0)"]
+        subgraph LANE_USER_AUTH["Carril: Administrador"]
+            startRec((Inicio: Olvido de Clave))
+            t_ingresaCorreo["Ingresar Correo en 'Olvidaste tu contraseña'"]
+            t_revisaEmail["Revisar Bandeja de Correo Electrónico"]
+            t_digitaCodigo["Digitar Código OTP de 6 Dígitos"]
+            t_digitaNuevaClave["Ingresar Nueva Contraseña (Min. 12 car.)"]
+            endRecOk((Fin: Sesión Recuperada))
+            endRecFail((Fin: Proceso Cancelado / Bloqueado))
+        end
+
+        subgraph LANE_FRONT_AUTH["Carril: Frontend Autenticación"]
+            t_postSolicitud["POST /api/auth/recuperar"]
+            t_postVerifica["POST /api/auth/recuperar/verificar"]
+            t_postCambio["POST /api/auth/recuperar/cambiar"]
+            t_muestraError["Mostrar Mensaje de Error"]
+        end
+
+        subgraph LANE_CORE_AUTH["Carril: Backend Core API"]
+            t_buscaUser["Buscar Usuario en Colección 'users'"]
+            t_genOtp["Generar Código Aleatorio de 6 Dígitos"]
+            t_hashArgon["Calcular Hash Argon2id del Código"]
+            t_guardarOtp["Guardar en 'password_resets' (TTL 10m, Intentos=5)"]
+            t_retorna202["Retornar HTTP 202 Accepted (Respuesta Ciega)"]
+            t_validaOtp["Comparar Código con Hash y Descontar Intento"]
+            gw_otpValido{"¿Código Válido y Vigente?"}
+            t_invalidaOtp["Invalidar Registro de Reseteo"]
+            t_emiteResetToken["Emitir JWT 'reset_token' (10 min)"]
+            t_validaPolitica["Validar Complejidad de Contraseña (12 car.)"]
+            t_actualizaPassword["Actualizar password_hash en 'users'"]
+            t_revocaTokens["Revocar Todos los Refresh Tokens Activos"]
+            t_retorna204["Retornar HTTP 204 No Content"]
+        end
+
+        subgraph LANE_BREVO["Carril: Pasarela Externa Brevo Mail"]
+            t_apiBrevo["Llamar API REST de Brevo (Transactional Email)"]
+            t_entregaBuzon["Entregar Correo con Plantilla Oficial"]
+        end
+    end
+
+    startRec --> t_ingresaCorreo
+    t_ingresaCorreo --> t_postSolicitud
+    t_postSolicitud --> t_buscaUser
+    t_buscaUser --> t_genOtp
+    t_genOtp --> t_hashArgon
+    t_hashArgon --> t_guardarOtp
+    t_guardarOtp --> t_apiBrevo
+    t_guardarOtp --> t_retorna202
+
+    t_apiBrevo --> t_entregaBuzon
+    t_entregaBuzon --> t_revisaEmail
+    t_revisaEmail --> t_digitaCodigo
+    t_digitaCodigo --> t_postVerifica
+
+    t_postVerifica --> t_validaOtp
+    t_validaOtp --> gw_otpValido
+    gw_otpValido -- "No (Erróneo o Expirado)" --> t_invalidaOtp
+    t_invalidaOtp --> t_muestraError
+    t_muestraError --> endRecFail
+
+    gw_otpValido -- "Sí" --> t_emiteResetToken
+    t_emiteResetToken --> t_digitaNuevaClave
+    t_digitaNuevaClave --> t_postCambio
+    t_postCambio --> t_validaPolitica
+    t_validaPolitica --> t_actualizaPassword
+    t_actualizaPassword --> t_revocaTokens
+    t_revocaTokens --> t_retorna204
+    t_retorna204 --> endRecOk

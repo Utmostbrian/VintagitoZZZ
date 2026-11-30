@@ -1,0 +1,103 @@
+flowchart TB
+    subgraph POOL_VENTA["PROCESO: COMPRA Y RESERVA DE PRENDA VINTAGE (BPMN 2.0)"]
+        subgraph LANE_CLIENTE["Carril: Cliente (Comprador)"]
+            direction LR
+            startEvent((Inicio: Navega en Catálogo))
+            t_selPrenda["Seleccionar prenda y consultar ficha"]
+            t_compartirPrenda["Compartir la prenda o abrir sus publicaciones vinculadas"]
+            t_clickCarrito["Hacer clic en 'Llevar al Carrito'"]
+            t_irCheckout["Ingresar a Carrito y Revisar Ticket"]
+            t_clickComprar["Hacer clic en 'Confirmar Compra'"]
+            t_redirWhatsApp["Abrir WhatsApp con Enlace Generado"]
+            t_coordinarPago["Enviar Comprobante de Pago por Chat"]
+            endEvent_Ok((Fin: Prenda Comprada))
+            endEvent_Conflict((Fin: Prenda No Disponible))
+            endEvent_Shared((Fin: Enlace Compartido))
+        end
+
+        subgraph LANE_FRONTEND["Carril: Frontend Web (React SPA)"]
+            direction LR
+            t_addLocal["Almacenar ID en localStorage"]
+            t_validaVisual["Renderizar Resumen del Pedido"]
+            t_checkDisponibilidad["Verificar disponibilidad antes de enviar"]
+            t_postPedido["Enviar POST /api/pedidos con Idempotency-Key"]
+            t_shareLink["Generar enlace compartible con parámetros UTM"]
+            t_postEvento["Enviar evento de tienda"]
+            t_mostrarConflicto["Remover Prenda y Mostrar Alerta 409"]
+            t_abrirEnlaceWA["Redirigir a wa.me/591...?text=..."]
+        end
+
+        subgraph LANE_BACKEND["Carril: Backend Core API (Express + MongoDB)"]
+            direction LR
+            t_iniciaTx["Iniciar Sesión Transaccional en MongoDB"]
+            gw_stockLibre{"¿Prenda en estado 'disponible'?"}
+            t_bloqueaPrenda["Actualizar estado a 'reservada' (TTL 30 min)"]
+            t_creaOrden["Crear Orden en estado 'pendiente'"]
+            t_calculaTotal["Auditar Precios y Calcular Total"]
+            t_commitTx["Commit de la Transacción"]
+            t_abortTx["Rollback de Transacción"]
+            t_resp409["Retornar HTTP 409 Conflict"]
+            t_genLinkWA["Construir Parámetros de Enlace WhatsApp"]
+            t_resp201["Retornar HTTP 201 con Datos y Enlace"]
+            t_registrarEvento["Registrar evento en el sistema"]
+            t_timer30m["Evento Temporizador: Transcurridos 30 min"]
+            gw_pagoConfirmado{"¿Orden Pagada?"}
+            t_liberarStock["Revertir Prenda a 'disponible'"]
+        end
+
+        subgraph LANE_STAFF["Carril: Administrador / Ventas"]
+            direction LR
+            t_recibeWA["Recibir Mensaje con Código de Pedido"]
+            t_verificarBanca["Verificar Transferencia Bancaria / QR"]
+            t_marcarPagado["Actualizar Orden a 'pagada' en el Panel"]
+            t_empaquetar["Empaquetar y Despachar Prenda Única"]
+        end
+    end
+
+    %% Flujo Cliente -> Frontend
+    startEvent --> t_selPrenda
+    t_selPrenda --> t_clickCarrito
+    t_selPrenda -. "si comparte" .-> t_shareLink
+    t_shareLink --> t_compartirPrenda
+    t_compartirPrenda --> endEvent_Shared
+    t_clickCarrito --> t_addLocal
+    t_addLocal --> t_irCheckout
+    t_irCheckout --> t_validaVisual
+    t_validaVisual --> t_clickComprar
+    t_clickComprar --> t_checkDisponibilidad
+    t_checkDisponibilidad --> t_postPedido
+
+    %% Frontend -> Backend
+    t_postPedido --> t_iniciaTx
+    t_iniciaTx --> gw_stockLibre
+    gw_stockLibre -- "No (Ya reservada)" --> t_abortTx
+    t_abortTx --> t_resp409
+    t_resp409 --> t_mostrarConflicto
+    t_mostrarConflicto --> endEvent_Conflict
+
+    gw_stockLibre -- "Sí (Disponible)" --> t_bloqueaPrenda
+    t_bloqueaPrenda --> t_creaOrden
+    t_creaOrden --> t_calculaTotal
+    t_calculaTotal --> t_commitTx
+    t_commitTx --> t_genLinkWA
+    t_genLinkWA --> t_resp201
+
+    %% Backend -> Frontend -> Cliente
+    t_resp201 --> t_abrirEnlaceWA
+    t_abrirEnlaceWA --> t_redirWhatsApp
+    t_redirWhatsApp --> t_coordinarPago
+    t_clickComprar -. "evento begin_checkout" .-> t_postEvento
+    t_postEvento --> t_registrarEvento
+
+    %% Cliente -> Staff
+    t_coordinarPago --> t_recibeWA
+    t_recibeWA --> t_verificarBanca
+    t_verificarBanca --> t_marcarPagado
+    t_marcarPagado --> t_empaquetar
+    t_empaquetar --> endEvent_Ok
+
+    %% Temporizador de expiración de reserva
+    t_bloqueaPrenda -.-> t_timer30m
+    t_timer30m --> gw_pagoConfirmado
+    gw_pagoConfirmado -- "No" --> t_liberarStock
+    gw_pagoConfirmado -- "Sí" --> endEvent_Ok

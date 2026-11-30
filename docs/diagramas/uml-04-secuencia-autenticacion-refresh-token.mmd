@@ -1,0 +1,51 @@
+sequenceDiagram
+    autonumber
+    actor Admin as Administrador
+    participant UI as Panel Admin (React AuthContext)
+    participant Ctrl as AuthController
+    participant Svc as AuthService
+    participant DB as MongoDB (User / RefreshToken)
+
+    Admin->>UI: Introduce Email y Contraseña
+    UI->>Ctrl: POST /api/auth/login {email, password}
+    activate Ctrl
+    Ctrl->>Svc: login(email, password)
+    activate Svc
+    Svc->>DB: User.findOne({email}).select('+password_hash')
+    DB-->>Svc: Documento User
+    Svc->>Svc: argon2.verify(user.password_hash, password)
+    alt Credenciales Incorrectas
+        Svc-->>Ctrl: Error 401 NO_AUTORIZADO
+        Ctrl-->>UI: HTTP 401 {error: "Credenciales inválidas"}
+        UI-->>Admin: Muestra error y cuenta intento fallido (máx. 5)
+    else Credenciales Válidas
+        Svc->>Svc: Generar JWT Access Token (15 min)
+        Svc->>Svc: Generar Random Refresh Token (32 bytes)
+        Svc->>DB: RefreshToken.create({user_id, token_hash: sha256(token)})
+        Svc-->>Ctrl: {accessToken, refreshToken}
+        deactivate Svc
+        Ctrl-->>UI: HTTP 200 {accessToken} + Set-Cookie: refresh_token (HttpOnly)
+        deactivate Ctrl
+        UI-->>Admin: Permite acceso a Dashboard
+    end
+
+    Note over UI, Ctrl: Transcurridos 15 minutos (Expiración de Access Token)
+    UI->>Ctrl: POST /api/auth/refresh (Cookie enviada automáticamente)
+    activate Ctrl
+    Ctrl->>Svc: rotarRefreshToken(tokenDeCookie)
+    activate Svc
+    Svc->>DB: RefreshToken.findOne({token_hash})
+    alt Token ya revocado (Detección de Reutilización / Ataque)
+        Svc->>DB: RefreshToken.updateMany({user_id}, {revocado_en: now})
+        Svc-->>Ctrl: Error 401 TOKEN_REUTILIZADO
+        Ctrl-->>UI: HTTP 401 (Cierra todas las sesiones)
+        UI-->>Admin: Expulsa a pantalla de Login
+    else Token válido y vigente
+        Svc->>DB: Marcar token actual como revocado
+        Svc->>DB: Crear nuevo RefreshToken
+        Svc-->>Ctrl: Nuevo AccessToken + Nuevo RefreshToken
+        deactivate Svc
+        Ctrl-->>UI: HTTP 200 {accessToken} + Set-Cookie: nuevo refresh_token
+        deactivate Ctrl
+        UI->>UI: Actualiza estado en memoria sin parpadeo visual
+    end
