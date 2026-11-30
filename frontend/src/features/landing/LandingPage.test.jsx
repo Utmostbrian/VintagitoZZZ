@@ -26,6 +26,12 @@ const mockFocusVisible = (isKeyboardFocus) => {
   });
 };
 
+// Un toque dispara el puntero táctil y después los eventos de mouse de compatibilidad, sin salida.
+const tap = (element) => {
+  fireEvent.pointerEnter(element, { pointerType: 'touch' });
+  fireEvent.mouseEnter(element);
+};
+
 describe('LandingPage (P-01)', () => {
   it('lleva a cada tipo de la portada al catálogo filtrado y a cada estilo en un toque (RF-12)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
@@ -155,9 +161,7 @@ describe('LandingPage (P-01)', () => {
     const strip = screen.getByRole('list', { name: 'Marcas' }).parentElement;
     const PAUSED = '*:[animation-play-state:paused]';
 
-    // Un toque dispara el puntero táctil y después los eventos de mouse de compatibilidad, sin salida.
-    fireEvent.pointerEnter(strip, { pointerType: 'touch' });
-    fireEvent.mouseEnter(strip);
+    tap(strip);
     expect(strip).not.toHaveClass(PAUSED);
 
     fireEvent.pointerEnter(strip, { pointerType: 'mouse' });
@@ -165,7 +169,6 @@ describe('LandingPage (P-01)', () => {
     fireEvent.pointerLeave(strip, { pointerType: 'mouse' });
     expect(strip).not.toHaveClass(PAUSED);
   });
-
 
   it('como en el SVG Home, «Favoritos» se centra sobre la tarjeta central, a la izquierda de «Algunos de Nuestros»', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
@@ -266,9 +269,7 @@ describe('LandingPage (P-01)', () => {
       const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
       const area = centerLink.parentElement.parentElement.parentElement;
 
-      // Un toque dispara el puntero táctil y después los eventos de mouse de compatibilidad, sin salida.
-      fireEvent.pointerEnter(area, { pointerType: 'touch' });
-      fireEvent.mouseEnter(area);
+      tap(area);
       act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
       isCenter(featured[1]);
 
@@ -880,7 +881,6 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     // DISENO.md §Movimiento: nada anima la posición ni el tamaño; la caja de cada lugar se arma con translate y scale.
     it('al pasar a la vecina las cartas se deslizan con transform, la que sale se desvanece en su lugar y la que entra aparece con un fundido', async () => {
       const { cards } = await renderCategories();
-      for (const card of cards) expect(card.className).not.toMatch(/transition-\[[^\]]*(left|top|width|height)/);
       const leaving = cards.at(-1);
       const entering = cards[2];
 

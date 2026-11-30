@@ -29,13 +29,12 @@ const MOBILE_LEFT_BOX =
   'max-lg:left-[-170px] max-lg:top-[102.87px] max-lg:w-[386.372px] max-lg:h-[498.193px] max-lg:[--card-turn:-12.233deg] max-lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))]';
 const MOBILE_RIGHT_BOX =
   'max-lg:left-[226.354px] max-lg:top-[20.82px] max-lg:w-[400px] max-lg:h-[516px] max-lg:[--card-turn:8.303deg] max-lg:[filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))]';
-const MOBILE_OFFSCREEN = 'max-lg:invisible';
 const SLOT_CLASSES = {
-  [-2]: `z-8 ${MOBILE_LEFT_BOX} ${MOBILE_OFFSCREEN} lg:left-[calc(50%-753px-90px/var(--carousel-scale))] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-left)]`,
+  [-2]: `z-8 ${MOBILE_LEFT_BOX} max-lg:invisible lg:left-[calc(50%-753px-90px/var(--carousel-scale))] lg:top-[-94px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(-22px_30px_17.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-left)]`,
   [-1]: `z-9 ${MOBILE_LEFT_BOX} lg:left-[calc(50%-393px-45px/var(--carousel-scale))] lg:top-[-28px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(-22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-left)]`,
   0: 'z-10 [filter:drop-shadow(1px_8px_16.5px_rgb(0_0_0/0.25))] lg:left-[calc(50%-127px)] lg:top-0 lg:w-[266px] lg:h-[342px] lg:[--card-clip:var(--clip-favorite-center)]',
   1: `z-9 ${MOBILE_RIGHT_BOX} lg:left-[calc(50%+139px+37px/var(--carousel-scale))] lg:top-[-38px] lg:w-[266px] lg:h-[404px] lg:[filter:blur(1.5px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-near-right)]`,
-  2: `z-8 ${MOBILE_RIGHT_BOX} ${MOBILE_OFFSCREEN} lg:left-[calc(50%+405px+82px/var(--carousel-scale))] lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-right)]`,
+  2: `z-8 ${MOBILE_RIGHT_BOX} max-lg:invisible lg:left-[calc(50%+405px+82px/var(--carousel-scale))] lg:top-[-99px] lg:w-[360px] lg:h-[547.5px] lg:[filter:blur(2px)_drop-shadow(22px_32px_16.5px_rgb(0_0_0/0.15))] lg:[--card-clip:var(--clip-favorite-far-right)]`,
 };
 
 const SLOT_BASE_CLASS = 'absolute inset-0 lg:inset-auto';
