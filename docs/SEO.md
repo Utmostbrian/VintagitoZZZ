@@ -36,8 +36,11 @@ el administrador.
 - **Edición:** `PATCH /api/admin/sitio` con `{ "politicas_comerciales": { "envio": …, "devoluciones": … } }`,
   solo admin. Zod rechaza con 422 lo que no cumple; `null` quita una política. Mongo valida lo mismo con
   `$jsonSchema` (migración `20261201120000-politicas-comerciales`).
-- **Lectura:** `GET /api/sitio` las expone en `bloques.politicas_comerciales` para que el frontend arme el
-  mismo JSON-LD.
+- **Lectura:** `GET /api/sitio` las expone en `bloques.politicas_comerciales`. Hoy solo las usan el render
+  para bots (`SeoService`) y el feed; el JSON-LD que arma el navegador en la ficha (`ProductModal`) sale sin
+  envío ni devoluciones (cambio 45).
+- **Carga por ambiente:** el panel no tiene pantalla para editarlas (ningún wireframe la dibuja). En dev y
+  staging las trae el seed; en producción, donde el seed está bloqueado, se cargan con el `PATCH` de arriba.
 - **JSON-LD:** `productJsonLd` agrega `offers.shippingDetails` (`OfferShippingDetails`) y
   `offers.hasMerchantReturnPolicy` (`MerchantReturnPolicy`); si una política no está cargada, su
   propiedad se omite. La prenda siempre declara `itemCondition: UsedCondition`.

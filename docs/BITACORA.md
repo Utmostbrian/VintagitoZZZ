@@ -503,7 +503,7 @@ Pendientes del área:
 - Probar en WebKit todo el sitio: el QA E2E final corrió solo en Chromium; el QA r3 de #27 sí cubrió el panel en WebKit 2272. Falta Safari real e iPhone.
 - Configurar el ID real de GA4 (`VITE_GA4_MEASUREMENT_ID`); hoy solo se probó con un ID falso.
 - La rama `develop` no tiene commits propios (la reemplazó `dev`, cambio 4); falta borrarla con el visto bueno del responsable.
-- Staging en Vercel: no existe proyecto; requiere que el responsable inicie sesión con `vercel login`.
+- Staging en Vercel: resuelto el 30/11/2026 (ver «Integración y staging del 30/11/2026»).
 - Producción (`main`) sigue sin tocarse: no está autorizada por el responsable.
 
 ## Hotfix redes sociales (26/11/2026)
@@ -611,3 +611,58 @@ Resolución completa de las tareas de integridad y preparación para producción
   - Nuevas pruebas de integración y concurrencia en `backend/test/integrityIssue52.test.js` (12 tests nuevos).
   - 188 / 188 pruebas pasando en verde en `@vintagitozzz/backend`.
   - Linter en 0 errores en todos los workspaces.
+
+## Integración y staging del 30/11/2026
+
+El 30/11 entraron a `dev` estos PR. Los de la tarde (#74, #75, #77 y #78) se fusionaron por pedido del responsable con
+CI verde y verificación de integración en #76; #74 y #78 quedaron con las fases 2 a 4 pendientes.
+
+| Unidad | PR | Rama | Estado |
+|---|---|---|---|
+| Acerca de Nosotros móvil y llamado de escritorio | #57 | feat/acerca-de-nosotros-movil | Fusionado en `dev` (`c710b12`) |
+| Predicción y asistente con el servicio de IA | #58 | feat/backend-ia-integracion | Fusionado en `dev` (`e90db88`) |
+| Validadores de esquema y seed sintético | #59 | feat/datos-atlas-seed-sintetico | Fusionado en `dev` (`e67abd0`) |
+| Microservicio FastAPI de pronóstico y asistente | #60 | feat/ai-service | Fusionado en `dev` (`866872c`) |
+| Compra a GA4 por Measurement Protocol | #61 | feat/ga4-purchase-mp | Fusionado en `dev` (`faa1be7`) |
+| SEO del Core API: render para bots, JSON-LD y sitemap | #62 | feat/seo-backend | Fusionado en `dev` (`4e4d3ee`) |
+| 409 al reservar la misma prenda a la vez | #63 | fix/reserva-conflicto-escritura | Fusionado en `dev` (`d59f345`) |
+| SEO del frontend: `SeoHead`, canonical, `robots.txt` y rutas de Vercel | #64 | feat/seo-frontend | Fusionado en `dev` (`18d9f91`) |
+| Panel alineado a los 9 wireframes de SUPER ADMIN | #65 | feat/panel-wireframes | Fusionado en `dev` (`b27b108`) |
+| Consent Mode v2 y eventos GA4 | #66 | feat/ga4-frontend | Fusionado en `dev` (`aaa900d`) |
+| Catálogo y Colección sobre el lienzo móvil | #67 | feat/catalogo-colecciones-movil | Fusionado en `dev` (`ef37a21`) |
+| Portada, barra y pie móviles (cambio 43) | #68 | feat/movil-base-home | Fusionado en `dev` (`f194a30`) |
+| Una sola constante `PAGE_SIZE` en el panel | #69 | refactor/page-size-admin | Fusionado en `dev` (`c8a81ee`) |
+| Feed de Merchant Center, políticas comerciales e IndexNow | #70 | feat/seo-merchant | Fusionado en `dev` (`eafa49a`) |
+| Escritorio con las medidas previas y `focus-stroke` | #71 | fix/dimensiones-escritorio | Fusionado en `dev` (`9ad5318`) |
+| Seed con las fotos de los wireframes, sin GPS | #72 | fix/seed-fotos-wireframes | Fusionado en `dev` (`5818487`) |
+| Ventana de la prenda en móvil | #73 | fix/ventana-prenda-movil | Fusionado en `dev` (`5ccd863`) |
+| Animaciones de los carruseles con equivalentes táctiles | #74 | fix/animaciones-carruseles | Fusionado en `dev` (`294104c`) |
+| Capturas de perfil en «¡Nuestras Redes!» (cambio 44) | #75 | feat/redes-capturas | Fusionado en `dev` (`73d4b28`) |
+| Hallazgos de la QA de #73 | #77 | fix/ventana-prenda-movil-qa | Fusionado en `dev` (`e5384fb`) |
+| Cascada de «Nuestras Colecciones» | #78 | feat/colecciones-carrusel | Fusionado en `dev` (`912b5d2`) |
+| Documentación de entrega v1.4.1 | #55 | docs/entrega-v141 | Lista para revisión, rebasada sobre `912b5d2` |
+
+Lo que cambia para la documentación:
+
+- **Cambio 43** (#57, #67, #68, #73 y #77): bajo lg, cada página con wireframe móvil se dibuja sobre su lienzo de 892 px
+  (`mobile-canvas`). Varios tests lo citaban y no estaba escrito; ahora está en `CAMBIOS_PRD_TRD.md` y en `DISENO.md`.
+- **#71**: desde lg las vistas públicas vuelven a las medidas de `f3f8e1a` donde la versión móvil las había corrido
+  (relleno del banner de colección, ícono del carrito, interlineado de «Categorías»). Las tarjetas de colección
+  recortadas muestran el foco con `focus-stroke`.
+- **#72**: Acerca de, Chompas y Deportivos usan las fotos de sus wireframes con public_id propio. Las 127 fotos de
+  `vintagitozzz/dev` se volvieron a subir sin metadatos, GPS incluido. Advertencias del PR: las fotos de grupo de
+  Acerca de tienen origen dudoso y conviene reemplazarlas antes de producción; las bases ya sembradas no cambian solas,
+  porque el seed solo inserta lo que falta; `scripts/cloudinary/upload-media.sh` sigue subiendo los originales sin
+  quitar metadatos.
+- **#74 y #78**: los carruseles ya no cortan las transiciones y un toque no los deja pausados. Cada efecto de cursor
+  tiene su equivalente táctil con `active:`, y la cascada de colecciones rota sola (`DISENO.md`, «Movimiento»).
+- **#75, cambio 44**: `social_links.captura` y la migración `20261202120000-capturas-de-perfiles-sociales`.
+- **#70, cambio 45**: bloque `politicas_comerciales`, migración `20261201120000-politicas-comerciales`, feed de Merchant
+  Center e IndexNow (`SEO.md`).
+- **`docs/api`**: el contrato del panel ya trae `politicas_comerciales` en `PATCH /api/admin/sitio` (#70). La captura
+  de perfil viaja en `GET /api/sitio`, que es del TRD §4 y no de este OpenAPI; queda escrita en el cambio 44.
+
+Staging: el mismo día se promovió `912b5d2` a la rama `staging` (Render Core API e IA, preview de Vercel con alias
+`vintagitozzz-staging.vercel.app` y Atlas `vintagitozzz_staging` con las dos migraciones nuevas). El E2E dio 13 de 14
+pasos en verde. Falló uno: en WebKit la sesión del panel se pierde al recargar, porque la cookie de refresh es de
+terceros entre `vercel.app` y `onrender.com`. Necesita un PR a `dev`. Producción no se tocó.

@@ -6,9 +6,10 @@ jerarquía, la composición, las medidas y los textos de interfaz; los recursos 
 carpeta `Assets/` del equipo, ya importados en `frontend/public/assets/` con
 `scripts/assets/import-ui-assets.sh`. No se inventan estilos, colores ni ilustraciones nuevas.
 
-Los wireframes están en el lienzo de **1440 px** (solo versión escritorio). La versión móvil se
-construye con el mismo componente y los puntos de quiebre de Tailwind (`sm`, `md`, `lg`), sin
-desplazamiento horizontal desde 360 px (RNF-03).
+Los wireframes de escritorio están en el lienzo de **1440 px** y los de «RESPONSIVO MÓVIL» en el de
+**892 px**. Bajo lg, las páginas que tienen wireframe móvil se dibujan sobre ese lienzo (sección «Lienzo
+móvil de 892 px»); las demás se reacomodan con el mismo componente y los puntos de quiebre de Tailwind
+(`sm`, `md`, `lg`). Ninguna tiene desplazamiento horizontal desde 360 px (RNF-03).
 
 ## Escala 0,67 desde lg (pedido del responsable, 23/11/2026)
 
@@ -53,6 +54,29 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
   (con cualquier densidad de pantalla). Cada borde que se apila en vertical corre lo que sigue hacia
   arriba, y en las secciones bajas de la portada y de «Nosotros» la diferencia acumulada llega a unos
   1,5 px reales.
+
+## Lienzo móvil de 892 px (cambio 43, 30/11/2026)
+
+Bajo lg, cada página con wireframe móvil se dibuja sobre el lienzo de 892 px de su SVG, escalado al ancho
+de la ventana. La portada, la barra, el pie, Acerca de Nosotros, Catálogo, Colección y la ficha de la
+prenda lo usan; carrito, pedido y 404 siguen a escala 1.
+
+- La raíz de la página lleva la utilidad `mobile-canvas` (`theme.css`): `zoom` = ancho de la ventana / 892
+  (`--mobile-wireframe-width`). `html` no se escala bajo lg (lo vigila `designScale.test.js`).
+- Las medidas del código son las del SVG móvil, en px del lienzo. En un componente que también se usa
+  fuera del lienzo van con `max-lg:in-[.mobile-canvas]:`, así fuera de él conserva las de escritorio.
+- Dentro del lienzo, `--design-scale` vale la escala del lienzo y `--viewport-height` es `100dvh / escala`.
+  El alto de la ventana se sigue usando solo como `var(--viewport-height)`.
+- Área táctil: un control que el wireframe dibuja más chico lleva `tap-area`, que agrega 44 px reales
+  centrados sobre el dibujo sin mover su caja. Si dos controles se tocan, `--tap-width` acota el ancho para
+  que no se pisen. En las tarjetas, el enlace del título se estira sobre el cuerpo
+  (`after:absolute after:inset-0`) y los botones que van después en el DOM quedan encima.
+- Foco en cajas recortadas: el `clip-path` de las tarjetas de colección corta el `outline`, así que el padre
+  con foco usa `focus-stroke`, que dibuja con `drop-shadow` un trazo blanco y otro negro de 3 px reales
+  siguiendo la forma, sin cambiar ninguna caja.
+- Sin división de longitudes en `zoom` (Firefox y Safari anterior a 18.2), el lienzo baja al escalón de
+  ancho más cercano (320, 360, 390, 430, 640 o 768 px) y se centra.
+- Medición: Playwright a 320, 360, 390 y 430 px, en px del lienzo frente al SVG móvil, ±1 px.
 
 ## Regla obligatoria (decisión del responsable, 23/11/2026)
 
@@ -200,6 +224,13 @@ Además:
   del SVG Home, con el recorte de su pattern y el giro que se aparta del de la franja (−2,684°). La
   franja los dibuja a la mitad (`srcset … 2x`), separados 29 px (el promedio del SVG). Un logo subido
   desde Mi página, sin esa geometría, queda dentro de la caja común de 122×65 px.
+- Las capturas de perfil de «¡Nuestras Redes!» (cambio 44) salen de «01 · Home — MÓVIL» con
+  `scripts/assets/social-captures.py`, con el recorte de sus patterns y sin metadatos. No viven en
+  `/assets/`: están en Cloudinary (`site/social-instagram-profile` y `site/social-tiktok-profile`) y llegan
+  por `social_links.captura`.
+- Las fotos de grupo de Acerca de Nosotros y las portadas de Chompas y Deportivos son las de sus
+  wireframes, subidas a Cloudinary con public_id propio (`site/about-*`, `site/home-category-sweaters`,
+  `site/home-collection-sports`) y sin EXIF ni GPS (#72).
 - Las imágenes rasterizadas de `/assets/mascot/`, `/assets/icons/` y `/assets/social/` se importan con
   un lado mayor de hasta 1200 px, el doble del gato más grande que dibuja un wireframe (576 px en la
   portada). Dos quedan bajo el doble por su original: `gato-brazos-arriba.webp` (1081 px para 765

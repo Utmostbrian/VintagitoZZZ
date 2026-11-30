@@ -45,8 +45,13 @@ las implementaciones se verifican contra el código y las pruebas del repositori
 | 36 | PRD P-09 (vista en vivo) y cambio 23 | Barra de desplazamiento del wireframe 01 · Inicio en la vista en vivo del panel | Implementado el 24/11/2026 |
 | 37 | PRD RF-28 (pie) y P-01 (menú «Colecciones») y cambio 35 | Los enlaces del pie y «Colecciones» del menú llevan a su destino con desplazamiento animado; el desplegable de colecciones también se abre en el inicio | Implementado el 24/11/2026 |
 | 38 | TRD §3 (`collections.portada`) y PRD P-02 por estilo | La portada de la colección es la foto del banner de su página y puede ser un recurso de `/assets/` | Implementado el 24/11/2026 |
+| 39 | Ninguno | Número sin asignar: la numeración pasó del 38 al 40 el 24/11/2026 | Sin uso |
 | 40 | PRD P-08 a P-14 (acceso y panel), cambios 18 y 31 | Panel y pantallas de acceso escalados al ancho de la ventana sobre el lienzo de su SVG, en lugar de 0,67 con columnas fluidas | Implementado el 24/11/2026 |
 | 41 | Excepción del cambio 7 (página 404) | La 404 sigue el wireframe «UPS, PARECE QUE LA PAGINA NO FUNCIONA»: sin barra ni pie, con el botón «Volver al inicio» del wireframe | Implementado el 24/11/2026 |
+| 42 | PRD (moneda) y TRD §4.6 (`CURRENCY_CODE`) | BOB como supuesto operativo de v1, con `VITE_CURRENCY_CODE` y `CURRENCY_CODE` alineados | Supuesto vigente; confirma el cliente antes de producción |
+| 43 | PRD RNF-03 (adaptación a pantallas) y cambio 18 | Bajo lg cada página con wireframe móvil se dibuja sobre su lienzo de 892 px escalado al ancho de la ventana (`mobile-canvas`) | Implementado el 30/11/2026 |
+| 44 | PRD RF-13 (redes en la portada) | Cada tarjeta de «¡Nuestras Redes!» muestra la captura del perfil en lugar de las publicaciones | Implementado el 30/11/2026 |
+| 45 | TRD §4 (endpoints públicos) y §3 (`site_content`) | Sitemap, páginas para bots, políticas comerciales, feed de Merchant Center e IndexNow | Implementado el 30/11/2026 |
 
 ## 1. Endpoints adicionales del panel
 
@@ -1107,10 +1112,50 @@ actual del frontend; la confirmación final del cliente sigue pendiente. `fronte
 ISO 4217 y se alinean `VITE_CURRENCY_CODE` y `CURRENCY_CODE`; si el cliente elige otra moneda, ambas
 variables se actualizan antes de habilitar ventas. Los importes se persisten como valores numéricos.
 
+## 43. Lienzo móvil de 892 px por página (30/11/2026)
+
+**Hoy:** el PRD RNF-03 pide versión móvil y de escritorio de cada pantalla. Hasta esta fecha solo había
+wireframes de escritorio, y bajo lg la tienda quedaba a escala 1 y reacomodaba las piezas (cambio 18). El
+equipo UI entregó los wireframes «RESPONSIVO MÓVIL», dibujados en un lienzo de 892 px: «01 · Home — MÓVIL»,
+Catálogo, Colección, «02 · Catálogo _ Ventana MÓVIL», Acerca de Nosotros, «Hamburguesa», «Hamburguesa
+Colecciones» y «Barra de búsqueda».
+
+**Cambio:**
+
+- Bajo lg, cada página con wireframe móvil se dibuja sobre su lienzo de 892 px escalado al ancho de la
+  ventana: la utilidad `mobile-canvas` de `theme.css` aplica `zoom` = ancho / 892
+  (`--mobile-wireframe-width`). No hay escala global bajo lg: `html` sigue en 1 y las páginas sin wireframe
+  móvil (carrito, pedido, 404) no cambian. `designScale.test.js` falla si una regla vuelve a escalar la raíz.
+- Usan el lienzo la portada, la barra y el pie (#68), Acerca de Nosotros (#57), Catálogo y Colección (#67)
+  y la ficha de la prenda (#73 y #77).
+- Dentro del lienzo, `--design-scale` toma la escala del lienzo y `--viewport-height` vale
+  `100dvh / escala`, porque el `zoom` del lienzo también agranda `dvh`.
+- `tap-area` da 44 px reales alrededor de los controles que el wireframe dibuja más chicos, sin cambiar lo
+  que se ve. Las medidas móviles de un componente compartido van con `max-lg:in-[.mobile-canvas]:`, así
+  fuera del lienzo conserva las de escritorio.
+- Sin división de longitudes en `zoom` (Firefox y Safari anterior a 18.2), el lienzo baja al escalón de
+  ancho más cercano (320, 360, 390, 430, 640 o 768 px) y se centra, sin recortarse.
+- Desde lg no cambia nada. Donde la versión móvil había corrido medidas de escritorio, #71 las devolvió a
+  las de `f3f8e1a` (27/11/2026).
+
+**Medidas** (Playwright, Chromium, px del lienzo): en la portada a 892 px las cajas coinciden con el SVG
+±0,5 px y el alto de la página es 6671, como en el wireframe. La ficha de la prenda queda a ±0,3 px a 360,
+390 y 430; a 320 su alto da +1,13 porque el borde de 2,2 px se redondea a 1 px CSS. Sin desplazamiento
+horizontal a 320, 360, 390 y 430. Las tablas completas están en los PR #57, #67, #68 y #73.
+
+**Pendiente del responsable (cada caso exige cambiar el wireframe):**
+
+- Los enlaces del pie miden de 25,7 a 30,7 px de alto. Cumplen los 24 px de WCAG 2.5.8 AA, pero no los 44.
+- Los tramos de la barra de avance de Categorías miden 19 px de ancho a 360 y se tocan entre sí.
+- Las filas de «Filtrar» y «Categorías» del catálogo no llegan a 44 px.
+- Los avisos «Cargando…» de Categorías, Favoritos y Redes quedan dentro del lienzo: 7,3 px reales a 360.
+- El escalón de Firefox y Safari anterior a 18.2 se simuló en Chromium y WebKit; no se midió en esos
+  navegadores.
+
 ## 44. Capturas de perfil en «¡Nuestras Redes!» (30/11/2026)
 
 **Hoy:** cada tarjeta de «¡Nuestras Redes!» mostraba publicaciones de `GET /api/social/publicaciones`
-(RF-14). El wireframe «01 · Home — MÓVIL» dibuja en su lugar una captura del perfil de Instagram y otra del
+(RF-13). El wireframe «01 · Home — MÓVIL» dibuja en su lugar una captura del perfil de Instagram y otra del
 de TikTok.
 
 **Decisión del responsable (30/11/2026):** las capturas se toman del SVG, como excepción puntual, se suben a
@@ -1137,3 +1182,28 @@ se cambia con una migración nueva (el seed solo inserta perfiles que faltan). S
 otra cuenta, la captura se quita y la tarjeta muestra el aviso. La vista en vivo del panel sigue mostrando
 publicaciones, como su wireframe. Antes de
 producción hay que subir las dos capturas a la carpeta de Cloudinary de producción.
+
+## 45. Sitemap, páginas para bots, feed de Merchant Center e IndexNow (30/11/2026)
+
+**Hoy:** el PRD y el TRD v1.4.1 no piden sitemap, páginas para bots, feed de Merchant Center ni IndexNow.
+La tienda es una SPA: un bot que no ejecuta JavaScript no ve título, precio ni foto de una prenda.
+
+**Cambio** (detalle y pasos de cada consola en [`SEO.md`](SEO.md)):
+
+- Core API: `/sitemap.xml` y páginas para bots de portada, catálogo y prenda, con Open Graph y JSON-LD
+  (#62). Frontend: `SeoHead`, canonical, `robots.txt` y las rutas de bots de `vercel.ts` (#64).
+- `site_content` gana el bloque `politicas_comerciales` (envío y devoluciones), que solo el admin edita con
+  `PATCH /api/admin/sitio`. Zod y el `$jsonSchema` de la migración `20261201120000-politicas-comerciales`
+  validan lo mismo. El render para bots y el feed lo usan (#70).
+- `GET /api/seo/merchant-feed.xml` (RSS 2.0 con `g:`) y avisos a IndexNow cuando cambia una prenda
+  pública, solo si el ambiente define `INDEXNOW_KEY` (#70).
+
+**Pendiente del responsable:**
+
+- El panel no tiene pantalla para las políticas, porque ningún wireframe la dibuja; hoy se cargan solo por
+  API. En producción no hay seed: sin esa carga, el JSON-LD y el feed salen sin envío ni devoluciones.
+- Merchant Center: Bolivia no figura entre los países admitidos, y para ropa Google pide `color`, `gender`,
+  `age_group` y `brand`, que el modelo `Product` no tiene.
+- `INDEXNOW_KEY` se define solo en producción; staging no se indexa.
+- El JSON-LD que arma el navegador en la ficha (`ProductModal`) no incluye las políticas; solo lo hace el
+  render para bots.

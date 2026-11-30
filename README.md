@@ -383,6 +383,8 @@ Ramas `feat/<modulo>` desde `dev`, pull request hacia `dev` y commits en españo
 | [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md) | Ramas, commits y revisión |
 | [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml) | Endpoints del panel que no están en el TRD v1.4, con su estado en el Core API |
 | [`docs/CAMBIOS_PRD_TRD.md`](docs/CAMBIOS_PRD_TRD.md) | Cambios propuestos a la próxima versión del PRD y el TRD |
+| [`docs/TRAZABILIDAD.md`](docs/TRAZABILIDAD.md) | Requisitos del PRD y el TRD v1.4.1 contra el código y las pruebas, con las brechas abiertas |
+| [`docs/entrega/`](docs/entrega/) | PRD y TRD v1.4 y v1.4.1 con diagramas (docx y pdf), y diagramas UML y BPMN en `docs/diagramas/` |
 | [`docs/BITACORA.md`](docs/BITACORA.md) | Estado de cada unidad, fusiones en `dev`, conflictos resueltos y pendientes |
 
 ## Créditos y licencias
