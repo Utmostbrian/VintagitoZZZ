@@ -356,7 +356,7 @@ responsable del proyecto**.
 ### SEO en Vercel
 
 - `vercel.ts` (en la raíz) arma la configuración con `frontend/scripts/deployConfig.js`. Antes del
-  sistema de archivos manda `/sitemap.xml` y, solo para los user-agents de buscadores y redes, `/`,
+  sistema de archivos manda `/sitemap.xml` y `/indexnow-key.txt` y, solo para los user-agents de buscadores y redes, `/`,
   `/catalogo/:estilo[/:coleccion]` y `/prenda/:id` al HTML que renderiza el Core API de `VITE_API_URL`.
   Todo lo demás sigue en el fallback SPA a `index.html`. Con `VITE_API_MOCK=true` no hay rutas de bots.
 - `robots.txt` no se versiona: lo genera el build de Vite con `VITE_SITE_URL` (bloquea `/admin`,

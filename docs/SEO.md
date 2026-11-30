@@ -15,7 +15,7 @@ necesita leer sin JavaScript lo sirve el Core API (Express, en Render).
 | Canonical, Open Graph y Twitter | `SeoHead` del frontend (etiquetas de React 19) y plantillas de `backend/src/utils/seoTemplates.js` | Canonical absoluta con la URL pública; `noindex` en `/admin` y `/carrito` |
 | JSON-LD | `database/src/lib/seo.js`, compartido por frontend y Core API | `Organization`/`WebSite` en portada, `BreadcrumbList` en catálogo y `Product` con `Offer` en cada prenda |
 | Páginas para bots | `GET /api/seo/render/landing`, `/api/seo/render/catalogo/:estilo/:coleccion?`, `/api/seo/render/prenda/:id` | HTML con metadatos y JSON-LD para crawlers y vistas previas; slug histórico → 301; inexistente → 404 con `noindex` |
-| Rutas de bots en Vercel | `vercel.ts` (`buildVercelConfig` de `frontend/scripts/deployConfig.js`) | Googlebot, bingbot, WhatsApp, facebookexternalhit, Facebot, Twitterbot, Discordbot, LinkedInBot, Slackbot, TelegramBot y Applebot van al render del Core API antes de servir archivos; con `VITE_API_MOCK=true` no hay rutas de bots |
+| Rutas de bots en Vercel | `vercel.ts` (`buildVercelConfig` de `frontend/scripts/deployConfig.js`) | `/sitemap.xml` y `/indexnow-key.txt` van al Core API para cualquier visitante. Googlebot, bingbot, WhatsApp, facebookexternalhit, Facebot, Twitterbot, Discordbot, LinkedInBot, Slackbot, TelegramBot y Applebot van al render del Core API antes de servir archivos; con `VITE_API_MOCK=true` no hay rutas de bots |
 | Feed de Merchant Center | `GET /api/seo/merchant-feed.xml` (`SeoService.merchantFeedXml`), memorizado 20 min | RSS 2.0 con el namespace `g:` (ver abajo) |
 | IndexNow | `IndexNowService` y `GET /indexnow-key.txt` | Avisa a Bing, Yandex y demás motores IndexNow cuando cambia una prenda pública |
 | Analítica | GA4 en el navegador con consentimiento; compra por Measurement Protocol | Sección «Analítica del servidor» |
@@ -86,7 +86,11 @@ eliminarla, cuando el job de programadas la publica y cuando un pedido pasa a `p
 `keyLocation` es `SITE_URL/indexnow-key.txt`.
 
 - **Archivo de clave:** `GET /indexnow-key.txt` devuelve la clave en texto plano; sin clave, 404. Como
-  `keyLocation` está en el dominio de la tienda, Vercel tiene que reenviar esa ruta al Core API.
+  `keyLocation` está en el dominio de la tienda, Vercel reenvía esa ruta al Core API igual que
+  `/sitemap.xml` (`buildVercelConfig` de `frontend/scripts/deployConfig.js`). **Requisito:** antes de
+  definir `INDEXNOW_KEY` en un ambiente, el frontend de ese ambiente tiene que estar desplegado con esa
+  ruta y sin `VITE_API_MOCK=true`; si no, Vercel sirve `index.html`, IndexNow no valida la clave y rechaza
+  todos los avisos (solo queda un `logger.warn`).
 - **Best-effort:** nadie espera el aviso. Se corta a los `INDEXNOW_TIMEOUT_MS`, y un error de red o una
   respuesta no 2xx se registran con `logger.warn` (solo el estado); la operación sigue.
 - **Fuera de alcance:** editar las políticas comerciales y cancelar un pedido no avisan.
@@ -103,7 +107,7 @@ Google no usa IndexNow; para Google cuentan el sitemap y Search Console.
 | `VITE_SITE_URL` | Frontend (Vercel) | `http://localhost:5173` | URL de staging | Dominio público |
 | `SITE_URL` | Core API (Render) | Igual que `VITE_SITE_URL` | Igual que `VITE_SITE_URL` | Igual que `VITE_SITE_URL` |
 | `CURRENCY_CODE` / `VITE_CURRENCY_CODE` | Core API / frontend | `BOB` | `BOB` | `BOB` |
-| `INDEXNOW_KEY` | Core API | Vacía | Vacía, o una clave propia solo para probar | Clave propia |
+| `INDEXNOW_KEY` | Core API | Vacía (equivale a no definirla) | Vacía, o una clave propia solo para probar | Clave propia |
 | `INDEXNOW_TIMEOUT_MS` | Core API | 3000 por defecto | 3000 | 3000 |
 | `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `VITE_GA4_MEASUREMENT_ID` | Core API / frontend | Vacías | Propiedad de prueba | Propiedad real |
 
@@ -143,8 +147,10 @@ sin `INDEXNOW_KEY` no avisa a nadie.
 - `backend/test/seo.test.js`: sitemap, renders, canonical, 301, 404 y `/indexnow-key.txt` sin clave.
 - `backend/test/merchantListing.test.js`: feed, JSON-LD con políticas, edición por el panel e IndexNow
   sin clave.
-- `backend/test/indexNow.test.js`: avisos por prenda, job y pedido pagado; tolerancia a cortes y
-  rechazos.
+- `backend/test/indexNow.test.js`: avisos por prenda (también al publicar un borrador al editarlo), job
+  y pedido pagado; tolerancia a cortes y rechazos.
+- `backend/test/config.test.js`: `INDEXNOW_KEY` vacía equivale a no definirla; una clave inválida no arranca.
+- `frontend/scripts/deployConfig.test.js`: reenvío de `/sitemap.xml` y `/indexnow-key.txt` al Core API.
 
 ## Referencias
 
