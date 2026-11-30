@@ -332,6 +332,7 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
       .filter((card) => card.visible)
       .sort((a, b) => a.orden - b.orden)
       .map((card) => db.styles.find((style) => style.slug === card.estilo).nombre);
+  const backName = 'Colecciones, volver al menú';
 
   it('la hamburguesa abre el menú con Inicio, Catálogo, Colecciones, Carrito y Contacto', async () => {
     const user = userEvent.setup();
@@ -386,7 +387,7 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     await openMenu(user);
 
     await user.click(within(mobileMenu()).getByRole('button', { name: 'Colecciones' }));
-    const back = within(mobileMenu()).getByRole('button', { name: 'Volver al menú' });
+    const back = within(mobileMenu()).getByRole('button', { name: backName });
     expect(back).toHaveTextContent('Colecciones');
     const links = within(mobileMenu()).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual(coverCollectionNames());
@@ -402,7 +403,19 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     await openMenu(user);
 
     await user.click(within(mobileMenu()).getByRole('button', { name: 'Colecciones' }));
-    expect(within(mobileMenu()).getByRole('button', { name: 'Volver al menú' })).toHaveClass('[--radius-button:0px]');
+    expect(within(mobileMenu()).getByRole('button', { name: backName })).toHaveClass('[--radius-button:0px]');
+  });
+
+  // WCAG 2.5.3: quien usa control por voz dice lo que ve; el nombre del botón empieza con el texto visible.
+  it('el nombre accesible de la fila de volver empieza con su texto visible', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await screen.findByText('success');
+    await openMenu(user);
+
+    await user.click(within(mobileMenu()).getByRole('button', { name: 'Colecciones' }));
+    const back = within(mobileMenu()).getByRole('button', { name: backName });
+    expect(back.getAttribute('aria-label').startsWith(back.textContent)).toBe(true);
   });
 
   it('la lupa abre la barra de búsqueda con el foco en el campo y la X la cierra', async () => {

@@ -30,7 +30,7 @@ function CollectionsSubmenu({ collections, onBack, backRef }) {
       <button
         ref={backRef}
         type="button"
-        aria-label="Volver al menú"
+        aria-label="Colecciones, volver al menú"
         onClick={onBack}
         className={`flex h-[136px] w-full items-center gap-[33px] pl-[24px] font-heading [--radius-button:0px] text-[57px] leading-none ${currentRowClass}`}
       >
