@@ -32,7 +32,7 @@ export function Footer() {
   // Un enlace solo con fragmento perdería la búsqueda (?tipo=) de la página actual.
   const contactLink = { search: useLocation().search, hash: '#contacto' };
   return (
-    <footer id="contacto" className="mobile-canvas bg-ink text-paper">
+    <footer id="contacto" className="mobile-canvas bg-ink text-paper [anchor-name:--site-footer]">
       <div className="relative h-[1142px] lg:h-[365px]">
         <nav aria-labelledby="footer-nav" className={`${columnClass} max-lg:top-[104px] lg:w-[130px] lg:wf-cx-186`}>
           <h2 id="footer-nav" className={headingClass}>

@@ -254,6 +254,8 @@
 @utility mobile-canvas {
   @variant max-lg {
     zoom: calc(var(--mobile-canvas-scale) / var(--design-scale));
+    /* El zoom del lienzo también agranda 100dvh; dividir por su escala devuelve el alto real en unidades del lienzo. */
+    --viewport-height: calc(100dvh / var(--mobile-canvas-scale));
 
     & > * {
       --design-scale: var(--mobile-canvas-scale);

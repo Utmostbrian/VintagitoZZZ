@@ -38,11 +38,13 @@ function PawCloseButton({ onClose, className }) {
  * Ventana emergente del wireframe (tarjeta de 1076 px con la huella en la esquina): atrapa el foco,
  * cierra con Escape o la huella y devuelve el foco al control que la abrió (RNF-04). El wireframe no
  * tiene título visible, así que `title` solo nombra el diálogo para lectores de pantalla. Desde lg la
- * tarjeta guarda los 184 px a la izquierda y 177 px a la derecha del wireframe y se estira con la ventana.
+ * tarjeta guarda los 184 px a la izquierda y 177 px a la derecha del wireframe y se estira con la ventana. Un `frame` con
+ * `mobile-canvas` se dibuja bajo lg en el lienzo móvil: ahí la huella va siempre en la esquina y toda su caja recibe el
+ * toque, porque la pata sola queda por debajo de 44 px en un teléfono de 320.
  * Las ventanas del panel se anclan a su rect del SVG con `WIREFRAME_DIALOG_FRAME` en su `frame` y las que no
  * dibujan la huella usan `hideClose`. Todas traen sus medidas en `classNames`: `frame` y `box` reemplazan el ancho
  * y el marco de la tarjeta y `title` muestra el título con su estilo. Un `frame` puede mover la huella con las
- * variables `--paw-top` y `--paw-right` y cambiar el alto máximo de la tarjeta con `--modal-max-height`.
+ * variables `--paw-top`, `--paw-right` y `--paw-width` y cambiar el alto máximo de la tarjeta con `--modal-max-height`.
  */
 export function Modal({ open: requestedOpen, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
   const dialogRef = useRef(null);
@@ -85,9 +87,17 @@ export function Modal({ open: requestedOpen, onClose, title, children, className
   return (
     <div
       {...presenceProps}
-      className={`group fixed inset-0 z-50 flex items-end justify-center bg-overlay p-0 sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 lg:px-0 ${PRESENCE_FADE_CLASS}`}
+      className={`group fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:px-16 sm:pt-[104px] sm:pb-6 lg:px-0 ${PRESENCE_FADE_CLASS}`}
     >
-      <button type="button" aria-label="Cerrar" tabIndex={-1} className="absolute inset-0 cursor-default" onClick={onClose} />
+      {/* Bajo lg el oscuro va del borde inferior de la cabecera al superior del pie (Ventana MÓVIL) para dejar la barra a la
+          vista; el botón sigue cubriendo toda la pantalla para cerrar con un clic fuera de la ventana. */}
+      <button
+        type="button"
+        aria-label="Cerrar"
+        tabIndex={-1}
+        className="absolute inset-0 cursor-default before:absolute before:inset-0 before:bg-overlay max-lg:before:fixed max-lg:before:top-[max(0px,anchor(--site-header_bottom,0px))] max-lg:before:bottom-[max(0px,anchor(--site-footer_top,0px))]"
+        onClick={onClose}
+      />
       <div
         ref={dialogRef}
         role="dialog"
@@ -99,7 +109,8 @@ export function Modal({ open: requestedOpen, onClose, title, children, className
           className={`flex max-h-[calc(var(--viewport-height)*0.92)] flex-col transition-[translate] starting:translate-y-2 group-data-closing:translate-y-2 overflow-hidden rounded-t-(--radius-card) border-3 border-ink bg-paper sm:max-h-[var(--modal-max-height,calc(var(--viewport-height)-128px))] ${classNames.box ?? 'sm:rounded-(--radius-modal)'}`}
         >
           {!hideClose && (
-            <PawCloseButton onClose={onClose} className="sm:absolute sm:top-[var(--paw-top,-80.05px)] sm:right-[var(--paw-right,-60.22px)] sm:m-0 sm:w-[168.14px]" />
+            <PawCloseButton onClose={onClose} className="sm:absolute sm:top-[var(--paw-top,-80.05px)] sm:right-[var(--paw-right,-60.22px)] sm:m-0 sm:w-[var(--paw-width,168.14px)] max-lg:in-[.mobile-canvas]:pointer-events-auto max-lg:in-[.mobile-canvas]:absolute max-lg:in-[.mobile-canvas]:top-[var(--paw-top,-80.05px)] max-lg:in-[.mobile-canvas]:right-[var(--paw-right,-60.22px)] max-lg:in-[.mobile-canvas]:m-0 max-lg:in-[.mobile-canvas]:w-[var(--paw-width,168.14px)] max-lg:in-[.mobile-canvas]:min-h-[calc(44px/var(--design-scale))]"
+            />
           )}
           <div className={`min-h-0 flex-1 overflow-y-auto ${className}`}>
             <h2 id={titleId} className={classNames.title ?? 'sr-only'}>

@@ -21,7 +21,7 @@ describe('ProductModal (P-03)', () => {
     Object.assign(product, { talla_etiqueta: null, condicion: null, medidas_cm: null });
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    expect(within(dialog).getByRole('button', { name: 'Llevar al carrito' })).toBeEnabled();
+    expect(within(dialog).getByRole('button', { name: /Llevar al carrito/ })).toBeEnabled();
     expect(within(dialog).queryByText(/talla/i)).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/largo/i)).not.toBeInTheDocument();
   });
@@ -32,7 +32,7 @@ describe('ProductModal (P-03)', () => {
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     const thumbnails = within(dialog).getByRole('button', { name: 'Ver foto 1' }).closest('ul');
-    expect(thumbnails).toHaveClass('grid-flow-col', 'auto-cols-[calc((100%-4rem)/3)]', 'overflow-x-auto');
+    expect(thumbnails).toHaveClass('grid-flow-col', 'auto-cols-[calc((100%-2*23.4645px)/3)]', 'overflow-x-auto');
   });
 
   it('muestra talla, estado y medidas con los rótulos del wireframe Detalle de producto (RF-04)', async () => {
@@ -70,7 +70,7 @@ describe('ProductModal (P-03)', () => {
     expect(dialog).toHaveClass('lg:w-[calc(1076*var(--wf-px))]');
     expect(dialog.className).toMatch(/lg:\[--wf-px:min\(.*var\(--viewport-height\).*\)\]/);
     expect(layout).toHaveClass('lg:grid-cols-[calc(496*var(--wf-px))_1fr]', 'lg:pt-[calc(78*var(--wf-px))]', 'lg:pb-[calc(84.5*var(--wf-px))]');
-    expect(photo).toHaveClass('aspect-[496/647]');
+    expect(photo).toHaveClass('lg:aspect-[496/647]');
     expect(photo.className).not.toMatch(/lg:h-|aspect-auto/);
     expect(photo).toHaveAttribute('sizes', expect.stringMatching(/^\(min-width: 1024px\) 54vw,/));
     const thumbnail = within(dialog).getByRole('button', { name: 'Ver foto 1' }).querySelector('img');
@@ -79,13 +79,97 @@ describe('ProductModal (P-03)', () => {
     expect(layout.lastElementChild).toHaveClass('lg:h-[calc(760*var(--wf-px))]');
   });
 
+  // Ventana MÓVIL (30/11/2026): bajo lg la ficha es la caja del SVG «02 · Catálogo _ Ventana MÓVIL» en px del lienzo de
+  // 892: 791×664 en x=52, bajo los filtros (y=777,5) y la huella en su esquina; con poco alto sube hasta dejar ver la huella.
+  it('bajo lg la ficha se dibuja en el lienzo móvil con la caja, la posición y la huella del wireframe', async () => {
+    const product = available();
+    openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    expect(dialog).toHaveClass(
+      'mobile-canvas',
+      'max-lg:absolute',
+      'max-lg:inset-x-0',
+      'max-lg:top-(--modal-top)',
+      'max-lg:pointer-events-none',
+      'max-lg:[--paw-top:-48.94px]',
+      'max-lg:[--paw-right:16.38px]',
+      'max-lg:[--paw-width:123.29px]',
+    );
+    expect(dialog.className).toMatch(/max-lg:\[--modal-top:max\(48\.94px,min\(777\.525px,calc\(var\(--viewport-height\)-663\.604px\)\)\)\]/);
+    expect(dialog.className).toMatch(/max-lg:\[--modal-max-height:calc\(var\(--viewport-height\)-var\(--modal-top\)\)\]/);
+    expect(dialog.firstElementChild).toHaveClass(
+      'max-lg:ml-[52px]',
+      'max-lg:w-[791.192px]',
+      'max-lg:max-h-(--modal-max-height)',
+      'max-lg:border-[2.2px]',
+      'max-lg:rounded-[39.6px]',
+      'lg:rounded-(--radius-modal)',
+      'max-lg:pointer-events-auto',
+    );
+  });
+
+  it('bajo lg la foto va a la izquierda con tres miniaturas debajo y el título, los datos y el precio a la derecha', async () => {
+    const product = available();
+    product.imagenes = [product.imagenes[0], product.imagenes[0], product.imagenes[0]];
+    openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    const photo = within(dialog).getByRole('img', { name: `${product.titulo}, foto 1` });
+    const layout = photo.closest('.grid');
+    expect(layout).toHaveClass('grid-cols-[363.699px_299.905px]', 'gap-x-[31.531px]', 'pt-[57.193px]', 'pl-[51.328px]', 'pb-[79.19px]');
+    expect(photo).toHaveClass('aspect-[363.699/403.295]');
+    expect(photo).toHaveAttribute('sizes', '(min-width: 1024px) 54vw, 41vw');
+    expect(photo.parentElement).toHaveClass('gap-[16.137px]');
+    const thumbnails = within(dialog).getByRole('button', { name: 'Ver foto 1' }).closest('ul');
+    expect(thumbnails).toHaveClass('gap-[23.4645px]');
+    const details = layout.lastElementChild;
+    expect(details).toHaveClass('h-[522.822px]', 'text-[24px]', 'leading-[31px]');
+    const title = within(details).getByText(product.titulo);
+    expect(title).toHaveClass('-mt-[6.708px]', 'text-[25.65px]', 'leading-[47px]', 'lg:uppercase');
+    expect(title).not.toHaveClass('uppercase');
+    expect(title.nextElementSibling).toHaveClass('mt-[52.73px]');
+    const price = within(details).getByText('Precio:');
+    expect(price).toHaveClass('mt-auto', 'gap-3', 'font-medium');
+    expect(price.firstElementChild).toHaveClass('text-[48px]', 'leading-none');
+  });
+
+  it('bajo lg el botón dice «Agregar» como el wireframe y desde lg sigue diciendo «Llevar al carrito»', async () => {
+    const product = available();
+    const user = userEvent.setup();
+    openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    const button = within(dialog).getByRole('button', { name: /Llevar al carrito/ });
+    expect(button).toHaveClass('h-[76.26px]', 'w-full', 'max-lg:font-heading', 'text-[40px]', 'max-lg:tap-area');
+    expect(button).not.toHaveClass('font-heading');
+    expect(within(button).getByText('Agregar')).toHaveClass('lg:hidden');
+    expect(within(button).getByText('Llevar al carrito')).toHaveClass('max-lg:hidden');
+    await user.click(button);
+    expect(button).toBeDisabled();
+    expect(within(button).getByText('En el carrito')).toHaveClass('lg:hidden');
+    expect(within(button).getByText('Ya está en el carrito')).toHaveClass('max-lg:hidden');
+  });
+
+  // Las miniaturas del wireframe miden 37 px reales a 320 px de ancho: el carrusel deja aire alrededor para que su área
+  // táctil de 44 px no quede recortada por el desplazamiento lateral.
+  it('bajo lg cada miniatura tiene 44 px táctiles sin que el carrusel los recorte', async () => {
+    const product = available();
+    product.imagenes = [product.imagenes[0], product.imagenes[0], product.imagenes[0]];
+    openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    const thumbnails = within(dialog).getByRole('button', { name: 'Ver foto 1' }).closest('ul');
+    expect(thumbnails.className).toMatch(/max-lg:\[--tap-bleed:max\(0px,calc\(\(44px\/var\(--design-scale\)-103\.39px\)\/2\)\)\]/);
+    expect(thumbnails).toHaveClass('max-lg:-m-(--tap-bleed)', 'max-lg:p-(--tap-bleed)');
+    within(thumbnails)
+      .getAllByRole('button')
+      .forEach((thumbnail) => expect(thumbnail).toHaveClass('max-lg:tap-area'));
+  });
+
   it('una prenda reservada muestra su estado y no se puede llevar al carrito (RF-04)', async () => {
     const product = available();
     product.estado_stock = 'reservada';
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     expect(within(dialog).getByText('Reservada')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: 'Llevar al carrito' })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: /Llevar al carrito/ })).not.toBeInTheDocument();
   });
 
   it('lleva la prenda al carrito una sola vez y registra view_item y add_to_cart (RF-07, RF-25)', async () => {
@@ -93,8 +177,8 @@ describe('ProductModal (P-03)', () => {
     const user = userEvent.setup();
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    await user.click(within(dialog).getByRole('button', { name: 'Llevar al carrito' }));
-    expect(within(dialog).getByRole('button', { name: 'Ya está en el carrito' })).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: /Llevar al carrito/ }));
+    expect(within(dialog).getByRole('button', { name: /Ya está en el carrito/ })).toBeDisabled();
     expect(JSON.parse(localStorage.getItem('vtz-carrito')).map((entry) => entry.id)).toEqual([product._id]);
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toEqual(expect.arrayContaining(['view_item', 'add_to_cart'])));
   });
@@ -109,7 +193,7 @@ describe('ProductModal (P-03)', () => {
       acceptGa4();
       openProduct(product);
       const dialog = await screen.findByRole('dialog', { name: product.titulo });
-      await user.click(within(dialog).getByRole('button', { name: 'Llevar al carrito' }));
+      await user.click(within(dialog).getByRole('button', { name: /Llevar al carrito/ }));
       const expected = {
         currency: env.currencyCode,
         value: product.precio,
