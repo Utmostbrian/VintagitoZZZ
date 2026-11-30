@@ -4,6 +4,7 @@ import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
+import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
 import { imageUrl } from '@/utils/cloudinary';
 import { BrandStrip } from './BrandStrip';
 import { FEATURED_AUTOPLAY_MS, FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
@@ -654,6 +655,32 @@ describe('LandingPage (P-01)', () => {
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toContain('view_item_list'));
     // El registro propio solo guarda tipo, prenda y campaña (eventoSchema del Core API); la lista y las prendas van a GA4.
     expect(db.events.find((event) => event.tipo === 'view_item_list')).not.toHaveProperty('items');
+  });
+
+  describe('con el aviso de cookies aceptado', () => {
+    afterEach(resetGa4);
+
+    it('manda a GA4 view_item_list con la lista de destacados y sus prendas en orden (RF-25)', async () => {
+      acceptGa4();
+      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+      await waitFor(() => expect(gaEvent('view_item_list')).toBeDefined());
+      const event = gaEvent('view_item_list');
+      expect(event.item_list_name).toBe('destacados');
+      expect(event.items.map((item) => item.item_id)).toEqual(featuredProducts().map((product) => product.sku));
+    });
+
+    it('al abrir la prenda central manda select_item con esa prenda, la lista y su posición (RF-25)', async () => {
+      const user = userEvent.setup();
+      const [first] = featuredProducts();
+      acceptGa4();
+      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
+      await user.click(await within(carousel).findByRole('link', { name: first.titulo }));
+      expect(gaEvent('select_item')).toMatchObject({
+        item_list_name: 'destacados',
+        items: [{ item_id: first.sku, item_list_name: 'destacados', index: 0 }],
+      });
+    });
   });
 
   it('enlaza los perfiles y lleva cada publicación a su red social (RF-13)', async () => {
