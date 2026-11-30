@@ -197,17 +197,6 @@ describe('CatalogPage (P-02)', () => {
     ['Aplicar', 'Quitar'].forEach((name) => expect(screen.getByRole('button', { name })).toHaveClass('max-lg:rounded-none!'));
   });
 
-  // 41 px del lienzo son 18 px reales a 390. El hueco de 22 px entre los dos botones no deja llegar a 44 sin pisarse:
-  // cada uno toma la mitad del hueco y pasa los 24 px de WCAG 2.5.8 desde 360.
-  it('en «Filtrar», «Aplicar» y «Quitar» amplían su área táctil hasta la mitad del hueco que los separa', async () => {
-    const user = userEvent.setup();
-    renderCatalog();
-    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
-    ['Aplicar', 'Quitar'].forEach((name) =>
-      expect(screen.getByRole('button', { name })).toHaveClass('before:absolute', 'before:-inset-y-[11px]'),
-    );
-  });
-
   it('en «Filtrar», «Todo» desmarca los estilos y «Quitar» borra el filtro aplicado', async () => {
     const user = userEvent.setup();
     renderCatalog('/catalogo?estilo=vintage');

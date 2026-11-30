@@ -6,13 +6,15 @@ import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
 
 // El panel solo existe bajo lg: los max-lg: ganan a los utilitarios base de Button sin depender del orden del CSS, y las
 // esquinas rectas del wireframe le ganan con ! al radio común de los botones.
-// El área táctil toma la mitad del hueco de 22 px entre «Aplicar» y «Quitar»: 44 px reales no caben sin pisarse.
+// 44 px reales no caben sin pisarse: el área táctil toma todo el espacio libre alrededor. «Aplicar» y «Quitar» se reparten
+// el hueco de 22 px; «Aplicar» toma además los 19,5 px sobre él y «Quitar» el relleno de 65 px bajo él. Los insets suman el
+// borde de 3 px porque el pseudo-elemento se mide desde dentro del borde.
 const PANEL_BUTTON_CLASS =
-  "relative mt-[22px] h-[41px] w-[204px] first:mt-[19.5px] before:absolute before:inset-x-0 before:-inset-y-[11px] before:content-[''] max-lg:min-h-0 max-lg:justify-start max-lg:rounded-none! max-lg:border-3 max-lg:border-paper max-lg:pr-0 max-lg:pl-[59px] max-lg:text-[28px]";
+  "relative mt-[22px] h-[41px] w-[204px] first:mt-[19.5px] before:absolute before:inset-x-0 before:-inset-y-[14px] first:before:-top-[22.5px] last:before:-bottom-[68px] before:content-[''] max-lg:min-h-0 max-lg:justify-start max-lg:rounded-none! max-lg:border-3 max-lg:border-paper max-lg:pr-0 max-lg:pl-[59px] max-lg:text-[28px]";
 
 function StyleCheckbox({ label, checked, onChange }) {
   return (
-    <label className="flex h-[51px] cursor-pointer items-center gap-[14px] font-sans text-[25px] font-bold text-paper">
+    <label className="flex h-[51px] cursor-pointer items-center gap-[14px] pl-[51px] font-sans text-[25px] font-bold text-paper">
       <input
         type="checkbox"
         checked={checked}
@@ -44,15 +46,16 @@ export function StyleFilter({ styles, selected, onApply, className = '' }) {
     close();
   };
 
+  // z-20 como los desplegables de contenido: la caja y su panel quedan bajo el aviso de cookies (z-30).
   return (
-    <div ref={boxRef} className={`relative h-[65px] w-[301px] shrink-0 rounded-[4.5px] border-3 border-ink bg-paper ${className}`}>
+    <div ref={boxRef} className={`relative z-20 h-[65px] w-[301px] shrink-0 rounded-[4.5px] border-3 border-ink bg-paper ${className}`}>
       <button
         ref={toggleRef}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => (open ? close() : setDraft(selected))}
-        className="group tap-area z-50 flex size-full items-center pb-[4px] pl-[15px] text-left font-heading text-[35px] transition-colors aria-expanded:text-paper"
+        className="group tap-area z-10 flex size-full items-center pb-[4px] pl-[15px] text-left font-heading text-[35px] transition-colors aria-expanded:text-paper"
       >
         Filtrar
         <Icon
@@ -61,7 +64,7 @@ export function StyleFilter({ styles, selected, onApply, className = '' }) {
         />
       </button>
       {mounted && (
-        <div id={panelId} {...presenceProps} className={`absolute top-0 left-0 z-40 h-[583px] w-full bg-ink pt-[88.5px] pl-[51px] ${PRESENCE_RISE_CLASS}`}>
+        <div id={panelId} {...presenceProps} className={`absolute top-0 left-0 w-full bg-ink pt-[88.5px] pb-[65px] ${PRESENCE_RISE_CLASS}`}>
           <fieldset>
             <legend className="sr-only">Estilos</legend>
             <StyleCheckbox label="Todo" checked={draft?.length === 0} onChange={() => setDraft([])} />
@@ -74,7 +77,7 @@ export function StyleFilter({ styles, selected, onApply, className = '' }) {
               />
             ))}
           </fieldset>
-          <div className="-ml-[2px] flex flex-col">
+          <div className="flex flex-col pl-[49px]">
             <Button variant="inverse" size="sm" onClick={() => apply(draft)} className={PANEL_BUTTON_CLASS}>
               Aplicar
             </Button>
