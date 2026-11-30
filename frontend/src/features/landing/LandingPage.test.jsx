@@ -886,8 +886,7 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     renderLanding();
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     for (const card of within(collections).getAllByRole('listitem')) {
-      expect(card.className).toMatch(/max-lg:has-focus-visible:\[filter:drop-shadow\(/);
-      expect(card).toHaveClass('max-lg:has-focus-visible:z-10');
+      expect(card).toHaveClass('max-lg:has-focus-visible:focus-stroke', 'max-lg:has-focus-visible:z-10');
       expect(card.className).not.toMatch(/max-lg:has-focus-visible:(?:scale|[mwh]|p[trblxy]?)-/);
     }
   });

@@ -23,11 +23,9 @@ const CARD_LAYOUTS = [
   { card: 'max-lg:mt-[284.2px] max-lg:-ml-[247px] lg:col-start-3 lg:row-span-4 lg:row-start-1', label: 'lg:left-[31.25px] lg:bottom-[43px]' },
 ];
 
-// Bajo lg el clip-path del paralelogramo recorta el outline del enlace (WCAG 2.4.7): con foco de teclado el li dibuja un
-// trazo blanco y uno negro de 3 px reales (--design-scale es la escala del lienzo) con drop-shadow, que sigue la forma
-// recortada sin cambiar ninguna caja, y sube sobre la tarjeta que lo tapa en la cascada. Literal para que Tailwind lo genere.
-const FOCUS_STROKE_CLASS =
-  'max-lg:has-focus-visible:z-10 max-lg:has-focus-visible:[--stroke:calc(3px/var(--design-scale))] max-lg:has-focus-visible:[filter:drop-shadow(var(--stroke)_0_0_var(--color-paper))_drop-shadow(calc(-1*var(--stroke))_0_0_var(--color-paper))_drop-shadow(0_var(--stroke)_0_var(--color-paper))_drop-shadow(0_calc(-1*var(--stroke))_0_var(--color-paper))_drop-shadow(var(--stroke)_0_0_var(--color-ink))_drop-shadow(calc(-1*var(--stroke))_0_0_var(--color-ink))_drop-shadow(0_var(--stroke)_0_var(--color-ink))_drop-shadow(0_calc(-1*var(--stroke))_0_var(--color-ink))]';
+// Bajo lg el clip-path del paralelogramo recorta el outline del enlace (WCAG 2.4.7): con foco de teclado el li dibuja el
+// trazo que sigue la forma recortada y sube sobre la tarjeta que lo tapa en la cascada.
+const FOCUS_STROKE_CLASS = 'max-lg:has-focus-visible:z-10 max-lg:has-focus-visible:focus-stroke';
 
 function SleepingCat() {
   return (

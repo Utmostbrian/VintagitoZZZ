@@ -304,6 +304,16 @@
   }
 }
 
+/* Trazo de foco para una caja recortada con clip-path, que cortaría su outline: va en el padre y dibuja con drop-shadow
+   un trazo blanco y luego uno negro de 3 px reales que siguen la forma recortada sin cambiar ninguna caja. */
+@utility focus-stroke {
+  --stroke: calc(3px / var(--design-scale));
+  filter: drop-shadow(var(--stroke) 0 0 var(--color-paper)) drop-shadow(calc(-1 * var(--stroke)) 0 0 var(--color-paper))
+    drop-shadow(0 var(--stroke) 0 var(--color-paper)) drop-shadow(0 calc(-1 * var(--stroke)) 0 var(--color-paper))
+    drop-shadow(var(--stroke) 0 0 var(--color-ink)) drop-shadow(calc(-1 * var(--stroke)) 0 0 var(--color-ink))
+    drop-shadow(0 var(--stroke) 0 var(--color-ink)) drop-shadow(0 calc(-1 * var(--stroke)) 0 var(--color-ink));
+}
+
 :root {
   --admin-sidebar-width: 224px;
   /* Tope de la escala del panel: más allá de una ventana QHD el ancho sobrante va a las columnas fluidas (cambio 40). */
