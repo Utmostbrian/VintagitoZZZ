@@ -194,3 +194,23 @@ La capa de datos (`database/`: modelos, migraciones, índices y seed en Atlas; e
 - Los eventos propios (`POST /api/eventos`) van sin cookies, sin token y sin identificadores del
   visitante. GA4 se carga solo después de «Aceptar» en el aviso de cookies y solo si el entorno define
   `VITE_GA4_MEASUREMENT_ID` (`docs/CAMBIOS_PRD_TRD.md`, cambio 30).
+- `lib/analytics.js` es el único módulo que habla con GA4. Al cargar `gtag.js` declara Consent Mode v2
+  (`ad_storage`, `ad_user_data`, `ad_personalization` y `analytics_storage` denegados por defecto) y
+  concede solo `analytics_storage`, porque la tienda no usa publicidad. Pide el `client_id` con
+  `gtag('get', …, 'client_id')` y lo guarda en `localStorage` (`vtz-ga-client-id`). `orderAttribution()`
+  lo agrega a `POST /api/pedidos` como `ga_client_id` solo con el aviso aceptado, junto con las
+  `utm_source`, `utm_medium` y `utm_campaign` de la entrada, que se guardan en `sessionStorage`
+  (`vtz-utm`) y se recortan al tope del Core API.
+- `track(name, { product | products, listName, position })` manda cada evento del PRD por dos vías:
+  a GA4, con los parámetros ecommerce recomendados (`currency` de `VITE_CURRENCY_CODE`, `value`,
+  `items` con `item_id`, `item_name`, `price`, `item_list_name` e `index`, y `campaign_source`,
+  `campaign_medium` y `campaign_name`), y a `POST /api/eventos`, solo con los campos que guarda el
+  Core API (`tipo`, `product_id` y `utm`).
+
+| Evento | Dónde se dispara | Prendas |
+|---|---|---|
+| `view_item_list` | Grilla del catálogo y de cada colección (cada página), carrusel de destacados | Las de la página o del carrusel |
+| `select_item` | Tarjeta de la grilla y prenda central del carrusel | La elegida, con lista y posición |
+| `view_item` | Ficha de la prenda | La de la ficha |
+| `add_to_cart` | «Llevar al carrito» en la tarjeta o la ficha | La agregada |
+| `begin_checkout` | Primer envío del pedido con ese contenido del carrito | Las del carrito |
