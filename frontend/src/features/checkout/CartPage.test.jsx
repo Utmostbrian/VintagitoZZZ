@@ -119,8 +119,8 @@ describe('CartPage (P-04 a P-06)', () => {
   });
 
   // Con las medidas del lienzo sin prefijo (text-[41px] en 9b51b72) el precio pasaba de 29,6 a 41 px en /carrito y en
-  // escritorio. Fuera del lienzo el precio, el cuerpo y el ícono solo llevan sus clases sin prefijo de escritorio.
-  it('fuera del lienzo móvil el precio, el cuerpo y el ícono de la recomendada no llevan medidas del lienzo sin prefijo', async () => {
+  // escritorio. Fuera del lienzo la etiqueta, el precio, el cuerpo y el ícono solo llevan sus clases sin prefijo de escritorio.
+  it('fuera del lienzo móvil la etiqueta, el precio, el cuerpo y el ícono de la recomendada no llevan medidas del lienzo sin prefijo', async () => {
     renderCart([]);
     const addButton = (await recommendedAddButtons())[0];
     const card = addButton.closest('article');
@@ -130,6 +130,11 @@ describe('CartPage (P-04 a P-06)', () => {
       'font-heading',
       'text-[1.85rem]',
       'leading-none',
+    ]);
+    expect(unprefixedClasses(within(card).getByText('Disponible'))).toEqual([
+      'inline-block', 'bg-ink', 'px-1.5', 'py-0.5', 'font-heading', 'text-base', 'leading-tight', 'text-paper',
+      'absolute', 'top-[calc(100%-114px)]', 'flex', 'h-[27px]', 'w-[119px]', 'items-center', 'pt-0', 'pr-[6px]', 'pb-[3px]',
+      'pl-[7.5px]', 'text-xl', 'leading-none', 'left-[3px]',
     ]);
     expect(unprefixedClasses(card.lastElementChild)).toEqual(['relative', 'h-[111px]', 'border-2', 'border-t-0', 'border-ink', 'pt-[40px]', 'pr-11', 'pl-[14px]']);
     expect(unprefixedClasses(addButton.querySelector('[aria-hidden]'))).toEqual(['inline-block', 'shrink-0', 'bg-current', 'aspect-[28.96/25.13]', 'w-[28.96px]']);
