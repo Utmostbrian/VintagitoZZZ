@@ -1,11 +1,10 @@
 import { model, Schema } from 'mongoose';
 import { COUNTRY_CODE_PATTERN } from '../lib/constants.js';
 import { RETURN_FEES, RETURN_METHODS, RETURN_POLICY_CATEGORIES } from '../lib/seo.js';
-import { nullable, ObjectId, requiredString, schemaOptions } from './shared.js';
+import { nullable, ObjectId, requiredString, schemaOptions, subdocument } from './shared.js';
 
 const { Mixed } = Schema.Types;
 
-const subdocument = (fields) => new Schema(fields, { _id: false });
 const countryCode = { type: String, required: true, match: COUNTRY_CODE_PATTERN };
 const days = { type: Number, required: true, min: 0 };
 const dayRange = subdocument({ min: days, max: days });

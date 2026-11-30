@@ -4,6 +4,7 @@ import { BusinessDocument } from './businessDocument';
 import { Order } from './order';
 import { Product } from './product';
 import { SiteContent } from './siteContent';
+import { SocialLink } from './social';
 
 const id = () => new Types.ObjectId();
 const product = (fields = {}) =>
@@ -52,6 +53,22 @@ describe('SiteContent', () => {
   it('exige texto alternativo cuando el bloque tiene imagen (RF-26)', async () => {
     await expect(new SiteContent({ bloque: 'portada', cloudinary_public_id: 'site/conjunto-1' }).validate()).rejects.toThrow(/texto_alternativo/);
     await expect(new SiteContent({ bloque: 'nosotros', titulo: '¿Quiénes Somos?' }).validate()).resolves.toBeUndefined();
+  });
+});
+
+describe('SocialLink', () => {
+  const profile = (fields = {}) => new SocialLink({ plataforma: 'instagram', usuario: 'vintagito07', url: 'https://www.instagram.com/vintagito07', ...fields });
+
+  it('guarda la captura del perfil como public_id relativo con su texto alternativo, y sin captura queda en null', async () => {
+    expect(profile().captura).toBeNull();
+    const withCapture = profile({ captura: { cloudinary_public_id: 'site/social-instagram-profile', texto_alternativo: 'Perfil de Instagram' } });
+    await expect(withCapture.validate()).resolves.toBeUndefined();
+    expect(withCapture.toObject().captura).toEqual({ cloudinary_public_id: 'site/social-instagram-profile', texto_alternativo: 'Perfil de Instagram' });
+  });
+
+  it('exige el public_id y el texto alternativo de la captura (RF-26)', async () => {
+    await expect(profile({ captura: { cloudinary_public_id: 'site/social-instagram-profile' } }).validate()).rejects.toThrow(/texto_alternativo/);
+    await expect(profile({ captura: { texto_alternativo: 'Perfil de Instagram' } }).validate()).rejects.toThrow(/cloudinary_public_id/);
   });
 });
 

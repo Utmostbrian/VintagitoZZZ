@@ -87,6 +87,7 @@ beforeAll(async () => {
       lema: 'Moda retro auténtica',
       visible: true,
       orden: 1,
+      captura: { cloudinary_public_id: 'site/perfil-instagram-test', texto_alternativo: 'Perfil de Instagram de prueba' },
     },
     {
       plataforma: 'tiktok',
@@ -123,6 +124,18 @@ describe('Bloque 2: Sitio, redes y eventos', () => {
     expect(res.body.colecciones_portada[0].estilo).toBe('vintage');
     expect(res.body.perfiles).toHaveLength(1);
     expect(res.body.perfiles[0].usuario).toBe('vintagitozzz');
+  });
+
+  it('GET /api/sitio entrega la captura de cada perfil y null cuando no tiene', async () => {
+    await SocialLink.create({ plataforma: 'tiktok', usuario: 'sin-captura', url: 'https://tiktok.com/@sin-captura', visible: true, orden: 3 });
+
+    const res = await request(app).get('/api/sitio');
+    expect(res.status).toBe(200);
+    expect(res.body.perfiles.map(({ usuario, captura }) => [usuario, captura])).toEqual([
+      ['vintagitozzz', { cloudinary_public_id: 'site/perfil-instagram-test', texto_alternativo: 'Perfil de Instagram de prueba' }],
+      ['sin-captura', null],
+    ]);
+    await SocialLink.deleteOne({ usuario: 'sin-captura' });
   });
 
   it('GET /api/admin/sitio y PATCH /api/admin/sitio (Mi página)', async () => {
