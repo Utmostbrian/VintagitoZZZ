@@ -110,6 +110,15 @@ describe('ProductModal (P-03)', () => {
     );
   });
 
+  // Sin división de longitudes en zoom (Firefox, Safari anterior a 18.2) mobile-canvas fija el ancho del lienzo y lo
+  // centra, pero el w-full del marco del Modal le ganaba: el marco ocupaba la ventana y la huella se separaba de la caja.
+  it('bajo lg el marco de la ficha mide el ancho del lienzo para que la huella monte la caja también sin zoom fluido', async () => {
+    const product = available();
+    openProduct(product);
+    const dialog = await screen.findByRole('dialog', { name: product.titulo });
+    expect(dialog).toHaveClass('max-lg:w-[calc(var(--mobile-wireframe-width)*1px)]');
+  });
+
   it('bajo lg la foto va a la izquierda con tres miniaturas debajo y el título, los datos y el precio a la derecha', async () => {
     const product = available();
     product.imagenes = [product.imagenes[0], product.imagenes[0], product.imagenes[0]];
@@ -257,6 +266,22 @@ describe('ProductModal (P-03)', () => {
   it('avisa si la prenda no existe', async () => {
     renderCatalogRoute({ path: 'catalogo', element: <CatalogPage />, url: '/catalogo?prenda=prd-inexistente' });
     expect(await screen.findByText(/esta prenda ya no está publicada/i)).toBeInTheDocument();
+  });
+
+  // La ventana se dibuja en el lienzo móvil de 892 px: con el text-lg de antes los avisos medirían unos 6,5 px en un
+  // teléfono de 320. Bajo lg usan los 24 px del SVG y desde lg siguen como antes.
+  const STATUS_MESSAGE_CLASSES = ['px-[51.328px]', 'py-[57.193px]', 'text-[24px]', 'lg:px-6', 'lg:py-16', 'lg:text-lg'];
+
+  it('el aviso de carga de la ficha usa bajo lg las medidas del lienzo móvil', () => {
+    openProduct(available());
+    const dialog = screen.getByRole('dialog', { name: 'Cargando prenda' });
+    expect(within(dialog).getByRole('status')).toHaveClass(...STATUS_MESSAGE_CLASSES);
+  });
+
+  it('el aviso de error de la ficha usa bajo lg las medidas del lienzo móvil', async () => {
+    renderCatalogRoute({ path: 'catalogo', element: <CatalogPage />, url: '/catalogo?prenda=prd-inexistente' });
+    const dialog = await screen.findByRole('dialog', { name: 'Prenda no disponible' });
+    expect(within(dialog).getByRole('alert')).toHaveClass(...STATUS_MESSAGE_CLASSES);
   });
 
   it('la ficha abierta deja una sola cabecera: canónica /prenda/:id, Product con la moneda del sitio y sus migas', async () => {
