@@ -1,20 +1,18 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { PHONE_DIGITS_PATTERN } from '@vintagitozzz/database/constants';
+import { normalizePhone } from '@vintagitozzz/database/phone';
 import { Button } from '@/components/ui/Button';
 import { CART_PANEL_CLASS, CART_PANEL_HEADING_CLASS, CART_PANEL_RULE_CLASS } from './cartPanelStyles';
 import { WhatsAppOrderButton } from './WhatsAppOrderButton';
 
 const UNPROCESSABLE_STATUS = 422;
-// Mismo patrón que valida la API (TRD 4.1): solo dígitos, con código de país.
-const INTERNATIONAL_PHONE = /^\d{8,15}$/;
 const FIELD_ORDER = ['nombre', 'telefono', 'consentimiento'];
 const INPUT_CLASS = 'mt-2 block min-h-11 w-full rounded-lg border-2 border-ink bg-field px-4 text-base aria-invalid:border-red-700';
-
-const normalizePhone = (phone) => phone.replace(/[\s\-+().]/g, '');
 
 function validate({ nombre, telefono, consentimiento }) {
   const errors = {};
   if (!nombre.trim()) errors.nombre = 'Escribe tu nombre.';
-  if (!INTERNATIONAL_PHONE.test(normalizePhone(telefono))) {
+  if (!PHONE_DIGITS_PATTERN.test(normalizePhone(telefono))) {
     errors.telefono = 'Escribe tu teléfono con código de país, por ejemplo 591 70000000.';
   }
   if (!consentimiento) errors.consentimiento = 'Acepta el aviso de privacidad para enviar tu pedido.';

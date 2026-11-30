@@ -30,8 +30,8 @@ describe('Recuperación de contraseña (P-08)', () => {
     await requestCode(user);
     expect(location()).toHaveTextContent('/admin/recuperar/codigo');
     await typeCode(user, db.passwordResets.get(ADMIN_EMAIL).code);
-    await user.type(await screen.findByLabelText('Nueva contraseña'), 'NuevaClave1');
-    await user.type(screen.getByLabelText('Confirmar contraseña'), 'NuevaClave1');
+    await user.type(await screen.findByLabelText('Nueva contraseña'), 'NuevaClave2026');
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'NuevaClave2026');
     await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
     await waitFor(() => expect(location()).toHaveTextContent(/^\/admin\/login$/));
     expect(screen.queryByText('Tu contraseña se actualizó. Ingresa con la nueva.')).not.toBeInTheDocument();
@@ -80,12 +80,12 @@ describe('Recuperación de contraseña (P-08)', () => {
   it('valida en el navegador la regla de la clave y que ambas coincidan', async () => {
     const user = userEvent.setup();
     renderAdmin('/admin/recuperar/nueva-clave', { state: { resetToken: 'sin-uso' } });
-    await user.type(await screen.findByLabelText('Nueva contraseña'), 'solominusculas');
-    await user.type(screen.getByLabelText('Confirmar contraseña'), 'solominusculas');
+    await user.type(await screen.findByLabelText('Nueva contraseña'), 'Clave2026Ab');
+    await user.type(screen.getByLabelText('Confirmar contraseña'), 'Clave2026Ab');
     await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('La contraseña debe tener al menos 8 caracteres, con mayúsculas y minúsculas.'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('La contraseña debe tener al menos 12 caracteres, con mayúsculas y minúsculas.'));
     await user.clear(screen.getByLabelText('Nueva contraseña'));
-    await user.type(screen.getByLabelText('Nueva contraseña'), 'NuevaClave1');
+    await user.type(screen.getByLabelText('Nueva contraseña'), 'NuevaClave2026');
     await user.click(screen.getByRole('button', { name: 'Cambiar contraseña' }));
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Las contraseñas no coinciden.'));
   });

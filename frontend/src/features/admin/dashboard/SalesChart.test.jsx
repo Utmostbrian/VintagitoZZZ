@@ -1,8 +1,8 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { WEEK_MS } from '@/lib/time';
 import { SalesChart } from './SalesChart';
 
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const START = Date.UTC(2026, 7, 24);
 
 const weeksOf = (count) =>

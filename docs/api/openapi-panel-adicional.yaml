@@ -4,10 +4,10 @@
 # { error: { codigo, mensaje, detalles } }, validación Zod por ruta, límites de peticiones.
 #
 # Estado en el Core API (backend/src/routes): todas las operaciones implementadas.
-#   implementado: todas (POST /api/auth/recuperar, /recuperar/verificar, /recuperar/cambiar, PATCH /api/auth/perfil, POST /api/admin/productos/imagenes, GET y PATCH /api/admin/sitio, POST /api/admin/documentos y GET /api/admin/reportes/{tipo})
+#   implementado: todas (POST /api/auth/recuperar, /recuperar/verificar, /recuperar/cambiar, PATCH /api/auth/perfil, POST /api/admin/productos/imagenes, GET y PATCH /api/admin/sitio, POST /api/admin/documentos y GET /api/admin/reportes/{tipo} y GET /api/admin/dashboard con los tres KPI de v1.4.1)
 #   pendiente:    ninguno
 #   con diferencias: ninguna
-# Política de contraseñas unificada a mínimo 8 caracteres con mayúsculas y minúsculas compartida por database, backend y panel.
+# Política de contraseñas unificada a mínimo 12 caracteres con mayúsculas y minúsculas compartida por database, backend y panel.
 openapi: 3.1.0
 info:
   title: VintagitoZZZ Core API - endpoints adicionales del panel
@@ -50,7 +50,7 @@ paths:
     post:
       x-estado-core-api: implementado
       summary: Cambia la contraseña con el token de recuperación
-      description: Mínimo 8 caracteres con mayúsculas y minúsculas (wireframe «Cambia tu contraseña»). Invalida los refresh tokens vigentes.
+      description: Mínimo 12 caracteres con mayúsculas y minúsculas (wireframe «Cambia tu contraseña»). Invalida los refresh tokens vigentes.
       requestBody:
         required: true
         content:
@@ -58,7 +58,7 @@ paths:
             schema:
               type: object
               required: [reset_token, password]
-              properties: { reset_token: { type: string }, password: { type: string, minLength: 8 } }
+              properties: { reset_token: { type: string }, password: { type: string, minLength: 12 } }
       responses:
         '204': { description: Contraseña cambiada }
         '401': { description: 'Token inválido, usado o vencido' }
@@ -79,7 +79,7 @@ paths:
                 nombre: { type: string }
                 email: { type: string, format: email }
                 password_actual: { type: string, description: Obligatoria para cambiar correo o contraseña }
-                password_nueva: { type: string, minLength: 8 }
+                password_nueva: { type: string, minLength: 12 }
       responses:
         '200':
           description: Perfil actualizado
@@ -167,10 +167,75 @@ paths:
               properties:
                 archivo: { type: string, format: binary }
                 tipo: { type: string, enum: [comprobante_pago, recibo_compra, factura, otro] }
-                monto: { type: number, exclusiveMinimum: 0 }
-                categoria: { type: string, description: Solo se guarda si hay monto }
+                monto: { type: number, exclusiveMinimum: 0, description: Se envía junto con categoria o no se envía }
+                categoria: { type: string, maxLength: 100, description: Se envía junto con monto o no se envía }
+              dependentRequired:
+                monto: [categoria]
+                categoria: [monto]
       responses:
-        '201': { description: Documento creado }
+        '201': { description: Documento creado; sin monto ni categoria queda como documento que no es gasto }
+        '401': { description: Sin sesión }
+        '403': { description: Rol sin permiso }
+        '422': { $ref: '#/components/responses/Invalid' }
+  /api/admin/dashboard:
+    get:
+      x-estado-core-api: implementado
+      summary: Resumen del inicio del panel (RF-27)
+      description: Devuelve los tres indicadores vigentes del wireframe. La serie y los KPI se calculan sobre semanas consecutivas desde desde hasta, con fin exclusivo.
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: desde, in: query, required: true, schema: { type: string, format: date-time } }
+        - { name: hasta, in: query, required: true, schema: { type: string, format: date-time } }
+      responses:
+        '200':
+          description: Dashboard del período
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [periodo, kpis, ventas_semanales, inventario]
+                properties:
+                  periodo:
+                    type: object
+                    properties:
+                      desde: { type: string, format: date-time }
+                      hasta: { type: string, format: date-time }
+                  kpis:
+                    type: object
+                    required: [ventas_totales, promedio_periodo, mejor_periodo]
+                    properties:
+                      ventas_totales:
+                        type: object
+                        properties: { valor: { type: number } }
+                      promedio_periodo:
+                        type: object
+                        properties:
+                          valor: { type: number }
+                          cantidad: { type: integer, description: Número de períodos en el rango }
+                      mejor_periodo:
+                        type: object
+                        properties:
+                          valor: { type: number }
+                          desde: { type: string, format: date-time }
+                          hasta: { type: string, format: date-time }
+                          porcentaje: { type: number }
+                  ventas_semanales:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        desde: { type: string, format: date-time }
+                        hasta: { type: string, format: date-time }
+                        monto: { type: number }
+                  inventario:
+                    type: object
+                    properties:
+                      disponibles: { type: integer }
+                      reservadas: { type: integer }
+                      vendidas: { type: integer }
+                      total: { type: integer }
+        '401': { description: Sin sesión }
+        '403': { description: Rol sin permiso }
         '422': { $ref: '#/components/responses/Invalid' }
   /api/admin/reportes/{tipo}:
     get:

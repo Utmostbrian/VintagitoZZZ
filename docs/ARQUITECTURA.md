@@ -50,8 +50,7 @@ Con `VITE_API_MOCK=true` el navegador responde con `src/mocks/` siguiendo los co
 incluidas las reglas de negocio que el frontend necesita probar: reserva todo o nada con 409,
 `Idempotency-Key`, total calculado en el servidor, enlace `wa.me` sin datos personales, bloqueo de
 acceso tras 5 intentos, rutas públicas sin `costo`. Para usar el Core API se cambian
-`VITE_API_MOCK=false` y `VITE_API_URL`; las pantallas que dependen de endpoints pendientes (ver
-[Pendientes del Core API](#pendientes-del-core-api)) no funcionan hasta que existan.
+`VITE_API_MOCK=false` y `VITE_API_URL`.
 
 ### Endpoints que piden los wireframes y no están en el TRD v1.4
 
@@ -62,8 +61,11 @@ Los wireframes del panel incluyen pantallas que el TRD no lista. Su contrato com
 |---|---|---|
 | Olvidaste tu contraseña / Código / Cambia tu contraseña | `POST /api/auth/recuperar`, `POST /api/auth/recuperar/verificar`, `POST /api/auth/recuperar/cambiar` | Implementado |
 | Perfil del administrador (nombre, correo, contraseña) | `PATCH /api/auth/perfil` | Implementado |
-| Mi página: carrusel de marcas, destacados y colecciones de portada | `GET` y `PATCH /api/admin/sitio` | Pendiente |
-| Inventario: subir fotos de una prenda | `POST /api/admin/productos/imagenes` | Pendiente (hoy las fotos viajan en `POST` y `PATCH /api/admin/productos`) |
+| Inicio del panel, 3 KPI del RF-27 | `GET /api/admin/dashboard` | Implementado |
+| Finanzas del panel, KPI, serie y detalle | `GET /api/admin/reportes/finanzas` | Implementado |
+| Comprobantes y gastos | `POST /api/admin/documentos` | Implementado; archivo `archivo`, monto y categoría juntos o ninguno |
+| Mi página: carrusel de marcas, destacados y colecciones de portada | `GET` y `PATCH /api/admin/sitio`, `PUT /api/admin/sitio/imagenes/:bloque` | Implementado |
+| Inventario: subir fotos de una prenda | `POST /api/admin/productos/imagenes` | Implementado |
 
 ## Core API (`backend/`)
 
@@ -125,9 +127,9 @@ en el README y en `backend/.env.example`; ESLint prohíbe leer `process.env` fue
 - **Perfil**: `PATCH /api/auth/perfil` cambia nombre, correo o contraseña. Cambiar correo o contraseña
   exige `password_actual`. Con contraseña nueva se cierran las demás sesiones y la respuesta renueva la
   cookie de la sesión que hizo el cambio.
-- **Contraseñas**: el Core API exige `MIN_PASSWORD_LENGTH` de `@vintagitozzz/database` (12) con una
-  mayúscula y una minúscula (`422 CLAVE_DEBIL`). La pantalla del panel y el contrato
-  adicional piden 8; esa diferencia sigue abierta (ver `docs/api/openapi-panel-adicional.yaml`).
+- **Contraseñas**: la regla (`MIN_PASSWORD_LENGTH`, 12, con una mayúscula y una minúscula) vive solo en
+  `database/src/lib/passwordPolicy.js`. El Core API la importa de `@vintagitozzz/database` (`422 CLAVE_DEBIL`)
+  y el panel de `@vintagitozzz/database/password-policy`, un módulo sin dependencias.
 
 ### Archivos y jobs
 

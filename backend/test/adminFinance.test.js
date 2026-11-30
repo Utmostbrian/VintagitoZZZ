@@ -1,9 +1,11 @@
 import { Writable } from 'node:stream';
 import {
   hashPassword,
+  MAX_DOCUMENT_CATEGORY_LENGTH,
   Order,
   Product,
   BusinessDocument,
+  DASHBOARD_PERIOD_MESSAGE,
   Customer,
   Style,
   Coleccion,
@@ -141,18 +143,18 @@ afterAll(async () => {
   await memoryDb.stop();
 });
 
-describe('Política de contraseñas única (TRD v1.4, Issue #49)', () => {
-  it('acepta una contraseña de 8 caracteres con mayúscula y minúscula', () => {
-    expect(() => assertStrongPassword('Abcdef12')).not.toThrow();
+describe('Política de contraseñas única (TRD v1.4.1)', () => {
+  it('acepta una contraseña de 12 caracteres con mayúscula y minúscula', () => {
+    expect(() => assertStrongPassword('Abcdefgh1234')).not.toThrow();
   });
 
-  it('rechaza una contraseña de 7 caracteres con 422 CLAVE_DEBIL', () => {
-    expect(() => assertStrongPassword('Abcde12')).toThrowError(/al menos 8 caracteres/);
+  it('rechaza una contraseña de 11 caracteres con 422 CLAVE_DEBIL', () => {
+    expect(() => assertStrongPassword('Abcdefgh123')).toThrowError(/al menos 12 caracteres/);
   });
 
   it('rechaza contraseñas sin mayúscula o sin minúscula', () => {
-    expect(() => assertStrongPassword('abcdefgh12')).toThrowError(/al menos 8 caracteres/);
-    expect(() => assertStrongPassword('ABCDEFGH12')).toThrowError(/al menos 8 caracteres/);
+    expect(() => assertStrongPassword('abcdefghij12')).toThrowError(/al menos 12 caracteres/);
+    expect(() => assertStrongPassword('ABCDEFGHIJ12')).toThrowError(/al menos 12 caracteres/);
   });
 });
 
@@ -188,6 +190,19 @@ describe('Documentos: POST /api/admin/documentos con monto y categoría', () => 
 
     expect(res.status).toBe(422);
     expect(res.body.error.codigo).toBe('DATOS_INVALIDOS');
+  });
+
+  it('rechaza una categoría más larga que el límite del modelo con 422', async () => {
+    const res = await request(app)
+      .post('/api/admin/documentos')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .field('tipo', 'recibo_compra')
+      .field('monto', '10')
+      .field('categoria', 'x'.repeat(MAX_DOCUMENT_CATEGORY_LENGTH + 1))
+      .attach('archivo', PNG_BUFFER, 'recibo.png');
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.mensaje).toBe(`La categoría admite hasta ${MAX_DOCUMENT_CATEGORY_LENGTH} caracteres`);
   });
 });
 
@@ -269,23 +284,19 @@ describe('Dashboard: GET /api/admin/dashboard', () => {
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(res.status).toBe(422);
-    expect(res.body.error.codigo).toBe('DATOS_INVALIDOS');
+    expect(res.body.error).toMatchObject({ codigo: 'DATOS_INVALIDOS', mensaje: DASHBOARD_PERIOD_MESSAGE });
   });
 
-  it('calcula KPIs, ventas semanales e inventario con periodo válido', async () => {
+  it('calcula los tres KPI, ventas semanales e inventario con periodo válido', async () => {
     const res = await request(app)
       .get('/api/admin/dashboard?desde=2026-10-01T00:00:00.000Z&hasta=2026-10-31T00:00:00.000Z')
       .set('Authorization', `Bearer ${adminToken}`);
 
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('periodo');
-    expect(res.body).toHaveProperty('periodo_anterior');
-    expect(res.body.kpis).toHaveProperty('ventas');
-    expect(res.body.kpis).toHaveProperty('ganancia');
-    expect(res.body.kpis).toHaveProperty('pedidos_pendientes');
-    expect(res.body.kpis).toHaveProperty('prendas_disponibles');
-    expect(res.body.kpis).toHaveProperty('sell_through');
-    expect(res.body.kpis).toHaveProperty('prendas_antiguas');
+    expect(res.body).not.toHaveProperty('periodo_anterior');
+    expect(Object.keys(res.body.kpis)).toEqual(['ventas_totales', 'promedio_periodo', 'mejor_periodo']);
+    expect(res.body.kpis.promedio_periodo.cantidad).toBe(res.body.ventas_semanales.length);
     expect(Array.isArray(res.body.ventas_semanales)).toBe(true);
     expect(res.body.inventario).toHaveProperty('disponibles');
   });

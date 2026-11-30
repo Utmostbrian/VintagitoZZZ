@@ -61,6 +61,40 @@ describe('escala de diseño 0,67 desde lg', () => {
     expect(css).toMatch(/--admin-panel-max-width: 2560px;/);
   });
 
+  // Cambio 43 (30/11/2026): el lienzo móvil de 892 px lo pide cada página; html sigue en 1 bajo lg para no achicar la
+  // barra, el pie ni las páginas que todavía no tienen maqueta móvil.
+  it('bajo lg html no se escala: ninguna regla cambia --design-scale de la raíz', () => {
+    expect(compact(themeCss)).not.toMatch(/:root[^{]*\{ @variant max-lg \{ --design-scale:/);
+  });
+
+  it('mobile-canvas escala solo su página sobre el lienzo móvil, sin repetir la escala de html', () => {
+    const css = compact(themeCss);
+    expect(css).toMatch(/@utility mobile-canvas \{ @variant max-lg \{ zoom: calc\(var\(--mobile-canvas-scale\) \/ var\(--design-scale\)\);/);
+    expect(css).toMatch(/@supports \(zoom: calc\(100vw \/ 1px\)\) \{ --mobile-canvas-scale: calc\(100vw \/ \(var\(--mobile-wireframe-width\) \* 1px\)\); \}/);
+    expect(css).toMatch(/--mobile-wireframe-width: 892;/);
+  });
+
+  it('dentro de mobile-canvas la escala que leen tap-area y los demás cálculos es la del lienzo', () => {
+    expect(compact(themeCss)).toMatch(/& > \* \{ --design-scale: var\(--mobile-canvas-scale\); \}/);
+  });
+
+  // Firefox y Safari anterior a 18.2 no dividen longitudes: el lienzo se centra con su ancho fijo y baja por escalones.
+  it('sin división de longitudes mobile-canvas escala por escalones que nunca superan el ancho de la ventana', () => {
+    const css = compact(themeCss);
+    expect(css).toMatch(
+      /@supports not \(zoom: calc\(100vw \/ 1px\)\) \{ --mobile-canvas-step: 320; --mobile-canvas-scale: calc\(var\(--mobile-canvas-step\) \/ var\(--mobile-wireframe-width\)\); width: calc\(var\(--mobile-wireframe-width\) \* 1px\); margin-inline: auto;/,
+    );
+    const steps = [...css.matchAll(/@media \(min-width: (\d+)px\) \{ --mobile-canvas-step: (\d+); \}/g)];
+    expect(steps.map(([, minWidth]) => Number(minWidth))).toEqual(expect.arrayContaining([360, 390, 430]));
+    for (const [, minWidth, step] of steps) expect(Number(step)).toBe(Number(minWidth));
+  });
+
+  // Bajo lg un ícono del wireframe mide unos 17 px reales a 390: el área táctil se agranda sin mover el dibujo.
+  it('tap-area da al menos 44 px reales de área táctil a cualquier escala', () => {
+    const css = compact(themeCss);
+    expect(css).toMatch(/@utility tap-area \{ position: relative; &::after \{[^}]*--tap-size: max\(100%, calc\(44px \/ var\(--design-scale\)\)\);/);
+  });
+
   it('solo el panel y sus pantallas de acceso llevan la marca que activa su escala', () => {
     const marked = sourceFiles.filter(({ source }) => /data-admin-panel/.test(source)).map(({ file }) => file);
     expect(marked.sort()).toEqual([path.join('features', 'admin', 'auth', 'AuthLayout.jsx'), path.join('features', 'admin', 'shell', 'AdminLayout.jsx')]);

@@ -1,21 +1,33 @@
+import {
+  MAX_PRODUCT_IDS_PER_REQUEST,
+  MAX_PRODUCT_TITLE_LENGTH,
+  PRODUCT_CONDITION_MESSAGE,
+  PRODUCT_CONDITION_RANGE,
+  PRODUCT_PAGE_SIZE,
+  PUBLICATION_STATES,
+} from '@vintagitozzz/database';
 import { z } from 'zod';
 
 export const disponibilidadSchema = z.object({
-  ids: z.array(z.string().trim().min(1, 'ID no puede estar vacío')).min(1, 'Se requiere al menos un ID').max(50),
+  ids: z.array(z.string().trim().min(1, 'ID no puede estar vacío')).min(1, 'Se requiere al menos un ID').max(MAX_PRODUCT_IDS_PER_REQUEST),
 });
 
 export const crearProductoSchema = z.object({
-  titulo: z.string({ error: 'El nombre es obligatorio' }).trim().min(1, 'El nombre es obligatorio').max(120),
+  titulo: z.string({ error: 'El nombre es obligatorio' }).trim().min(1, 'El nombre es obligatorio').max(MAX_PRODUCT_TITLE_LENGTH),
   tipo_id: z.string({ error: 'Elige una categoría' }).trim().min(1, 'Elige una categoría'),
   coleccion_id: z.string({ error: 'Elige una colección' }).trim().min(1, 'Elige una colección'),
   precio: z.coerce.number({ error: 'El precio debe ser un número' }).positive('El precio debe ser mayor a cero'),
   costo: z.coerce.number().min(0, 'El costo no puede ser negativo').nullable().optional(),
-  condicion: z.coerce.number().int().min(1, 'El estado va de 1 a 10').max(10, 'El estado va de 1 a 10').nullable().optional(),
+  condicion: z.coerce.number().int()
+    .min(PRODUCT_CONDITION_RANGE.min, PRODUCT_CONDITION_MESSAGE)
+    .max(PRODUCT_CONDITION_RANGE.max, PRODUCT_CONDITION_MESSAGE)
+    .nullable()
+    .optional(),
   detalles_uso: z.string().trim().nullable().optional(),
   talla_etiqueta: z.string().trim().nullable().optional(),
   medidas_cm: z.record(z.string(), z.any()).nullable().optional(),
   descripcion: z.string().trim().nullable().optional(),
-  estado_publicacion: z.enum(['borrador', 'programada', 'publicada'], {
+  estado_publicacion: z.enum(PUBLICATION_STATES, {
     error: 'Estado de publicación inválido',
   }).default('borrador'),
   publicar_en: z.union([z.string().datetime(), z.date(), z.string().trim()]).nullable().optional(),
@@ -41,5 +53,5 @@ export const listarProductosQuerySchema = z.object({
   q: z.string().optional(),
   orden: z.enum(['recientes', 'precio_asc', 'precio_desc']).optional(),
   cursor: z.string().optional(),
-  limite: z.coerce.number().int().positive().max(60).optional(),
+  limite: z.coerce.number().int().positive().max(PRODUCT_PAGE_SIZE.max).optional(),
 });

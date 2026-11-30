@@ -564,7 +564,7 @@ Implementación del Bloque 3 según el contrato del frontend y la documentación
 ## Core API: Bloque 4 - Finanzas, reportes, dashboard y asistente (26/11/2026)
 
 Implementación del Bloque 4 según el contrato del frontend y la documentación (Issue #49):
-- Política de contraseñas única: unificada a mínimo 8 caracteres con mayúscula y minúscula compartida por `@vintagitozzz/database`, `backend` y `frontend` (Issue #49).
+- Política de contraseñas única: unificada a mínimo 8 caracteres (subida a 12 en v1.4.1) con mayúscula y minúscula compartida por `@vintagitozzz/database`, `backend` y `frontend` (Issue #49).
 - `POST /api/admin/documentos`: recibe archivo en el campo `archivo` (o `documento`), valida y persiste `monto` (mayor que 0) y `categoria` en `BusinessDocument`.
 - `GET /api/admin/reportes/:tipo`: soporta el reporte `finanzas` calculando KPIs, serie semanal de ingresos/gastos, gastos por categoría, movimientos de filas y resumen. Respuesta 404 (`NO_ENCONTRADO`) para reportes desconocidos (en vez de 400). Exportación CSV con BOM UTF-8, delimitador `;` y nombre `finanzas-<desde>_<hasta>.csv` con sanitización de inyección de fórmulas.
 - `POST /api/admin/importar/ventas`: soporta importación de CSV de ventas históricas sin requerir `cliente_id`, `product_id` ni `sku` (campo `sku` nullable en `orderItemSchema`), y omite la clave `idempotency_key` para cumplir con el índice parcial único.

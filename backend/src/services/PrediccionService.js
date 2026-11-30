@@ -1,4 +1,4 @@
-import { Order, Forecast } from '@vintagitozzz/database';
+import { Order, Forecast, SOLD_ORDER_STATES } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -27,7 +27,7 @@ class PrediccionService {
 
     // Agrupacion semanal de pedidos pagados para alimentar el modelo
     const historialSemanal = await Order.aggregate([
-      { $match: { estado_flujo: { $in: ['pagado', 'entregado'] } } },
+      { $match: { estado_flujo: { $in: SOLD_ORDER_STATES } } },
       { $unwind: '$items' },
       {
         $group: {

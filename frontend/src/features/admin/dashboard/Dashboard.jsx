@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useAsync } from '@/hooks/useAsync';
+import { DAY_MS } from '@/lib/time';
 import { getDashboard } from '@/services/adminService';
 import { InventoryDonut } from './InventoryDonut';
 import { KpiStrip } from './KpiStrip';
@@ -8,7 +9,6 @@ import { LivePreview } from './LivePreview';
 import { QuickActions } from './QuickActions';
 import { SalesChart } from './SalesChart';
 
-const DAY_MS = 86_400_000;
 const PERIOD_DAYS = [7, 30, 90];
 const DEFAULT_PERIOD_DAYS = 30;
 
@@ -52,10 +52,10 @@ function SummaryError({ onRetry }) {
 }
 
 function Summary({ data, periodLabel }) {
-  const total = data.kpis.ventas.valor;
+  const total = data.kpis.ventas_totales.valor;
   return (
     <>
-      <KpiStrip weeks={data.ventas_semanales} total={total} periodLabel={periodLabel} />
+      <KpiStrip kpis={data.kpis} periodLabel={periodLabel} />
       <div className="mt-12 grid gap-12 lg:mt-[52px] lg:grid-cols-[729fr_310fr] lg:gap-16">
         <SalesChart weeks={data.ventas_semanales} total={total} periodLabel={periodLabel} />
         <InventoryDonut inventory={data.inventario} />

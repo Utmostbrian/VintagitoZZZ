@@ -2,8 +2,10 @@ import catalog from '../../../seed/catalog.json' with { type: 'json' };
 import site from '../../../seed/site.json' with { type: 'json' };
 import orders from '../../../seed/orders.dev.json' with { type: 'json' };
 import users from '../../../seed/users.dev.json' with { type: 'json' };
+import { RESERVED_ORDER_STATES, SOLD_ORDER_STATES } from '../lib/constants.js';
 import { readRequired } from '../lib/env.js';
-import { hashPassword, MIN_PASSWORD_LENGTH } from '../lib/passwords.js';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../lib/passwordPolicy.js';
+import { hashPassword } from '../lib/passwords.js';
 import { idsBy, insertMissing, prepareAll } from '../lib/upsert.js';
 import { Counter } from '../models/counter.js';
 import { Customer } from '../models/customer.js';
@@ -16,8 +18,6 @@ import { User } from '../models/user.js';
 
 // Fecha fija para que días hasta la venta y antigüedad den lo mismo en cada carga (pedidos desde octubre).
 const SEED_PUBLISHED_AT = new Date('2026-10-01T12:00:00Z');
-const SOLD_STATES = ['pagado', 'entregado'];
-const RESERVED_STATES = ['pendiente', 'confirmado'];
 
 async function seedProducts() {
   const [styleIds, collectionIds, typeIds] = await Promise.all([
@@ -68,7 +68,7 @@ async function seedOrders() {
 
 /** Deja cada prenda con el estado que implica su pedido, como el mock del frontend (mocks/db.js). */
 async function applyOrderStock() {
-  const placed = await Order.find({ estado_flujo: { $in: [...SOLD_STATES, ...RESERVED_STATES] } }).lean();
+  const placed = await Order.find({ estado_flujo: { $in: [...SOLD_ORDER_STATES, ...RESERVED_ORDER_STATES] } }).lean();
   await Product.bulkWrite(
     placed.flatMap((order) =>
       order.items
@@ -76,7 +76,7 @@ async function applyOrderStock() {
         .map((item) => ({
           updateOne: {
             filter: { _id: item.product_id, estado_stock: 'disponible' },
-            update: SOLD_STATES.includes(order.estado_flujo)
+            update: SOLD_ORDER_STATES.includes(order.estado_flujo)
               ? { $set: { estado_stock: 'vendida', fecha_venta: order.fecha_pago } }
               : { $set: { estado_stock: 'reservada', reservado_orden: order._id } },
           },
@@ -118,7 +118,7 @@ async function seedSite() {
 
 export async function hashSeedPassword() {
   const password = readRequired('SEED_USER_PASSWORD');
-  if (password.length < MIN_PASSWORD_LENGTH) throw new Error(`SEED_USER_PASSWORD necesita ${MIN_PASSWORD_LENGTH} caracteres`);
+  if (!isStrongPassword(password)) throw new Error(`SEED_USER_PASSWORD: ${PASSWORD_POLICY_MESSAGE}`);
   return hashPassword(password);
 }
 

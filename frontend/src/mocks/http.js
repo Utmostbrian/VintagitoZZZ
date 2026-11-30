@@ -1,3 +1,4 @@
+import { PRODUCT_PAGE_SIZE } from '@vintagitozzz/database/constants';
 import { HttpResponse } from 'msw';
 
 /** Respuesta de error con la forma del TRD §4: { error: { codigo, mensaje, detalles } }. */
@@ -5,6 +6,8 @@ export const errorResponse = (status, codigo, mensaje, detalles) =>
   HttpResponse.json({ error: { codigo, mensaje, ...(detalles ? { detalles } : {}) } }, { status });
 
 export const apiPath = (path) => `*${path}`;
+
+export const productPageSize = (limite) => Math.min(Number(limite) || PRODUCT_PAGE_SIZE.default, PRODUCT_PAGE_SIZE.max);
 
 /** Quita los campos que una ruta pública nunca devuelve (TRD §5, «Datos reservados»). */
 export function toPublicProduct(product) {

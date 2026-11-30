@@ -1,6 +1,8 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import catalog from '../../../seed/catalog.json' with { type: 'json' };
 import orders from '../../../seed/orders.dev.json' with { type: 'json' };
+import { PASSWORD_POLICY_MESSAGE } from '../lib/passwordPolicy';
 import { Counter } from '../models/counter';
 import { Order } from '../models/order';
 import { Product } from '../models/product';
@@ -9,9 +11,11 @@ import { User } from '../models/user';
 import { startMemoryDb } from '../test/memoryDb';
 import { seedDatabase } from './seedDatabase';
 
+const SYNTHETIC_PASSWORD = `Seed-${randomUUID()}`;
+
 let memory;
 beforeAll(async () => {
-  process.env.SEED_USER_PASSWORD = 'clave-de-prueba-larga';
+  process.env.SEED_USER_PASSWORD = SYNTHETIC_PASSWORD;
   memory = await startMemoryDb();
   await seedDatabase();
 });
@@ -41,5 +45,14 @@ describe('seedDatabase', () => {
   it('continúa la serie de códigos después del último pedido cargado', async () => {
     const last = Math.max(...orders.pedidos.map(({ codigo_orden: code }) => Number(code.split('-')[2])));
     expect(await Counter.next('orden-2026')).toBe(last + 1);
+  });
+
+  it('rechaza una clave de seed que no cumple la política de contraseña', async () => {
+    process.env.SEED_USER_PASSWORD = SYNTHETIC_PASSWORD.toLowerCase();
+    try {
+      await expect(seedDatabase()).rejects.toThrow(`SEED_USER_PASSWORD: ${PASSWORD_POLICY_MESSAGE}`);
+    } finally {
+      process.env.SEED_USER_PASSWORD = SYNTHETIC_PASSWORD;
+    }
   });
 });
