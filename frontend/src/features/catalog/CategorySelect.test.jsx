@@ -41,6 +41,18 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
+  // La caja mide 59 px del lienzo: 26 px reales a 390. El área táctil va en el texto porque el botón es absolute.
+  it('el texto de la caja lleva el área táctil de 44 px reales', () => {
+    render(<Harness />);
+    expect(combobox().firstElementChild).toHaveClass('tap-area');
+  });
+
+  // SVG Catálogo móvil: el triángulo mide 28,58 × 15,75 a 17,3 px del borde de arriba y 15,2 del derecho.
+  it('bajo lg el triángulo tiene la medida y el lugar del wireframe móvil', () => {
+    render(<Harness />);
+    expect(combobox().nextElementSibling).toHaveClass('top-[17.3px]', 'right-[15.2px]', 'h-[15.75px]', 'w-[28.58px]');
+  });
+
   it('muestra el nombre de la categoría elegida en la caja cerrada', () => {
     render(<Harness initialValue="pantalones" />);
     expect(combobox()).toHaveTextContent('Pantalones');

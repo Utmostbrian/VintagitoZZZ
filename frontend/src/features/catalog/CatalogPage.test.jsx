@@ -68,6 +68,59 @@ describe('CatalogPage (P-02)', () => {
     );
   });
 
+  // SVG Catálogo móvil (lienzo de 892 px): tarjetas de 352 × 563 desde x 56 hasta 53 px del borde, huecos de 79 y 67 px,
+  // trazo de 3 px, foto de 385 px por fuera y título en dos líneas; desde lg, una línea cortada con puntos suspensivos.
+  it('bajo lg la grilla y las tarjetas guardan las medidas del wireframe móvil', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const card = cards()[0];
+    const grid = card.closest('ul');
+    expect(grid).toHaveClass('grid-cols-2', 'ml-[56px]', 'mr-[53px]', 'gap-x-[79px]', 'gap-y-[67px]', 'lg:gap-y-[75px]');
+    expect(grid.className).not.toMatch(/(^|\s)sm:/);
+    const [photo, body] = [card.querySelector('a'), card.lastElementChild];
+    expect(photo).toHaveClass('border-3', 'lg:border-2', 'aspect-[352/385]', 'lg:aspect-[263/287]');
+    expect(body).toHaveClass('h-[178px]', 'lg:h-[111px]', 'border-3', 'lg:border-2');
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('max-lg:line-clamp-2', 'lg:truncate');
+  });
+
+  // El SVG móvil dibuja el título a 22 px en renglones de 29 y estira el carrito de escritorio a 39,4 × 36,7.
+  it('bajo lg el título y el carrito de la tarjeta tienen el tamaño del wireframe móvil', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const card = cards()[0];
+    expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('text-[22px]', 'leading-[29px]');
+    expect(within(card).getByRole('button').querySelector('[aria-hidden]')).toHaveClass('w-[39.4px]', 'aspect-[28.96/25.13]', 'max-lg:scale-y-[1.073]');
+  });
+
+  // Carrito (64 px del lienzo) y «Filtrar» (65 px de alto) miden menos de 30 px reales a 390. El área del carrito va en
+  // un span propio porque la máscara del ícono recortaría la del pseudo-elemento.
+  it('el carrito y «Filtrar» llevan el área táctil de 44 px reales', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const cartTarget = within(cards()[0]).getByRole('button').firstElementChild;
+    expect(cartTarget).toHaveClass('tap-area');
+    expect(cartTarget).not.toHaveAttribute('style');
+    expect(screen.getByRole('button', { name: 'Filtrar' })).toHaveClass('tap-area');
+  });
+
+  // El título mide una o dos líneas de 13 px reales a 390: su enlace se estira sobre el cuerpo de la tarjeta (78 px), y el
+  // carrito, que va después en el DOM, queda por encima.
+  it('el enlace del título cubre el cuerpo de la tarjeta para tener un área táctil de 44 px reales', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const titleLink = within(within(cards()[0]).getByRole('heading', { level: 3 })).getByRole('link');
+    expect(titleLink).toHaveClass('after:absolute', 'after:inset-0');
+  });
+
+  it('bajo lg banner, filtros y prendas se dibujan sobre el lienzo de 892 px del wireframe móvil (cambio 43)', async () => {
+    renderCatalog();
+    await waitFor(() => expect(cards().length).toBeGreaterThan(0));
+    const canvas = cards()[0].closest('.mobile-canvas');
+    expect(canvas).not.toBeNull();
+    expect(canvas).toContainElement(screen.getByRole('heading', { level: 1 }));
+    expect(canvas).toContainElement(screen.getByRole('combobox', { name: 'Categorías' }));
+  });
+
   // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px y
   // crecen por igual hasta 60 px del borde derecho, a 28 px entre sí: no sobra espacio a la derecha en pantallas anchas.
   it('desde lg las píldoras siguen al selector y llenan la fila hasta el margen derecho', async () => {
@@ -125,6 +178,34 @@ describe('CatalogPage (P-02)', () => {
     expect(screen.queryByRole('checkbox', { name: 'Vintage' })).not.toBeInTheDocument();
     const expected = db.products.filter((product) => product.estilo === 'vintage' && listed(product)).length;
     await waitFor(() => expect(cards()).toHaveLength(expected));
+  });
+
+  // SVG Catálogo móvil: «Filtrar» sube 2 px sobre el centro de la caja y el triángulo mide 28,58 × 15,75 a 20,3 px del
+  // borde de arriba y 12,2 del derecho.
+  it('bajo lg «Filtrar» y su triángulo quedan donde los dibuja el wireframe móvil', async () => {
+    renderCatalog();
+    const filter = await screen.findByRole('button', { name: 'Filtrar' });
+    expect(filter).toHaveClass('pb-[4px]');
+    expect(filter.querySelector('[aria-hidden]')).toHaveClass('top-[20.3px]', 'right-[12.2px]', 'h-[15.75px]', 'w-[28.58px]');
+  });
+
+  // El PNG Filtrar estilos dibuja «Aplicar» y «Quitar» con esquinas rectas: le gana al radio común de los botones.
+  it('en «Filtrar», «Aplicar» y «Quitar» tienen esquinas rectas como el wireframe', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    ['Aplicar', 'Quitar'].forEach((name) => expect(screen.getByRole('button', { name })).toHaveClass('max-lg:rounded-none!'));
+  });
+
+  // 41 px del lienzo son 18 px reales a 390. El hueco de 22 px entre los dos botones no deja llegar a 44 sin pisarse:
+  // cada uno toma la mitad del hueco y pasa los 24 px de WCAG 2.5.8 desde 360.
+  it('en «Filtrar», «Aplicar» y «Quitar» amplían su área táctil hasta la mitad del hueco que los separa', async () => {
+    const user = userEvent.setup();
+    renderCatalog();
+    await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
+    ['Aplicar', 'Quitar'].forEach((name) =>
+      expect(screen.getByRole('button', { name })).toHaveClass('before:absolute', 'before:-inset-y-[11px]'),
+    );
   });
 
   it('en «Filtrar», «Todo» desmarca los estilos y «Quitar» borra el filtro aplicado', async () => {

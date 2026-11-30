@@ -4,9 +4,11 @@ import { Icon } from '@/components/ui/Icon';
 import { useDismiss } from '@/hooks/useDismiss';
 import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
 
-// El panel solo existe bajo lg: los max-lg: ganan a los utilitarios base de Button sin depender del orden del CSS.
+// El panel solo existe bajo lg: los max-lg: ganan a los utilitarios base de Button sin depender del orden del CSS, y las
+// esquinas rectas del wireframe le ganan con ! al radio común de los botones.
+// El área táctil toma la mitad del hueco de 22 px entre «Aplicar» y «Quitar»: 44 px reales no caben sin pisarse.
 const PANEL_BUTTON_CLASS =
-  "relative mt-[22px] h-[41px] w-[204px] first:mt-[19.5px] before:absolute before:inset-x-0 before:-inset-y-[2px] before:content-[''] max-lg:min-h-0 max-lg:justify-start max-lg:rounded-none max-lg:border-3 max-lg:border-paper max-lg:pr-0 max-lg:pl-[59px] max-lg:text-[28px]";
+  "relative mt-[22px] h-[41px] w-[204px] first:mt-[19.5px] before:absolute before:inset-x-0 before:-inset-y-[11px] before:content-[''] max-lg:min-h-0 max-lg:justify-start max-lg:rounded-none! max-lg:border-3 max-lg:border-paper max-lg:pr-0 max-lg:pl-[59px] max-lg:text-[28px]";
 
 function StyleCheckbox({ label, checked, onChange }) {
   return (
@@ -43,19 +45,19 @@ export function StyleFilter({ styles, selected, onApply, className = '' }) {
   };
 
   return (
-    <div ref={boxRef} className={`relative h-[65px] w-[302px] shrink-0 rounded-[4.5px] border-3 border-ink bg-paper ${className}`}>
+    <div ref={boxRef} className={`relative h-[65px] w-[301px] shrink-0 rounded-[4.5px] border-3 border-ink bg-paper ${className}`}>
       <button
         ref={toggleRef}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => (open ? close() : setDraft(selected))}
-        className="group relative z-50 flex size-full items-center pl-[15px] text-left font-heading text-[35px] transition-colors aria-expanded:text-paper"
+        className="group tap-area z-50 flex size-full items-center pb-[4px] pl-[15px] text-left font-heading text-[35px] transition-colors aria-expanded:text-paper"
       >
         Filtrar
         <Icon
           name="triangle-down"
-          className="pointer-events-none absolute top-[20px] right-[15px] h-[16px] w-[27px] transition-transform group-aria-expanded:-translate-y-[5px] group-aria-expanded:rotate-180"
+          className="pointer-events-none absolute top-[20.3px] right-[12.2px] h-[15.75px] w-[28.58px] transition-transform group-aria-expanded:-translate-y-[5px] group-aria-expanded:rotate-180"
         />
       </button>
       {mounted && (

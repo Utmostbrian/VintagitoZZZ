@@ -75,11 +75,11 @@ export function CategorySelect({ label, options, value, onChange, className = ''
         onKeyDown={handleKeyDown}
         className="absolute -top-(--frame) -left-(--frame) h-[59px] w-[calc(100%+2*var(--frame))] bg-transparent pl-[7px] text-left font-heading text-[35px] outline-none lg:-top-[6px] lg:h-12 lg:pb-[3px] lg:pl-[9px] lg:text-[19.5px]"
       >
-        {options[selectedIndex]?.label}
+        <span className="tap-area">{options[selectedIndex]?.label}</span>
       </button>
       <Icon
         name="triangle-down"
-        className={`pointer-events-none absolute top-[17px] right-[16px] h-[16px] w-[27px] lg:top-[11.25px] lg:right-[14px] lg:h-[15.75px] lg:w-[28.58px] ${open ? 'rotate-180' : ''}`}
+        className={`pointer-events-none absolute top-[17.3px] right-[15.2px] h-[15.75px] w-[28.58px] lg:top-[11.25px] lg:right-[14px] ${open ? 'rotate-180' : ''}`}
       />
       {open && (
         // El foco no sale de la caja al elegir con el puntero.

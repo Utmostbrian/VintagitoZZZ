@@ -4,7 +4,6 @@ import { listGarmentTypes } from '@/services/productService';
 import { CategorySelect } from './CategorySelect';
 import { StyleChip } from './StyleChip';
 import { StyleFilter } from './StyleFilter';
-import { CATALOG_BOX } from './pageContainer';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
 import { useFilters } from './useFilters';
@@ -21,14 +20,14 @@ export default function CatalogPage() {
   const categoryOptions = [{ value: '', label: 'Categorías' }, ...(types.data ?? []).map((type) => ({ value: type.slug, label: type.nombre }))];
 
   return (
-    <>
+    <div className="mobile-canvas">
       {banner && <PageBanner variant="catalog" photo={banner} title={banner.titulo} subtitle={banner.subtitulo} />}
       {site.status === 'error' && <h1 className="sr-only">Catálogo</h1>}
-      <div className={`${CATALOG_BOX} flex flex-col pt-[97px] pb-16 lg:pt-14 lg:pb-[76px]`}>
+      <div className="flex flex-col pt-[97px] pb-[244px] lg:pt-14 lg:pb-[76px]">
         <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper max-lg:sr-only lg:ml-[90px] lg:text-[50.5px]">
           Todo
         </h2>
-        <div className="mb-[84px] flex items-center gap-x-[24px] pl-[56px] lg:mt-[21px] lg:mb-8 lg:gap-x-[55px] lg:pr-[60px] lg:pl-[88px]">
+        <div className="mb-[83px] flex items-center gap-x-[23px] pl-[56px] lg:mt-[21px] lg:mb-8 lg:gap-x-[55px] lg:pr-[60px] lg:pl-[88px]">
           <CategorySelect
             label="Categorías"
             options={categoryOptions}
@@ -65,6 +64,6 @@ export default function CatalogPage() {
         </div>
         <ProductBrowser filters={query} listName={LIST_NAME} variant="catalog" />
       </div>
-    </>
+    </div>
   );
 }
