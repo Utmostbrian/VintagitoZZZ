@@ -55,16 +55,16 @@ describe('Recuperación de contraseña (mock, docs/api/openapi-panel-adicional.y
 
   it('cambia la clave con el reset_token y no deja reutilizarlo', async () => {
     const resetToken = await verifiedToken();
-    const changed = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave1' });
+    const changed = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave2026' });
     expect(changed.status).toBe(204);
-    const reused = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave1' });
+    const reused = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave2026' });
     expect(reused.status).toBe(401);
   });
 
   it('la clave nueva queda guardada: el login la acepta y rechaza la anterior', async () => {
     const resetToken = await verifiedToken();
-    await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave1' });
-    const withNew = await post('/api/auth/login', { email: ADMIN_EMAIL, password: 'NuevaClave1' });
+    await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave2026' });
+    const withNew = await post('/api/auth/login', { email: ADMIN_EMAIL, password: 'NuevaClave2026' });
     const withOld = await post('/api/auth/login', { email: ADMIN_EMAIL, password: env.mockAdminPassword });
     expect(withNew.status).toBe(200);
     expect(withOld.status).toBe(401);
@@ -74,7 +74,7 @@ describe('Recuperación de contraseña (mock, docs/api/openapi-panel-adicional.y
     const resetToken = await verifiedToken();
     const verifiedAt = Date.now();
     vi.spyOn(Date, 'now').mockReturnValue(verifiedAt + RESET_TOKEN_LIFETIME_MS + 1);
-    const response = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave1' });
+    const response = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave2026' });
     expect(response.status).toBe(401);
     expect((await response.json()).error.codigo).toBe('TOKEN_INVALIDO');
   });
@@ -86,13 +86,13 @@ describe('Recuperación de contraseña (mock, docs/api/openapi-panel-adicional.y
     now.mockReturnValue(issuedAt + CODE_LIFETIME_MS - 1);
     const resetToken = (await (await verify(issuedCode())).json()).reset_token;
     now.mockReturnValue(issuedAt + CODE_LIFETIME_MS + RESET_TOKEN_LIFETIME_MS - 2);
-    const response = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave1' });
+    const response = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'NuevaClave2026' });
     expect(response.status).toBe(204);
   });
 
-  it('responde 422 si la clave no tiene 8 caracteres con mayúsculas y minúsculas', async () => {
+  it('responde 422 si la clave no llega a 12 caracteres con mayúsculas y minúsculas', async () => {
     const resetToken = await verifiedToken();
-    const response = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'minusculas' });
+    const response = await post('/api/auth/recuperar/cambiar', { reset_token: resetToken, password: 'Clave2026Ab' });
     expect(response.status).toBe(422);
   });
 });

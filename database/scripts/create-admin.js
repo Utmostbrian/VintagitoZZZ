@@ -1,13 +1,14 @@
 import { connect, disconnect } from '../src/lib/connection.js';
 import { assertNotProduction, loadEnvFile, readRequired } from '../src/lib/env.js';
-import { hashPassword, MIN_PASSWORD_LENGTH } from '../src/lib/passwords.js';
+import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../src/lib/passwordPolicy.js';
+import { hashPassword } from '../src/lib/passwords.js';
 import { User } from '../src/models/user.js';
 
 loadEnvFile();
 assertNotProduction(readRequired('MONGODB_DB'));
 const email = readRequired('ADMIN_EMAIL').toLowerCase();
 const password = readRequired('ADMIN_PASSWORD');
-if (password.length < MIN_PASSWORD_LENGTH) throw new Error(`ADMIN_PASSWORD necesita ${MIN_PASSWORD_LENGTH} caracteres`);
+if (!isStrongPassword(password)) throw new Error(`ADMIN_PASSWORD: ${PASSWORD_POLICY_MESSAGE}`);
 
 await connect();
 try {

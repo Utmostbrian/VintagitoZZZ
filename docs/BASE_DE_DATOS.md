@@ -206,9 +206,12 @@ porque un índice de texto no sirve para ordenar.
 
 `src/lib/passwords.js` concentra el hash para que el seed, el primer administrador y `AuthService`
 usen lo mismo: argon2id para contraseñas y para el código de recuperación de 6 dígitos, y SHA-256
-para el refresh token (debe ser determinista para buscarlo por índice único). Exporta también
-`MIN_PASSWORD_LENGTH` (12), que usan el seed, el primer administrador y las rutas de contraseña del
-Core API.
+para el refresh token (debe ser determinista para buscarlo por índice único). La política de contraseña
+(`MIN_PASSWORD_LENGTH`, 12, e `isStrongPassword`) vive en `src/lib/passwordPolicy.js`, sin dependencias.
+La aplican el seed, el primer administrador, el Core API y el panel, con el mismo `PASSWORD_POLICY_MESSAGE`
+(el panel la importa por `@vintagitozzz/database/password-policy`). Los catálogos y límites del dominio de
+`src/lib/constants.js` y los KPI del dashboard (`src/lib/dashboardKpis.js`) también se exponen por subpath
+(`/constants`, `/dashboard-kpis`) para que el mock del panel use la misma fuente que el Core API.
 
 ## Pruebas
 

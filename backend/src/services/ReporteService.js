@@ -1,12 +1,39 @@
-import { Order, Product, Customer, BusinessDocument } from '@vintagitozzz/database';
+import {
+  BusinessDocument,
+  Customer,
+  DASHBOARD_PERIOD_MESSAGE,
+  INVENTORY_AGE_BUCKETS_DAYS,
+  INVENTORY_REVIEW_AFTER_DAYS,
+  Order,
+  Product,
+  salesKpis,
+  SOLD_ORDER_STATES,
+} from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { median } from '../utils/median.js';
-import { DAY_MS } from '../utils/time.js';
+import { DAY_MS, WEEK_MS } from '../utils/time.js';
 import { PRODUCT_DIMENSIONS, itemTaxonomyStages, taxonomyMatch } from './productTaxonomy.js';
 
 function groupingDimension(requested, fallback) {
   const name = Object.hasOwn(PRODUCT_DIMENSIONS, requested) ? requested : fallback;
   return { name, ...PRODUCT_DIMENSIONS[name] };
+}
+
+const WEEK_DAYS = WEEK_MS / DAY_MS;
+
+function dashboardRange(filtros) {
+  const from = new Date(filtros.desde);
+  const to = new Date(filtros.hasta);
+  if (
+    typeof filtros.desde !== 'string'
+    || typeof filtros.hasta !== 'string'
+    || !Number.isFinite(from.getTime())
+    || !Number.isFinite(to.getTime())
+    || from >= to
+  ) {
+    throw AppError.unprocessable(DASHBOARD_PERIOD_MESSAGE, { campos: ['desde', 'hasta'] });
+  }
+  return { from, to };
 }
 
 class ReporteService {
@@ -34,7 +61,7 @@ class ReporteService {
   }
 
   async _reporteVentas(filtros) {
-    const match = { estado_flujo: { $in: ['pagado', 'entregado'] } };
+    const match = { estado_flujo: { $in: SOLD_ORDER_STATES } };
     if (filtros.desde || filtros.hasta) {
       match.fecha_pago = {};
       if (filtros.desde) match.fecha_pago.$gte = new Date(filtros.desde);
@@ -74,7 +101,7 @@ class ReporteService {
   }
 
   async _reporteGanancia(filtros) {
-    const match = { estado_flujo: { $in: ['pagado', 'entregado'] } };
+    const match = { estado_flujo: { $in: SOLD_ORDER_STATES } };
     if (filtros.desde || filtros.hasta) {
       match.fecha_pago = {};
       if (filtros.desde) match.fecha_pago.$gte = new Date(filtros.desde);
@@ -265,9 +292,8 @@ class ReporteService {
 
   async _reporteAntiguedad(filtros = {}) {
     const ahora = new Date();
-    const d30 = new Date(ahora.getTime() - 30 * DAY_MS);
-    const d60 = new Date(ahora.getTime() - 60 * DAY_MS);
-    const d90 = new Date(ahora.getTime() - 90 * DAY_MS);
+    const daysAgo = (days) => new Date(ahora.getTime() - days * DAY_MS);
+    const oldestFirst = [...INVENTORY_AGE_BUCKETS_DAYS].reverse().map(daysAgo);
 
     const pipeline = [
       {
@@ -284,14 +310,14 @@ class ReporteService {
             {
               $bucket: {
                 groupBy: '$fecha_publicacion',
-                boundaries: [new Date(0), d90, d60, d30, ahora],
+                boundaries: [new Date(0), ...oldestFirst, ahora],
                 default: 'mas_antiguas',
                 output: { count: { $sum: 1 } },
               },
             },
           ],
           revision_mayor_60: [
-            { $match: { fecha_publicacion: { $lt: d60 } } },
+            { $match: { fecha_publicacion: { $lt: daysAgo(INVENTORY_REVIEW_AFTER_DAYS) } } },
             { $project: { sku: 1, titulo: 1, precio: 1, fecha_publicacion: 1 } },
           ],
         },
@@ -335,7 +361,7 @@ class ReporteService {
 
     const [orders, documents] = await Promise.all([
       Order.find({
-        estado_flujo: { $in: ['pagado', 'entregado'] },
+        estado_flujo: { $in: SOLD_ORDER_STATES },
         fecha_pago: { $gte: previous.from, $lte: to },
       }).lean(),
       BusinessDocument.find({
@@ -360,16 +386,15 @@ class ReporteService {
       return { ingresos: income, gastos: spent, ganancia_neta: income - spent, pedidos: sold.length };
     }
 
-    const WEEK_DAYS = 7;
     function weeklySeries(range) {
       const days = Math.round((range.to - range.from) / DAY_MS);
       const weekCount = Math.max(1, Math.floor(days / WEEK_DAYS));
       return Array.from({ length: weekCount }, (_, index) => {
         const week = {
-          from: new Date(range.from.getTime() + index * WEEK_DAYS * DAY_MS),
+          from: new Date(range.from.getTime() + index * WEEK_MS),
           to: index === weekCount - 1
             ? range.to
-            : new Date(range.from.getTime() + (index + 1) * WEEK_DAYS * DAY_MS - 1),
+            : new Date(range.from.getTime() + (index + 1) * WEEK_MS - 1),
         };
         const { ingresos, gastos } = totals(week);
         return { desde: toDay(week.from), hasta: toDay(week.to), ingresos, gastos };
@@ -429,164 +454,35 @@ class ReporteService {
     };
   }
 
-  async resumenDashboard(query = {}) {
-    const from = Date.parse(query.desde);
-    const to = Date.parse(query.hasta);
-    if (Number.isNaN(from) || Number.isNaN(to) || from >= to) {
-      throw AppError.unprocessable('El periodo no es válido', { campos: ['desde', 'hasta'] });
-    }
-
-    const range = { from, to };
-    const previous = { from: range.from - (range.to - range.from), to: range.from };
-
-    const [orders, products] = await Promise.all([
-      Order.find({}).lean(),
-      Product.find({}).lean(),
+  async resumenKpi(filtros = {}) {
+    const range = dashboardRange(filtros);
+    const [orders, inventoryRows] = await Promise.all([
+      Order.find({
+        estado_flujo: { $in: SOLD_ORDER_STATES },
+        fecha_pago: { $gte: range.from, $lt: range.to },
+      }).select('fecha_pago total').lean(),
+      Product.aggregate([{ $group: { _id: '$estado_stock', cantidad: { $sum: 1 } } }]),
     ]);
 
-    const ordersMap = new Map(orders.map((o) => [String(o._id), o]));
+    const ventasSemanales = [];
+    for (let desde = range.from; desde < range.to; desde = new Date(desde.getTime() + WEEK_MS)) {
+      const hasta = new Date(Math.min(desde.getTime() + WEEK_MS, range.to.getTime()));
+      const ventas = orders
+        .filter((order) => order.fecha_pago >= desde && order.fecha_pago < hasta)
+        .reduce((total, order) => total + order.total, 0);
+      ventasSemanales.push({ desde: desde.toISOString(), hasta: hasta.toISOString(), monto: ventas });
+    }
 
-    const time = (iso) => (iso ? new Date(iso).getTime() : null);
-    const toIso = (instant) => new Date(instant).toISOString();
-
-    const inRange = (iso, r) => {
-      const instant = time(iso);
-      return instant !== null && instant >= r.from && instant < r.to;
-    };
-
-    const soldStates = new Set(['pagado', 'entregado']);
-    const soldItems = (r) =>
-      orders
-        .filter((order) => soldStates.has(order.estado_flujo) && inRange(order.fecha_pago, r))
-        .flatMap((order) => order.items || []);
-
-    const sumBy = (items, amount) => items.reduce((total, item) => total + amount(item), 0);
-    const salesAmount = (r) => sumBy(soldItems(r), (item) => item.precio_unitario || 0);
-
-    const profit = (r) => {
-      const items = soldItems(r);
-      const withCost = items.filter((item) => item.costo_unitario !== null && item.costo_unitario !== undefined);
-      return {
-        valor: sumBy(withCost, (item) => (item.precio_unitario || 0) - (item.costo_unitario || 0)),
-        sinCosto: items.length - withCost.length,
-      };
-    };
-
-    const reservedSince = (product) => {
-      if (product.estado_stock !== 'reservada') return null;
-      return time(ordersMap.get(String(product.reservado_orden))?.createdAt) ?? 0;
-    };
-
-    const isAvailableAt = (product, instant) => {
-      const publishedAt = time(product.fecha_publicacion);
-      const soldAt = time(product.fecha_venta);
-      const reservedAt = reservedSince(product);
-      return (
-        product.estado_publicacion === 'publicada'
-        && publishedAt !== null
-        && publishedAt <= instant
-        && (soldAt === null || soldAt > instant)
-        && (reservedAt === null || reservedAt > instant)
-      );
-    };
-
-    const availableAt = (instant) => products.filter((product) => isAvailableAt(product, instant));
-    const agedAt = (instant) =>
-      availableAt(instant).filter((product) => instant - time(product.fecha_publicacion) > 60 * DAY_MS).length;
-
-    const pendingOrdersAt = (instant) =>
-      orders.filter((order) => order.estado_flujo === 'pendiente' && time(order.createdAt) <= instant).length;
-
-    const sellThrough = (r) => {
-      const soldCount = soldItems(r).length;
-      const stocked = products.filter(
-        (product) =>
-          time(product.fecha_publicacion) < r.to
-          && (time(product.fecha_venta) === null || time(product.fecha_venta) >= r.from),
-      ).length;
-      return stocked ? Math.round((soldCount / stocked) * 1000) / 10 : 0;
-    };
-
-    const weeklySales = (r) => {
-      const weeks = [];
-      const WEEK_MS = 7 * DAY_MS;
-      for (let f = r.from; f < r.to; f += WEEK_MS) {
-        const week = { from: f, to: Math.min(f + WEEK_MS, r.to) };
-        weeks.push({ desde: toIso(week.from), hasta: toIso(week.to), monto: salesAmount(week) });
-      }
-      return weeks;
-    };
-
-    const inventoryDistribution = () => {
-      const counts = { disponibles: 0, reservadas: 0, vendidas: 0 };
-      const keyByStock = { disponible: 'disponibles', reservada: 'reservadas', vendida: 'vendidas' };
-      products.forEach((product) => {
-        const stock = product.estado_stock || 'disponible';
-        if (counts[keyByStock[stock]] !== undefined) {
-          counts[keyByStock[stock]] += 1;
-        }
-      });
-      return { ...counts, total: products.length };
-    };
-
-    const currentProfit = profit(range);
-    const prevProfit = profit(previous);
+    const inventory = Object.fromEntries(inventoryRows.map(({ _id, cantidad }) => [_id, cantidad]));
+    const disponibles = inventory.disponible ?? 0;
+    const reservadas = inventory.reservada ?? 0;
+    const vendidas = inventory.vendida ?? 0;
 
     return {
-      periodo: { desde: toIso(range.from), hasta: toIso(range.to) },
-      periodo_anterior: { desde: toIso(previous.from), hasta: toIso(previous.to) },
-      kpis: {
-        ventas: { valor: salesAmount(range), anterior: salesAmount(previous) },
-        ganancia: { valor: currentProfit.valor, anterior: prevProfit.valor, prendas_sin_costo: currentProfit.sinCosto },
-        pedidos_pendientes: { valor: pendingOrdersAt(range.to), anterior: pendingOrdersAt(previous.to) },
-        prendas_disponibles: { valor: availableAt(range.to).length, anterior: availableAt(previous.to).length },
-        sell_through: { valor: sellThrough(range), anterior: sellThrough(previous) },
-        prendas_antiguas: { valor: agedAt(range.to), anterior: agedAt(previous.to), umbral_dias: 60 },
-      },
-      ventas_semanales: weeklySales(range),
-      inventario: inventoryDistribution(),
-    };
-  }
-
-  async resumenKpi(_periodo) {
-    const ahora = new Date();
-    const inicioMesActual = new Date(ahora.getFullYear(), ahora.getMonth(), 1);
-    const inicioMesAnterior = new Date(ahora.getFullYear(), ahora.getMonth() - 1, 1);
-
-    const [ventasActual, ventasAnterior, pedidosPendientes, prendasDisponibles, prendas60Dias]
-      = await Promise.all([
-        Order.aggregate([
-          { $match: { estado_flujo: { $in: ['pagado', 'entregado'] }, fecha_pago: { $gte: inicioMesActual } } },
-          { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
-        ]),
-        Order.aggregate([
-          {
-            $match: {
-              estado_flujo: { $in: ['pagado', 'entregado'] },
-              fecha_pago: { $gte: inicioMesAnterior, $lt: inicioMesActual },
-            },
-          },
-          { $group: { _id: null, total: { $sum: '$total' }, count: { $sum: 1 } } },
-        ]),
-        Order.countDocuments({ estado_flujo: 'pendiente' }),
-        Product.countDocuments({ estado_stock: 'disponible', estado_publicacion: 'publicada' }),
-        Product.countDocuments({
-          estado_stock: 'disponible',
-          estado_publicacion: 'publicada',
-          fecha_publicacion: { $lt: new Date(ahora.getTime() - 60 * DAY_MS) },
-        }),
-      ]);
-
-    const montoActual = ventasActual[0]?.total || 0;
-    const montoAnterior = ventasAnterior[0]?.total || 0;
-    const variacionVentas = montoAnterior === 0 ? 100 : ((montoActual - montoAnterior) / montoAnterior) * 100;
-
-    return {
-      ventas_periodo: montoActual,
-      variacion_ventas_porcentaje: Math.round(variacionVentas * 10) / 10,
-      pedidos_pendientes: pedidosPendientes,
-      prendas_disponibles: prendasDisponibles,
-      prendas_mas_60_dias: prendas60Dias,
+      periodo: { desde: range.from.toISOString(), hasta: range.to.toISOString() },
+      kpis: salesKpis(ventasSemanales),
+      ventas_semanales: ventasSemanales,
+      inventario: { disponibles, reservadas, vendidas, total: disponibles + reservadas + vendidas },
     };
   }
 

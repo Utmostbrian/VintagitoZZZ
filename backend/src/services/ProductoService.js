@@ -1,8 +1,11 @@
 import mongoose from 'mongoose';
-import { Product, Coleccion, GarmentType, Style, SocialPost, Order } from '@vintagitozzz/database';
+import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE_SIZE } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
+
+const pageSize = (limite) =>
+  Math.min(Math.max(parseInt(limite, 10) || PRODUCT_PAGE_SIZE.default, 1), PRODUCT_PAGE_SIZE.max);
 
 class ProductoService {
   /**
@@ -19,7 +22,7 @@ class ProductoService {
       precio_max,
       q,
       orden = 'novedad',
-      limite = 24,
+      limite,
       cursor,
     } = filtros;
 
@@ -115,7 +118,7 @@ class ProductoService {
       }
     }
 
-    const tamano = Math.min(Math.max(parseInt(limite, 10) || 24, 1), 60);
+    const tamano = pageSize(limite);
 
     const proyeccion = {
       _id: 1,
@@ -290,7 +293,7 @@ class ProductoService {
    * Listado administrativo con resumen de inventario y protección de costo por rol.
    */
   async listarAdmin(filtros = {}, rol = 'admin') {
-    const { q, tipo, limite = 24, cursor } = filtros;
+    const { q, tipo, limite, cursor } = filtros;
     const query = {};
 
     if (q && q.trim()) {
@@ -314,7 +317,7 @@ class ProductoService {
       query._id = { $lt: new mongoose.Types.ObjectId(cursor) };
     }
 
-    const tamano = Math.min(Math.max(parseInt(limite, 10) || 24, 1), 60);
+    const tamano = pageSize(limite);
 
     const [datos, total, todos] = await Promise.all([
       Product.find(query)

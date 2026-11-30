@@ -1,9 +1,11 @@
-import { CUSTOMER_SEGMENTS, MAX_TAXONOMY_NAME_LENGTH, ORDER_STATES, Order, Product } from '@vintagitozzz/database';
+import {
+  CUSTOMER_SEGMENTS, INVENTORY_REVIEW_AFTER_DAYS, MAX_TAXONOMY_NAME_LENGTH, ORDER_STATES, Order, Product,
+} from '@vintagitozzz/database';
 import { z } from 'zod';
 import PrediccionService from '../PrediccionService.js';
 import { PRODUCT_DIMENSIONS } from '../productTaxonomy.js';
 import ReporteService from '../ReporteService.js';
-import { isoDay } from '../../utils/time.js';
+import { DAY_MS, isoDay } from '../../utils/time.js';
 
 const today = () => isoDay(new Date());
 const column = (etiqueta, formato = 'texto') => ({ etiqueta, formato });
@@ -91,12 +93,16 @@ async function demandForecast(filters) {
 }
 
 async function kpiSummary(params) {
-  const [sales, kpis] = await Promise.all([
+  const availableProducts = { estado_stock: 'disponible', estado_publicacion: 'publicada' };
+  const reviewBefore = new Date(Date.now() - INVENTORY_REVIEW_AFTER_DAYS * DAY_MS);
+  const [sales, pendingOrders, available, toReview] = await Promise.all([
     ReporteService.generar('ventas', reportFilters(kpiPeriod(params))),
-    ReporteService.resumenKpi(),
+    Order.countDocuments({ estado_flujo: 'pendiente' }),
+    Product.countDocuments(availableProducts),
+    Product.countDocuments({ ...availableProducts, fecha_publicacion: { $lt: reviewBefore } }),
   ]);
   const salesAmount = sales.reduce((total, { monto_total: amount }) => total + amount, 0);
-  return [[salesAmount, kpis.pedidos_pendientes, kpis.prendas_disponibles, kpis.prendas_mas_60_dias]];
+  return [[salesAmount, pendingOrders, available, toReview]];
 }
 
 /**

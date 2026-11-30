@@ -1,9 +1,11 @@
-import { Coleccion, Customer, GarmentType, hashPassword, Order, Product, Style, User } from '@vintagitozzz/database';
+import { Coleccion, Customer, GarmentType, hashPassword, Order, PHONE_FORMAT_MESSAGE, Product, Style, User } from '@vintagitozzz/database';
+import mongoose from 'mongoose';
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import app from '../src/app.js';
 import { liberarReservasExpiradas } from '../src/jobs/reservaJob.js';
+import ReservaService from '../src/services/ReservaService.js';
 import { MINUTE_MS } from '../src/utils/time.js';
 import { TEST_ENV } from './setupEnv.js';
 
@@ -88,6 +90,35 @@ describe('POST /api/pedidos', () => {
     const response = await createOrder(orderBody(product, { consentimiento: { aceptado: false } }), `pedido-${productCount}`);
     expect(response.status).toBe(422);
     expect(response.body.error.codigo).toBe('DATOS_INVALIDOS');
+  });
+
+  it('dos formatos del mismo teléfono son el mismo cliente, guardado solo con dígitos', async () => {
+    const digits = '59171234567';
+    const first = await createProduct();
+    const firstResponse = await createOrder(orderBody(first, { telefono: '+591 7123 4567' }), `pedido-${productCount}`);
+    const second = await createProduct();
+    const secondResponse = await createOrder(orderBody(second, { telefono: digits }), `pedido-${productCount}`);
+    expect([firstResponse.status, secondResponse.status]).toEqual([201, 201]);
+    const customers = await Customer.find({ telefono: { $in: [digits, '+591 7123 4567'] } }).lean();
+    expect(customers.map((customer) => customer.telefono)).toEqual([digits]);
+    const orderCodes = [firstResponse, secondResponse].map((response) => response.body.pedido.codigo_orden);
+    const orders = await Order.find({ codigo_orden: { $in: orderCodes } }).lean();
+    expect(orders.map((order) => String(order.cliente_id))).toEqual([customers[0]._id, customers[0]._id].map(String));
+  });
+
+  it('rechaza con 422 y un mensaje claro un teléfono que no es internacional', async () => {
+    const product = await createProduct();
+    const response = await createOrder(orderBody(product, { telefono: '7000-12' }), `pedido-${productCount}`);
+    expect(response.status).toBe(422);
+    expect(response.body.error).toMatchObject({ codigo: 'DATOS_INVALIDOS', mensaje: PHONE_FORMAT_MESSAGE });
+    expect(await Customer.exists({ telefono: { $in: ['7000-12', '700012'] } })).toBeNull();
+  });
+
+  it('el modelo Customer valida el teléfono aunque el servicio se llame sin pasar por la ruta', async () => {
+    const product = await createProduct();
+    const datos = { ids: [product.id], nombre: 'Cliente Sintético', telefono: '12' };
+    await expect(ReservaService.reservar(datos, `pedido-${productCount}`)).rejects.toBeInstanceOf(mongoose.Error.ValidationError);
+    expect(await Customer.exists({ telefono: '12' })).toBeNull();
   });
 
   it('copia el costo de la prenda en el pedido', async () => {

@@ -1,3 +1,4 @@
+import { PHONE_FORMAT_MESSAGE } from '@vintagitozzz/database/constants';
 import { describe, expect, it } from 'vitest';
 import { db } from '../db';
 
@@ -47,5 +48,25 @@ describe('POST /api/pedidos (mock, TRD 4.1)', () => {
     const [id] = availableIds();
     const response = await postOrder({ ...validOrder([id]), consentimiento: { aceptado: false } });
     expect(response.status).toBe(422);
+  });
+
+  it('dos formatos del mismo teléfono son el mismo cliente, guardado solo con dígitos (TRD §3)', async () => {
+    const [first, second] = availableIds();
+    const customersBefore = db.customers.length;
+    const responses = await Promise.all([
+      postOrder({ ...validOrder([first]), telefono: '+591 7123 4567' }),
+      postOrder({ ...validOrder([second]), telefono: '59171234567' }),
+    ]);
+    expect(responses.map((response) => response.status)).toEqual([201, 201]);
+    const matching = db.customers.filter((customer) => customer.telefono.includes('7123'));
+    expect(matching.map((customer) => customer.telefono)).toEqual(['59171234567']);
+    expect(db.customers.length).toBe(customersBefore + 1);
+  });
+
+  it('responde 422 con el mismo mensaje de la API si el teléfono no es internacional', async () => {
+    const [id] = availableIds();
+    const response = await postOrder({ ...validOrder([id]), telefono: '7000-12' });
+    expect(response.status).toBe(422);
+    expect((await response.json()).error.mensaje).toBe(PHONE_FORMAT_MESSAGE);
   });
 });
