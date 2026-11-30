@@ -879,6 +879,19 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     expect(collections.querySelector('img[src="/assets/mascot/gato-acostado.webp"]').closest('[aria-hidden]')).toHaveClass('max-lg:w-[447px]');
   });
 
+  // Re-QA de la PR #68 (low): bajo lg el clip-path recorta el outline del enlace y el degradé táctil ya está siempre visible,
+  // así que el foco de teclado no se veía. El trazo va en el li con drop-shadow, que sigue la forma recortada sin cambiar
+  // cajas, y el li sube sobre la tarjeta que lo tapa en la cascada.
+  it('bajo lg la tarjeta de colección con foco de teclado muestra un trazo que sigue el paralelogramo', async () => {
+    renderLanding();
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    for (const card of within(collections).getAllByRole('listitem')) {
+      expect(card.className).toMatch(/max-lg:has-focus-visible:\[filter:drop-shadow\(/);
+      expect(card).toHaveClass('max-lg:has-focus-visible:z-10');
+      expect(card.className).not.toMatch(/max-lg:has-focus-visible:(?:scale|[mwh]|p[trblxy]?)-/);
+    }
+  });
+
   it('las redes son una fila que se desliza: Instagram entera y TikTok asomando 78 px más abajo', async () => {
     renderLanding();
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
@@ -942,6 +955,18 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     const list = collections.querySelector('ul');
     expect(list).toBeEmptyDOMElement();
     expect(list).toHaveClass('max-lg:empty:hidden');
+  });
+
+  // Re-QA de la PR #68 (low): la cascada depende de que la lista sea grid en todos los anchos (una sola celda bajo lg) y
+  // de que su alto salga de las tarjetas. Con lg:grid la lista queda block bajo lg y las tarjetas se apilan; con un alto o
+  // alto mínimo fijo vuelve el hueco bajo la última tarjeta.
+  it('bajo lg la lista de colecciones es grid y su alto termina en la última tarjeta', async () => {
+    renderLanding();
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const list = collections.querySelector('ul');
+    expect(list).toHaveClass('grid', 'max-lg:grid-cols-1');
+    expect(list.className).not.toMatch(/(?:^|\s)lg:grid(?:\s|$)/);
+    expect(list.className).not.toMatch(/(?:^|\s)(?:max-lg:)?(?:min-)?h-\[/);
   });
 
   // Hallazgo N1 de la re-QA de la PR #68: un alto fijo de cuatro tarjetas dejaba hueco con una a tres.
