@@ -21,10 +21,13 @@
     "lint": "eslint .",
     "test": "vitest run",
     "migrate": "migrate-mongo up",
+    "migrate:up": "migrate-mongo up",
     "migrate:status": "migrate-mongo status",
     "migrate:down": "migrate-mongo down",
     "migrate:create": "migrate-mongo create",
     "seed": "node scripts/seed.js",
+    "seed:sintetico": "node scripts/seed-sintetico.js",
+    "seed:sintetico:limpiar": "node scripts/seed-sintetico.js --limpiar",
     "admin:create": "node scripts/create-admin.js",
     "indexes:check": "node scripts/check-indexes.js"
   },

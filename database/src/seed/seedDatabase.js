@@ -6,7 +6,7 @@ import { RESERVED_ORDER_STATES, SOLD_ORDER_STATES } from '../lib/constants.js';
 import { readRequired } from '../lib/env.js';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../lib/passwordPolicy.js';
 import { hashPassword } from '../lib/passwords.js';
-import { idsBy, insertMissing, toInsertable } from '../lib/upsert.js';
+import { idsBy, insertMissing, prepareAll } from '../lib/upsert.js';
 import { Counter } from '../models/counter.js';
 import { Customer } from '../models/customer.js';
 import { Order } from '../models/order.js';
@@ -18,8 +18,6 @@ import { User } from '../models/user.js';
 
 // Fecha fija para que días hasta la venta y antigüedad den lo mismo en cada carga (pedidos desde octubre).
 const SEED_PUBLISHED_AT = new Date('2026-10-01T12:00:00Z');
-
-const prepareAll = (Model, docs) => Promise.all(docs.map((doc) => toInsertable(Model, doc)));
 
 async function seedProducts() {
   const [styleIds, collectionIds, typeIds] = await Promise.all([
@@ -118,10 +116,14 @@ async function seedSite() {
   await insertMissing(SocialPost.collection, ['plataforma', 'imagen'], await prepareAll(SocialPost, posts));
 }
 
-async function seedUsers() {
+export async function hashSeedPassword() {
   const password = readRequired('SEED_USER_PASSWORD');
   if (!isStrongPassword(password)) throw new Error(`SEED_USER_PASSWORD: ${PASSWORD_POLICY_MESSAGE}`);
-  const password_hash = await hashPassword(password);
+  return hashPassword(password);
+}
+
+async function seedUsers() {
+  const password_hash = await hashSeedPassword();
   const docs = users.usuarios.map(({ id: _id, ...user }) => ({ ...user, password_hash }));
   await insertMissing(User.collection, ['email'], await prepareAll(User, docs));
 }

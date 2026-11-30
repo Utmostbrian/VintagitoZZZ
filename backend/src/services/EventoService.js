@@ -3,6 +3,9 @@ import { Event } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import logger from '../config/logger.js';
 
+// Endpoint público de GA4 Measurement Protocol (developers.google.com/analytics/devguides/collection/protocol/ga4).
+const GA4_COLLECT_URL = 'https://www.google-analytics.com/mp/collect';
+
 class EventoService {
   async registrar(datos) {
     const productId = mongoose.isValidObjectId(datos.product_id)
@@ -62,13 +65,22 @@ class EventoService {
       ],
     };
 
+    const url = new URL(GA4_COLLECT_URL);
+    url.searchParams.set('measurement_id', measurementId);
+    url.searchParams.set('api_secret', apiSecret);
+
+    // El log nunca lleva la URL: el api_secret viaja en la query.
     try {
-      const url = `https://www.google-analytics.com/mp/collect?measurement_id=${measurementId}&api_secret=${apiSecret}`;
-      await fetch(url, {
+      const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(cuerpo),
+        signal: AbortSignal.timeout(config.GA4_TIMEOUT_MS),
       });
+      if (!response.ok) {
+        logger.warn({ status: response.status }, 'GA4 rechazó el evento purchase');
+        return false;
+      }
       return true;
     } catch (err) {
       logger.warn({ error: err.message }, 'No se pudo enviar evento purchase a GA4');
