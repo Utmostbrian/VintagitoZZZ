@@ -2,8 +2,10 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
+import { canonicalUrl, jsonLdOfType, metaContent } from '@/test/head';
 import CatalogPage from './CatalogPage';
 import { renderCatalogRoute, scrollToGridEnd } from './testing';
 
@@ -187,5 +189,15 @@ describe('CatalogPage (P-02)', () => {
     await waitFor(() => expect(db.events.some((event) => event.tipo === 'view_item_list')).toBe(true));
     const event = db.events.find((item) => item.tipo === 'view_item_list');
     expect(event.product_ids).toHaveLength(db.products.filter(listed).length);
+  });
+
+  it('para buscadores la canónica es /catalogo aunque la URL lleve filtros, con el título y la foto del banner', async () => {
+    renderCatalog('/catalogo?estilo=vintage&q=polera');
+    const { catalogo: banner, seo } = db.site.bloques;
+
+    await waitFor(() => expect(canonicalUrl()).toBe(`${env.siteUrl}/catalogo`));
+    expect(document.title).toBe(`${banner.titulo} | ${seo.titulo}`);
+    expect(metaContent('property="og:image:alt"')).toBe(banner.texto_alternativo);
+    expect(jsonLdOfType('BreadcrumbList').itemListElement.map((crumb) => crumb.item)).toEqual([`${env.siteUrl}/`, `${env.siteUrl}/catalogo`]);
   });
 });

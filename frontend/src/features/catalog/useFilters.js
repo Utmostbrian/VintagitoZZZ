@@ -4,7 +4,9 @@ import { useSearchParams } from 'react-router';
 // Solo los filtros con control en el wireframe CATÁLOGO: chips de estilo, «Categorías» y el buscador
 // de la barra. Uno sin control filtraría sin que el comprador pudiera verlo ni quitarlo (cambio 7).
 const LIST_KEYS = ['estilo', 'tipo'];
-const VALUE_KEYS = ['q'];
+/** Parámetro del buscador de la barra; también lo anuncia el SearchAction de la portada. */
+export const SEARCH_PARAM = 'q';
+const VALUE_KEYS = [SEARCH_PARAM];
 
 const splitList = (value) => (value ? value.split(',').filter(Boolean) : []);
 

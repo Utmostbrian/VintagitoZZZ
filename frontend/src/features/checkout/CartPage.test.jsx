@@ -8,6 +8,7 @@ import { formatPrice } from '@/lib/money';
 import { db } from '@/mocks/db';
 import { orderHandlers } from '@/mocks/handlers/orders';
 import { server } from '@/mocks/server';
+import { metaContent } from '@/test/head';
 import CartPage from './CartPage';
 
 const availableProducts = () => db.products.filter((product) => product.estado_stock === 'disponible' && product.estado_publicacion === 'publicada');
@@ -68,6 +69,12 @@ afterEach(() => {
 });
 
 describe('CartPage (P-04 a P-06)', () => {
+  it('pide a los buscadores no indexar el carrito', async () => {
+    renderCart([]);
+    await screen.findByRole('heading', { level: 1, name: 'Mi carrito' });
+    expect(metaContent('name="robots"')).toBe('noindex, nofollow');
+  });
+
   it('vacío muestra la tarjeta «Producto» con una línea de texto y «Seguir comprando», sin resumen', async () => {
     renderCart([]);
     expect(await within(await screen.findByRole('region', { name: 'Producto' })).findByText('Tu carrito está vacío')).toBeInTheDocument();

@@ -1,8 +1,12 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { productJsonLd } from '@vintagitozzz/database/seo';
 import { describe, expect, it } from 'vitest';
+import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { stubExitAnimation } from '@/test/exitAnimation';
+import { canonicalUrl, jsonLdOfType, metaContent } from '@/test/head';
+import { publicImageUrl } from '@/utils/cloudinary';
 import CatalogPage from './CatalogPage';
 import { renderCatalogRoute } from './testing';
 
@@ -146,5 +150,45 @@ describe('ProductModal (P-03)', () => {
   it('avisa si la prenda no existe', async () => {
     renderCatalogRoute({ path: 'catalogo', element: <CatalogPage />, url: '/catalogo?prenda=prd-inexistente' });
     expect(await screen.findByText(/esta prenda ya no está publicada/i)).toBeInTheDocument();
+  });
+
+  it('la ficha abierta deja una sola cabecera: canónica /prenda/:id, Product con la moneda del sitio y sus migas', async () => {
+    const product = available();
+    const style = db.styles.find((item) => item._id === product.estilo_id);
+    const collection = db.collections.find((item) => item._id === product.coleccion_id);
+    const url = `${env.siteUrl}/prenda/${product._id}`;
+    openProduct(product);
+    await screen.findByRole('dialog', { name: product.titulo });
+
+    await waitFor(() => expect(canonicalUrl()).toBe(url));
+    expect(document.head.querySelectorAll('link[rel="canonical"]')).toHaveLength(1);
+    expect(document.title).toBe(`${product.titulo} | ${db.site.bloques.seo.titulo}`);
+    expect(metaContent('property="og:type"')).toBe('product');
+    // Igual que el Core API: solo los campos públicos de la proyección, nunca costo ni datos internos.
+    expect(jsonLdOfType('Product')).toEqual(
+      productJsonLd({
+        name: product.titulo,
+        description: product.descripcion || db.site.bloques.seo.texto,
+        sku: product.sku,
+        url,
+        images: product.imagenes.map((source) => publicImageUrl(source)),
+        price: product.precio,
+        currency: env.currencyCode,
+        inStock: true,
+      }),
+    );
+    expect(jsonLdOfType('BreadcrumbList').itemListElement.map((crumb) => crumb.item)).toEqual([
+      `${env.siteUrl}/`,
+      `${env.siteUrl}/catalogo/${style.slug}`,
+      `${env.siteUrl}/catalogo/${style.slug}/${collection.slug}`,
+      url,
+    ]);
+  });
+
+  it('una prenda vendida figura agotada para los buscadores', async () => {
+    const product = db.products.find((item) => item.estado_stock === 'vendida' && item.estado_publicacion === 'publicada');
+    openProduct(product);
+
+    await waitFor(() => expect(jsonLdOfType('Product')?.offers.availability).toBe('https://schema.org/OutOfStock'));
   });
 });

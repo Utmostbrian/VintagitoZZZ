@@ -1,3 +1,5 @@
+import { catalogPath } from '@/components/seo/paths';
+import { SeoHead } from '@/components/seo/SeoHead';
 import { useSite } from '@/context/SiteContext';
 import { useAsync } from '@/hooks/useAsync';
 import { listGarmentTypes } from '@/services/productService';
@@ -9,6 +11,14 @@ import { ProductBrowser } from './ProductBrowser';
 import { useFilters } from './useFilters';
 
 const LIST_NAME = 'catalogo';
+const PAGE_HEADING = 'Catálogo';
+
+// La canónica es /catalogo sin filtros: cada combinación de filtros es la misma página para los buscadores.
+function CatalogSeo({ banner }) {
+  const title = banner?.titulo || PAGE_HEADING;
+  const image = banner?.cloudinary_public_id && { source: banner.cloudinary_public_id, alt: banner.texto_alternativo };
+  return <SeoHead path={catalogPath()} title={title} description={banner?.subtitulo} image={image} breadcrumbs={[{ name: title, path: catalogPath() }]} />;
+}
 
 /** P-02 Catálogo (wireframe CATÁLOGO): banner del sitio, «Todo», categorías, estilos y prendas (RF-01 a RF-03, RF-05). */
 export default function CatalogPage() {
@@ -21,8 +31,9 @@ export default function CatalogPage() {
 
   return (
     <>
+      <CatalogSeo banner={banner} />
       {banner && <PageBanner variant="catalog" photo={banner} title={banner.titulo} subtitle={banner.subtitulo} />}
-      {site.status !== 'loading' && !banner && <h1 className="sr-only">Catálogo</h1>}
+      {site.status !== 'loading' && !banner && <h1 className="sr-only">{PAGE_HEADING}</h1>}
       <div className={`${CATALOG_BOX} flex flex-col pt-12 pb-16 lg:pt-14 lg:pb-[76px]`}>
         <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper lg:ml-[90px] lg:text-[50.5px]">
           Todo

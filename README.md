@@ -164,6 +164,7 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 | Variable | Uso |
 |---|---|
 | `VITE_API_URL` | URL base del Core API |
+| `VITE_SITE_URL` | URL pública del sitio, sin `/` final: base de las URL canónicas, Open Graph, JSON-LD y `robots.txt` |
 | `VITE_API_TIMEOUT_MS` | Tiempo máximo por petición; holgado por el arranque en frío de Render |
 | `VITE_API_MOCK` | `true` usa el mock de MSW |
 | `VITE_CLOUDINARY_CLOUD_NAME`, `VITE_CLOUDINARY_FOLDER` | Nube y carpeta del entorno (`vintagitozzz/dev`, `/staging`, `/prod`) |
@@ -345,6 +346,18 @@ Un pull request entra solo con la integración en verde.
 El trabajo diario ocurre en desarrollo y staging. Producción forma parte del repositorio, pero
 cada publicación en `main` y cada despliegue de producción requieren **permiso explícito del
 responsable del proyecto**.
+
+### SEO en Vercel
+
+- `vercel.ts` (en la raíz) arma la configuración con `frontend/scripts/deployConfig.js`. Antes del
+  sistema de archivos manda `/sitemap.xml` y, solo para los user-agents de buscadores y redes, `/`,
+  `/catalogo/:estilo[/:coleccion]` y `/prenda/:id` al HTML que renderiza el Core API de `VITE_API_URL`.
+  Todo lo demás sigue en el fallback SPA a `index.html`. Con `VITE_API_MOCK=true` no hay rutas de bots.
+- `robots.txt` no se versiona: lo genera el build de Vite con `VITE_SITE_URL` (bloquea `/admin`,
+  `/carrito` y `/dev`, y anuncia el sitemap).
+- En el navegador, `components/seo/SeoHead.jsx` pone título, descripción, canónica sin query string,
+  Open Graph y JSON-LD con los mismos builders que el Core API (`@vintagitozzz/database/seo`). El panel
+  y el carrito llevan `noindex, nofollow`.
 
 ## Contribuir
 

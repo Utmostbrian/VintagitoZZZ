@@ -2,8 +2,10 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
+import { canonicalUrl, jsonLdOfType } from '@/test/head';
 import { imageUrl } from '@/utils/cloudinary';
 import { BrandStrip } from './BrandStrip';
 import { FEATURED_AUTOPLAY_MS, FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
@@ -702,5 +704,15 @@ describe('LandingPage (P-01)', () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     expect(collections).toHaveAttribute('id', 'colecciones');
+  });
+
+  it('para buscadores se titula con la marca y publica la organización y la búsqueda del catálogo', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/?utm_source=instagram' });
+    const brand = db.site.bloques.seo.titulo;
+
+    await waitFor(() => expect(canonicalUrl()).toBe(`${env.siteUrl}/`));
+    expect(document.title).toBe(brand);
+    expect(jsonLdOfType('Organization')).toMatchObject({ name: brand, url: `${env.siteUrl}/` });
+    expect(jsonLdOfType('WebSite').potentialAction.target.urlTemplate).toBe(`${env.siteUrl}/catalogo?q={search_term_string}`);
   });
 });

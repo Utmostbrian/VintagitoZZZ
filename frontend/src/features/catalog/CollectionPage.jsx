@@ -1,9 +1,28 @@
 import { useParams } from 'react-router';
 import { NotFound } from '@/components/layout/NotFound';
+import { catalogPath } from '@/components/seo/paths';
+import { SeoHead } from '@/components/seo/SeoHead';
 import { useSite } from '@/context/SiteContext';
 import { CATALOG_BOX } from './pageContainer';
 import { PageBanner } from './PageBanner';
 import { ProductBrowser } from './ProductBrowser';
+
+// Igual que el HTML del Core API para bots: la canónica es /catalogo/:estilo[/:coleccion] aunque se entre por /colecciones.
+function CollectionSeo({ style, collection }) {
+  const taxonomy = collection ?? style;
+  const cover = taxonomy.portada || taxonomy.imagen;
+  const breadcrumbs = [{ name: style.nombre, path: catalogPath(style.slug) }];
+  if (collection) breadcrumbs.push({ name: collection.nombre, path: catalogPath(style.slug, collection.slug) });
+  return (
+    <SeoHead
+      path={breadcrumbs.at(-1).path}
+      title={taxonomy.nombre}
+      description={taxonomy.descripcion}
+      image={cover && { source: cover, alt: taxonomy.nombre }}
+      breadcrumbs={breadcrumbs}
+    />
+  );
+}
 
 /**
  * P-02 por estilo (/colecciones/:slug y /catalogo/:slug, wireframes «Colección …»): banner «Colección <Estilo>» con la
@@ -30,6 +49,7 @@ export default function CollectionPage() {
 
   return (
     <div className={`${CATALOG_BOX} flex flex-col gap-12 pb-16 lg:gap-[74px] lg:pb-[92px]`}>
+      <CollectionSeo style={style} collection={collection} />
       <PageBanner
         variant="collection"
         photo={banner?.portada && { cloudinary_public_id: banner.portada, texto_alternativo: `Portada de la colección ${banner.nombre}` }}

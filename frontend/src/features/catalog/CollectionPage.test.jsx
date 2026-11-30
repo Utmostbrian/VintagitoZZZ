@@ -1,6 +1,8 @@
 import { screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
+import { canonicalUrl, jsonLdOfType, metaContent } from '@/test/head';
 import CollectionPage from './CollectionPage';
 import { renderCatalogRoute } from './testing';
 
@@ -97,6 +99,35 @@ describe('CollectionPage (P-02 por estilo)', () => {
     it('una colección que no pertenece al estilo muestra la 404', async () => {
       renderCatalogPath('vintage/no-existe');
       expect(await screen.findByRole('heading', { level: 1, name: 'ERROR 404' })).toBeInTheDocument();
+    });
+  });
+
+  describe('cabecera para buscadores', () => {
+    const crumbNames = () => jsonLdOfType('BreadcrumbList').itemListElement.map((crumb) => crumb.name);
+    const vintage = () => db.styles.find((item) => item.slug === 'vintage');
+
+    it('desde /colecciones/:estilo la canónica es /catalogo/:estilo, con las migas de la marca al estilo', async () => {
+      const style = vintage();
+      renderCollection(style.slug, '?orden=precio_asc');
+
+      await waitFor(() => expect(canonicalUrl()).toBe(`${env.siteUrl}/catalogo/${style.slug}`));
+      expect(document.title).toBe(`${style.nombre} | ${db.site.bloques.seo.titulo}`);
+      expect(crumbNames()).toEqual([db.site.bloques.seo.titulo, style.nombre]);
+    });
+
+    it('una colección se comparte con su portada y suma su miga', async () => {
+      const style = vintage();
+      const collection = db.collections.find((item) => item.estilo_id === style._id && item.portada);
+      renderCatalogRoute({
+        path: 'catalogo/:slug/:collectionSlug?',
+        element: <CollectionPage />,
+        url: `/catalogo/${style.slug}/${collection.slug}`,
+      });
+
+      await waitFor(() => expect(canonicalUrl()).toBe(`${env.siteUrl}/catalogo/${style.slug}/${collection.slug}`));
+      expect(document.title).toBe(`${collection.nombre} | ${db.site.bloques.seo.titulo}`);
+      expect(metaContent('property="og:image"')).toBe(`${env.siteUrl}${collection.portada}`);
+      expect(crumbNames()).toEqual([db.site.bloques.seo.titulo, style.nombre, collection.nombre]);
     });
   });
 });
