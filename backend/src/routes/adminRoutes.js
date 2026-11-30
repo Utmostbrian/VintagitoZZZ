@@ -16,7 +16,7 @@ import { assistantLimiter } from '../middlewares/rateLimit.js';
 import { validate, validateQuery } from '../middlewares/validate.js';
 import { uploadDocument, uploadProductImages, uploadSalesCsv, uploadSingleProductImage, uploadSiteImage } from '../middlewares/upload.js';
 import { asistenteSchema } from '../schemas/asistenteSchemas.js';
-import { cambiarImagenSchema } from '../schemas/sitioSchemas.js';
+import { cambiarImagenSchema, editarSitioSchema } from '../schemas/sitioSchemas.js';
 import { crearProductoSchema, editarProductoSchema, listarProductosQuerySchema } from '../schemas/productoSchemas.js';
 import { cambiarEstadoPedidoSchema, listarPedidosQuerySchema } from '../schemas/pedidoSchemas.js';
 import {
@@ -122,7 +122,7 @@ router.patch('/redes/perfiles/:id', adminOnly, socialController.editarPerfil);
 router.delete('/redes/perfiles/:id', adminOnly, socialController.eliminarPerfil);
 
 router.get('/sitio', adminOnly, sitioController.obtenerAdmin);
-router.patch('/sitio', adminOnly, sitioController.editarAdmin);
+router.patch('/sitio', adminOnly, validate(editarSitioSchema), sitioController.editarAdmin);
 router.put(
   '/sitio/imagenes/:bloque',
   adminOnly,

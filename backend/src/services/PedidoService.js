@@ -3,6 +3,7 @@ import { ADMIN_PAGE_SIZE, Order, Product } from '@vintagitozzz/database';
 import ReservaService from './ReservaService.js';
 import WhatsAppService from './WhatsAppService.js';
 import EventoService from './EventoService.js';
+import IndexNowService from './IndexNowService.js';
 import { AppError } from '../utils/AppError.js';
 
 // El costo de adquisición y el teléfono solo los ve el admin (TRD §5): la respuesta pública los omite.
@@ -245,6 +246,7 @@ class PedidoService {
       await session.commitTransaction();
 
       if (nuevoEstado === 'pagado') {
+        IndexNowService.notifyProductsChanged(productIds);
         try {
           await EventoService.enviarCompra(ordenActualizada);
         } catch {

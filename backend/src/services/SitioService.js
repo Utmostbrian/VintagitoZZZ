@@ -1,7 +1,20 @@
-import { SiteContent, SocialLink, Product } from '@vintagitozzz/database';
+import { MERCHANT_POLICIES_BLOCK, SiteContent, SocialLink, Product } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
+
+// envio y devoluciones solo existen en el bloque politicas_comerciales; en el resto quedan fuera del JSON.
+const blockContent = (doc) => ({
+  cloudinary_public_id: doc.cloudinary_public_id,
+  texto_alternativo: doc.texto_alternativo,
+  titulo: doc.titulo,
+  subtitulo: doc.subtitulo,
+  texto: doc.texto,
+  secciones: doc.secciones,
+  llamado: doc.llamado,
+  envio: doc.envio,
+  devoluciones: doc.devoluciones,
+});
 
 class SitioService {
   /**
@@ -26,15 +39,7 @@ class SitioService {
       } else if (doc.bloque === 'colecciones_portada') {
         colecciones_portada = doc.items || [];
       } else {
-        bloques[doc.bloque] = {
-          cloudinary_public_id: doc.cloudinary_public_id,
-          texto_alternativo: doc.texto_alternativo,
-          titulo: doc.titulo,
-          subtitulo: doc.subtitulo,
-          texto: doc.texto,
-          secciones: doc.secciones,
-          llamado: doc.llamado,
-        };
+        bloques[doc.bloque] = blockContent(doc);
       }
     }
 
@@ -73,15 +78,7 @@ class SitioService {
       } else if (doc.bloque === 'colecciones_portada') {
         colecciones_portada = doc.items || [];
       } else if (doc.bloque !== 'categorias_portada') {
-        bloques[doc.bloque] = {
-          cloudinary_public_id: doc.cloudinary_public_id,
-          texto_alternativo: doc.texto_alternativo,
-          titulo: doc.titulo,
-          subtitulo: doc.subtitulo,
-          texto: doc.texto,
-          secciones: doc.secciones,
-          llamado: doc.llamado,
-        };
+        bloques[doc.bloque] = blockContent(doc);
       }
     }
 
@@ -94,10 +91,17 @@ class SitioService {
   }
 
   /**
-   * Actualiza el contenido editable de la portada (marcas, colecciones de portada y prendas destacadas).
+   * Actualiza el contenido editable de la portada (marcas, colecciones de portada y prendas destacadas)
+   * y las políticas comerciales de envío y devoluciones.
    */
   async editarAdmin(datos) {
-    const { marcas, colecciones_portada, destacados } = datos;
+    const { marcas, colecciones_portada, destacados, politicas_comerciales } = datos;
+
+    // Llega validado por editarSitioSchema: solo envio y devoluciones; null quita la política.
+    if (politicas_comerciales) {
+      const filter = { bloque: MERCHANT_POLICIES_BLOCK };
+      await SiteContent.updateOne(filter, { $set: politicas_comerciales }, { upsert: true });
+    }
 
     if (marcas && Array.isArray(marcas)) {
       const marcasConOrden = marcas.map((m, idx) => ({

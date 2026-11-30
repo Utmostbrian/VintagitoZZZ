@@ -110,6 +110,9 @@ describe('GET /api/seo/render/prenda/:id', () => {
       availability: 'https://schema.org/InStock',
       itemCondition: 'https://schema.org/UsedCondition',
     });
+    // Sin el bloque politicas_comerciales no se inventan envío ni devoluciones.
+    expect(product.offers).not.toHaveProperty('shippingDetails');
+    expect(product.offers).not.toHaveProperty('hasMerchantReturnPolicy');
     expect(ofType(document, 'BreadcrumbList').itemListElement.map(({ name }) => name))
       .toEqual(['Tienda Sintética', 'Estilo SEO', 'Colección SEO', 'Chaqueta "única" <denim>']);
   });
@@ -345,5 +348,12 @@ describe('GET /sitemap.xml', () => {
 
     expect(again.text).toBe(res.text);
     expect(again.text).not.toContain(String(nueva._id));
+  });
+});
+
+describe('GET /indexnow-key.txt sin INDEXNOW_KEY', () => {
+  it('no existe: IndexNow queda apagado', async () => {
+    const res = await request(app).get('/indexnow-key.txt');
+    expect(res.status).toBe(404);
   });
 });
