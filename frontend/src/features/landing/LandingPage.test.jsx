@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { http, HttpResponse } from 'msw';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
@@ -957,6 +957,9 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       const { categories, cards } = await renderCategories();
       const FADE = 'max-lg:transition-[opacity,visibility]';
       const SLIDE = 'max-lg:transition-[translate,scale,opacity,visibility]';
+      const animate = vi.fn();
+      Element.prototype.animate = animate;
+      onTestFinished(() => delete Element.prototype.animate);
 
       fireEvent.click(within(categories).getAllByRole('button', { name: /^Mostrar / })[2]);
 
@@ -965,6 +968,15 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       for (const card of [cards[1], cards[3]]) expect(card).not.toHaveClass(SLIDE);
       expect(cards[0]).toHaveClass('max-lg:invisible', FADE);
       isCentered(cards[0]);
+      // Cambian de lado sin cruzar la pantalla: entran desde opacidad 0 en la caja nueva, no aparecen de golpe.
+      const crossing = animate.mock.contexts;
+      expect(crossing).toHaveLength(2);
+      expect(crossing).toEqual(expect.arrayContaining([cards[1], cards[3]]));
+      for (const [keyframes] of animate.mock.calls) expect(keyframes).toEqual([{ opacity: 0, offset: 0 }]);
+
+      // Un render sin movimiento no repite el fundido.
+      fireEvent.click(within(categories).getAllByRole('button', { name: /^Mostrar / })[2]);
+      expect(animate).toHaveBeenCalledTimes(2);
     });
 
     it('al deslizar con el dedo pasa a la vecina y ese gesto no abre el catálogo', async () => {

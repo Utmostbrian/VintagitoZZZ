@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
@@ -32,7 +32,7 @@ const isPeeking = (offset) => Math.abs(offset) <= 1;
 
 // La que se va se desvanece quieta en la caja donde estaba; la que llega aparece con un fundido en la suya. Entre
 // lugares vecinos se desliza; la que salta más de uno (vuelta del loop o tramo lejano) cambia de caja sin deslizarse
-// para no cruzar la pantalla.
+// para no cruzar la pantalla y, si sigue a la vista, entra con un fundido (useFadeInOnSideSwap).
 function slotClass(offset, previousOffset) {
   const wasPeeking = isPeeking(previousOffset);
   if (!isPeeking(offset)) {
@@ -43,9 +43,29 @@ function slotClass(offset, previousOffset) {
   return `${SLOT_BOXES[offset]} ${SLOT_OPACITY[offset]} ${slides ? SLIDE_CLASS : FADE_CLASS}`;
 }
 
+const swapsSides = (offset, previousOffset) =>
+  isPeeking(offset) && isPeeking(previousOffset) && Math.abs(offset - previousOffset) > 1;
+
+// Al pasar de un lado al otro la opacidad apenas cambia (de 0,7 a 0,8): sin esto la tarjeta saltaría de golpe. Dura lo
+// que la transición CSS de la tarjeta, así con movimiento reducido y desde lg (sin transición) es instantáneo.
+function useFadeInOnSideSwap(offset, previousOffset) {
+  const cardRef = useRef(null);
+  const lastOffset = useRef(offset);
+  useLayoutEffect(() => {
+    if (lastOffset.current === offset) return;
+    lastOffset.current = offset;
+    if (!swapsSides(offset, previousOffset)) return;
+    const { transitionDuration, transitionTimingFunction } = getComputedStyle(cardRef.current);
+    const timing = { duration: parseFloat(transitionDuration) * 1000 || 0, easing: transitionTimingFunction || 'linear' };
+    cardRef.current.animate?.([{ opacity: 0, offset: 0 }], timing);
+  }, [offset, previousOffset]);
+  return cardRef;
+}
+
 function CategoryCard({ card, type, offset, previousOffset }) {
+  const cardRef = useFadeInOnSideSwap(offset, previousOffset);
   return (
-    <li className={`${CENTER_BOX_CLASS} ${slotClass(offset, previousOffset)}`}>
+    <li ref={cardRef} className={`${CENTER_BOX_CLASS} ${slotClass(offset, previousOffset)}`}>
       <Link
         to={`/catalogo?tipo=${type.slug}`}
         className={`group relative block overflow-hidden border-4 border-ink max-lg:size-full lg:aspect-266/342 ${HOVER_GROW_CLASS}`}
