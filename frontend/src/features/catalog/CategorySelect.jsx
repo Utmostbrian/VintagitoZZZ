@@ -62,7 +62,8 @@ export function CategorySelect({ label, options, value, onChange, className = ''
       className={`relative h-[59px] border-(length:--frame) border-ink bg-paper [--frame:3px] has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink lg:h-10 lg:[--frame:2px] ${className}`}
     >
       {/* Bajo lg, la caja de 302×59 del wireframe móvil. Desde lg dibuja los 300×40 de escritorio y el botón la desborda
-          4 px arriba y abajo para dar 48 px de área táctil. */}
+          4 px arriba y abajo para dar 48 px de área táctil. Bajo lg un nombre largo se corta en una línea antes del triángulo,
+          que ocupa 46,8 px desde el borde exterior; los 54 px dejan el mismo aire que el pl-[7px]. */}
       <button
         ref={comboboxRef}
         type="button"
@@ -73,9 +74,12 @@ export function CategorySelect({ label, options, value, onChange, className = ''
         aria-activedescendant={open ? optionId(activeIndex) : undefined}
         onClick={() => (open ? close() : setActiveIndex(selectedIndex))}
         onKeyDown={handleKeyDown}
-        className="absolute -top-(--frame) -left-(--frame) h-[59px] w-[calc(100%+2*var(--frame))] bg-transparent pl-[7px] text-left font-heading text-[35px] outline-none lg:-top-[6px] lg:h-12 lg:pb-[3px] lg:pl-[9px] lg:text-[19.5px]"
+        className="absolute -top-(--frame) -left-(--frame) h-[59px] w-[calc(100%+2*var(--frame))] bg-transparent pl-[7px] text-left font-heading text-[35px] outline-none lg:-top-[6px] lg:h-12 lg:pb-[3px] lg:pl-[9px] lg:text-[19.5px] max-lg:pr-[54px]"
       >
-        <span className="tap-area">{options[selectedIndex]?.label}</span>
+        {/* El recorte va en un span interior: overflow-hidden en el de tap-area recortaría su área táctil. */}
+        <span className="tap-area max-lg:block">
+          <span className="max-lg:block max-lg:truncate">{options[selectedIndex]?.label}</span>
+        </span>
       </button>
       <Icon
         name="triangle-down"

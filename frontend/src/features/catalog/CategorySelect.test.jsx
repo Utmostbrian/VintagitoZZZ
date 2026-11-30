@@ -53,6 +53,19 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(combobox().nextElementSibling).toHaveClass('top-[17.3px]', 'right-[15.2px]', 'h-[15.75px]', 'w-[28.58px]');
   });
 
+  // Bajo lg la caja mide 302 del lienzo con texto de 35: un tipo de 19 caracteres («Chaquetas y abrigos») se partía y salía
+  // de la caja, y uno de 18 quedaba bajo el triángulo. Bajo lg el nombre va en una línea, cortado antes del triángulo, sin
+  // recortar el área táctil del tap-area; desde lg no cambia nada.
+  it('bajo lg un nombre largo queda en una línea dentro de la caja, sin llegar al triángulo', () => {
+    render(<Harness initialValue="chaquetas" />);
+    expect(combobox()).toHaveClass('max-lg:pr-[54px]');
+    const tapArea = combobox().firstElementChild;
+    expect(tapArea).toHaveClass('tap-area');
+    expect(tapArea.className).not.toMatch(/truncate|overflow/);
+    expect(tapArea.firstElementChild).toHaveClass('max-lg:block', 'max-lg:truncate');
+    expect(tapArea).toHaveTextContent('Chaquetas');
+  });
+
   it('muestra el nombre de la categoría elegida en la caja cerrada', () => {
     render(<Harness initialValue="pantalones" />);
     expect(combobox()).toHaveTextContent('Pantalones');
