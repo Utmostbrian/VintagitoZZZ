@@ -327,11 +327,12 @@ describe('Navbar', () => {
 describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
   const mobileMenu = () => screen.getByRole('navigation', { name: 'Menú' });
   const openMenu = (user) => user.click(screen.getByRole('button', { name: 'Abrir menú' }));
-  const coverCollectionNames = () =>
+  const coverCollectionSlugs = () =>
     db.site.colecciones_portada
       .filter((card) => card.visible)
       .sort((a, b) => a.orden - b.orden)
-      .map((card) => db.styles.find((style) => style.slug === card.estilo).nombre);
+      .map((card) => card.estilo);
+  const coverCollectionNames = () => coverCollectionSlugs().map((slug) => db.styles.find((style) => style.slug === slug).nombre);
   const backName = 'Colecciones, volver al menú';
 
   it('la hamburguesa abre el menú con Inicio, Catálogo, Colecciones, Carrito y Contacto', async () => {
@@ -391,6 +392,7 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     expect(back).toHaveTextContent('Colecciones');
     const links = within(mobileMenu()).getAllByRole('link');
     expect(links.map((link) => link.textContent)).toEqual(coverCollectionNames());
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(coverCollectionSlugs().map((slug) => `/colecciones/${slug}`));
 
     await user.click(back);
     expect(within(mobileMenu()).getByRole('button', { name: 'Colecciones' })).toHaveFocus();
@@ -432,6 +434,38 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     await user.click(screen.getByRole('button', { name: 'Cerrar búsqueda' }));
     expect(searchForm).toHaveClass('max-lg:hidden');
     expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toHaveFocus();
+  });
+
+  it('abrir la búsqueda cierra el menú', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await openMenu(user);
+
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+    expect(screen.queryByRole('navigation', { name: 'Menú' })).not.toBeInTheDocument();
+    expect(screen.getByRole('search')).not.toHaveClass('max-lg:hidden');
+  });
+
+  it('Escape en el campo cierra la búsqueda y devuelve el foco a la lupa', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByRole('search')).toHaveClass('max-lg:hidden');
+    expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toHaveFocus();
+  });
+
+  // Bajo lg el lienzo de 892 px dibuja estos controles a unos 20 px reales: tap-area lleva su área táctil a 44 px.
+  it('la hamburguesa, la lupa, la X y «Buscar» dan 44 px reales de área táctil', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveClass('tap-area');
+    expect(screen.getByRole('button', { name: 'Abrir búsqueda' })).toHaveClass('tap-area');
+
+    await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));
+    expect(screen.getByRole('button', { name: 'Cerrar búsqueda' })).toHaveClass('tap-area');
+    expect(screen.getByRole('button', { name: 'Buscar' })).toHaveClass('tap-area');
   });
 
   // El campo mide 52 px del lienzo, unos 21 px reales a 360: su etiqueta lo envuelve y recibe el toque alrededor sin
