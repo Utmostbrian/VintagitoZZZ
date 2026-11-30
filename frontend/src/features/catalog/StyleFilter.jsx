@@ -12,19 +12,23 @@ import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
 const PANEL_BUTTON_CLASS =
   "relative mt-[22px] h-[41px] w-[204px] first:mt-[19.5px] before:absolute before:inset-x-0 before:-inset-y-[14px] first:before:-top-[22.5px] last:before:-bottom-[68px] before:content-[''] max-lg:min-h-0 max-lg:justify-start max-lg:rounded-none! max-lg:border-3 max-lg:border-paper max-lg:pr-0 max-lg:pl-[59px] max-lg:text-[28px]";
 
+// La fila mide los 51 px del wireframe y crece con un nombre largo (el staff puede usar hasta 100 caracteres), para que el
+// texto y el área táctil de la etiqueta no invadan la fila vecina.
 function StyleCheckbox({ label, checked, onChange }) {
   return (
-    <label className="flex h-[51px] cursor-pointer items-center gap-[14px] pl-[51px] font-sans text-[25px] font-bold text-paper">
+    <label className="flex min-h-[51px] cursor-pointer items-center gap-[14px] pr-[15px] pl-[51px] font-sans text-[25px] font-bold text-paper">
       <input
         type="checkbox"
         checked={checked}
         onChange={onChange}
         className="size-[22px] shrink-0 cursor-pointer appearance-none border-2 border-paper checked:bg-paper focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-paper"
       />
-      {label}
+      <span className="min-w-0 break-words">{label}</span>
     </label>
   );
 }
+
+const isSameSelection = (slugs, selected) => slugs.length === selected.length && slugs.every((slug) => selected.includes(slug));
 
 /**
  * «Filtrar» del wireframe Catálogo móvil: la caja cerrada junto a Categorías y, abierta, el panel negro con una casilla
@@ -41,9 +45,12 @@ export function StyleFilter({ styles, selected, onApply, className = '' }) {
   const panelId = useId();
 
   const toggleStyle = (slug) => setDraft(draft.includes(slug) ? draft.filter((item) => item !== slug) : [...draft, slug]);
+  // Como «Categorías»: repetir la selección vigente, aunque en otro orden, no avisa; así no se duplica la entrada del
+  // historial ni se recarga la primera página. Como Escape, el foco vuelve a «Filtrar».
   const apply = (slugs) => {
-    onApply(slugs);
+    if (!isSameSelection(slugs, selected)) onApply(slugs);
     close();
+    toggleRef.current?.focus();
   };
 
   // z-20 como los desplegables de contenido: la caja y su panel quedan bajo el aviso de cookies (z-30).

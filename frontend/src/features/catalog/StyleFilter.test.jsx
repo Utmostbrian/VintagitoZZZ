@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { BrowsingNotice } from '@/components/layout/BrowsingNotice';
 import { StyleFilter } from './StyleFilter';
 
@@ -11,9 +11,11 @@ const EIGHT_STYLES = ['Vintage', 'Old Money', 'Y2K', 'Grunge', 'Boho', 'Preppy',
 }));
 const zIndexOf = (element) => Number(element.className.match(/(?:^|\s)z-(\d+)(?:\s|$)/)?.[1]);
 
-async function openFilter() {
-  render(<StyleFilter styles={EIGHT_STYLES} selected={[]} onApply={() => {}} />);
-  await userEvent.click(screen.getByRole('button', { name: 'Filtrar' }));
+const filterButton = () => screen.getByRole('button', { name: 'Filtrar' });
+
+async function openFilter({ styles = EIGHT_STYLES, selected = [], onApply = () => {} } = {}) {
+  render(<StyleFilter styles={styles} selected={selected} onApply={onApply} />);
+  await userEvent.click(filterButton());
   return screen.getByRole('group', { name: 'Estilos' }).parentElement;
 }
 
@@ -35,7 +37,60 @@ describe('StyleFilter (wireframe Filtrar estilos móvil)', () => {
   it('cada etiqueta de casilla cubre el ancho y el alto de su fila', async () => {
     const panel = await openFilter();
     expect(panel.className).not.toMatch(/(^|\s)p[lx]-/);
-    screen.getAllByRole('checkbox').forEach((checkbox) => expect(checkbox.closest('label')).toHaveClass('flex', 'h-[51px]', 'pl-[51px]'));
+    screen.getAllByRole('checkbox').forEach((checkbox) => expect(checkbox.closest('label')).toHaveClass('flex', 'min-h-[51px]', 'pl-[51px]'));
+  });
+
+  // El staff puede crear estilos de hasta 100 caracteres. En una fila fija de 51 px «Streetwear Japonés Noventas» ocupaba
+  // tres líneas sobre las vecinas y un toque en «Noventas» marcaba la fila de abajo: la fila crece con su texto.
+  it('una fila con un nombre largo crece con su texto y no pisa a la vecina', async () => {
+    const longName = 'Streetwear Japonés Noventas';
+    await openFilter({ styles: [...EIGHT_STYLES, { slug: 'streetwear-japones-noventas', nombre: longName }] });
+    const row = screen.getByRole('checkbox', { name: longName }).closest('label');
+    expect(row.className).not.toMatch(/(^|\s)h-\[/);
+    expect(row).toHaveClass('min-h-[51px]');
+    expect(screen.getByText(longName)).toHaveClass('min-w-0', 'break-words');
+  });
+
+  // Mutación de la re-QA: sin z-10 el panel abierto tapaba «Filtrar» y el toque en el botón no cerraba. El botón va
+  // posicionado (tap-area) y sobre el panel, que no declara z-index propio.
+  it('con el panel abierto «Filtrar» queda encima y un toque en él lo cierra', async () => {
+    const panel = await openFilter();
+    expect(filterButton()).toHaveClass('tap-area');
+    expect(zIndexOf(filterButton())).toBeGreaterThan(zIndexOf(panel) || 0);
+    expect(filterButton().className).not.toMatch(/pointer-events-none/);
+    await userEvent.click(filterButton());
+    expect(filterButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  // Como Escape: al cerrar con «Aplicar» o «Quitar» el foco vuelve a «Filtrar» y no cae en <body>.
+  it.each(['Aplicar', 'Quitar'])('«%s» devuelve el foco a «Filtrar»', async (name) => {
+    await openFilter({ selected: ['vintage'] });
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Y2K' }));
+    await userEvent.click(screen.getByRole('button', { name }));
+    expect(filterButton()).toHaveFocus();
+  });
+
+  // Como «Categorías»: repetir la selección vigente no avisa, para no duplicar la entrada del historial ni recargar la
+  // primera página por un cambio de orden.
+  it.each([
+    ['«Aplicar» sin cambios', ['vintage'], [], 'Aplicar'],
+    ['«Quitar» sin filtro', [], [], 'Quitar'],
+    ['«Aplicar» tras desmarcar y volver a marcar', ['vintage', 'y2k'], ['Vintage', 'Vintage'], 'Aplicar'],
+  ])('%s cierra sin avisar del cambio', async (_case, selected, clicks, button) => {
+    const onApply = vi.fn();
+    await openFilter({ selected, onApply });
+    for (const name of clicks) await userEvent.click(screen.getByRole('checkbox', { name }));
+    await userEvent.click(screen.getByRole('button', { name: button }));
+    expect(onApply).not.toHaveBeenCalled();
+    expect(filterButton()).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('«Aplicar» con otra selección avisa con los estilos marcados', async () => {
+    const onApply = vi.fn();
+    await openFilter({ selected: ['vintage'], onApply });
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Y2K' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Aplicar' }));
+    expect(onApply).toHaveBeenCalledWith(['vintage', 'y2k']);
   });
 
   // Con los cinco estilos del seed el panel mide los 583 px del wireframe (88,5 + 6 × 51 + 19,5 + 41 + 22 + 41 + 65); con
