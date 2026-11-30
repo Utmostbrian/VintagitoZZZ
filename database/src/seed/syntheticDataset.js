@@ -34,7 +34,6 @@ const SYNTHETIC = { sintetico: true };
 const SYNTHETIC_MODELS = [Order, Product, Customer, User, Coleccion, Style, GarmentType];
 
 const markSynthetic = (docs) => docs.map((doc) => ({ ...doc, ...SYNTHETIC }));
-const withDatasetId = (prepared, source) => prepared.map((doc, index) => ({ ...doc, _id: source[index]._id }));
 const assertTargetDatabase = () => assertNotProduction(mongoose.connection.name);
 
 async function readNdjson(datasetDir, name) {
@@ -110,9 +109,11 @@ function toProduct(product, { styleIds, typeIds, collectionIds }) {
   };
 }
 
-async function seedProducts(products, taxonomyIds) {
-  const prepared = await prepareAll(Product, products.map((product) => toProduct(product, taxonomyIds)));
-  await insertMissing(Product.collection, ['_id'], markSynthetic(withDatasetId(prepared, products)));
+/** Valida con el modelo y conserva el _id del dataset, del que dependen las referencias entre colecciones. */
+async function seedKeepingDatasetIds(Model, source, toDoc) {
+  const prepared = await prepareAll(Model, source.map(toDoc));
+  const withDatasetIds = prepared.map((doc, index) => ({ ...doc, _id: source[index]._id }));
+  await insertMissing(Model.collection, ['_id'], markSynthetic(withDatasetIds));
 }
 
 const toCustomer = (user) => ({
@@ -126,11 +127,6 @@ const toCustomer = (user) => ({
   origen_utm: user.origen_utm ?? null,
   createdAt: user.createdAt,
 });
-
-async function seedCustomers(customers) {
-  const prepared = await prepareAll(Customer, customers.map(toCustomer));
-  await insertMissing(Customer.collection, ['_id'], markSynthetic(withDatasetId(prepared, customers)));
-}
 
 async function seedStaff(staff) {
   if (!staff.length) return;
@@ -168,8 +164,7 @@ function toOrder(order, productsById) {
 
 async function seedOrders(orders, products) {
   const productsById = new Map(products.map((product) => [String(product._id), product]));
-  const prepared = await prepareAll(Order, orders.map((order) => toOrder(order, productsById)));
-  await insertMissing(Order.collection, ['_id'], markSynthetic(withDatasetId(prepared, orders)));
+  await seedKeepingDatasetIds(Order, orders, (order) => toOrder(order, productsById));
 }
 
 /**
@@ -181,8 +176,8 @@ export async function seedSyntheticDataset(datasetDir) {
   const dataset = await readDataset(datasetDir);
   const staffRoles = new Set(ROLES);
   const taxonomyIds = await seedTaxonomies(dataset);
-  await seedProducts(dataset.products, taxonomyIds);
-  await seedCustomers(dataset.users.filter((user) => !staffRoles.has(user.rol)));
+  await seedKeepingDatasetIds(Product, dataset.products, (product) => toProduct(product, taxonomyIds));
+  await seedKeepingDatasetIds(Customer, dataset.users.filter((user) => !staffRoles.has(user.rol)), toCustomer);
   await seedStaff(dataset.users.filter((user) => staffRoles.has(user.rol)));
   await seedOrders(dataset.orders, dataset.products);
 }
