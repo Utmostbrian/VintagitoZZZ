@@ -120,7 +120,7 @@
 
 @layer base {
   /* Escala pedida por el responsable (23/11/2026): desde lg todo se dibuja al 67 % del wireframe, lo mismo que el zoom
-     de 67 % del navegador. Bajo lg queda en 1 para no achicar los objetivos táctiles de 44 px. */
+     de 67 % del navegador. Bajo lg vale 1 solo donde el navegador no puede dividir longitudes en zoom. */
   :root {
     --design-scale: 1;
     /* 100dvh se escala junto con la página; dividirlo por la escala devuelve el alto real de la ventana. */
@@ -138,6 +138,16 @@
     :root:has([data-admin-panel], [data-not-found]) {
       @variant lg {
         --design-scale: calc(min(100vw, var(--admin-panel-max-width)) / (var(--wireframe-width) * 1px));
+      }
+    }
+  }
+
+  /* Cambio 43: bajo lg la tienda se maqueta sobre el lienzo de 892 px de los wireframes móviles escalado al ancho de
+     la ventana. El panel y la 404 no tienen wireframe móvil y siguen en 1. */
+  @supports (zoom: calc(100vw / 1px)) {
+    :root:not(:has([data-admin-panel], [data-not-found])) {
+      @variant max-lg {
+        --design-scale: calc(100vw / (var(--mobile-wireframe-width) * 1px));
       }
     }
   }
@@ -230,6 +240,7 @@
  */
 :root {
   --wireframe-width: 1440;
+  --mobile-wireframe-width: 892;
 }
 
 @utility wf-x-* {
@@ -243,6 +254,22 @@
 @utility wf-cx-* {
   left: calc(--value(number) / var(--wireframe-width) * 100%);
   translate: -50% 0;
+}
+
+/* Área táctil de 44 px reales alrededor de un control que el wireframe dibuja más chico: el pseudo-elemento crece
+   centrado sobre el dibujo sin moverlo ni cambiar su caja. */
+@utility tap-area {
+  position: relative;
+  &::after {
+    --tap-size: max(100%, calc(44px / var(--design-scale)));
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--tap-size);
+    height: var(--tap-size);
+    translate: -50% -50%;
+  }
 }
 
 :root {
