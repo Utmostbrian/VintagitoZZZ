@@ -143,6 +143,7 @@ próxima versión del TRD:
 | Aprobar los cambios 8 a 14 | `CAMBIOS_PRD_TRD.md` | Próxima versión del TRD | Revisión del equipo |
 | Comprobar `20261124120000-portadas-de-colecciones` en dev y staging | `BASE_DE_DATOS.md` | Ya | `npm run db:migrate:status` en cada base; la verificación de este documento es del 23/11 |
 | Ventas importadas con `idempotency_key` | Cambio 10 | Por decidir | `ReporteService.importarVentas` (Core API) asigna una clave `import-…`; el cambio 10 deja el campo ausente en esas ventas |
+| Alinear el mínimo de contraseña | `docs/api/openapi-panel-adicional.yaml` | Resuelto (v1.4.1) | 12 caracteres con mayúscula y minúscula en `database/`, Core API, panel, mock y contrato |
 
 ## Cómo seguir trabajando
 

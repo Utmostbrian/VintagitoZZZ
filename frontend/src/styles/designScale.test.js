@@ -68,6 +68,6 @@ describe('escala de diseño 0,67 desde lg', () => {
 
   it('solo la 404 lleva la marca de su escala', () => {
     const marked = sourceFiles.filter(({ source }) => /data-not-found/.test(source)).map(({ file }) => file);
-    expect(marked).toEqual([path.join('components', 'layout', 'NotFound.jsx')]);
+    expect(marked).toEqual([path.join('components', 'layout', 'ErrorScreen.jsx')]);
   });
 });

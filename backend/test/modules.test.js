@@ -1,8 +1,9 @@
 import { readdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const SRC_DIR = new URL('../src/', import.meta.url).pathname;
+const SRC_DIR = fileURLToPath(new URL('../src/', import.meta.url));
 // server.js abre la conexión y el puerto al importarse; se prueba arrancándolo con node.
 const ENTRY_POINT = 'server.js';
 

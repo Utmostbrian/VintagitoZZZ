@@ -1,12 +1,10 @@
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
+import { DAY_MS, WEEK_DAYS, WEEK_MS } from '@/lib/time';
 import { SOLD_STATES, db } from '../../db';
 import { apiPath, errorResponse } from '../../http';
 import { requireRole } from '../auth';
 import { csvResponse } from './financeCsv';
-
-const DAY_MS = 24 * 60 * 60_000;
-const WEEK_DAYS = 7;
 
 const sum = (values) => values.reduce((total, value) => total + value, 0);
 const toDay = (date) => new Date(date).toISOString().slice(0, 10);
@@ -43,8 +41,8 @@ function weeklySeries({ from, to }) {
   const weekCount = Math.max(1, Math.floor(days / WEEK_DAYS));
   return Array.from({ length: weekCount }, (_, index) => {
     const week = {
-      from: new Date(from.getTime() + index * WEEK_DAYS * DAY_MS),
-      to: index === weekCount - 1 ? to : new Date(from.getTime() + (index + 1) * WEEK_DAYS * DAY_MS - 1),
+      from: new Date(from.getTime() + index * WEEK_MS),
+      to: index === weekCount - 1 ? to : new Date(from.getTime() + (index + 1) * WEEK_MS - 1),
     };
     const { ingresos, gastos } = totals(week);
     return { desde: toDay(week.from), hasta: toDay(week.to), ingresos, gastos };

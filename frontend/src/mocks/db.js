@@ -3,13 +3,14 @@ import siteSeed from '@seed/site.json';
 import ordersSeed from '@seed/orders.dev.json';
 import usersSeed from '@seed/users.dev.json';
 import documentsSeed from '@seed/documents.dev.json';
+import { RESERVED_ORDER_STATES, SOLD_ORDER_STATES } from '@vintagitozzz/database/constants';
 
 /**
  * Base de datos en memoria del mock. Reproduce las colecciones del TRD §3 a partir de los
  * seeds versionados para que el frontend funcione sin el Core API. Se reinicia al recargar.
  */
-export const SOLD_STATES = new Set(['pagado', 'entregado']);
-const RESERVED_STATES = new Set(['pendiente', 'confirmado']);
+export const SOLD_STATES = new Set(SOLD_ORDER_STATES);
+const RESERVED_STATES = new Set(RESERVED_ORDER_STATES);
 
 const toId = (prefix, value) => `${prefix}-${value}`;
 

@@ -64,9 +64,8 @@ las implementaciones se verifican contra el código y las pruebas del repositori
 **Estado en el Core API (24/11/2026, PR #47):** `POST /api/auth/recuperar`, `/recuperar/verificar`,
 `/recuperar/cambiar` y `PATCH /api/auth/perfil` están implementados. `GET` y `PATCH /api/admin/sitio`
 y `POST /api/admin/productos/imagenes` siguen pendientes; mientras tanto las fotos de una prenda viajan
-en `POST` y `PATCH /api/admin/productos`. Diferencia abierta: el contrato fija un mínimo de 8
-caracteres para la contraseña y el Core API exige 12 (`MIN_PASSWORD_LENGTH` de `database/`) con
-mayúscula y minúscula. El estado de cada operación está en `x-estado-core-api` del YAML.
+en `POST` y `PATCH /api/admin/productos`. Resuelto en v1.4.1: contrato, panel, mock y Core API exigen 12
+caracteres (`MIN_PASSWORD_LENGTH` de `database/`) con mayúscula y minúscula. El estado de cada operación está en `x-estado-core-api` del YAML.
 
 ## 2. Código de recuperación por correo con Brevo
 

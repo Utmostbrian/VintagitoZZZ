@@ -7,13 +7,13 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { chatHistoryKey } from '@/lib/chatHistory';
 import { env } from '@/lib/env';
+import { DAY_MS } from '@/lib/time';
 import { apiPath, errorResponse } from '@/mocks/http';
 import { server } from '@/mocks/server';
 import { login, logout } from '@/services/authService';
 import { RequireRole } from '../shell/RequireRole';
 import AssistantChat from './AssistantChat';
 
-const DAY_MS = 86_400_000;
 const ADMIN = usersSeed.usuarios.find((user) => user.rol === 'admin');
 const CURATOR = usersSeed.usuarios.find((user) => user.rol === 'curador');
 const CONVERSATIONS_STORAGE_KEY = chatHistoryKey(ADMIN.id);

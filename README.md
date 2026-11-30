@@ -190,6 +190,7 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 | `WHATSAPP_BUSINESS_PHONE`, `CURRENCY_CODE`, `PRIVACY_NOTICE_VERSION` | Datos del negocio: teléfono, moneda y versión del aviso de privacidad |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | Credenciales de Cloudinary y carpeta raíz del ambiente |
 | `UPLOAD_MAX_MB`, `DOCS_MAX_MB` | Topes de subida de imágenes y de documentos |
+| `DOCS_URL_TTL_SEC` | Segundos de vigencia del enlace firmado de un documento privado |
 | `FEATURE_PREDICCION`, `FEATURE_ASISTENTE`, `IA_SERVICE_URL`, `AI_TIMEOUT_MS` | Funciones de IA; con alguna activa, `IA_SERVICE_URL` es obligatoria |
 | `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `INSTAGRAM_ACCESS_TOKEN` | Opcionales: eventos de compra a GA4 y sincronización de Instagram |
 
@@ -241,13 +242,9 @@ una cookie HttpOnly limitada a `/api/auth` que rota en cada uso. Reusar uno ya r
 las sesiones del usuario, salvo dentro de `REFRESH_REUSE_GRACE_MS`. Cambiar la contraseña, por
 recuperación o por perfil, revoca los refresh tokens vigentes. Los roles son `admin` y `curador`.
 
-**Pendiente en el Core API** (lo que los wireframes, el mock o el contrato ya usan y el backend aún no cumple):
+**Estado del Core API:**
 
-- `GET /api/sitio` completo: hoy no devuelve marcas, destacados ni colecciones de portada.
-- Forma de la respuesta de `GET /api/productos`: items y filtros como los espera el frontend.
-- Eventos (`POST /api/eventos`): falta alinear el contrato con lo que envía el frontend.
-- Unos 20 endpoints del panel (entre ellos `GET` y `PATCH /api/admin/sitio` y `POST /api/admin/productos/imagenes`);
-  la lista con su estado está en [`docs/api/openapi-panel-adicional.yaml`](docs/api/openapi-panel-adicional.yaml).
+Todos los endpoints del catálogo, taxonomías, sitio, redes, eventos, pedidos, reservas, finanzas, reportes, dashboard y asistente han sido completados y probados según los contratos del frontend y OpenAPI (`docs/api/openapi-panel-adicional.yaml`). No quedan endpoints pendientes.
 - Carpetas de Cloudinary por ambiente: el servidor sube a `CLOUDINARY_FOLDER` más la subcarpeta `site`, `products` o `documents` y
   guarda el `public_id` completo, mientras el modelo de datos y el frontend esperan el `public_id` relativo.
 

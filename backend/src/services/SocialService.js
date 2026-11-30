@@ -3,27 +3,123 @@ import config from '../config/env.js';
 import logger from '../config/logger.js';
 import { AppError } from '../utils/AppError.js';
 
+const SOCIAL_HOSTS = { instagram: 'instagram.com', tiktok: 'tiktok.com' };
+
+function parseSocialUrl(value) {
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(String(value).trim());
+  } catch {
+    return null;
+  }
+  const isHost = (host) => parsedUrl.hostname === host || parsedUrl.hostname.endsWith(`.${host}`);
+  const plataforma = Object.keys(SOCIAL_HOSTS).find((platform) => isHost(SOCIAL_HOSTS[platform]));
+  if (parsedUrl.protocol !== 'https:' || !plataforma) return null;
+  const [firstSegment = ''] = parsedUrl.pathname.split('/').filter(Boolean);
+  return { url: parsedUrl.href, plataforma, usuario: firstSegment.replace(/^@/, '') };
+}
+
 class SocialService {
+  /**
+   * Publicaciones sociales. product_ids se retorna como IDs puros, no objetos poblados.
+   */
   async listarPublicaciones() {
-    return SocialPost.find()
+    const posts = await SocialPost.find()
       .sort({ fecha: -1 })
       .limit(12)
-      .populate('product_ids', 'titulo sku precio imagenes')
       .lean();
+
+    return posts.map((post) => ({
+      ...post,
+      product_ids: (post.product_ids || []).map((id) => (id._id ? id._id.toString() : id.toString())),
+    }));
   }
 
-  async listarPerfiles() {
-    return SocialLink.find({ visible: true })
+  async listarPerfiles(incluirOcultos = false) {
+    const filter = incluirOcultos ? {} : { visible: true };
+    return SocialLink.find(filter)
       .sort({ orden: 1 })
       .lean();
   }
 
-  async guardarPerfil(datos) {
-    if (datos._id) {
-      return SocialLink.findByIdAndUpdate(datos._id, datos, { new: true });
+  async crearPerfil(datos) {
+    let { url, usuario, plataforma, lema, visible = true, orden } = datos;
+
+    if (url) {
+      const parsed = parseSocialUrl(url);
+      if (parsed) {
+        plataforma = plataforma || parsed.plataforma;
+        usuario = usuario || parsed.usuario;
+        url = parsed.url;
+      }
     }
-    const nuevo = new SocialLink(datos);
-    return nuevo.save();
+
+    if (!plataforma) {
+      throw AppError.badRequest('Pega un enlace https de Instagram o TikTok');
+    }
+
+    if (!usuario) {
+      usuario = 'vintagitozzz';
+    }
+
+    if (orden === undefined) {
+      orden = (await SocialLink.countDocuments()) + 1;
+    }
+
+    const nuevo = new SocialLink({
+      plataforma,
+      usuario,
+      url,
+      lema: lema ? String(lema).trim() : '',
+      visible: Boolean(visible),
+      orden,
+    });
+
+    await nuevo.save();
+    return nuevo;
+  }
+
+  async editarPerfil(id, datos) {
+    const perfil = await SocialLink.findById(id);
+    if (!perfil) {
+      throw AppError.notFound('Perfil social no encontrado');
+    }
+
+    if (datos.url) {
+      const parsed = parseSocialUrl(datos.url);
+      if (parsed) {
+        if (parsed.plataforma !== perfil.plataforma) {
+          throw AppError.badRequest('Pega un enlace de la misma red que estás editando');
+        }
+        perfil.url = parsed.url;
+        perfil.usuario = parsed.usuario || perfil.usuario;
+      } else {
+        throw AppError.badRequest('Pega un enlace https de Instagram o TikTok');
+      }
+    }
+
+    if (datos.lema !== undefined) perfil.lema = String(datos.lema).trim();
+    if (datos.usuario !== undefined) perfil.usuario = String(datos.usuario).trim();
+    if (datos.visible !== undefined) perfil.visible = Boolean(datos.visible);
+    if (datos.orden !== undefined) perfil.orden = Number(datos.orden);
+
+    await perfil.save();
+    return perfil;
+  }
+
+  async eliminarPerfil(id) {
+    const perfil = await SocialLink.findByIdAndDelete(id);
+    if (!perfil) throw AppError.notFound('Perfil social no encontrado');
+    return true;
+  }
+
+  async vincular(id, productIds) {
+    const post = await SocialPost.findById(id);
+    if (!post) throw AppError.notFound('Publicación no encontrada');
+
+    post.product_ids = productIds;
+    await post.save();
+    return post;
   }
 
   // Sin token de Instagram el sistema opera en modo manual.
@@ -60,23 +156,14 @@ class SocialService {
           },
           { upsert: true },
         );
-        sincronizadas++;
+        sincronizadas += 1;
       }
 
       return { modo: 'api', sincronizadas };
-    } catch (error) {
-      logger.error({ error: error.message }, 'Fallo al sincronizar con Instagram API');
-      return { modo: 'error', error: error.message };
+    } catch (err) {
+      logger.error({ error: err.message }, 'Fallo sincronizacion automatica con Instagram');
+      return { modo: 'manual', sincronizadas: 0 };
     }
-  }
-
-  async vincular(publicacionId, productIds = []) {
-    const pub = await SocialPost.findById(publicacionId);
-    if (!pub) throw AppError.notFound('Publicacion no encontrada');
-
-    pub.product_ids = productIds;
-    await pub.save();
-    return pub;
   }
 }
 

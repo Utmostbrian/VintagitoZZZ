@@ -1,4 +1,4 @@
-import { Order, Forecast } from '@vintagitozzz/database';
+import { Order, Forecast, SOLD_ORDER_STATES } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
@@ -27,7 +27,7 @@ class PrediccionService {
 
     // Agrupacion semanal de pedidos pagados para alimentar el modelo
     const historialSemanal = await Order.aggregate([
-      { $match: { estado_flujo: { $in: ['pagado', 'entregado'] } } },
+      { $match: { estado_flujo: { $in: SOLD_ORDER_STATES } } },
       { $unwind: '$items' },
       {
         $group: {
@@ -72,6 +72,36 @@ class PrediccionService {
       throw AppError.serviceUnavailable(
         'El microservicio de IA no se encuentra disponible temporalmente',
       );
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+
+  /**
+   * Health check del microservicio externo de IA (TRD §4).
+   */
+  async verificarSalud() {
+    if (!config.IA_SERVICE_URL) {
+      return { disponible: false, motivo: 'IA_SERVICE_URL no configurada' };
+    }
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), config.AI_TIMEOUT_MS);
+
+    try {
+      const respuesta = await fetch(`${config.IA_SERVICE_URL}/health`, {
+        method: 'GET',
+        signal: controller.signal,
+      });
+
+      if (!respuesta.ok) {
+        return { disponible: false, status: respuesta.status, motivo: respuesta.statusText };
+      }
+
+      const info = await respuesta.json().catch(() => ({}));
+      return { disponible: true, ...info };
+    } catch (error) {
+      return { disponible: false, motivo: error.message };
     } finally {
       clearTimeout(timeout);
     }

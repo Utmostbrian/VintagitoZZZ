@@ -1,5 +1,5 @@
 import { SocialService } from '../services/index.js';
-import { SocialPost, SocialLink } from '@vintagitozzz/database';
+import { SocialPost } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 
 export async function listarPublicaciones(req, res, next) {
@@ -23,7 +23,7 @@ export async function crearPublicacion(req, res, next) {
 
 export async function editarPublicacion(req, res, next) {
   try {
-    const pub = await SocialPost.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const pub = await SocialPost.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
     if (!pub) throw AppError.notFound('Publicacion no encontrada');
     res.status(200).json(pub);
   } catch (error) {
@@ -53,7 +53,9 @@ export async function vincularPrendas(req, res, next) {
 
 export async function listarPerfiles(req, res, next) {
   try {
-    const perfiles = await SocialService.listarPerfiles();
+    // Si la petición viene de una ruta administrativa (/api/admin/...), incluye también los perfiles ocultos
+    const esAdmin = req.baseUrl.includes('admin') || req.user?.rol === 'admin';
+    const perfiles = await SocialService.listarPerfiles(esAdmin);
     res.status(200).json(perfiles);
   } catch (error) {
     next(error);
@@ -62,7 +64,7 @@ export async function listarPerfiles(req, res, next) {
 
 export async function crearPerfil(req, res, next) {
   try {
-    const nuevo = await SocialService.guardarPerfil(req.body);
+    const nuevo = await SocialService.crearPerfil(req.body);
     res.status(201).json(nuevo);
   } catch (error) {
     next(error);
@@ -71,8 +73,7 @@ export async function crearPerfil(req, res, next) {
 
 export async function editarPerfil(req, res, next) {
   try {
-    const editado = await SocialLink.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!editado) throw AppError.notFound('Perfil social no encontrado');
+    const editado = await SocialService.editarPerfil(req.params.id, req.body);
     res.status(200).json(editado);
   } catch (error) {
     next(error);
@@ -81,7 +82,7 @@ export async function editarPerfil(req, res, next) {
 
 export async function eliminarPerfil(req, res, next) {
   try {
-    await SocialLink.findByIdAndDelete(req.params.id);
+    await SocialService.eliminarPerfil(req.params.id);
     res.status(204).send();
   } catch (error) {
     next(error);
