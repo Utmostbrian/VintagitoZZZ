@@ -84,7 +84,7 @@ function ProductDetails({ product }) {
           {product.titulo}
         </p>
         <div className="mt-10 lg:mt-[calc(123*var(--wf-px))]">
-          {product.talla_etiqueta && <p>{`Talla ${product.talla_etiqueta}`}</p>}
+          {product.talla_etiqueta && <p>{`Talla: ${product.talla_etiqueta}`}</p>}
           {product.condicion && <ConditionMeter value={product.condicion} />}
           {largo != null && <p>{`Largo: ${largo} cm`}</p>}
           {pecho != null && <p>{`Ancho: ${pecho} cm`}</p>}
