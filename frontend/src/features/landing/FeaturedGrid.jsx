@@ -167,11 +167,12 @@ function useCardTransitions(slots, reducedMotion) {
       const live = moved && running.length ? layoutBox(element) : undefined;
       const clip = clipOf(element);
       if (moved) [...running, ...(clip.getAnimations?.() ?? [])].forEach((animation) => animation.cancel());
-      // A mitad de un cambio la caja medida trae el transform de la animación: vale la de reposo ya guardada. En la
-      // primera medida no hay caja guardada y la animación que corre es solo una transición CSS, sin transform.
-      const box = before && element.getAnimations?.().length ? before.box : layoutBox(element);
+      // A mitad de un cambio la caja medida trae el transform de la animación y la visibilidad la del fundido: valen las
+      // de reposo ya guardadas. En la primera medida no hay nada guardado y lo que corre es solo una transición CSS.
+      const animating = before && element.getAnimations?.().length;
+      const box = animating ? before.box : layoutBox(element);
+      const shown = animating ? before.shown : isShown(element, offset);
       const clipPath = before && clip.getAnimations?.().length ? before.clipPath : getComputedStyle(clip).clipPath;
-      const shown = isShown(element, offset);
       if (moved && !reducedMotion) {
         const origin = live ? visualBox(before.box, live, box) : before.box;
         const keyframes = cardKeyframes({ ...before, box: origin }, { box, offset, shown });
@@ -197,6 +198,8 @@ function useCardTransitions(slots, reducedMotion) {
         if (!element) continue;
         [...(element.getAnimations?.() ?? []), ...(clipOf(element).getAnimations?.() ?? [])].forEach((animation) => animation.finish());
         saved.box = layoutBox(element);
+        // Al cruzar lg las extremas pasan a verse o a ocultarse.
+        saved.shown = isShown(element, saved.offset);
       }
     };
     window.addEventListener('resize', remeasure);

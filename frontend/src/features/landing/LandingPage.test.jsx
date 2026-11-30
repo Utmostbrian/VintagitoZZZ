@@ -386,6 +386,18 @@ describe('LandingPage (P-01)', () => {
       return { carousel, featured };
     };
 
+    // jsdom no evalúa Tailwind: bajo lg las cartas de los extremos tienen visibility: hidden, salvo mientras su fundido
+    // de salida (que anima visibility) las muestra.
+    const hideOuterCardsBelowLg = (isBelowLg = () => true) => {
+      const computedStyle = window.getComputedStyle;
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+        const style = computedStyle(element, pseudo);
+        if (!isBelowLg() || !element.classList.contains('max-lg:invisible') || running.has(element)) return style;
+        return new Proxy(style, { get: (target, key) => (key === 'visibility' ? 'hidden' : Reflect.get(target, key)) });
+      });
+    };
+    const animationsOf = (animate, card) => animate.mock.contexts.filter((context) => context === card).length;
+
     const translateOf = (transform) => transform.match(/^translate\((-?[\d.]+)px, (-?[\d.]+)px\)$/)?.slice(1).map(Number);
 
     // Pedido del 26/11/2026: sin giro ni achique a mitad del cambio, y sin scale, que estiraba el trazo de 3 px.
@@ -659,13 +671,7 @@ describe('LandingPage (P-01)', () => {
     });
 
     it('bajo lg la carta que sale por un lado se desvanece en su lugar y la que entra por el otro aparece con un fundido', async () => {
-      // jsdom no evalúa Tailwind: bajo lg las cartas de los extremos tienen visibility: hidden.
-      const computedStyle = window.getComputedStyle;
-      vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
-        const style = computedStyle(element, pseudo);
-        if (!element.classList.contains('max-lg:invisible')) return style;
-        return new Proxy(style, { get: (target, key) => (key === 'visibility' ? 'hidden' : Reflect.get(target, key)) });
-      });
+      hideOuterCardsBelowLg();
       const user = userEvent.setup();
       const animate = vi.fn();
       Element.prototype.animate = animate;
@@ -681,6 +687,41 @@ describe('LandingPage (P-01)', () => {
       expect(to).toEqual({ ...from, opacity: 0 });
       expect(entering).not.toHaveClass('max-lg:invisible');
       expect(keyframesOf(animate, entering)).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    });
+
+    it('bajo lg la carta que ya se ocultó no vuelve a aparecer si la página se redibuja mientras se desvanece', async () => {
+      hideOuterCardsBelowLg();
+      const user = userEvent.setup();
+      const animate = runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const leaving = cardOf(carousel, featured.at(-1));
+      const carouselArea = leaving.parentElement.parentElement;
+
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
+      expect(animationsOf(animate, leaving)).toBe(1);
+      // Sacar el cursor redibuja sin mover ninguna carta mientras el fundido de salida sigue en curso.
+      fireEvent.pointerLeave(carouselArea, { pointerType: 'mouse' });
+      await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}` }));
+
+      expect(leaving).toHaveClass('opacity-0');
+      expect(animationsOf(animate, leaving)).toBe(1);
+    });
+
+    it('al cruzar lg con un cambio de ancho las cartas extremas no reaparecen en el siguiente cambio', async () => {
+      const width = { belowLg: false };
+      hideOuterCardsBelowLg(() => width.belowLg);
+      const animate = runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const outerLeft = cardOf(carousel, featured.at(-2));
+
+      width.belowLg = true;
+      viewport.stretch = 0.5;
+      resizeWindow({ width: windowSize.width / 2 });
+      // Un clic sin pasar el cursor, como el avance automático: ningún render entre el cambio de ancho y el movimiento.
+      fireEvent.click(within(carousel).getByRole('button', { name: `Ver ${featured[2].titulo}`, hidden: true }));
+
+      expect(outerLeft).toHaveClass('max-lg:invisible');
+      expect(animationsOf(animate, outerLeft)).toBe(0);
     });
 
     it('con siete favoritos la carta que pasa de un lado oculto al otro no se anima', async () => {
