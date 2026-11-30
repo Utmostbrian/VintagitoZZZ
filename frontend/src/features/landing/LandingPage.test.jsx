@@ -10,8 +10,9 @@ import { server } from '@/mocks/server';
 import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
 import { canonicalUrl, jsonLdOfType } from '@/test/head';
 import { imageUrl } from '@/utils/cloudinary';
+import { AUTOPLAY_INTERVAL_MS } from '@/hooks/useAutoplay';
 import { BrandStrip } from './BrandStrip';
-import { FEATURED_AUTOPLAY_MS, FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
+import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
 import { renderCatalogRoute } from '@/features/catalog/testing';
 
@@ -232,10 +233,10 @@ describe('LandingPage (P-01)', () => {
       const carousel = await screen.findByRole('region', { name: /Favoritos/ });
       await within(carousel).findByRole('link', { name: featured[0].titulo });
 
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
       expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
 
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * (featured.length - 1)));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * (featured.length - 1)));
       expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
     });
 
@@ -250,14 +251,14 @@ describe('LandingPage (P-01)', () => {
 
       mockFocusVisible(() => false);
       await user.click(sideCard);
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
       isCenter(featured[1]);
       expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveFocus();
 
       const centerLink = within(carousel).getByRole('link', { name: featured[1].titulo });
       await user.hover(centerLink);
       await user.unhover(centerLink);
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
       isCenter(featured[2]);
     });
 
@@ -270,14 +271,14 @@ describe('LandingPage (P-01)', () => {
       const area = centerLink.parentElement.parentElement.parentElement;
 
       tap(area);
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
       isCenter(featured[1]);
 
       fireEvent.pointerEnter(area, { pointerType: 'mouse' });
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
       isCenter(featured[1]);
       fireEvent.pointerLeave(area, { pointerType: 'mouse' });
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
       isCenter(featured[2]);
     });
 
@@ -290,11 +291,11 @@ describe('LandingPage (P-01)', () => {
       mockFocusVisible((element) => element === centerLink);
 
       act(() => centerLink.focus());
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
       isCenter(featured[0]);
 
       act(() => centerLink.blur());
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
       isCenter(featured[1]);
     });
   });
@@ -761,7 +762,7 @@ describe('LandingPage (P-01)', () => {
       window.matchMedia = (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' });
       const { carousel, featured } = await renderCarousel();
 
-      act(() => vi.advanceTimersByTime(FEATURED_AUTOPLAY_MS * 2 + 1));
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2 + 1));
       expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
@@ -1138,5 +1139,208 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       expect(card).toHaveClass('max-lg:col-start-1', 'max-lg:row-start-1');
       expect(card).not.toHaveClass('max-lg:absolute');
     }
+  });
+});
+
+// Pedido del 30/11/2026 («como el carrusel de Categorías»): la cascada de «Nuestras Colecciones» rota sola y la que se
+// toca pasa al frente antes de abrir su colección. jsdom no evalúa Tailwind: el lugar de cada tarjeta se lee de sus
+// clases y las cajas medidas en el navegador van en la tabla de Playwright del PR.
+describe('cascada de «Nuestras Colecciones» en loop', () => {
+  // Las cajas de «01 · Home — MÓVIL» (x, y, ancho, alto en px del lienzo), de la del fondo a la del frente.
+  const SLOT_BOXES = [
+    ['max-lg:ml-[573.2px]', [573.2, 0, 406.8, 594.4]],
+    ['max-lg:ml-[299.8px]', [299.8, 73.6, 406.8, 594.4]],
+    ['max-lg:ml-[19.2px]', [19.2, 208, 406.8, 594.4]],
+    ['max-lg:-ml-[247px]', [-247, 284.2, 406.8, 594.4]],
+  ];
+  const FRONT = SLOT_BOXES.length - 1;
+  const THEME_TIMING = { transitionDuration: '0.2s', transitionTimingFunction: 'cubic-bezier(0.2, 0, 0, 1)' };
+  const slotOf = (card) => SLOT_BOXES.findIndex(([slotClass]) => card.classList.contains(slotClass));
+  const visibleStyles = () => db.site.colecciones_portada.filter((card) => card.visible).map((card) => db.styles.find((style) => style.slug === card.estilo));
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function measure() {
+      const card = this.closest('li');
+      const [left, top, width, height] = card ? SLOT_BOXES[slotOf(card)][1] : [0, 0, 0, 0];
+      return { left, top, width, height };
+    });
+    const computedStyle = window.getComputedStyle;
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((element, pseudo) => {
+      const style = computedStyle(element, pseudo);
+      return new Proxy(style, { get: (target, key) => THEME_TIMING[key] ?? Reflect.get(target, key) });
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+    delete Element.prototype.animate;
+    delete window.matchMedia;
+  });
+
+  // Cada animación termina cuando el test lo decide.
+  const controlledAnimations = () => {
+    const animations = new Map();
+    const animate = vi.fn(function animate() {
+      let finish;
+      const finished = new Promise((resolve, reject) => {
+        finish = resolve;
+        this.rejectAnimation = reject;
+      });
+      const animation = { finished, finish: () => act(async () => finish()), cancel: vi.fn(() => this.rejectAnimation(new Error('cancelada'))) };
+      animations.set(this, animation);
+      return animation;
+    });
+    Element.prototype.animate = animate;
+    return { animate, animations };
+  };
+
+  const renderCollections = async () => {
+    const { router } = renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const cards = await within(collections).findAllByRole('listitem');
+    const linkOf = (style) => within(collections).getByRole('link', { name: style.nombre });
+    return { collections, cards, router, linkOf, list: cards[0].parentElement };
+  };
+
+  it('arranca como el wireframe y la tarjeta de más adelante en la cascada queda encima', async () => {
+    const { cards } = await renderCollections();
+    expect(cards.map(slotOf)).toEqual([0, 1, 2, 3]);
+    expect(cards.map((card) => card.className.match(/(?:^|\s)z-(\d)(?:\s|$)/)?.[1])).toEqual(['1', '2', '3', '4']);
+  });
+
+  it('avanza sola: cada colección pasa al lugar siguiente de la cascada y la del frente vuelve al fondo', async () => {
+    const { cards } = await renderCollections();
+
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
+    expect(cards.map(slotOf)).toEqual([1, 2, 3, 0]);
+    expect(cards[2]).toHaveClass('z-4');
+
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3));
+    expect(cards.map(slotOf)).toEqual([0, 1, 2, 3]);
+  });
+
+  it('no dibuja botón de pausa: se detiene con el cursor encima y sigue al salir; un toque no la deja detenida', async () => {
+    const { collections, cards, list } = await renderCollections();
+    expect(within(collections).queryByRole('button')).not.toBeInTheDocument();
+
+    tap(list);
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
+    expect(cards.map(slotOf)).toEqual([1, 2, 3, 0]);
+
+    fireEvent.pointerEnter(list, { pointerType: 'mouse' });
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
+    expect(cards.map(slotOf)).toEqual([1, 2, 3, 0]);
+
+    fireEvent.pointerLeave(list, { pointerType: 'mouse' });
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
+    expect(cards.map(slotOf)).toEqual([2, 3, 0, 1]);
+  });
+
+  it('el foco de teclado la detiene (WCAG 2.2.2) y la suelta al salir de la cascada', async () => {
+    const { cards, linkOf } = await renderCollections();
+    const [firstStyle] = visibleStyles();
+    mockFocusVisible((element) => element === linkOf(firstStyle));
+
+    act(() => linkOf(firstStyle).focus());
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
+    expect(cards.map(slotOf)).toEqual([0, 1, 2, 3]);
+
+    act(() => linkOf(firstStyle).blur());
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
+    expect(cards.map(slotOf)).toEqual([1, 2, 3, 0]);
+  });
+
+  it('al tocar una colección pasa al frente con una transición y recién al terminarla abre su página', async () => {
+    const { animations } = controlledAnimations();
+    const { cards, router, linkOf } = await renderCollections();
+    const styles = visibleStyles();
+
+    fireEvent.click(linkOf(styles[1]));
+
+    expect(router.state.location.pathname).toBe('/');
+    expect(slotOf(cards[1])).toBe(FRONT);
+    // Mientras pasa al frente la cascada no avanza sola: el avance cortaría la transición y la apertura.
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
+    expect(slotOf(cards[1])).toBe(FRONT);
+
+    await animations.get(linkOf(styles[1])).finish();
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/colecciones/${styles[1].slug}`));
+  });
+
+  it('con el teclado la elegida también pasa al frente antes de abrir su colección', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { animations } = controlledAnimations();
+    const { cards, router, linkOf } = await renderCollections();
+    const styles = visibleStyles();
+
+    linkOf(styles[0]).focus();
+    await user.keyboard('{Enter}');
+
+    expect(slotOf(cards[0])).toBe(FRONT);
+    expect(router.state.location.pathname).toBe('/');
+    await animations.get(linkOf(styles[0])).finish();
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/colecciones/${styles[0].slug}`));
+  });
+
+  it('la que ya está al frente abre su colección en el acto', async () => {
+    const { animate } = controlledAnimations();
+    const { router, linkOf } = await renderCollections();
+    const frontStyle = visibleStyles().at(-1);
+
+    fireEvent.click(linkOf(frontStyle));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/colecciones/${frontStyle.slug}`));
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('un clic con modificador (pestaña nueva) no mueve la cascada', async () => {
+    controlledAnimations();
+    const { cards, linkOf } = await renderCollections();
+
+    fireEvent.click(linkOf(visibleStyles()[0]), { ctrlKey: true });
+
+    expect(cards.map(slotOf)).toEqual([0, 1, 2, 3]);
+  });
+
+  // DISENO.md §Movimiento, como Categorías: transform con el tiempo y la curva del tema, sin transform en reposo; la que
+  // salta del frente al fondo aparece con un fundido en vez de cruzar la cascada.
+  it('cada tarjeta se desliza a su caja nueva con translate y su tamaño, con el tiempo del tema, y la que vuelve al fondo aparece con un fundido', async () => {
+    const { animate } = controlledAnimations();
+    const { linkOf } = await renderCollections();
+    const styles = visibleStyles();
+    const keyframesOf = (style) => animate.mock.calls[animate.mock.contexts.indexOf(linkOf(style))];
+
+    fireEvent.click(linkOf(styles[1]));
+
+    expect(animate.mock.contexts).toEqual(expect.arrayContaining(styles.map(linkOf)));
+    const [chosenFrames, timing] = keyframesOf(styles[1]);
+    expect(timing).toEqual({ duration: 200, easing: THEME_TIMING.transitionTimingFunction });
+    const [dx, dy] = chosenFrames[0].transform.match(/^translate\((-?[\d.]+)px, (-?[\d.]+)px\)$/).slice(1).map(Number);
+    expect(dx).toBeCloseTo(299.8 + 247);
+    expect(dy).toBeCloseTo(73.6 - 284.2);
+    expect(chosenFrames).toEqual([
+      { transform: chosenFrames[0].transform, width: '406.8px', height: '594.4px' },
+      { transform: 'none', width: '406.8px', height: '594.4px' },
+    ]);
+    expect(keyframesOf(styles[0])[0][1].transform).toBe('none');
+    for (const wrapped of [styles[2], styles[3]]) expect(keyframesOf(wrapped)[0]).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+    for (const style of styles) expect(linkOf(style).style.transform).toBe('');
+  });
+
+  it('con movimiento reducido no rota sola, no anima y abre la colección en el acto', async () => {
+    window.matchMedia = (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' });
+    const { animate } = controlledAnimations();
+    const { cards, router, linkOf } = await renderCollections();
+    const [firstStyle] = visibleStyles();
+
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
+    expect(cards.map(slotOf)).toEqual([0, 1, 2, 3]);
+
+    fireEvent.click(linkOf(firstStyle));
+
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/colecciones/${firstStyle.slug}`));
+    expect(animate).not.toHaveBeenCalled();
   });
 });

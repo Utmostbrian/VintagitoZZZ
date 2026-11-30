@@ -330,7 +330,7 @@ posición y su tamaño.
 
 **Pedido del responsable (23/11/2026):** más rápido y con una transición más suave, como cartas.
 
-- Avanza cada 2,5 s (`FEATURED_AUTOPLAY_MS`).
+- Avanza cada 2,5 s (`AUTOPLAY_INTERVAL_MS` de `useAutoplay`, el mismo de la cascada de colecciones).
 - La prenda que sale se desliza y pasa detrás con un giro de 5° y escala 0,96; la que entra sube
   desde atrás a su lugar. Dura 600 ms (`FEATURED_TRANSITION_MS`) con la curva
   `cubic-bezier(0.22, 1, 0.36, 1)` (`FEATURED_EASING`).
