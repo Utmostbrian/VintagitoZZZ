@@ -884,4 +884,12 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     for (const step of await within(categories).findAllByRole('button', { name: /^Mostrar / })) expect(step).toHaveClass('tap-area');
   });
 
+  it('arrastrar una categoría con el mouse no inicia el arrastre nativo del enlace ni de la foto', async () => {
+    renderLanding();
+    const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
+    const [link] = await within(categories).findAllByRole('link', { name: /Ver más/ });
+    expect(fireEvent.dragStart(link)).toBe(false);
+    expect(fireEvent.dragStart(link.querySelector('img'))).toBe(false);
+  });
+
 });

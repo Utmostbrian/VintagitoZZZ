@@ -5,7 +5,8 @@ const SWIPE_MIN_DISTANCE = 30;
 
 /**
  * Deslizamiento horizontal con el dedo o el mouse: llama a onSwipe(1) hacia la izquierda y onSwipe(-1) hacia la
- * derecha, y anula el clic que el mismo gesto dispara al soltar sobre un enlace.
+ * derecha, y anula el clic que el mismo gesto dispara al soltar sobre un enlace. El arrastre nativo de enlaces e
+ * imágenes queda anulado: si no, el navegador cancela los eventos de puntero del mouse a mitad del gesto.
  */
 export function useSwipe(onSwipe) {
   const startX = useRef(null);
@@ -27,6 +28,7 @@ export function useSwipe(onSwipe) {
     onPointerCancel: () => {
       startX.current = null;
     },
+    onDragStart: (event) => event.preventDefault(),
     onClickCapture: (event) => {
       if (!swiped.current) return;
       swiped.current = false;
