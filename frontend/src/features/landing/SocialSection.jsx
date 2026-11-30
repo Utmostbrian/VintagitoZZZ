@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 
@@ -46,9 +46,10 @@ const PLATFORM_CARDS = {
 
 const EXTERNAL_LINK = { target: '_blank', rel: 'noopener noreferrer' };
 
-/** Captura del perfil (site.perfiles[].captura), que lleva a la red social; sin captura, un aviso en su lugar. */
+/** Captura del perfil (site.perfiles[].captura), que lleva a la red social; sin captura o si no descarga, un aviso. */
 function ProfileCapture({ profile, label }) {
-  if (!profile.captura) {
+  const [failed, setFailed] = useState(false);
+  if (!profile.captura || failed) {
     return (
       <p className="flex size-full items-center justify-center p-6 text-center max-lg:text-[30px] lg:text-[14.4px]">
         Aún no cargamos la captura de {label}.
@@ -58,7 +59,15 @@ function ProfileCapture({ profile, label }) {
   const { cloudinary_public_id: source, texto_alternativo: alt } = profile.captura;
   return (
     <a href={profile.url} {...EXTERNAL_LINK} className="block size-full focus-visible:outline-offset-[-3px]">
-      <ResponsiveImage source={source} alt={alt} width={600} height={870} sizes="(min-width: 1024px) 45vw, 66vw" className="size-full object-cover object-top" />
+      <ResponsiveImage
+        source={source}
+        alt={alt}
+        width={600}
+        height={870}
+        sizes="(min-width: 1024px) 45vw, 66vw"
+        className="size-full object-cover object-top"
+        onError={() => setFailed(true)}
+      />
     </a>
   );
 }

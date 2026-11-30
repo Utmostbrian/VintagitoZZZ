@@ -686,6 +686,8 @@ describe('LandingPage (P-01)', () => {
   });
 
   it('enlaza los perfiles y muestra la captura de cada uno, que también lleva a su red social (RF-13)', async () => {
+    const requestedPaths = [];
+    server.events.on('request:start', ({ request }) => requestedPaths.push(new URL(request.url).pathname));
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     expect(social).toHaveAttribute('id', 'redes');
@@ -698,8 +700,21 @@ describe('LandingPage (P-01)', () => {
       expect(capture).toHaveAttribute('srcset', imageSrcSet(profile.captura.cloudinary_public_id));
       expect(capture.closest('a')).toHaveAttribute('href', profile.url);
     }
-    const sources = [...social.querySelectorAll('img')].map((image) => image.getAttribute('srcset'));
-    for (const post of db.site.publicaciones) expect(sources).not.toContain(imageSrcSet(post.imagen));
+    // La portada ya no muestra publicaciones: ni las pide ni pinta sus fotos.
+    await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    server.events.removeAllListeners();
+    expect(requestedPaths).toContain('/api/sitio');
+    expect(requestedPaths).not.toContain('/api/social/publicaciones');
+  });
+
+  it('si la captura no descarga, la tarjeta muestra el aviso en vez de una imagen rota', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    const [instagram] = db.site.perfiles;
+    fireEvent.error(within(social).getByRole('img', { name: instagram.captura.texto_alternativo }));
+    expect(await within(social).findByText('Aún no cargamos la captura de Instagram.')).toBeInTheDocument();
+    expect(within(social).queryByRole('img', { name: instagram.captura.texto_alternativo })).toBeNull();
+    expect(within(social).getByRole('img', { name: db.site.perfiles[1].captura.texto_alternativo })).toBeInTheDocument();
   });
 
   it('sin captura cargada, la tarjeta lo dice en su lugar y sigue enlazando el perfil', async () => {
