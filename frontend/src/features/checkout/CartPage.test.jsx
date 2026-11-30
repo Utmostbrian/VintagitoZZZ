@@ -118,6 +118,23 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(within(card).getByRole('button')).toHaveClass('size-11');
   });
 
+  // Con las medidas del lienzo sin prefijo (text-[41px] en 9b51b72) el precio pasaba de 29,6 a 41 px en /carrito y en
+  // escritorio. Fuera del lienzo el precio, el cuerpo y el ícono solo llevan sus clases sin prefijo de escritorio.
+  it('fuera del lienzo móvil el precio, el cuerpo y el ícono de la recomendada no llevan medidas del lienzo sin prefijo', async () => {
+    renderCart([]);
+    const addButton = (await recommendedAddButtons())[0];
+    const card = addButton.closest('article');
+    const unprefixedClasses = (element) => [...element.classList].filter((name) => !name.includes(':'));
+    expect(unprefixedClasses(within(card).getByText(price(productAddedBy(addButton).precio)))).toEqual([
+      'mt-[11px]',
+      'font-heading',
+      'text-[1.85rem]',
+      'leading-none',
+    ]);
+    expect(unprefixedClasses(card.lastElementChild)).toEqual(['relative', 'h-[111px]', 'border-2', 'border-t-0', 'border-ink', 'pt-[40px]', 'pr-11', 'pl-[14px]']);
+    expect(unprefixedClasses(addButton.querySelector('[aria-hidden]'))).toEqual(['inline-block', 'shrink-0', 'bg-current', 'aspect-[28.96/25.13]', 'w-[28.96px]']);
+  });
+
   it('mientras carga muestra una línea de texto y no bloques de esqueleto', async () => {
     const [product] = availableProducts();
     server.use(
