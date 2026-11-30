@@ -3,6 +3,7 @@ import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { AI_ROUTES, postToAiService } from './aiServiceClient.js';
 import { QUERY_CATALOG, findQuery } from './assistant/queryCatalog.js';
+import { resolveTaxonomyNames } from './productTaxonomy.js';
 
 const PLAN_ATTEMPTS = 2;
 
@@ -13,6 +14,7 @@ const TEXTS = Object.freeze({
   personalData: 'No puedo compartir datos personales de clientes. Puedo responder con cifras agregadas de estas consultas:',
   outOfCatalog: 'Esa pregunta está fuera de lo que puedo consultar. Estas son las consultas disponibles:',
   emptyResult: 'No hay datos para esa consulta en el periodo indicado.',
+  unknownTaxonomy: 'No encuentro en la tienda estos estilos, colecciones o tipos de prenda:',
   aiUnavailable: 'El asistente de IA no respondió a tiempo; la respuesta sale directamente de los reportes.',
 });
 
@@ -137,8 +139,14 @@ class AsistenteService {
     const { query, params, aviso } = await planQuery(mensaje, requestId);
     if (!query) return { ...limitation(TEXTS.outOfCatalog), ...(aviso && { aviso }) };
 
-    const filas = await query.run(params);
     const periodo = query.period(params);
+    const taxonomy = await resolveTaxonomyNames(params);
+    if (taxonomy.unknown.length) {
+      const texto = `${TEXTS.unknownTaxonomy} ${taxonomy.unknown.join(', ')}.`;
+      return { texto, consulta: query.consulta, periodo, tabla: null, ...(aviso && { aviso }) };
+    }
+
+    const filas = await query.run({ ...params, ...taxonomy.ids });
     const tabla = { columnas: query.columnas, filas };
     const result = { consulta: query.consulta, periodo, tabla: filas.length ? tabla : null };
     if (aviso || !filas.length) return { texto: describe(query, filas), ...result, ...(aviso && { aviso }) };

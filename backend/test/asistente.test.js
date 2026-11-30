@@ -1,5 +1,5 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { Coleccion, Customer, GarmentType, Order, Product, Style } from '@vintagitozzz/database';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { Coleccion, Customer, Forecast, GarmentType, Order, Product, Style } from '@vintagitozzz/database';
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import { AI_TEST_TOKEN, aiEnv, startFakeAiService } from './fakeAiService.js';
 
@@ -172,5 +172,141 @@ describe('AsistenteService.responder con el servicio de IA', () => {
     const sent = JSON.stringify(answerRequests()[0].body);
     expect(sent).not.toContain(CUSTOMER_PHONE);
     expect(sent).not.toContain('Cliente Privado');
+  });
+});
+
+describe('parámetros del catálogo cerrado (TRD §4.4)', () => {
+  const NOVEMBER = { desde: '2026-11-01', hasta: '2026-11-30' };
+
+  async function askWithPlan(consulta, parametros) {
+    fakeAi.routes['/assistant/plan'] = () => ({ json: { consulta, parametros } });
+    fakeAi.routes['/assistant/answer'] = () => ({ json: { texto: 'Respuesta redactada.' } });
+    return AsistenteService.responder('Pregunta del panel');
+  }
+
+  afterEach(() => Promise.all([Order.deleteMany({ origen: 'importado' }), Forecast.deleteMany({})]));
+
+  it('ofrece al planificador los parámetros de cada consulta', async () => {
+    await askWithPlan('inventario_estado', {});
+
+    const offered = Object.fromEntries(planRequests()[0].body.consultas.map(
+      ({ nombre, parametros }) => [nombre, Object.keys(parametros.properties).sort()],
+    ));
+    expect(offered).toEqual({
+      prediccion_demanda: ['estilo', 'tipo'],
+      ganancia_periodo: ['desde', 'estilo', 'hasta', 'tipo'],
+      sell_through: ['desde', 'dimension', 'hasta'],
+      dias_hasta_venta: ['desde', 'dimension', 'hasta'],
+      inventario_antiguedad: ['estilo', 'tipo'],
+      mas_vendidos: ['desde', 'dimension', 'hasta'],
+      clientes_segmento: ['segmento'],
+      pedidos_estado: ['desde', 'estado', 'hasta'],
+      kpi_resumen: ['desde', 'hasta'],
+      ventas_periodo: ['agrupar', 'desde', 'estilo', 'hasta', 'tipo'],
+      inventario_estado: ['coleccion', 'estilo', 'tipo'],
+    });
+  });
+
+  it('calcula el sell-through por estilo cuando el plan trae la dimensión por defecto del servicio', async () => {
+    const respuesta = await askWithPlan('sell_through', { dimension: 'estilo' });
+
+    expect(planRequests()).toHaveLength(1);
+    expect(respuesta.consulta).toBe('sell_through');
+    expect(respuesta.tabla.filas).toEqual([['Retro', 75]]);
+  });
+
+  it('calcula el sell-through por tipo de prenda', async () => {
+    const respuesta = await askWithPlan('sell_through', { dimension: 'tipo', ...NOVEMBER });
+
+    expect(respuesta.periodo).toEqual(NOVEMBER);
+    expect(respuesta.tabla.filas).toHaveLength(2);
+    expect(respuesta.tabla.filas).toEqual(expect.arrayContaining([['Chaqueta', 66.7], ['Falda', 100]]));
+  });
+
+  it('calcula la mediana de días hasta la venta por tipo de prenda', async () => {
+    const respuesta = await askWithPlan('dias_hasta_venta', { dimension: 'tipo' });
+
+    expect(respuesta.tabla.filas).toHaveLength(2);
+    expect(respuesta.tabla.filas).toEqual(expect.arrayContaining([['Chaqueta', 9.5], ['Falda', 10]]));
+  });
+
+  it('filtra el inventario por el nombre de la colección y del tipo, sin distinguir acentos ni mayúsculas', async () => {
+    const respuesta = await askWithPlan('inventario_estado', { coleccion: 'otono', tipo: 'CHAQUETA' });
+
+    expect(respuesta.tabla.filas).toEqual([['disponible', 1], ['vendida', 2]]);
+  });
+
+  it('filtra las ventas por estilo y tipo e incluye las ventas importadas enlazadas por SKU', async () => {
+    await Order.create({
+      codigo_orden: 'VZ-ASIS-IMP', origen: 'importado', total: 100, estado_flujo: 'pagado',
+      fecha_pago: new Date('2026-11-12T12:00:00Z'),
+      items: [{ product_id: null, titulo: 'Importada', sku: 'fa-1', precio_unitario: 100 }],
+    });
+
+    const faldas = await askWithPlan('ventas_periodo', { ...NOVEMBER, agrupar: 'mes', estilo: 'Retro', tipo: 'Falda' });
+    const todas = await askWithPlan('ventas_periodo', { ...NOVEMBER, agrupar: 'mes' });
+
+    expect(faldas.tabla.filas).toEqual([['2026-11', 1, 100]]);
+    expect(todas.tabla.filas).toEqual([['2026-11', 2, 200]]);
+  });
+
+  it('filtra la ganancia por tipo de prenda', async () => {
+    const chaquetas = await askWithPlan('ganancia_periodo', { tipo: 'Chaqueta' });
+    const faldas = await askWithPlan('ganancia_periodo', { tipo: 'Falda' });
+
+    expect(chaquetas.tabla.filas[0][0]).toBe(100);
+    expect(faldas.tabla.filas[0][0]).toBe(0);
+  });
+
+  it('filtra la antigüedad del inventario por tipo de prenda', async () => {
+    const chaquetas = await askWithPlan('inventario_antiguedad', { tipo: 'Chaqueta' });
+    const faldas = await askWithPlan('inventario_antiguedad', { tipo: 'Falda' });
+
+    expect(chaquetas.tabla.filas[0]).toEqual(['Disponibles publicadas', 1]);
+    expect(faldas.tabla.filas[0]).toEqual(['Disponibles publicadas', 0]);
+  });
+
+  it('devuelve la demanda esperada con su rango, origen y fecha de entrenamiento, filtrada por tipo', async () => {
+    const [estilo, chaqueta, falda] = await Promise.all([
+      Style.findOne({ slug: 'retro' }), GarmentType.findOne({ slug: 'chaqueta' }), GarmentType.findOne({ slug: 'falda' }),
+    ]);
+    const prediction = (tipo, esperado) => ({
+      estilo_id: estilo._id, tipo_id: tipo._id, semana: new Date('2026-12-07T00:00:00Z'), esperado, minimo: 1, maximo: 4,
+    });
+    await Forecast.create({
+      fecha_entrenamiento: new Date('2026-11-30T04:00:00Z'), origen: 'modelo', semanas_usadas: 30, mae_modelo: 0.4,
+      mae_referencia: 0.6, predicciones: [prediction(chaqueta, 3), prediction(falda, 2)],
+    });
+
+    const respuesta = await askWithPlan('prediccion_demanda', { tipo: 'Falda' });
+
+    expect(respuesta.tabla.columnas.map(({ etiqueta }) => etiqueta)).toEqual([
+      'Estilo', 'Tipo', 'Semana', 'Esperado', 'Mínimo', 'Máximo', 'Origen', 'Entrenado',
+    ]);
+    expect(respuesta.tabla.filas).toEqual([['Retro', 'Falda', '2026-12-07', 2, 1, 4, 'modelo', '2026-11-30']]);
+  });
+
+  it('acota los pedidos por estado al rango de fechas del plan', async () => {
+    const respuesta = await askWithPlan('pedidos_estado', { hasta: '2020-01-01' });
+
+    expect(respuesta.periodo).toEqual({ desde: null, hasta: '2020-01-01' });
+    expect(respuesta.tabla.filas).toEqual([['reservas activas', 0]]);
+  });
+
+  it('resume los indicadores con las ventas del periodo que pide el plan', async () => {
+    const noviembre = await askWithPlan('kpi_resumen', NOVEMBER);
+    const octubre = await askWithPlan('kpi_resumen', { desde: '2026-10-01', hasta: '2026-10-31' });
+
+    expect(noviembre.periodo).toEqual(NOVEMBER);
+    expect(noviembre.tabla.filas).toEqual([[100, 1, 1, 0]]);
+    expect(octubre.tabla.filas).toEqual([[0, 1, 1, 0]]);
+  });
+
+  it('avisa sin ejecutar la consulta si el estilo, la colección o el tipo del plan no existen', async () => {
+    const respuesta = await askWithPlan('inventario_estado', { estilo: 'Inexistente' });
+
+    expect(respuesta).toMatchObject({ consulta: 'inventario_estado', tabla: null });
+    expect(respuesta.texto).toContain('Inexistente');
+    expect(answerRequests()).toHaveLength(0);
   });
 });

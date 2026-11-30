@@ -1,6 +1,7 @@
-import { CUSTOMER_SEGMENTS, Coleccion, GarmentType, ORDER_STATES, Order, Product, Style } from '@vintagitozzz/database';
+import { CUSTOMER_SEGMENTS, MAX_TAXONOMY_NAME_LENGTH, ORDER_STATES, Order, Product } from '@vintagitozzz/database';
 import { z } from 'zod';
 import PrediccionService from '../PrediccionService.js';
+import { PRODUCT_DIMENSIONS } from '../productTaxonomy.js';
 import ReporteService from '../ReporteService.js';
 
 const isoDay = (date) => date.toISOString().slice(0, 10);
@@ -8,8 +9,16 @@ const today = () => isoDay(new Date());
 const column = (etiqueta, formato = 'texto') => ({ etiqueta, formato });
 
 const dateRangeShape = { desde: z.iso.date().optional(), hasta: z.iso.date().optional() };
-const noParams = z.strictObject({});
 const dateRangeParams = z.strictObject(dateRangeShape);
+
+// El plan nombra estilos, colecciones y tipos; AsistenteService los traduce a ids antes de ejecutar la consulta.
+const taxonomyName = z.string().trim().min(1).max(MAX_TAXONOMY_NAME_LENGTH).optional();
+const taxonomyShape = (...dimensions) => Object.fromEntries(dimensions.map((dimension) => [dimension, taxonomyName]));
+const styleTypeParams = z.strictObject(taxonomyShape('estilo', 'tipo'));
+const rankingParams = z.strictObject({
+  dimension: z.enum(Object.keys(PRODUCT_DIMENSIONS)).default('estilo'),
+  ...dateRangeShape,
+});
 
 const snapshotPeriod = () => ({ desde: null, hasta: today() });
 const rangePeriod = ({ desde, hasta }) => ({ desde: desde ?? null, hasta: hasta ?? today() });
@@ -19,29 +28,31 @@ function currentMonthPeriod() {
   return { desde: isoDay(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1))), hasta: isoDay(now) };
 }
 
+const kpiPeriod = (params) => (params.desde || params.hasta ? rangePeriod(params) : currentMonthPeriod());
+
 // ReporteService compara instantes: el día `hasta` se incluye completo.
-const reportRange = ({ desde, hasta }) => ({
+const reportFilters = ({ desde, hasta, ...filters }) => ({
+  ...filters,
   ...(desde && { desde: `${desde}T00:00:00.000Z` }),
   ...(hasta && { hasta: `${hasta}T23:59:59.999Z` }),
 });
 
-function soldWithin(params) {
-  const { desde, hasta } = reportRange(params);
+function withinRange(dateField, range) {
+  const { desde, hasta } = reportFilters(range);
   if (!desde && !hasta) return {};
-  return { fecha_venta: { ...(desde && { $gte: new Date(desde) }), ...(hasta && { $lte: new Date(hasta) }) } };
+  return { [dateField]: { ...(desde && { $gte: new Date(desde) }), ...(hasta && { $lte: new Date(hasta) }) } };
 }
 
-const SALES_DIMENSIONS = Object.freeze({
-  estilo: { field: '$estilo_id', model: Style },
-  coleccion: { field: '$coleccion_id', model: Coleccion },
-  tipo: { field: '$tipo_id', model: GarmentType },
-});
+const rankedReport = (report, valueKey) => async (params) => {
+  const rows = await ReporteService.generar(report, reportFilters(params));
+  return rows.map((row) => [row[`${params.dimension}_nombre`], row[valueKey]]);
+};
 
 async function topSellers({ dimension, ...range }) {
-  const { field, model } = SALES_DIMENSIONS[dimension];
+  const { field, model, emptyLabel } = PRODUCT_DIMENSIONS[dimension];
   const groups = await Product.aggregate([
-    { $match: { estado_stock: 'vendida', ...soldWithin(range) } },
-    { $group: { _id: field, vendidas: { $sum: 1 } } },
+    { $match: { estado_stock: 'vendida', ...withinRange('fecha_venta', range) } },
+    { $group: { _id: `$${field}`, vendidas: { $sum: 1 } } },
     {
       $lookup: {
         from: model.collection.name, localField: '_id', foreignField: '_id', as: 'grupo',
@@ -50,13 +61,13 @@ async function topSellers({ dimension, ...range }) {
     },
     { $sort: { vendidas: -1, _id: 1 } },
   ]);
-  return groups.map(({ grupo, vendidas }) => [grupo[0]?.nombre ?? 'Sin asignar', vendidas]);
+  return groups.map(({ grupo, vendidas }) => [grupo[0]?.nombre ?? emptyLabel, vendidas]);
 }
 
-async function ordersByState({ estado }) {
+async function ordersByState({ estado, ...range }) {
   const [groups, activeReservations] = await Promise.all([
     Order.aggregate([
-      { $match: estado ? { estado_flujo: estado } : {} },
+      { $match: { ...(estado && { estado_flujo: estado }), ...withinRange('createdAt', range) } },
       { $group: { _id: '$estado_flujo', pedidos: { $sum: 1 } } },
       { $sort: { _id: 1 } },
     ]),
@@ -65,11 +76,27 @@ async function ordersByState({ estado }) {
   return [...groups.map(({ _id, pedidos }) => [_id, pedidos]), ['reservas activas', activeReservations]];
 }
 
-async function demandForecast() {
-  const { predicciones } = await PrediccionService.consultar();
-  return predicciones.map(({ estilo_id: estilo, tipo_id: tipo, semana, esperado }) => [
-    estilo?.nombre ?? 'Sin estilo', tipo?.nombre ?? 'Sin tipo', isoDay(new Date(semana)), esperado,
+async function demandForecast(filters) {
+  const { predicciones, origen, fecha_entrenamiento: trainedAt } = await PrediccionService.consultar();
+  const belongsTo = (group, id) => !id || group?._id.equals(id);
+  const requested = (prediction) => belongsTo(prediction.estilo_id, filters.estilo)
+    && belongsTo(prediction.tipo_id, filters.tipo);
+  return predicciones
+    .filter(requested)
+    .map(({ estilo_id: estilo, tipo_id: tipo, semana, esperado, minimo, maximo }) => [
+      estilo?.nombre ?? PRODUCT_DIMENSIONS.estilo.emptyLabel,
+      tipo?.nombre ?? PRODUCT_DIMENSIONS.tipo.emptyLabel,
+      isoDay(new Date(semana)), esperado, minimo, maximo, origen, isoDay(new Date(trainedAt)),
+    ]);
+}
+
+async function kpiSummary(params) {
+  const [sales, kpis] = await Promise.all([
+    ReporteService.generar('ventas', reportFilters(kpiPeriod(params))),
+    ReporteService.resumenKpi(),
   ]);
+  const salesAmount = sales.reduce((total, { monto_total: amount }) => total + amount, 0);
+  return [[salesAmount, kpis.pedidos_pendientes, kpis.prendas_disponibles, kpis.prendas_mas_60_dias]];
 }
 
 /**
@@ -81,9 +108,12 @@ export const QUERY_CATALOG = Object.freeze([
     consulta: 'prediccion_demanda',
     descripcion: 'Demanda esperada por estilo y tipo de prenda',
     pattern: /predic|demanda|conviene traer|proximas semanas/,
-    parametros: noParams,
+    parametros: styleTypeParams,
     period: snapshotPeriod,
-    columnas: [column('Estilo'), column('Tipo'), column('Semana'), column('Esperado', 'numero')],
+    columnas: [
+      column('Estilo'), column('Tipo'), column('Semana'), column('Esperado', 'numero'), column('Mínimo', 'numero'),
+      column('Máximo', 'numero'), column('Origen'), column('Entrenado'),
+    ],
     run: demandForecast,
     emptyText: 'Todavía no hay una predicción entrenada. Entrénala desde Inventario para ver la demanda esperada.',
   },
@@ -91,12 +121,12 @@ export const QUERY_CATALOG = Object.freeze([
     consulta: 'ganancia_periodo',
     descripcion: 'Ganancia y prendas sin costo cargado',
     pattern: /gananc|utilidad|margen/,
-    parametros: dateRangeParams,
+    parametros: z.strictObject({ ...dateRangeShape, ...taxonomyShape('estilo', 'tipo') }),
     period: rangePeriod,
     columnas: [column('Ganancia', 'moneda'), column('Prendas sin costo', 'numero')],
     run: async (params) => {
       const { ganancia_neta: profit, prendas_sin_costo: withoutCost } = await ReporteService.generar(
-        'ganancia', reportRange(params),
+        'ganancia', reportFilters(params),
       );
       return [[profit, withoutCost]];
     },
@@ -105,31 +135,29 @@ export const QUERY_CATALOG = Object.freeze([
     consulta: 'sell_through',
     descripcion: 'Porcentaje vendido sobre publicado',
     pattern: /sell.?through|porcentaje vendido/,
-    parametros: dateRangeParams,
+    parametros: rankingParams,
     period: rangePeriod,
-    columnas: [column('Colección'), column('Sell-through', 'porcentaje')],
-    run: async (params) => (await ReporteService.generar('sell_through', reportRange(params)))
-      .map((row) => [row.coleccion_nombre, row.sell_through_porcentaje]),
+    columnas: [column('Grupo'), column('Sell-through', 'porcentaje')],
+    run: rankedReport('sell_through', 'sell_through_porcentaje'),
   },
   {
     consulta: 'dias_hasta_venta',
     descripcion: 'Mediana de días hasta la venta',
     pattern: /dias.*vend|tarda|demora/,
-    parametros: dateRangeParams,
+    parametros: rankingParams,
     period: rangePeriod,
-    columnas: [column('Estilo'), column('Mediana de días', 'numero')],
-    run: async (params) => (await ReporteService.generar('dias_hasta_venta', reportRange(params)))
-      .map((row) => [row.estilo_nombre, row.mediana_dias]),
+    columnas: [column('Grupo'), column('Mediana de días', 'numero')],
+    run: rankedReport('dias_hasta_venta', 'mediana_dias'),
   },
   {
     consulta: 'inventario_antiguedad',
     descripcion: 'Prendas disponibles por antigüedad y lista de revisión',
     pattern: /antig|sin vender|revision/,
-    parametros: noParams,
+    parametros: styleTypeParams,
     period: snapshotPeriod,
     columnas: [column('Tramo'), column('Prendas', 'numero')],
-    run: async () => {
-      const { tramos, revision_mayor_60: toReview } = await ReporteService.generar('antiguedad');
+    run: async (filters) => {
+      const { tramos, revision_mayor_60: toReview } = await ReporteService.generar('antiguedad', filters);
       const available = tramos.reduce((total, { count }) => total + count, 0);
       return [['Disponibles publicadas', available], ['Más de 60 días (revisar)', toReview.length]];
     },
@@ -138,7 +166,7 @@ export const QUERY_CATALOG = Object.freeze([
     consulta: 'mas_vendidos',
     descripcion: 'Estilos, colecciones o tipos de prenda más vendidos',
     pattern: /mas vendid|mejor(es)? vendid|\btop\b/,
-    parametros: z.strictObject({ dimension: z.enum(Object.keys(SALES_DIMENSIONS)).default('estilo'), ...dateRangeShape }),
+    parametros: rankingParams,
     period: rangePeriod,
     columnas: [column('Grupo'), column('Prendas vendidas', 'numero')],
     run: topSellers,
@@ -158,46 +186,45 @@ export const QUERY_CATALOG = Object.freeze([
     consulta: 'pedidos_estado',
     descripcion: 'Pedidos por estado y reservas activas',
     pattern: /pedido|reserva/,
-    parametros: z.strictObject({ estado: z.enum(ORDER_STATES).optional() }),
-    period: snapshotPeriod,
+    parametros: z.strictObject({ estado: z.enum(ORDER_STATES).optional(), ...dateRangeShape }),
+    period: rangePeriod,
     columnas: [column('Estado'), column('Pedidos', 'numero')],
     run: ordersByState,
   },
   {
     consulta: 'kpi_resumen',
-    descripcion: 'Indicadores del dashboard del mes en curso',
+    descripcion: 'Indicadores del dashboard; sin fechas, las ventas son las del mes en curso',
     pattern: /resumen|kpi|indicador/,
-    parametros: noParams,
-    period: currentMonthPeriod,
+    parametros: dateRangeParams,
+    period: kpiPeriod,
     columnas: [
       column('Ventas', 'moneda'),
       column('Pedidos pendientes', 'numero'),
       column('Prendas disponibles', 'numero'),
       column('Prendas con más de 60 días', 'numero'),
     ],
-    run: async () => {
-      const kpis = await ReporteService.resumenKpi(currentMonthPeriod());
-      return [[kpis.ventas_periodo, kpis.pedidos_pendientes, kpis.prendas_disponibles, kpis.prendas_mas_60_dias]];
-    },
+    run: kpiSummary,
   },
   {
     consulta: 'ventas_periodo',
     descripcion: 'Monto y cantidad de prendas vendidas',
     pattern: /venta|vendi|ingreso/,
-    parametros: z.strictObject({ ...dateRangeShape, agrupar: z.enum(['dia', 'semana', 'mes']).optional() }),
+    parametros: z.strictObject({
+      ...dateRangeShape, agrupar: z.enum(['dia', 'semana', 'mes']).optional(), ...taxonomyShape('estilo', 'tipo'),
+    }),
     period: rangePeriod,
     columnas: [column('Periodo'), column('Prendas vendidas', 'numero'), column('Monto', 'moneda')],
-    run: async ({ agrupar, ...range }) => (await ReporteService.generar('ventas', { ...reportRange(range), agrupar }))
+    run: async (params) => (await ReporteService.generar('ventas', reportFilters(params)))
       .map((row) => [row.periodo, row.prendas_vendidas, row.monto_total]),
   },
   {
     consulta: 'inventario_estado',
     descripcion: 'Prendas disponibles, reservadas y vendidas',
     pattern: /stock|inventario|disponible|prendas tengo/,
-    parametros: noParams,
+    parametros: z.strictObject(taxonomyShape('estilo', 'coleccion', 'tipo')),
     period: snapshotPeriod,
     columnas: [column('Estado'), column('Prendas', 'numero')],
-    run: async () => (await ReporteService.generar('inventario'))
+    run: async (filters) => (await ReporteService.generar('inventario', filters))
       .map((row) => [row.estado, row.total])
       .sort(([a], [b]) => a.localeCompare(b)),
   },

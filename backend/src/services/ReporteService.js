@@ -1,7 +1,12 @@
-import mongoose from 'mongoose';
 import { Order, Product, Customer, BusinessDocument } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { DAY_MS } from '../utils/time.js';
+import { PRODUCT_DIMENSIONS, itemTaxonomyStages, taxonomyMatch } from './productTaxonomy.js';
+
+function groupingDimension(requested, fallback) {
+  const name = Object.hasOwn(PRODUCT_DIMENSIONS, requested) ? requested : fallback;
+  return { name, ...PRODUCT_DIMENSIONS[name] };
+}
 
 class ReporteService {
   async generar(tipo, filtros = {}) {
@@ -43,6 +48,7 @@ class ReporteService {
     const pipeline = [
       { $match: match },
       { $unwind: '$items' },
+      ...itemTaxonomyStages(filtros),
       {
         $group: {
           _id: { $dateToString: { format: formatoFecha, date: '$fecha_pago' } },
@@ -77,6 +83,7 @@ class ReporteService {
     const pipeline = [
       { $match: match },
       { $unwind: '$items' },
+      ...itemTaxonomyStages(filtros),
       {
         $group: {
           _id: null,
@@ -113,12 +120,8 @@ class ReporteService {
   }
 
   async _reporteInventario(filtros) {
-    const match = {};
-    if (filtros.estilo) match.estilo_id = new mongoose.Types.ObjectId(filtros.estilo);
-    if (filtros.coleccion) match.coleccion_id = new mongoose.Types.ObjectId(filtros.coleccion);
-
     const pipeline = [
-      { $match: match },
+      { $match: taxonomyMatch(filtros) },
       {
         $group: {
           _id: '$estado_stock',
@@ -140,6 +143,7 @@ class ReporteService {
   }
 
   async _reporteSellThrough(filtros = {}) {
+    const dimension = groupingDimension(filtros.dimension, 'coleccion');
     const match = {
       estado_publicacion: 'publicada',
       fecha_publicacion: { $ne: null },
@@ -150,21 +154,13 @@ class ReporteService {
       if (filtros.desde) match.fecha_publicacion.$gte = new Date(filtros.desde);
       if (filtros.hasta) match.fecha_publicacion.$lte = new Date(filtros.hasta);
     }
-    if (filtros.estilo && mongoose.isValidObjectId(filtros.estilo)) {
-      match.estilo_id = new mongoose.Types.ObjectId(filtros.estilo);
-    }
-    if (filtros.coleccion && mongoose.isValidObjectId(filtros.coleccion)) {
-      match.coleccion_id = new mongoose.Types.ObjectId(filtros.coleccion);
-    }
-    if (filtros.tipo && mongoose.isValidObjectId(filtros.tipo)) {
-      match.tipo_id = new mongoose.Types.ObjectId(filtros.tipo);
-    }
+    Object.assign(match, taxonomyMatch(filtros));
 
     const pipeline = [
       { $match: match },
       {
         $group: {
-          _id: '$coleccion_id',
+          _id: `$${dimension.field}`,
           publicadas: { $sum: 1 },
           vendidas: {
             $sum: { $cond: [{ $eq: ['$estado_stock', 'vendida'] }, 1, 0] },
@@ -173,18 +169,18 @@ class ReporteService {
       },
       {
         $lookup: {
-          from: 'collections',
+          from: dimension.model.collection.name,
           localField: '_id',
           foreignField: '_id',
-          as: 'coleccion',
+          as: 'grupo',
         },
       },
-      { $unwind: { path: '$coleccion', preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: '$grupo', preserveNullAndEmptyArrays: true } },
       {
         $project: {
           _id: 0,
-          coleccion_id: '$_id',
-          coleccion_nombre: { $ifNull: ['$coleccion.nombre', 'Sin colección'] },
+          [`${dimension.name}_id`]: '$_id',
+          [`${dimension.name}_nombre`]: { $ifNull: ['$grupo.nombre', dimension.emptyLabel] },
           publicadas: 1,
           vendidas: 1,
           sell_through_porcentaje: {
@@ -202,6 +198,7 @@ class ReporteService {
   }
 
   async _reporteDiasHastaVenta(filtros = {}) {
+    const dimension = groupingDimension(filtros.dimension, 'estilo');
     const match = {
       estado_stock: 'vendida',
       fecha_publicacion: { $ne: null },
@@ -213,21 +210,13 @@ class ReporteService {
       if (filtros.desde) match.fecha_venta.$gte = new Date(filtros.desde);
       if (filtros.hasta) match.fecha_venta.$lte = new Date(filtros.hasta);
     }
-    if (filtros.estilo && mongoose.isValidObjectId(filtros.estilo)) {
-      match.estilo_id = new mongoose.Types.ObjectId(filtros.estilo);
-    }
-    if (filtros.coleccion && mongoose.isValidObjectId(filtros.coleccion)) {
-      match.coleccion_id = new mongoose.Types.ObjectId(filtros.coleccion);
-    }
-    if (filtros.tipo && mongoose.isValidObjectId(filtros.tipo)) {
-      match.tipo_id = new mongoose.Types.ObjectId(filtros.tipo);
-    }
+    Object.assign(match, taxonomyMatch(filtros));
 
     const pipeline = [
       { $match: match },
       {
         $project: {
-          estilo_id: 1,
+          [dimension.field]: 1,
           dias_hasta_venta: {
             $divide: [
               { $subtract: ['$fecha_venta', '$fecha_publicacion'] },
@@ -238,19 +227,19 @@ class ReporteService {
       },
       {
         $group: {
-          _id: '$estilo_id',
+          _id: `$${dimension.field}`,
           dias: { $push: '$dias_hasta_venta' },
         },
       },
       {
         $lookup: {
-          from: 'styles',
+          from: dimension.model.collection.name,
           localField: '_id',
           foreignField: '_id',
-          as: 'estilo',
+          as: 'grupo',
         },
       },
-      { $unwind: { path: '$estilo', preserveNullAndEmptyArrays: true } },
+      { $unwind: { path: '$grupo', preserveNullAndEmptyArrays: true } },
     ];
 
     const grupos = await Product.aggregate(pipeline);
@@ -273,7 +262,7 @@ class ReporteService {
         : 0;
 
       return {
-        estilo_nombre: g.estilo?.nombre || 'General',
+        [`${dimension.name}_nombre`]: g.grupo?.nombre || dimension.emptyLabel,
         mediana_dias: Math.round(mediana * 10) / 10,
         promedio_dias: Math.round(promedio * 10) / 10,
         total_prendas: diasValidos.length,
@@ -281,7 +270,7 @@ class ReporteService {
     });
   }
 
-  async _reporteAntiguedad(_filtros) {
+  async _reporteAntiguedad(filtros = {}) {
     const ahora = new Date();
     const d30 = new Date(ahora.getTime() - 30 * DAY_MS);
     const d60 = new Date(ahora.getTime() - 60 * DAY_MS);
@@ -293,6 +282,7 @@ class ReporteService {
           estado_stock: 'disponible',
           estado_publicacion: 'publicada',
           fecha_publicacion: { $ne: null },
+          ...taxonomyMatch(filtros),
         },
       },
       {

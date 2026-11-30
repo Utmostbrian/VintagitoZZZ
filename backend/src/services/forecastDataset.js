@@ -2,6 +2,7 @@ import { Order, Product, SOLD_ORDER_STATES } from '@vintagitozzz/database';
 import config from '../config/env.js';
 import { median } from '../utils/median.js';
 import { DAY_MS, WEEK_MS } from '../utils/time.js';
+import { itemProductStages } from './productTaxonomy.js';
 
 // Semanas ISO en UTC: el servicio de IA espera el lunes de cada semana (contrato de POST /forecast).
 const weekStart = (dateExpression) => ({ $dateTrunc: { date: dateExpression, unit: 'week', startOfWeek: 'monday' } });
@@ -21,22 +22,7 @@ function weeklySales(window) {
     { $match: { estado_flujo: { $in: SOLD_ORDER_STATES }, fecha_pago: { $gte: window.start, $lt: window.end } } },
     { $project: { 'fecha_pago': 1, 'items.product_id': 1, 'items.sku': 1 } },
     { $unwind: '$items' },
-    { $set: { item_sku: { $toUpper: '$items.sku' } } },
-    // Las ventas importadas por CSV no tienen product_id: se enlazan por SKU.
-    {
-      $lookup: {
-        from: Product.collection.name, localField: 'items.product_id', foreignField: '_id', as: 'by_id',
-        pipeline: [{ $project: { estilo_id: 1, tipo_id: 1, fecha_publicacion: 1 } }],
-      },
-    },
-    {
-      $lookup: {
-        from: Product.collection.name, localField: 'item_sku', foreignField: 'sku', as: 'by_sku',
-        pipeline: [{ $project: { estilo_id: 1, tipo_id: 1, fecha_publicacion: 1 } }],
-      },
-    },
-    { $set: { product: { $first: { $concatArrays: ['$by_id', '$by_sku'] } } } },
-    { $match: { product: { $ne: null } } },
+    ...itemProductStages({ estilo_id: 1, tipo_id: 1, fecha_publicacion: 1 }),
     {
       $group: {
         _id: { semana: weekStart('$fecha_pago'), estilo_id: '$product.estilo_id', tipo_id: '$product.tipo_id' },
