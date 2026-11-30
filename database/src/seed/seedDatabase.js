@@ -4,7 +4,7 @@ import orders from '../../../seed/orders.dev.json' with { type: 'json' };
 import users from '../../../seed/users.dev.json' with { type: 'json' };
 import { readRequired } from '../lib/env.js';
 import { hashPassword, MIN_PASSWORD_LENGTH } from '../lib/passwords.js';
-import { idsBy, insertMissing, toInsertable } from '../lib/upsert.js';
+import { idsBy, insertMissing, prepareAll } from '../lib/upsert.js';
 import { Counter } from '../models/counter.js';
 import { Customer } from '../models/customer.js';
 import { Order } from '../models/order.js';
@@ -18,8 +18,6 @@ import { User } from '../models/user.js';
 const SEED_PUBLISHED_AT = new Date('2026-10-01T12:00:00Z');
 const SOLD_STATES = ['pagado', 'entregado'];
 const RESERVED_STATES = ['pendiente', 'confirmado'];
-
-const prepareAll = (Model, docs) => Promise.all(docs.map((doc) => toInsertable(Model, doc)));
 
 async function seedProducts() {
   const [styleIds, collectionIds, typeIds] = await Promise.all([
@@ -118,10 +116,14 @@ async function seedSite() {
   await insertMissing(SocialPost.collection, ['plataforma', 'imagen'], await prepareAll(SocialPost, posts));
 }
 
-async function seedUsers() {
+export async function hashSeedPassword() {
   const password = readRequired('SEED_USER_PASSWORD');
   if (password.length < MIN_PASSWORD_LENGTH) throw new Error(`SEED_USER_PASSWORD necesita ${MIN_PASSWORD_LENGTH} caracteres`);
-  const password_hash = await hashPassword(password);
+  return hashPassword(password);
+}
+
+async function seedUsers() {
+  const password_hash = await hashSeedPassword();
   const docs = users.usuarios.map(({ id: _id, ...user }) => ({ ...user, password_hash }));
   await insertMissing(User.collection, ['email'], await prepareAll(User, docs));
 }
