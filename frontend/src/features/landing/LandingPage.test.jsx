@@ -870,4 +870,12 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     for (const element of tiktokTexts) expect(element).toHaveClass('max-lg:line-clamp-2');
   });
 
+  it('la flecha de cada red da 44 px reales de área táctil', async () => {
+    renderLanding();
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    const arrows = within(social).getAllByRole('link', { name: /^Abrir .+ de @/ });
+    expect(arrows).toHaveLength(db.site.perfiles.length);
+    for (const arrow of arrows) expect(arrow).toHaveClass('tap-area');
+  });
+
 });

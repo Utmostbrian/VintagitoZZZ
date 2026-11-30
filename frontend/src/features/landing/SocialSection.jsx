@@ -127,7 +127,7 @@ function SocialCard({ profile, posts }) {
             href={profile.url}
             {...EXTERNAL_LINK}
             aria-label={`Abrir ${card.label} de @${profile.usuario}`}
-            className={`flex size-11 items-center justify-center lg:mt-px lg:-mr-[4.5px] ${card.arrow}`}
+            className={`tap-area flex size-11 items-center justify-center lg:mt-px lg:-mr-[4.5px] ${card.arrow}`}
           >
             <Icon name="arrow-up-right" className="max-lg:size-11 lg:size-[25.5px]" />
           </a>
