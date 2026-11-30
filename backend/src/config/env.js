@@ -13,6 +13,11 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   PORT: positiveInt.default(4000),
   TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // Secreto compartido con la ruta /api/* de Vercel: solo con él se confía en la IP del visitante que reenvía.
+  PROXY_SECRET: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(32, 'debe tener al menos 32 caracteres').optional(),
+  ),
   CORS_ORIGINS: originList,
   COOKIE_SAME_SITE: z.enum(['strict', 'lax', 'none']),
   COOKIE_SECURE: booleanFlag,

@@ -11,11 +11,12 @@ necesita leer sin JavaScript lo sirve el Core API (Express, en Render).
 | Pieza | Dónde vive | Qué hace |
 |---|---|---|
 | `/sitemap.xml` | `SeoService.sitemapXml` (Core API), memorizado 20 min | Portada, estilos, colecciones y prendas publicadas con sus imágenes; tope de 50 000 URL |
-| `robots.txt` | Plugin de Vite del frontend, generado en el build | `Disallow` de `/admin`, `/carrito` y `/dev`, más la línea `Sitemap:` con `VITE_SITE_URL` |
+| `robots.txt` | Plugin de Vite del frontend, generado en el build | En producción, `Disallow` de `/admin`, `/carrito` y `/dev`, más la línea `Sitemap:` con `VITE_SITE_URL`; con cualquier otro `VERCEL_ENV`, `Disallow: /` |
+| `X-Robots-Tag` | `vercel.ts` (`buildVercelConfig`) | Fuera de producción (`VERCEL_ENV` distinto de `production`), toda respuesta lleva `X-Robots-Tag: noindex, nofollow`, también las que vienen del Core API |
 | Canonical, Open Graph y Twitter | `SeoHead` del frontend (etiquetas de React 19) y plantillas de `backend/src/utils/seoTemplates.js` | Canonical absoluta con la URL pública; `noindex` en `/admin` y `/carrito` |
 | JSON-LD | `database/src/lib/seo.js`, compartido por frontend y Core API | `Organization`/`WebSite` en portada, `BreadcrumbList` en catálogo y `Product` con `Offer` en cada prenda |
 | Páginas para bots | `GET /api/seo/render/landing`, `/api/seo/render/catalogo/:estilo/:coleccion?`, `/api/seo/render/prenda/:id` | HTML con metadatos y JSON-LD para crawlers y vistas previas; slug histórico → 301; inexistente → 404 con `noindex` |
-| Rutas de bots en Vercel | `vercel.ts` (`buildVercelConfig` de `frontend/scripts/deployConfig.js`) | `/sitemap.xml` y `/indexnow-key.txt` van al Core API para cualquier visitante. Googlebot, bingbot, WhatsApp, facebookexternalhit, Facebot, Twitterbot, Discordbot, LinkedInBot, Slackbot, TelegramBot y Applebot van al render del Core API antes de servir archivos; con `VITE_API_MOCK=true` no hay rutas de bots |
+| Rutas de bots en Vercel | `vercel.ts` (`buildVercelConfig` de `frontend/scripts/deployConfig.js`) | `/api/*`, `/sitemap.xml` y `/indexnow-key.txt` van al Core API de `CORE_API_URL` para cualquier visitante. Googlebot, bingbot, WhatsApp, facebookexternalhit, Facebot, Twitterbot, Discordbot, LinkedInBot, Slackbot, TelegramBot y Applebot van al render del Core API antes de servir archivos; con `VITE_API_MOCK=true` no hay rutas al Core API |
 | Feed de Merchant Center | `GET /api/seo/merchant-feed.xml` (`SeoService.merchantFeedXml`), memorizado 20 min | RSS 2.0 con el namespace `g:` (ver abajo) |
 | IndexNow | `IndexNowService` y `GET /indexnow-key.txt` | Avisa a Bing, Yandex y demás motores IndexNow cuando cambia una prenda pública |
 | Analítica | GA4 en el navegador con consentimiento; compra por Measurement Protocol | Sección «Analítica del servidor» |
@@ -105,6 +106,7 @@ Google no usa IndexNow; para Google cuentan el sitemap y Search Console.
 | Variable | Dónde | Dev | Staging | Producción |
 |---|---|---|---|---|
 | `VITE_SITE_URL` | Frontend (Vercel) | `http://localhost:5173` | URL de staging | Dominio público |
+| `VERCEL_ENV` | Build del frontend y `vercel.ts` | Sin definir (`noindex`) | `preview` (`noindex`) | `production` (indexable) |
 | `SITE_URL` | Core API (Render) | Igual que `VITE_SITE_URL` | Igual que `VITE_SITE_URL` | Igual que `VITE_SITE_URL` |
 | `CURRENCY_CODE` / `VITE_CURRENCY_CODE` | Core API / frontend | `BOB` | `BOB` | `BOB` |
 | `INDEXNOW_KEY` | Core API | Vacía (equivale a no definirla) | Vacía, o una clave propia solo para probar | Clave propia |
@@ -112,7 +114,10 @@ Google no usa IndexNow; para Google cuentan el sitemap y Search Console.
 | `GA4_MEASUREMENT_ID`, `GA4_API_SECRET`, `VITE_GA4_MEASUREMENT_ID` | Core API / frontend | Vacías | Propiedad de prueba | Propiedad real |
 
 Staging no debe indexarse: no se da de alta en Search Console, Bing Webmaster ni Merchant Center, y
-sin `INDEXNOW_KEY` no avisa a nadie.
+sin `INDEXNOW_KEY` no avisa a nadie. Además, como es un deploy de vista previa de Vercel (`VERCEL_ENV=preview`),
+su `robots.txt` es `Disallow: /` y cada respuesta lleva `X-Robots-Tag: noindex, nofollow`, aunque el alias quede
+abierto a visitantes sin sesión de Vercel. `vercel.ts` se compila en la máquina que corre `vercel deploy`: el
+deploy de producción exporta `VERCEL_ENV=production` antes del comando, o sale con `noindex`.
 
 ## Pasos manuales en cada consola
 
@@ -137,7 +142,8 @@ sin `INDEXNOW_KEY` no avisa a nadie.
 1. Confirmar país de venta y moneda (ver «Antes de darlo de alta»).
 2. Verificar y reclamar el dominio de la tienda (se puede vincular con Search Console).
 3. Configurar envío y devoluciones en la cuenta con los mismos valores que `politicas_comerciales`.
-4. Crear una fuente de datos programada con `https://<api>/api/seo/merchant-feed.xml`, una vez al día.
+4. Crear una fuente de datos programada con `https://<dominio>/api/seo/merchant-feed.xml` (Vercel la reenvía al
+   Core API, igual que el resto de `/api/*`), una vez al día.
 
 ## Pruebas
 
@@ -150,7 +156,8 @@ sin `INDEXNOW_KEY` no avisa a nadie.
 - `backend/test/indexNow.test.js`: avisos por prenda (también al publicar un borrador al editarlo), job
   y pedido pagado; tolerancia a cortes y rechazos.
 - `backend/test/config.test.js`: `INDEXNOW_KEY` vacía equivale a no definirla; una clave inválida no arranca.
-- `frontend/scripts/deployConfig.test.js`: reenvío de `/sitemap.xml` y `/indexnow-key.txt` al Core API.
+- `frontend/scripts/deployConfig.test.js`: reenvío de `/api/*`, `/sitemap.xml` y `/indexnow-key.txt` al Core API,
+  `X-Robots-Tag` y `robots.txt` según `VERCEL_ENV`.
 
 ## Referencias
 

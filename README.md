@@ -152,7 +152,8 @@ npm run dev --workspace backend         # http://localhost:4000, GET /health res
 `MONGODB_URI` y `MONGODB_DB` del Core API deben apuntar a la misma base que migraste. El servidor
 valida su configuración con Zod al arrancar y no inicia si falta una variable o un secreto (la
 plantilla sin completar tampoco arranca). `npm run start --workspace backend` lo corre sin `--watch`.
-Para usarlo desde el frontend: `VITE_API_MOCK=false` y `VITE_API_URL=http://localhost:4000`.
+Para usarlo desde el frontend: `VITE_API_MOCK=false` y `VITE_API_URL=http://localhost:4000` (en local los dos
+viven en `localhost`, el mismo sitio para las cookies).
 
 ## Variables de entorno
 
@@ -165,7 +166,7 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 
 | Variable | Uso |
 |---|---|
-| `VITE_API_URL` | URL base del Core API |
+| `VITE_API_URL` | URL base del Core API en el navegador. En Vercel queda sin definir: el navegador usa el mismo origen y `/api/*` llega al Core API por `vercel.ts` |
 | `VITE_SITE_URL` | URL pública del sitio, sin `/` final: base de las URL canónicas, Open Graph, JSON-LD y `robots.txt` |
 | `VITE_API_TIMEOUT_MS` | Tiempo máximo por petición; holgado por el arranque en frío de Render |
 | `VITE_API_MOCK` | `true` usa el mock de MSW |
@@ -175,14 +176,18 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 | `VITE_GA4_MEASUREMENT_ID` | ID de medición de GA4; vacío no carga GA4 |
 | `VITE_GOOGLE_SITE_VERIFICATION` | Token de verificación de Search Console; vacío no agrega la meta |
 | `VITE_MOCK_WHATSAPP_PHONE`, `VITE_MOCK_RESERVA_MINUTOS`, `VITE_MOCK_ADMIN_PASSWORD` | Solo para el mock |
+| `CORE_API_URL` | Solo para `vercel.ts`, sin prefijo `VITE_` (no llega al bundle): URL absoluta del Core API a la que Vercel reenvía `/api/*`, el sitemap, la clave de IndexNow y las rutas de bots |
+| `PROXY_SECRET` | Solo en el env de Vercel, como secreto: Vercel lo manda al Core API en cada `/api/*`; igual al `PROXY_SECRET` del Core API |
+| `VERCEL_ENV` | La define Vercel en el build. Fuera de `production`, `robots.txt` es `Disallow: /` y todo responde `X-Robots-Tag: noindex, nofollow` |
 
 **Core API** (`backend/.env`; las que tienen valor por defecto en `env.js` son opcionales)
 
 | Variables | Uso |
 |---|---|
 | `NODE_ENV`, `LOG_LEVEL`, `PORT`, `TRUST_PROXY` | Entorno, nivel de log, puerto y saltos de proxy confiables para leer la IP real |
+| `PROXY_SECRET` | Secreto compartido con la ruta `/api/*` de Vercel (32+ caracteres). Solo una petición que lo trae cuenta un salto más de `X-Forwarded-For` para los límites por IP; sin él, el límite usaría la IP de Vercel para todos |
 | `CORS_ORIGINS` | Orígenes del frontend, separados por comas |
-| `COOKIE_SAME_SITE`, `COOKIE_SECURE` | Cookie del refresh token; `none` exige `COOKIE_SECURE=true` (front y API en dominios distintos) |
+| `COOKIE_SAME_SITE`, `COOKIE_SECURE` | Cookie del refresh token. Con el API en el mismo origen (Vercel reenvía `/api/*`): `lax` y `true`. `none` exige `COOKIE_SECURE=true` y solo sirve con front y API en sitios distintos, que Safari no acepta |
 | `MONGODB_URI`, `MONGODB_DB` | Conexión y base del entorno |
 | `JWT_SECRET`, `JWT_ACCESS_TTL` | Secreto HS256 (32 caracteres como mínimo) y vigencia del access token |
 | `REFRESH_TOKEN_TTL_DAYS`, `REFRESH_REUSE_GRACE_MS` | Vigencia del refresh token y margen en que reusar uno recién rotado se rechaza sin cerrar todas las sesiones |
@@ -356,11 +361,15 @@ responsable del proyecto**.
 ### SEO en Vercel
 
 - `vercel.ts` (en la raíz) arma la configuración con `frontend/scripts/deployConfig.js`. Antes del
-  sistema de archivos manda `/sitemap.xml` y `/indexnow-key.txt` y, solo para los user-agents de buscadores y redes, `/`,
-  `/catalogo/:estilo[/:coleccion]` y `/prenda/:id` al HTML que renderiza el Core API de `VITE_API_URL`.
-  Todo lo demás sigue en el fallback SPA a `index.html`. Con `VITE_API_MOCK=true` no hay rutas de bots.
-- `robots.txt` no se versiona: lo genera el build de Vite con `VITE_SITE_URL` (bloquea `/admin`,
-  `/carrito` y `/dev`, y anuncia el sitemap).
+  sistema de archivos reenvía `/api/*` (con la cabecera del `PROXY_SECRET` de Vercel), `/sitemap.xml` y
+  `/indexnow-key.txt` y, solo para los user-agents de buscadores y redes, `/`, `/catalogo/:estilo[/:coleccion]` y
+  `/prenda/:id` al Core API de `CORE_API_URL`. Todo lo demás sigue en el fallback SPA a `index.html`. Con
+  `VITE_API_MOCK=true` no hay rutas al Core API.
+- `vercel.ts` se compila en la máquina que corre `vercel deploy`, con su `process.env`: antes de desplegar se
+  exportan `CORE_API_URL`, `VITE_API_MOCK` y `VERCEL_ENV` (`preview` o `production`, igual al `--target`).
+  Sin `VERCEL_ENV=production` el deploy sale con `noindex`.
+- `robots.txt` no se versiona: lo genera el build de Vite. En producción bloquea `/admin`, `/carrito` y
+  `/dev` y anuncia el sitemap de `VITE_SITE_URL`; con cualquier otro `VERCEL_ENV` es `Disallow: /`.
 - En el navegador, `components/seo/SeoHead.jsx` pone título, descripción, canónica sin query string,
   Open Graph y JSON-LD con los mismos builders que el Core API (`@vintagitozzz/database/seo`). El panel
   y el carrito llevan `noindex, nofollow`.
