@@ -222,7 +222,7 @@ export function Navbar() {
   const { mounted: menuMounted, presenceProps } = usePresence(menuOpen);
 
   return (
-    <header className="mobile-canvas">
+    <header className="mobile-canvas [anchor-name:--site-header]">
       <div className="bg-ink text-paper">
         <div ref={barRef} className="relative max-lg:h-[126px] lg:h-[118px]">
           <Link

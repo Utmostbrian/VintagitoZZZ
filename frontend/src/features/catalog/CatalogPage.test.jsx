@@ -55,7 +55,7 @@ describe('CatalogPage (P-02)', () => {
     const product = db.products.find((item) => item.estado_stock === 'disponible');
     await user.click(screen.getByRole('button', { name: `Agregar ${product.titulo} al carrito` }));
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    expect(within(dialog).getByRole('button', { name: 'Ya está en el carrito' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: /Ya está en el carrito/ })).toBeDisabled();
   });
 
   it('solo tiene los controles del wireframe: «Todo», Categorías y estilos, sin panel ni conteo (cambio 7)', async () => {

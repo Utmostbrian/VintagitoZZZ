@@ -80,6 +80,12 @@ describe('Footer móvil (01 · Home — MÓVIL)', () => {
     expect(screen.getByRole('contentinfo')).toHaveClass('mobile-canvas');
   });
 
+  // El fondo oscuro de la ficha móvil termina donde empieza el pie (Ventana MÓVIL, 30/11/2026).
+  it('el pie es el ancla del borde inferior del fondo de las ventanas', () => {
+    renderFooter();
+    expect(screen.getByRole('contentinfo')).toHaveClass('[anchor-name:--site-footer]');
+  });
+
   it('cada título lleva la raya blanca del wireframe solo bajo lg', () => {
     renderFooter();
     for (const name of ['Navegación', 'Nosotros', 'Síguenos']) {

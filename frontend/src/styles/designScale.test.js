@@ -78,6 +78,13 @@ describe('escala de diseño 0,67 desde lg', () => {
     expect(compact(themeCss)).toMatch(/& > \* \{ --design-scale: var\(--mobile-canvas-scale\); \}/);
   });
 
+  // El zoom del lienzo también agranda 100dvh: su alto real en unidades del lienzo se divide por la escala del lienzo.
+  it('dentro de mobile-canvas --viewport-height mide el alto real de la ventana en unidades del lienzo', () => {
+    expect(compact(themeCss)).toMatch(
+      /@utility mobile-canvas \{ @variant max-lg \{ zoom: [^;]+; (?:\/\*[^*]*\*\/ )?--viewport-height: calc\(100dvh \/ var\(--mobile-canvas-scale\)\);/,
+    );
+  });
+
   // Firefox y Safari anterior a 18.2 no dividen longitudes: el lienzo se centra con su ancho fijo y baja por escalones.
   it('sin división de longitudes mobile-canvas escala por escalones que nunca superan el ancho de la ventana', () => {
     const css = compact(themeCss);

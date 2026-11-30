@@ -518,6 +518,12 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     expect(screen.getByRole('banner')).toHaveClass('mobile-canvas');
   });
 
+  // El fondo oscuro de la ficha móvil empieza bajo la barra y nunca la tapa (Ventana MÓVIL, 30/11/2026).
+  it('la cabecera es el ancla del borde superior del fondo de las ventanas', () => {
+    renderNavbar('/');
+    expect(screen.getByRole('banner')).toHaveClass('[anchor-name:--site-header]');
+  });
+
   it('bajo lg oculta el menú blanco y el carrito de la barra: el carrito pasa al menú', () => {
     renderNavbar('/');
     expect(menu()).toHaveClass('max-lg:hidden');

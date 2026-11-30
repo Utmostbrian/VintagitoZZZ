@@ -18,20 +18,26 @@ import { ConditionMeter } from './ConditionMeter';
 import { PRODUCT_QUERY_PARAM } from './productLink';
 import { useAddToCart } from './useAddToCart';
 
-// Desde lg la foto ocupa 496 de las 917 partes del ancho que la ventana estirada deja a sus dos columnas. Foto y
-// miniaturas guardan la proporción del wireframe (496×647 y 144×141) en todo ancho, así la ficha es igual en cada prenda.
-const GALLERY_SIZES = '(min-width: 1024px) 54vw, (min-width: 768px) 496px, 100vw';
+// Desde lg la foto ocupa 496 de las 917 partes del ancho que la ventana estirada deja a sus dos columnas; bajo lg, 363,7 de
+// los 892 px del lienzo móvil. Foto y miniaturas guardan la proporción del wireframe, así la ficha es igual en cada prenda.
+const GALLERY_SIZES = '(min-width: 1024px) 54vw, 41vw';
 const THUMBNAIL_SIZES = '144px';
 // Desde lg la ficha es la ventana de 1076×989 del SVG Ventana emergente medida en --wf-px, un px del wireframe: entra
 // entera en el alto de la pantalla (menos los 128 px que el Modal deja arriba y abajo y su borde) sin pasar del ancho
 // que tendría en el lienzo de 1440 px, así no hace falta scroll y se ve igual en cada prenda.
+// Bajo lg es la caja de 791×664 del SVG «02 · Catálogo _ Ventana MÓVIL», en px del lienzo de 892 (así su contenido usa las
+// medidas del SVG sin prefijo): queda bajo los filtros, a 777,5 px del borde superior, y si la pantalla es baja sube hasta
+// dejar a la vista la huella, que asoma 48,94 px.
 const PRODUCT_DIALOG_FRAME =
-  'lg:w-[calc(1076*var(--wf-px))] lg:[--wf-px:min(calc(100vw_/_var(--design-scale)_/_1440),calc((var(--viewport-height)_-_134px)_/_987))]';
+  'mobile-canvas max-lg:pointer-events-none max-lg:absolute max-lg:inset-x-0 max-lg:top-(--modal-top) max-lg:[--modal-top:max(48.94px,min(777.525px,calc(var(--viewport-height)-663.604px)))] max-lg:[--modal-max-height:calc(var(--viewport-height)-var(--modal-top))] max-lg:[--paw-top:-48.94px] max-lg:[--paw-right:16.38px] max-lg:[--paw-width:123.29px] lg:w-[calc(1076*var(--wf-px))] lg:[--wf-px:min(calc(100vw_/_var(--design-scale)_/_1440),calc((var(--viewport-height)_-_134px)_/_987))]';
+const PRODUCT_DIALOG_BOX =
+  'max-lg:pointer-events-auto max-lg:ml-[52px] max-lg:w-[791.192px] max-lg:max-h-(--modal-max-height) max-lg:rounded-[39.6px] max-lg:border-[2.2px] lg:rounded-(--radius-modal)';
+const STATUS_MESSAGE_CLASS = 'px-[51.328px] py-[57.193px] text-center text-[24px] lg:px-6 lg:py-16 lg:text-lg';
 
 function Gallery({ title, images }) {
   const [selected, setSelected] = useState(0);
   return (
-    <div className="flex flex-col gap-9 lg:gap-[calc(36*var(--wf-px))]">
+    <div className="flex flex-col gap-[16.137px] lg:gap-[calc(36*var(--wf-px))]">
       <ResponsiveImage
         source={images[selected]}
         alt={`${title}, foto ${selected + 1}`}
@@ -39,11 +45,12 @@ function Gallery({ title, images }) {
         height={647}
         sizes={GALLERY_SIZES}
         priority
-        className="aspect-[496/647] w-full object-cover"
+        className="aspect-[363.699/403.295] w-full object-cover lg:aspect-[496/647]"
       />
       {images.length > 1 && (
-        // Tres miniaturas a la vista, como en el wireframe; las demás fotos se recorren de lado sin agregar filas.
-        <ul className="grid auto-cols-[calc((100%-4rem)/3)] grid-flow-col gap-8 overflow-x-auto lg:auto-cols-[calc((100%-64*var(--wf-px))/3)] lg:gap-[calc(32*var(--wf-px))]">
+        // Tres miniaturas a la vista, como en el wireframe; las demás fotos se recorren de lado sin agregar filas. Bajo lg el
+        // carrusel deja aire alrededor para que el desplazamiento no recorte el área táctil de 44 px de cada miniatura.
+        <ul className="grid auto-cols-[calc((100%-2*23.4645px)/3)] grid-flow-col gap-[23.4645px] overflow-x-auto max-lg:[--tap-bleed:max(0px,calc((44px/var(--design-scale)-103.39px)/2))] max-lg:-m-(--tap-bleed) max-lg:p-(--tap-bleed) lg:auto-cols-[calc((100%-64*var(--wf-px))/3)] lg:gap-[calc(32*var(--wf-px))]">
           {images.map((image, index) => (
             <li key={image}>
               <button
@@ -51,7 +58,7 @@ function Gallery({ title, images }) {
                 aria-label={`Ver foto ${index + 1}`}
                 aria-pressed={selected === index}
                 onClick={() => setSelected(index)}
-                className="block w-full"
+                className="block w-full max-lg:tap-area"
               >
                 <ResponsiveImage source={image} alt="" width={144} height={141} sizes={THUMBNAIL_SIZES} className="aspect-[144/141] w-full object-cover" />
               </button>
@@ -73,9 +80,10 @@ function CartAction({ product }) {
       type="button"
       onClick={addToCart}
       disabled={inCart}
-      className="h-[77px] w-full max-w-[336px] rounded-xl bg-ink text-[2rem] text-paper lg:h-[calc(77*var(--wf-px))] lg:max-w-[calc(336*var(--wf-px))] lg:text-[calc(36*var(--wf-px))] lg:font-semibold hover:bg-strong disabled:opacity-60"
+      className="h-[76.26px] w-full rounded-xl bg-ink pb-[8.86px] font-heading text-[40px] text-paper max-lg:tap-area lg:h-[calc(77*var(--wf-px))] lg:max-w-[calc(336*var(--wf-px))] lg:pb-0 lg:font-sans lg:text-[calc(36*var(--wf-px))] lg:font-semibold hover:bg-strong disabled:opacity-60"
     >
-      {inCart ? 'Ya está en el carrito' : 'Llevar al carrito'}
+      <span className="lg:hidden">{inCart ? 'En el carrito' : 'Agregar'}</span>
+      <span className="max-lg:hidden">{inCart ? 'Ya está en el carrito' : 'Llevar al carrito'}</span>
     </button>
   );
 }
@@ -119,23 +127,23 @@ function ProductSeo({ product }) {
 function ProductDetails({ product }) {
   const { pecho, largo } = product.medidas_cm ?? {};
   return (
-    <div className="grid gap-8 px-6 pt-16 pb-8 sm:px-10 md:grid-cols-[minmax(0,496px)_1fr] md:gap-[43px] md:pt-[78px] md:pr-10 md:pb-[84.5px] md:pl-[70px] lg:grid-cols-[calc(496*var(--wf-px))_1fr] lg:gap-[calc(43*var(--wf-px))] lg:pt-[calc(78*var(--wf-px))] lg:pr-[calc(40*var(--wf-px))] lg:pb-[calc(84.5*var(--wf-px))] lg:pl-[calc(70*var(--wf-px))]">
+    <div className="grid grid-cols-[363.699px_299.905px] gap-x-[31.531px] pt-[57.193px] pb-[79.19px] pl-[51.328px] lg:grid-cols-[calc(496*var(--wf-px))_1fr] lg:gap-[calc(43*var(--wf-px))] lg:pt-[calc(78*var(--wf-px))] lg:pr-[calc(40*var(--wf-px))] lg:pb-[calc(84.5*var(--wf-px))] lg:pl-[calc(70*var(--wf-px))]">
       <ProductSeo product={product} />
       <Gallery key={product._id} title={product.titulo} images={product.imagenes} />
-      <div className="flex flex-col text-2xl lg:h-[calc(760*var(--wf-px))] lg:text-[calc(32.5*var(--wf-px))] lg:leading-[calc(42*var(--wf-px))]">
-        <p aria-hidden="true" className="max-w-[310px] font-display text-[3.5rem] leading-none uppercase lg:-mt-[calc(9.5*var(--wf-px))] lg:max-w-[calc(310*var(--wf-px))] lg:text-[calc(32*var(--wf-px))] lg:leading-[calc(59*var(--wf-px))]">
+      <div className="flex h-[522.822px] flex-col text-[24px] leading-[31px] lg:h-[calc(760*var(--wf-px))] lg:text-[calc(32.5*var(--wf-px))] lg:leading-[calc(42*var(--wf-px))]">
+        <p aria-hidden="true" className="-mt-[6.708px] font-display text-[25.65px] leading-[47px] lg:-mt-[calc(9.5*var(--wf-px))] lg:uppercase lg:max-w-[calc(310*var(--wf-px))] lg:text-[calc(32*var(--wf-px))] lg:leading-[calc(59*var(--wf-px))]">
           {product.titulo}
         </p>
-        <div className="mt-10 lg:mt-[calc(123*var(--wf-px))]">
+        <div className="mt-[52.73px] lg:mt-[calc(123*var(--wf-px))]">
           {product.talla_etiqueta && <p>{`Talla: ${product.talla_etiqueta}`}</p>}
           {product.condicion && <ConditionMeter value={product.condicion} />}
           {largo != null && <p>{`Largo: ${largo} cm`}</p>}
           {pecho != null && <p>{`Ancho: ${pecho} cm`}</p>}
         </div>
-        <p className="mt-10 flex items-baseline gap-6 md:mt-auto lg:gap-[calc(24*var(--wf-px))] lg:font-medium">
-          Precio: <span className="text-[4rem] leading-none lg:text-[calc(64*var(--wf-px))] lg:tracking-[calc(3*var(--wf-px))]">{formatPrice(product.precio)}</span>
+        <p className="mt-auto flex items-baseline gap-3 font-medium lg:gap-[calc(24*var(--wf-px))]">
+          Precio: <span className="text-[48px] leading-none lg:text-[calc(64*var(--wf-px))] lg:tracking-[calc(3*var(--wf-px))]">{formatPrice(product.precio)}</span>
         </p>
-        <div className="mt-8 lg:mt-[calc(24.5*var(--wf-px))]">
+        <div className="mt-[49.76px] mb-[18.34px] lg:mt-[calc(24.5*var(--wf-px))] lg:mb-0">
           <CartAction product={product} />
         </div>
       </div>
@@ -154,14 +162,14 @@ function ProductDialog({ productId, onClose }) {
   const titles = { loading: 'Cargando prenda', error: notFound ? 'Prenda no disponible' : 'No pudimos cargar la prenda' };
 
   return (
-    <Modal open onClose={onClose} classNames={{ frame: PRODUCT_DIALOG_FRAME }} title={product.status === 'success' ? product.data.titulo : titles[product.status]}>
+    <Modal open onClose={onClose} classNames={{ frame: PRODUCT_DIALOG_FRAME, box: PRODUCT_DIALOG_BOX }} title={product.status === 'success' ? product.data.titulo : titles[product.status]}>
       {product.status === 'loading' && (
-        <p role="status" className="px-6 py-16 text-center text-lg">
+        <p role="status" className={STATUS_MESSAGE_CLASS}>
           Cargando prenda…
         </p>
       )}
       {product.status === 'error' && (
-        <p role="alert" className="px-6 py-16 text-center text-lg">
+        <p role="alert" className={STATUS_MESSAGE_CLASS}>
           {notFound ? 'Esta prenda ya no está publicada.' : 'No pudimos cargar la prenda. Cierra la ventana e intenta otra vez.'}
         </p>
       )}

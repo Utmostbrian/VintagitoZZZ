@@ -167,4 +167,41 @@ describe('Modal', () => {
     expect(dialog).not.toHaveClass('starting:translate-y-2');
     expect(dialog.firstElementChild).toHaveClass('transition-[translate]', 'starting:translate-y-2', 'group-data-closing:translate-y-2');
   });
+
+  // Ventana MÓVIL (30/11/2026): bajo lg la barra queda a la vista; el fondo oscuro va del borde inferior de la cabecera
+  // al borde superior del pie, pero el clic en cualquier parte fuera de la ventana la sigue cerrando.
+  it('bajo lg el fondo oscuro se pinta solo entre la cabecera y el pie del sitio y cerrar con un clic sigue igual', async () => {
+    const { onClose, dialog } = renderModal();
+    const overlay = dialog.parentElement;
+    const backdrop = overlay.firstElementChild;
+    expect(overlay).not.toHaveClass('bg-overlay');
+    expect(backdrop).toHaveClass(
+      'absolute',
+      'inset-0',
+      'before:absolute',
+      'before:inset-0',
+      'before:bg-overlay',
+      'max-lg:before:fixed',
+      'max-lg:before:top-[max(0px,anchor(--site-header_bottom,0px))]',
+      'max-lg:before:bottom-[max(0px,anchor(--site-footer_top,0px))]',
+    );
+    await userEvent.click(backdrop);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('dentro del lienzo móvil la huella toma la esquina de las variables del marco y su caja entera mide 44 px táctiles', () => {
+    const { dialog } = renderModal();
+    const close = within(dialog).getByRole('button', { name: 'Cerrar' });
+    expect(close).toHaveClass(
+      'sm:w-[var(--paw-width,168.14px)]',
+      'max-lg:in-[.mobile-canvas]:absolute',
+      'max-lg:in-[.mobile-canvas]:top-[var(--paw-top,-80.05px)]',
+      'max-lg:in-[.mobile-canvas]:right-[var(--paw-right,-60.22px)]',
+      'max-lg:in-[.mobile-canvas]:m-0',
+      'max-lg:in-[.mobile-canvas]:w-[var(--paw-width,168.14px)]',
+      'max-lg:in-[.mobile-canvas]:min-h-[calc(44px/var(--design-scale))]',
+      'max-lg:in-[.mobile-canvas]:pointer-events-auto',
+    );
+    expect(close).not.toHaveClass('sm:w-[168.14px]');
+  });
 });
