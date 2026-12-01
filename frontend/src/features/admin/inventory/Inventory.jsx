@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Presence } from '@/components/ui/Presence';
 import { adminProducts } from '@/services/adminService';
-import { DeleteProductDialog } from './DeleteProductDialog';
+import { DeleteDialog } from './DeleteDialog';
 import { InventorySummary } from './InventorySummary';
 import { ProductForm } from './ProductForm';
 import { ProductsPanel } from './ProductsPanel';
@@ -79,7 +79,15 @@ export default function Inventory() {
           </Presence>
         </>
       )}
-      <Presence when={toDelete}>{(product) => <DeleteProductDialog product={product} onClose={closeDelete} onConfirm={handleDelete} />}</Presence>
+      <Presence when={toDelete}>{(product) => (
+          <DeleteDialog
+            item={product}
+            title="¿Eliminar producto?"
+            message="Esta acción es permanente. Una vez eliminado, no podrás restaurarlo."
+            onClose={closeDelete}
+            onConfirm={handleDelete}
+          />
+        )}</Presence>
     </div>
   );
 }

@@ -13,6 +13,8 @@ export const ADMIN_SECTIONS = [
   { path: 'pedidos', label: 'Pedidos', icon: 'shopping-cart', roles: [ROLES.admin] },
   { path: 'clientes', label: 'Clientes', icon: 'heart', roles: [ROLES.admin] },
   { path: 'redes-sociales', label: 'Redes sociales', icon: 'share', roles: [ROLES.admin] },
+  { path: 'documentos', label: 'Documentos', icon: 'lock', roles: [ROLES.admin] },
+  { path: 'prediccion', label: 'Predicción', icon: 'trending-up', roles: [ROLES.admin] },
 ];
 
 export const sectionsForRole = (role) => ADMIN_SECTIONS.filter((section) => section.roles.includes(role));

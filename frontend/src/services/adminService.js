@@ -46,6 +46,10 @@ export const importSalesCsv = (file) => {
   return apiRequest('/api/admin/importar/ventas', { method: 'POST', body: form });
 };
 
+/** Última predicción semanal guardada y su reentrenamiento en el servicio de IA (RF-23, TRD §4.4). */
+export const getForecast = () => apiRequest('/api/admin/predicciones');
+export const trainForecast = () => apiRequest('/api/admin/predicciones/entrenar', { method: 'POST' });
+
 export const askAssistant = (mensaje) => apiRequest('/api/admin/asistente', { method: 'POST', body: { mensaje } });
 
 export const replaceSiteImage = (block, { file, altText }) => {
