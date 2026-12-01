@@ -1141,3 +1141,8 @@ producción hay que subir las dos capturas a la carpeta de Cloudinary de producc
 **Ajuste (01/12/2026):** el responsable pidió la sección literal a cada wireframe. Desde lg las tarjetas vuelven a
 mostrar las publicaciones de `GET /api/social/publicaciones` como el SVG Home (tres fotos con su texto en Instagram,
 dos videos en TikTok); bajo lg sigue la captura del perfil de «01 · Home — MÓVIL».
+
+**Ajuste 2 (01/12/2026):** el responsable entregó el SVG «01 · Home _ Cambio de estado», que reemplaza al SVG Home en
+esta sección: desde lg cada tarjeta muestra la captura del perfil, igual que en móvil (tarjetas de 570 × 903, captura de
+525 × 765, un gato sobre cada una). La portada ya no pide `GET /api/social/publicaciones`; el endpoint sigue para la
+vista en vivo del panel.

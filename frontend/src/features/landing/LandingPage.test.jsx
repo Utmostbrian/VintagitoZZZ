@@ -118,7 +118,8 @@ describe('LandingPage (P-01)', () => {
 
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     const socialList = social.querySelector(':scope > ul');
-    expect(socialList).toHaveClass('lg:grid-cols-[644fr_652fr]', 'lg:gap-x-[41px]', 'lg:ml-[64px]', 'lg:mr-[39px]', 'lg:w-auto', 'lg:self-stretch');
+    expect(socialList).toHaveClass('lg:grid-cols-2', 'lg:gap-x-[66px]', 'lg:ml-[123px]', 'lg:mr-[111px]', 'lg:w-auto', 'lg:self-stretch');
+    for (const card of socialList.children) expect(card).toHaveClass('lg:aspect-[570/903]', 'lg:@container');
     for (const card of socialList.children) expect(`${card.className} ${card.firstElementChild?.nextElementSibling?.className}`).not.toMatch(/(?<!max-)lg:(absolute|w-\[|h-\[)/);
 
     const home = document.body.innerHTML;
@@ -806,9 +807,8 @@ describe('LandingPage (P-01)', () => {
     });
   });
 
-  // Cada wireframe dibuja algo distinto en la tarjeta: «01 · Home — MÓVIL» la captura del perfil (bajo lg) y Home las
-  // publicaciones (desde lg). jsdom no evalúa Tailwind: el ancho en que se ve cada una se lee de su caja.
-  it('enlaza los perfiles, con la captura bajo lg y las publicaciones desde lg, cada una a su red social (RF-13, RF-14)', async () => {
+  // Los dos wireframes Home dibujan en la tarjeta la captura del perfil, en móvil y desde lg.
+  it('enlaza los perfiles con la captura de cada red en todos los anchos (RF-13)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     expect(social).toHaveAttribute('id', 'redes');
@@ -820,19 +820,10 @@ describe('LandingPage (P-01)', () => {
       const capture = within(social).getByRole('img', { name: profile.captura.texto_alternativo });
       expect(capture).toHaveAttribute('srcset', imageSrcSet(profile.captura.cloudinary_public_id));
       expect(capture.closest('a')).toHaveAttribute('href', profile.url);
-      expect(capture.closest('a').parentElement).toHaveClass('lg:hidden');
+      expect(capture.closest('a').parentElement.className).not.toMatch(/(^|\s)lg:hidden/);
     }
-    const sources = await waitFor(() => {
-      const shown = [...social.querySelectorAll('img')].map((image) => image.getAttribute('srcset'));
-      expect(shown).toContain(imageSrcSet(db.site.publicaciones[0].imagen));
-      return shown;
-    });
-    for (const post of db.site.publicaciones) {
-      expect(sources).toContain(imageSrcSet(post.imagen));
-      const photo = [...social.querySelectorAll('img')].find((image) => image.getAttribute('srcset') === imageSrcSet(post.imagen));
-      expect(photo.closest('a')).toHaveAttribute('href', post.url);
-      expect(photo.closest('.max-lg\\:hidden')).not.toBeNull();
-    }
+    const postImages = db.site.publicaciones.map((post) => imageSrcSet(post.imagen));
+    expect([...social.querySelectorAll('img')].some((image) => postImages.includes(image.getAttribute('srcset')))).toBe(false);
   });
 
   it('si la captura no descarga, la tarjeta muestra el aviso en vez de una imagen rota', async () => {
