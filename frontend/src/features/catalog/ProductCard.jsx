@@ -13,8 +13,8 @@ import { useAddToCart } from './useAddToCart';
 // lienzo esos px no se escalan y la tarjeta desborda la pantalla. El SVG móvil estira el carrito de escritorio un 7,3 %
 // en alto (40,3 / 37,55 en Colección, 36,7 / 34,19 en CATÁLOGO); la máscara guarda la proporción del ícono, así que el
 // estirado va como escala.
-// La etiqueta de estado arranca en el borde interior del trazo, como en los SVG, y mide lo que su texto más el mismo
-// relleno a cada lado: con el ancho fijo de las cajas del SVG quedaba un hueco a la derecha (pedido del 01/12/2026).
+// La etiqueta de estado arranca en el borde exterior del trazo en las dos variantes, sin hueco blanco a la izquierda (pedido
+// del 01/12/2026, tomando Colección como base), y mide lo que su texto más el mismo relleno a cada lado.
 // El enlace del título se estira sobre el cuerpo para tener 44 px reales de área táctil; el carrito va después en el DOM y
 // queda encima.
 const CARD_VARIANTS = {
@@ -22,7 +22,7 @@ const CARD_VARIANTS = {
     width: 263,
     image: 'aspect-[263/287] max-lg:in-[.mobile-canvas]:aspect-[352/385]',
     badge:
-      'left-[2px] max-lg:in-[.mobile-canvas]:top-[calc(100%-181px)] max-lg:in-[.mobile-canvas]:left-0 max-lg:in-[.mobile-canvas]:h-[45px] max-lg:in-[.mobile-canvas]:pr-[12.5px] max-lg:in-[.mobile-canvas]:pl-[12.5px] max-lg:in-[.mobile-canvas]:text-[33px]',
+      'left-0 max-lg:in-[.mobile-canvas]:top-[calc(100%-181px)] max-lg:in-[.mobile-canvas]:left-0 max-lg:in-[.mobile-canvas]:h-[45px] max-lg:in-[.mobile-canvas]:pr-[12.5px] max-lg:in-[.mobile-canvas]:pl-[12.5px] max-lg:in-[.mobile-canvas]:text-[33px]',
     body: 'pl-[14px] max-lg:in-[.mobile-canvas]:h-[178px] max-lg:in-[.mobile-canvas]:pt-[50px] max-lg:in-[.mobile-canvas]:pr-[19px] max-lg:in-[.mobile-canvas]:pl-[18px]',
     title: 'max-lg:in-[.mobile-canvas]:text-[22px] max-lg:in-[.mobile-canvas]:leading-[29px]',
     price: 'max-lg:in-[.mobile-canvas]:mt-[6px] max-lg:in-[.mobile-canvas]:text-[41px]',
