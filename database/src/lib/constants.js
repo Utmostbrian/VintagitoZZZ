@@ -37,6 +37,9 @@ export const PRODUCT_CONDITION_RANGE = { min: 1, max: 10 };
 export const PRODUCT_CONDITION_MESSAGE = `El estado va de ${PRODUCT_CONDITION_RANGE.min} a ${PRODUCT_CONDITION_RANGE.max}`;
 export const MAX_ALT_TEXT_LENGTH = 300;
 export const MAX_ASSISTANT_MESSAGE_LENGTH = 500;
+// Turnos previos que el Chat IA manda como contexto para entender repreguntas, y largo máximo de cada uno.
+export const MAX_ASSISTANT_HISTORY_TURNS = 6;
+export const MAX_ASSISTANT_HISTORY_TEXT_LENGTH = 1500;
 
 export const MAX_ITEMS_PER_ORDER = 20;
 export const MAX_CUSTOMER_NAME_LENGTH = 200;

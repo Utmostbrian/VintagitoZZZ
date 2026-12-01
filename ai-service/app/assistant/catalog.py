@@ -26,6 +26,10 @@ class StyleTypeFilter(QueryParams):
     tipo: Identifier | None = None
 
 
+class DemandParams(StyleTypeFilter):
+    semana: date | None = None
+
+
 class RankingParams(DateRange):
     dimension: Literal["estilo", "coleccion", "tipo"] = "estilo"
 
@@ -47,7 +51,7 @@ class InventoryParams(StyleTypeFilter):
 
 
 CATALOG: dict[str, type[QueryParams]] = {
-    "prediccion_demanda": StyleTypeFilter,
+    "prediccion_demanda": DemandParams,
     "ganancia_periodo": DateRange,
     "sell_through": RankingParams,
     "dias_hasta_venta": RankingParams,

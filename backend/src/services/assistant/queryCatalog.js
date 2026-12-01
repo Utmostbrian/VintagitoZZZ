@@ -3,9 +3,12 @@ import {
 } from '@vintagitozzz/database';
 import { z } from 'zod';
 import PrediccionService from '../PrediccionService.js';
-import { PRODUCT_DIMENSIONS } from '../productTaxonomy.js';
+import { PRODUCT_DIMENSIONS, taxonomyMatch } from '../productTaxonomy.js';
 import ReporteService from '../ReporteService.js';
 import { DAY_MS, isoDay } from '../../utils/time.js';
+
+// Tope de prendas que se listan junto a un conteo: alcanza para nombrarlas en el chat sin exceder el contexto del LLM.
+export const MAX_ASSISTANT_LIST_ROWS = 25;
 
 const today = () => isoDay(new Date());
 const column = (etiqueta, formato = 'texto') => ({ etiqueta, formato });
@@ -78,18 +81,54 @@ async function ordersByState({ estado, ...range }) {
   return [...groups.map(({ _id, pedidos }) => [_id, pedidos]), ['reservas activas', activeReservations]];
 }
 
-async function demandForecast(filters) {
+/** Semana de predicción que contiene `day`; sin día pedido, la primera que todavía no empezó (o la última). */
+function forecastWeek(weeks, day) {
+  if (day) return weeks.findLast((week) => week <= day);
+  return weeks.find((week) => week >= today()) ?? weeks.at(-1);
+}
+
+async function demandForecast({ semana, ...filters }) {
   const { predicciones, origen, fecha_entrenamiento: trainedAt } = await PrediccionService.consultar();
   const belongsTo = (group, id) => !id || group?._id.equals(id);
-  const requested = (prediction) => belongsTo(prediction.estilo_id, filters.estilo)
-    && belongsTo(prediction.tipo_id, filters.tipo);
-  return predicciones
-    .filter(requested)
-    .map(({ estilo_id: estilo, tipo_id: tipo, semana, esperado, minimo, maximo }) => [
+  const requested = predicciones
+    .map((prediction) => ({ ...prediction, semana: isoDay(new Date(prediction.semana)) }))
+    .filter(({ estilo_id: style, tipo_id: type }) => belongsTo(style, filters.estilo) && belongsTo(type, filters.tipo));
+  const week = forecastWeek([...new Set(requested.map((prediction) => prediction.semana))].sort(), semana);
+  return requested
+    .filter((prediction) => prediction.semana === week)
+    .sort((a, b) => b.esperado - a.esperado)
+    .map(({ estilo_id: estilo, tipo_id: tipo, esperado, minimo, maximo }) => [
       estilo?.nombre ?? PRODUCT_DIMENSIONS.estilo.emptyLabel,
       tipo?.nombre ?? PRODUCT_DIMENSIONS.tipo.emptyLabel,
-      isoDay(new Date(semana)), esperado, minimo, maximo, origen, isoDay(new Date(trainedAt)),
+      week, esperado, minimo, maximo, origen, isoDay(new Date(trainedAt)),
     ]);
+}
+
+const groupName = (group, dimension) => group?.nombre ?? PRODUCT_DIMENSIONS[dimension].emptyLabel;
+
+/** Prendas disponibles detrás del conteo de inventario, para que el asistente nombre cuáles son y no solo cuántas. */
+async function availableProducts(filters) {
+  const match = { estado_stock: 'disponible', ...taxonomyMatch(filters) };
+  const [total, products] = await Promise.all([
+    Product.countDocuments(match),
+    Product.find(match, { titulo: 1, precio: 1, estilo_id: 1, tipo_id: 1, coleccion_id: 1, estado_publicacion: 1 })
+      .sort({ fecha_publicacion: -1, _id: 1 })
+      .limit(MAX_ASSISTANT_LIST_ROWS)
+      .populate('estilo_id tipo_id coleccion_id', 'nombre')
+      .lean(),
+  ]);
+  return {
+    descripcion: 'Prendas disponibles, las más recientes primero',
+    columnas: [
+      column('Prenda'), column('Estilo'), column('Tipo'), column('Colección'), column('Precio', 'moneda'),
+      column('Publicación'),
+    ],
+    filas: products.map((product) => [
+      product.titulo, groupName(product.estilo_id, 'estilo'), groupName(product.tipo_id, 'tipo'),
+      groupName(product.coleccion_id, 'coleccion'), product.precio, product.estado_publicacion,
+    ]),
+    total,
+  };
 }
 
 async function kpiSummary(params) {
@@ -106,15 +145,16 @@ async function kpiSummary(params) {
 }
 
 /**
- * Catálogo cerrado del asistente (TRD §4.4). El orden importa: el planificador por palabras clave, que se usa
+ * Catálogo cerrado del asistente (TRD §4.4). `detail`, opcional, agrega las filas que respaldan un conteo.
+ * El orden importa: el planificador por palabras clave, que se usa
  * si el servicio de IA no responde, toma la primera consulta cuyo `pattern` coincide con la pregunta.
  */
 export const QUERY_CATALOG = Object.freeze([
   {
     consulta: 'prediccion_demanda',
-    descripcion: 'Demanda esperada por estilo y tipo de prenda',
+    descripcion: 'Demanda esperada de una semana por estilo y tipo de prenda, de mayor a menor',
     pattern: /predic|demanda|conviene traer|proximas semanas/,
-    parametros: styleTypeParams,
+    parametros: z.strictObject({ ...taxonomyShape('estilo', 'tipo'), semana: z.iso.date().optional() }),
     period: snapshotPeriod,
     columnas: [
       column('Estilo'), column('Tipo'), column('Semana'), column('Esperado', 'numero'), column('Mínimo', 'numero'),
@@ -233,6 +273,7 @@ export const QUERY_CATALOG = Object.freeze([
     run: async (filters) => (await ReporteService.generar('inventario', filters))
       .map((row) => [row.estado, row.total])
       .sort(([a], [b]) => a.localeCompare(b)),
+    detail: availableProducts,
   },
 ]);
 

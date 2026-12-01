@@ -36,7 +36,7 @@ def test_plan_accepts_valid_catalog_query(client_for):
     response = plan_with(client_for, SALES_PLAN)
 
     assert response.status_code == 200
-    assert response.json() == SALES_PLAN
+    assert response.json() == {**SALES_PLAN, "adicionales": []}
 
 
 def test_plan_sends_question_as_json_and_offered_queries(client, provider):

@@ -193,7 +193,7 @@ describe('parámetros del catálogo cerrado (TRD §4.4)', () => {
       ({ nombre, parametros }) => [nombre, Object.keys(parametros.properties).sort()],
     ));
     expect(offered).toEqual({
-      prediccion_demanda: ['estilo', 'tipo'],
+      prediccion_demanda: ['estilo', 'semana', 'tipo'],
       ganancia_periodo: ['desde', 'estilo', 'hasta', 'tipo'],
       sell_through: ['desde', 'dimension', 'hasta'],
       dias_hasta_venta: ['desde', 'dimension', 'hasta'],

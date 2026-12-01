@@ -1,3 +1,4 @@
+import { MAX_ASSISTANT_HISTORY_TURNS } from '@vintagitozzz/database/constants';
 import { env } from '@/lib/env';
 import { ADMIN_SECTIONS } from '../shell/sections';
 
@@ -23,13 +24,34 @@ export function formatDay(isoDate) {
   return dayFormatter.format(date);
 }
 
+/** Últimos mensajes del hilo que viajan con la pregunta para que el asistente entienda repreguntas. */
+export const recentHistory = (mensajes) =>
+  mensajes.slice(-MAX_ASSISTANT_HISTORY_TURNS).map(({ autor, texto }) => ({ autor, texto }));
+
+const LIST_ITEM = /^\s*(?:[-*•]|(\d+)[.)])\s+/;
+
 /**
- * Texto de la burbuja del asistente. Las consultas que sugiere ante una pregunta fuera del catálogo
- * (RF-24) van como líneas del mismo texto: el wireframe P-12 no dibuja una lista aparte (cambio 7).
+ * Markdown mínimo de las respuestas: párrafos separados por línea en blanco y listas con «- » o «1.».
+ * Devuelve bloques de texto plano; ChatMessage los pinta con elementos de React, sin HTML crudo.
  */
-export function answerText({ texto, consultas_disponibles: suggestions }) {
-  return [texto, ...(suggestions ?? []).map((query) => query.descripcion)].join('\n');
+export function messageBlocks(texto) {
+  const blocks = [];
+  for (const paragraph of texto.split(/\n{2,}/)) {
+    let last = null;
+    for (const line of paragraph.split('\n')) {
+      const item = LIST_ITEM.exec(line);
+      if (item && last?.type === 'list') last.items.push(line.slice(item[0].length));
+      else if (item) blocks.push((last = { type: 'list', ordered: Boolean(item[1]), items: [line.slice(item[0].length)] }));
+      else if (last?.type === 'paragraph') last.text += `\n${line}`;
+      else blocks.push((last = { type: 'paragraph', text: line }));
+    }
+  }
+  return blocks;
 }
+
+/** Trozos de una línea con las **negritas** marcadas, para pintarlas como <strong>. */
+export const inlineParts = (text) =>
+  text.split(/\*\*(.+?)\*\*/).map((part, index) => ({ text: part, strong: index % 2 === 1 }));
 
 /** Sección del panel cuyo reporte respalda cada consulta del catálogo cerrado (se nombra en la lista de conversaciones). */
 const QUERY_SECTION_PATHS = {
