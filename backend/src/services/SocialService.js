@@ -91,8 +91,9 @@ class SocialService {
         if (parsed.plataforma !== perfil.plataforma) {
           throw AppError.badRequest('Pega un enlace de la misma red que estás editando');
         }
-        // La captura retrata la cuenta: si el enlace es de otra, la tarjeta muestra el aviso hasta cargar una nueva.
-        if (parsed.usuario !== perfil.usuario) perfil.captura = null;
+        // La captura retrata la cuenta (el usuario no distingue mayúsculas): si el enlace es de otra,
+        // la tarjeta muestra el aviso hasta cargar una nueva.
+        if (parsed.usuario?.toLowerCase() !== perfil.usuario?.toLowerCase()) perfil.captura = null;
         perfil.url = parsed.url;
         perfil.usuario = parsed.usuario || perfil.usuario;
       } else {

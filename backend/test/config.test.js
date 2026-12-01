@@ -24,6 +24,12 @@ describe('parseEnv', () => {
     },
   );
 
+  it('PROXY_SECRET es opcional: vacía equivale a no definirla y una corta no arranca', () => {
+    expect(parseEnv(withEnv({ PROXY_SECRET: undefined })).PROXY_SECRET).toBeUndefined();
+    expect(parseEnv(withEnv({ PROXY_SECRET: '' })).PROXY_SECRET).toBeUndefined();
+    expect(() => parseEnv(withEnv({ PROXY_SECRET: 'corto' }))).toThrow('PROXY_SECRET');
+  });
+
   it('rechaza un JWT_SECRET de menos de 32 caracteres', () => {
     expect(() => parseEnv(withEnv({ JWT_SECRET: 'corto' }))).toThrow('JWT_SECRET');
   });

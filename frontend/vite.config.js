@@ -8,7 +8,8 @@ import { googleSiteVerification } from './scripts/googleSiteVerification.js';
 // El seed vive en la raíz del monorepo para que backend y frontend lean los mismos datos.
 const seedDir = path.resolve(import.meta.dirname, '../seed');
 
-// robots.txt se genera en el build porque su línea Sitemap necesita la URL pública del entorno (VITE_SITE_URL).
+// robots.txt se genera en el build porque su línea Sitemap necesita la URL pública del entorno (VITE_SITE_URL)
+// y porque fuera de producción (VERCEL_ENV, que Vercel define en cada build) cierra todo el sitio.
 function robotsTxt() {
   let siteUrl;
   return {
@@ -18,7 +19,7 @@ function robotsTxt() {
       siteUrl = config.env.VITE_SITE_URL;
     },
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: buildRobotsTxt(siteUrl) });
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: buildRobotsTxt(siteUrl, process.env.VERCEL_ENV) });
     },
   };
 }

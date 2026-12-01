@@ -22,6 +22,8 @@ export const EVENT_TYPES = ['view_item_list', 'select_item', 'view_item', 'add_t
 // Bloque de site_content con el envío y las devoluciones que se publican en el JSON-LD y el feed de Merchant Center.
 export const MERCHANT_POLICIES_BLOCK = 'politicas_comerciales';
 export const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
+// Cabecera con la que la ruta /api/* de Vercel se identifica ante el Core API (valor: PROXY_SECRET de cada lado).
+export const PROXY_SECRET_HEADER = 'x-proxy-secret';
 
 export const SOCIAL_PLATFORMS = ['instagram', 'tiktok', 'facebook'];
 export const SOCIAL_POST_ORIGINS = ['api', 'manual'];

@@ -3,7 +3,7 @@ import { Coleccion, GarmentType, Product, SiteContent, Style } from '@vintagitoz
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import { JSDOM } from 'jsdom';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest';
 import app from '../src/app.js';
 import { TEST_ENV } from './setupEnv.js';
 
@@ -343,6 +343,7 @@ describe('GET /sitemap.xml', () => {
       estilo_id: style._id, coleccion_id: collection._id, tipo_id: products.disponible.tipo_id,
       estado_publicacion: 'publicada',
     });
+    onTestFinished(() => Product.deleteOne({ _id: nueva._id }));
 
     const again = await request(app).get('/sitemap.xml');
 
