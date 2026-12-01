@@ -77,7 +77,7 @@ export const socialHandlers = [
     if (!profile) return notFound();
     const { error, fields } = profileFields(await request.json(), profile);
     if (error) return invalid(error);
-    if (fields.usuario !== undefined && fields.usuario !== profile.usuario) profile.captura = null;
+    if (fields.usuario !== undefined && fields.usuario.toLowerCase() !== profile.usuario?.toLowerCase()) profile.captura = null;
     Object.assign(profile, fields);
     return HttpResponse.json(profile);
   }),
