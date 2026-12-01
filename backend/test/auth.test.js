@@ -1,4 +1,5 @@
 import { hashPassword, PasswordReset, RefreshToken, User, verifyPassword } from '@vintagitozzz/database';
+import { PROXY_SECRET_HEADER } from '@vintagitozzz/database/constants';
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import request from 'supertest';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -40,6 +41,14 @@ async function createUser({ rol = 'admin', activo = true } = {}) {
 }
 
 const login = (email, password = PASSWORD) => request(app).post('/api/auth/login').send({ email, password });
+
+// Vercel reescribe X-Forwarded-For con la IP del visitante y Render agrega la IP de salida de Vercel.
+const VERCEL_EGRESS_IP = '203.0.113.50';
+const loginFrom = ({ forwardedFor, proxySecret }, email, password) => {
+  const pending = login(email, password).set('X-Forwarded-For', forwardedFor);
+  return proxySecret ? pending.set(PROXY_SECRET_HEADER, proxySecret) : pending;
+};
+const viaStoreProxy = (visitorIp) => ({ forwardedFor: `${visitorIp}, ${VERCEL_EGRESS_IP}`, proxySecret: config.PROXY_SECRET });
 
 function refreshCookieOf(response) {
   return response.headers['set-cookie']?.find((cookie) => cookie.startsWith(`${REFRESH_COOKIE}=`));
@@ -105,6 +114,28 @@ describe('POST /api/auth/login', () => {
     const response = await login(email);
     expect(response.status).toBe(429);
     expect(response.body.error.codigo).toBe('ACCESO_BLOQUEADO');
+  });
+
+  it('detrás del proxy de la tienda bloquea al visitante y no a todos los que comparten la IP de Vercel', async () => {
+    const { email } = await createUser();
+    for (let attempt = 0; attempt < MAX_FAILED_LOGINS; attempt += 1) {
+      expect((await loginFrom(viaStoreProxy('198.51.100.1'), email, 'ClaveEquivocada2026')).status).toBe(401);
+    }
+    expect((await loginFrom(viaStoreProxy('198.51.100.1'), email)).status).toBe(429);
+    expect((await loginFrom(viaStoreProxy('198.51.100.2'), email)).status).toBe(200);
+  });
+
+  it.each([
+    ['sin el secreto del proxy', undefined],
+    ['con un secreto equivocado', 'secreto-equivocado-del-proxy-de-la-tienda-32'],
+    ['con un secreto de otro largo', 'corto'],
+  ])('%s, una X-Forwarded-For inventada no esquiva el bloqueo', async (_case, proxySecret) => {
+    const { email } = await createUser();
+    const forgedFrom = (forgedIp) => ({ forwardedFor: `${forgedIp}, 203.0.113.60`, proxySecret });
+    for (let attempt = 0; attempt < MAX_FAILED_LOGINS; attempt += 1) {
+      expect((await loginFrom(forgedFrom(`198.51.100.${10 + attempt}`), email, 'ClaveEquivocada2026')).status).toBe(401);
+    }
+    expect((await loginFrom(forgedFrom('198.51.100.99'), email)).status).toBe(429);
   });
 
   it('valida el cuerpo con 422 DATOS_INVALIDOS', async () => {

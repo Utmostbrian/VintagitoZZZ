@@ -10,6 +10,7 @@ export const TEST_ENV = {
   COOKIE_SAME_SITE: 'lax',
   COOKIE_SECURE: 'false',
   TRUST_PROXY: '1',
+  PROXY_SECRET: 'secreto-sintetico-del-proxy-de-la-tienda-32',
   AUTH_RATE_LIMIT: '100',
   ORDERS_RATE_LIMIT_PER_MIN: '100',
   WHATSAPP_BUSINESS_PHONE: '59100000001',
