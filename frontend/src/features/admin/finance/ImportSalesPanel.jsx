@@ -43,7 +43,7 @@ export function ImportSalesPanel({ onImported }) {
     try {
       setResult(await importSalesCsv(new FormData(form).get('archivo')));
       form.reset();
-      onImported();
+      onImported?.();
     } catch (importError) {
       setError(importError);
     } finally {

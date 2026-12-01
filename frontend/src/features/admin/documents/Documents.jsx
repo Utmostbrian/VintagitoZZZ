@@ -7,6 +7,7 @@ import { formatCell } from '../finance/reportFormat';
 import { DeleteDialog } from '../inventory/DeleteDialog';
 import { RetryAlert } from '../inventory/RetryAlert';
 import { DOCUMENT_TYPE_LABELS } from './documentLabels';
+import { ImportSalesPanel } from '../finance/ImportSalesPanel';
 import { UploadDocumentForm } from './UploadDocumentForm';
 
 const ACTION_CLASS = 'min-h-11 px-2 text-xs font-medium text-ink underline disabled:opacity-50';
@@ -92,6 +93,9 @@ export default function Documents() {
         <p className="mt-1.5 text-sm text-strong">Guarda comprobantes, recibos y facturas de tu tienda.</p>
       </header>
       <UploadDocumentForm onUploaded={documents.reload} />
+      <div className="mt-6">
+        <ImportSalesPanel />
+      </div>
       <Panel title="Documentos subidos" description="Los archivos son privados: cada descarga usa un enlace temporal.">
         {documents.status === 'loading' && <LoadingNotice>Cargando documentos…</LoadingNotice>}
         {documents.status === 'error' && (
