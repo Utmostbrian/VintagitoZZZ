@@ -231,7 +231,9 @@ describe('Chat IA (P-12, RF-24)', () => {
     await renderChat();
     const user = await ask('¿Cuál fue mi ganancia?');
     await answer(PROFIT_ANSWER);
-    await user.click(screen.getByRole('button', { name: '+ Nueva conversación' }));
+    const newConversation = screen.getByRole('button', { name: '+ Nueva conversación' });
+    expect(newConversation).toHaveClass('h-11', 'lg:pointer-fine:h-10');
+    await user.click(newConversation);
     expect(within(thread()).queryByText('¿Cuál fue mi ganancia?')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Escribe tu mensaje' })).toHaveFocus();
     expect(within(conversations()).getByRole('button', { name: /^¿Cuál fue mi ganancia\?/ })).toBeInTheDocument();
@@ -272,7 +274,12 @@ describe('Chat IA (P-12, RF-24)', () => {
     await renderChat();
 
     expect(screen.getByRole('button', { name: 'Enviar mensaje' })).toHaveClass('size-11', 'lg:pointer-fine:size-10');
-    expect(screen.getByRole('button', { name: '+ Nueva conversación' })).toHaveClass('h-11', 'lg:pointer-fine:h-10');
+  });
+
+  it('«Nueva conversación» solo aparece cuando el chat de inicio ya tiene una consulta', async () => {
+    await renderChat();
+
+    expect(screen.queryByRole('button', { name: '+ Nueva conversación' })).not.toBeInTheDocument();
   });
 
   it('al pasar el puntero por una conversación no activa, la hora sube a text-strong para cumplir AA sobre el fondo canvas', async () => {
