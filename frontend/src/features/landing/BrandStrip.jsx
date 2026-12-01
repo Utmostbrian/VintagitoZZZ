@@ -55,7 +55,7 @@ function useCopiesToFill() {
  * La lista se repite y cada copia arranca una posición a la izquierda (keyframes marquee), así el relleno
  * inicial nunca queda vacío y el loop no tiene corte; se detiene bajo el cursor (no con un toque) y queda quieta con prefers-reduced-motion.
  * Desde lg el relleno inicial deja el primer logo en x=32 del lienzo y los separa 29 px, el promedio del SVG.
- * Cada logo trae al doble la caja, el recorte y el giro del SVG (scripts/assets/brand-logos.py); un logo
+ * Cada logo trae al doble la caja, el recorte y el giro del SVG; un logo
  * subido sin esa geometría queda dentro de la caja común de la franja (122×65, la mayor del SVG).
  * Bajo lg la franja del lienzo de 892 px de «01 · Home — MÓVIL» tiene el mismo grosor y ángulo, con su propio largo y centro.
  */

@@ -233,7 +233,6 @@ Desde la raíz del repositorio:
 | `npm run start --workspace backend` | Core API sin recarga |
 | `npm run lint:fix --workspace backend` | ESLint con corrección automática en el Core API |
 | `npm run media:upload` | Sube las fotos de `seed/media-sources.json` a Cloudinary (`-- --dry-run` para revisar sin subir) |
-| `scripts/assets/import-ui-assets.sh` | Reimporta íconos, mascota, logos de marca y fuentes desde la carpeta `Assets/` del equipo de diseño |
 
 ## Estado del Core API
 
