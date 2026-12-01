@@ -4,6 +4,7 @@ import { getReport } from '@/services/adminService';
 import { ExpenseDonut } from './ExpenseDonut';
 import { FinanceKpis } from './FinanceKpis';
 import { FinancialReports } from './FinancialReports';
+import { ImportSalesPanel } from './ImportSalesPanel';
 import { lastDaysRange } from './financePeriods';
 import { IncomeExpenseChart } from './IncomeExpenseChart';
 import { ErrorNotice, LoadingNotice } from './Panel';
@@ -47,6 +48,9 @@ export default function Finance() {
       <FinanceOverview overview={overview} />
       <div className="mt-6">
         <FinancialReports />
+      </div>
+      <div className="mt-6">
+        <ImportSalesPanel onImported={overview.reload} />
       </div>
     </div>
   );

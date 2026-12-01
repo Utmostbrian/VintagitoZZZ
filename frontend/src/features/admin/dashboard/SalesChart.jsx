@@ -43,7 +43,7 @@ function buildGeometry(weeks, width) {
   return { plot, points, ticks };
 }
 
-function ChartSvg({ weeks, width, className }) {
+function ChartSvg({ weeks, width, className, formatValue }) {
   const gradientId = useId();
   const { plot, points, ticks } = buildGeometry(weeks, width);
   const line = points.map((point) => `${point.x},${point.y}`).join(' ');
@@ -60,7 +60,7 @@ function ChartSvg({ weeks, width, className }) {
         <g key={tick.value}>
           <line x1={plot.left} x2={plot.right} y1={tick.y} y2={tick.y} stroke="var(--color-field)" />
           <text x={7} y={tick.y + 4} className="fill-strong/70 text-[11px]">
-            {formatPrice(tick.value)}
+            {formatValue(tick.value)}
           </text>
         </g>
       ))}
@@ -79,7 +79,7 @@ function ChartSvg({ weeks, width, className }) {
           {point.labeled && (
             <>
               <text x={point.x} y={point.y - 12} textAnchor="middle" className="fill-strong/70 text-[11px]">
-                {formatPrice(point.monto)}
+                {formatValue(point.monto)}
               </text>
               <text x={point.x} y={HEIGHT - 4} textAnchor="middle" className="fill-strong/70 text-[11px]">
                 {formatWeekAxis(point)}
@@ -90,6 +90,11 @@ function ChartSvg({ weeks, width, className }) {
       ))}
     </svg>
   );
+}
+
+/** Línea semanal en SVG (`weeks`: { desde, hasta, monto }) en los anchos de escritorio y teléfono; `formatValue` rotula eje y puntos. */
+export function WeeklyLineChart({ weeks, formatValue = formatPrice }) {
+  return LAYOUTS.map((layout) => <ChartSvg key={layout.width} weeks={weeks} formatValue={formatValue} {...layout} />);
 }
 
 function WeeklyTable({ weeks }) {
@@ -134,9 +139,7 @@ export function SalesChart({ weeks, total, periodLabel }) {
           <span className="mt-1.5">Ventas</span>
         </p>
       </div>
-      {LAYOUTS.map((layout) => (
-        <ChartSvg key={layout.width} weeks={weeks} {...layout} />
-      ))}
+      <WeeklyLineChart weeks={weeks} />
       <WeeklyTable weeks={weeks} />
       <p className="mt-4 px-6 text-xs text-strong/70 lg:mt-3">Ventas totales: {formatPrice(total)}</p>
     </section>
