@@ -121,7 +121,7 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(belowLgClasses.length).toBeGreaterThan(0);
     expect(belowLgClasses.filter((name) => !name.startsWith('max-lg:in-[.mobile-canvas]:'))).toEqual([]);
     expect(card.querySelector('a')).toHaveClass('aspect-[263/287]', 'border-2');
-    expect(within(card).getByText('Disponible')).toHaveClass('h-[27px]', 'w-[119px]', 'text-xl');
+    expect(within(card).getByText('Disponible')).toHaveClass('h-[27px]', 'pr-[7.5px]', 'pl-[7.5px]', 'text-xl');
     expect(card.lastElementChild).toHaveClass('h-[111px]');
     expect(within(card).getByRole('heading', { level: 3 })).toHaveClass('truncate', 'text-base');
     expect(within(card).getByRole('button')).toHaveClass('size-11');
@@ -142,8 +142,8 @@ describe('CartPage (P-04 a P-06)', () => {
     ]);
     expect(unprefixedClasses(within(card).getByText('Disponible'))).toEqual([
       'inline-block', 'bg-ink', 'px-1.5', 'py-0.5', 'font-heading', 'text-base', 'leading-tight', 'text-paper',
-      'absolute', 'top-[calc(100%-114px)]', 'flex', 'h-[27px]', 'w-[119px]', 'items-center', 'pt-0', 'pr-[6px]', 'pb-[3px]',
-      'pl-[7.5px]', 'text-xl', 'leading-none', 'left-[3px]',
+      'absolute', 'top-[calc(100%-114px)]', 'flex', 'h-[27px]', 'items-center', 'pt-0', 'pr-[7.5px]', 'pb-[3px]', 'pl-[7.5px]',
+      'text-xl', 'leading-none', 'left-[2px]',
     ]);
     expect(unprefixedClasses(card.lastElementChild)).toEqual(['relative', 'h-[111px]', 'border-2', 'border-t-0', 'border-ink', 'pt-[40px]', 'pr-11', 'pl-[14px]']);
     expect(unprefixedClasses(addButton.querySelector('[aria-hidden]'))).toEqual(['inline-block', 'shrink-0', 'bg-current', 'aspect-[28.96/25.13]', 'w-[28.96px]']);

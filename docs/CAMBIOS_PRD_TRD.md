@@ -1137,3 +1137,7 @@ se cambia con una migración nueva (el seed solo inserta perfiles que faltan). S
 otra cuenta, la captura se quita y la tarjeta muestra el aviso. La vista en vivo del panel sigue mostrando
 publicaciones, como su wireframe. Antes de
 producción hay que subir las dos capturas a la carpeta de Cloudinary de producción.
+
+**Ajuste (01/12/2026):** el responsable pidió la sección literal a cada wireframe. Desde lg las tarjetas vuelven a
+mostrar las publicaciones de `GET /api/social/publicaciones` como el SVG Home (tres fotos con su texto en Instagram,
+dos videos en TikTok); bajo lg sigue la captura del perfil de «01 · Home — MÓVIL».
