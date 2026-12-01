@@ -25,7 +25,7 @@ const GROUPS = [
   { title: 'Anteriores', spacing: 'mt-3 space-y-1.5', today: false },
 ];
 
-function ConversationGroup({ group, items, activeId, onSelect }) {
+function ConversationGroup({ group, items, activeId, onSelect, onDelete }) {
   if (!items.length) return null;
   const headingId = `conversaciones-${group.title.toLowerCase()}`;
   return (
@@ -37,7 +37,7 @@ function ConversationGroup({ group, items, activeId, onSelect }) {
         {items.map((conversation) => {
           const active = conversation.id === activeId;
           return (
-            <li key={conversation.id}>
+            <li key={conversation.id} className="relative">
               <button
                 type="button"
                 aria-current={active ? 'true' : undefined}
@@ -45,10 +45,21 @@ function ConversationGroup({ group, items, activeId, onSelect }) {
                 className={`group flex h-[76px] w-full items-start gap-[13px] rounded-[7px] px-[13px] pt-[17px] text-left ${active ? 'bg-ink text-paper' : 'hover:bg-canvas'}`}
               >
                 <Icon name="message" className={`size-4 shrink-0 ${active ? '' : 'text-muted'}`} />
-                <span className="min-w-0">
+                <span className="min-w-0 pr-14">
                   <span className="block truncate text-xs leading-none font-semibold">{conversation.titulo}</span>
                   <span className={`mt-2 block text-[10px] leading-none ${active ? 'text-paper' : 'text-muted group-hover:text-strong'}`}>{subtitle(conversation)}</span>
                 </span>
+              </button>
+              <button
+                type="button"
+                aria-label={`Eliminar conversación ${conversation.titulo}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onDelete(conversation);
+                }}
+                className={`absolute right-1.5 bottom-1.5 flex size-11 items-center justify-center rounded-[7px] ${active ? 'on-dark text-paper' : 'text-muted hover:text-ink'}`}
+              >
+                <Icon name="trash" className="size-[15px]" />
               </button>
             </li>
           );
@@ -59,7 +70,7 @@ function ConversationGroup({ group, items, activeId, onSelect }) {
 }
 
 /** Columna «Conversaciones» del wireframe P-12: buscador, nueva conversación y grupos Hoy / Anteriores. */
-export function ConversationList({ conversations, activeId, onSelect, onNew }) {
+export function ConversationList({ conversations, activeId, onSelect, onNew, onDelete }) {
   const [search, setSearch] = useState('');
   const query = normalizeText(search.trim());
   const visible = query ? conversations.filter((conversation) => matches(conversation, query)) : conversations;
@@ -93,6 +104,7 @@ export function ConversationList({ conversations, activeId, onSelect, onNew }) {
             items={visible.filter((conversation) => isToday(conversation.actualizada) === group.today)}
             activeId={activeId}
             onSelect={onSelect}
+            onDelete={onDelete}
           />
         ))}
       </div>

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
+import { Presence } from '@/components/ui/Presence';
 import { askAssistant } from '@/services/adminService';
-import { ChatMessage } from './ChatMessage';
+import { DeleteDialog } from '../inventory/DeleteDialog';
+import { ChatMessage, TypingMessage } from './ChatMessage';
 import { ConversationList } from './ConversationList';
-import { GREETING, answerText, formatDay, formatTime } from './chatFormat';
+import { GREETING, formatDay, formatTime, recentHistory } from './chatFormat';
 import { useConversations } from './useConversations';
 
 // RNF-09: si el servicio de IA o el LLM no responde, se avisa y se remite a los reportes en vez de un error genérico.
@@ -52,8 +54,9 @@ function Composer({ inputRef, disabled, onSend }) {
 
 /** P-12 Chat IA (RF-24): preguntas en lenguaje natural respondidas con el catálogo cerrado de consultas. */
 export default function AssistantChat() {
-  const { conversations, startConversation, addMessage } = useConversations();
+  const { conversations, startConversation, addMessage, removeConversation } = useConversations();
   const [activeId, setActiveId] = useState(null);
+  const [toDelete, setToDelete] = useState(null);
   const [waiting, setWaiting] = useState(false);
   const inputRef = useRef(null);
   const endRef = useRef(null);
@@ -67,12 +70,13 @@ export default function AssistantChat() {
 
   async function send(text) {
     const conversationId = active ? active.id : startConversation(text);
+    const historial = recentHistory(messages);
     setActiveId(conversationId);
     addMessage(conversationId, { autor: 'usuario', texto: text });
     setWaiting(true);
     try {
-      const respuesta = await askAssistant(text);
-      addMessage(conversationId, { autor: 'asistente', texto: answerText(respuesta), consulta: respuesta.consulta });
+      const respuesta = await askAssistant(text, historial);
+      addMessage(conversationId, { autor: 'asistente', texto: respuesta.texto, consulta: respuesta.consulta });
     } catch (error) {
       addMessage(conversationId, { autor: 'asistente', texto: isUnavailable(error) ? UNAVAILABLE_TEXT : error.message });
     } finally {
@@ -85,13 +89,19 @@ export default function AssistantChat() {
     inputRef.current?.focus();
   }
 
+  function deleteConversation(conversation) {
+    removeConversation(conversation.id);
+    setToDelete(null);
+    if (conversation.id === activeId) startNew();
+  }
+
   return (
     <div className="text-ink lg:pr-7 lg:pl-9">
       <h1 className="pt-2 font-heading text-4xl leading-none">Chat IA</h1>
       <p className="mt-2 text-sm text-strong">Un asistente para gestionar mejor tu tienda.</p>
 
       <div className="mt-7 grid overflow-hidden rounded-panel bg-paper md:grid-cols-[minmax(240px,319px)_1fr] lg:h-[824px] lg:grid-cols-[319fr_833fr]">
-        <ConversationList conversations={conversations} activeId={activeId} onSelect={setActiveId} onNew={startNew} />
+        <ConversationList conversations={conversations} activeId={activeId} onSelect={setActiveId} onNew={startNew} onDelete={setToDelete} />
 
         <section aria-labelledby="chat-ia-titulo" className="flex min-h-[560px] min-w-0 flex-col md:min-h-[820px] lg:min-h-0">
           <header className="flex h-[85px] shrink-0 items-center gap-[11px] border-b border-field px-4 lg:pl-[18px]">
@@ -114,11 +124,7 @@ export default function AssistantChat() {
               {messages.map((message) => (
                 <ChatMessage key={message.id} message={message} />
               ))}
-              {waiting && (
-                <li className="text-sm text-muted">
-                  <p role="status">VINTAGITO IA está escribiendo…</p>
-                </li>
-              )}
+              {waiting && <TypingMessage />}
               <li ref={endRef} aria-hidden="true" />
             </ol>
           </div>
@@ -127,6 +133,17 @@ export default function AssistantChat() {
         </section>
       </div>
       <p className="mt-5 text-[10px] text-strong">El historial se guarda automáticamente.</p>
+      <Presence when={toDelete}>
+        {(conversation) => (
+          <DeleteDialog
+            item={conversation}
+            title="¿Eliminar conversación?"
+            message="Se borra de este navegador y no podrás recuperarla."
+            onClose={() => setToDelete(null)}
+            onConfirm={deleteConversation}
+          />
+        )}
+      </Presence>
     </div>
   );
 }

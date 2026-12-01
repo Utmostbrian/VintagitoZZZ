@@ -125,7 +125,7 @@ describe('Chat IA (P-12, RF-24)', () => {
     view.unmount();
 
     await renderChat();
-    await userEvent.setup().click(within(conversations()).getByRole('button', { name: /¿Cuánto vendí\?/ }));
+    await userEvent.setup().click(within(conversations()).getByRole('button', { name: /^¿Cuánto vendí\?/ }));
     expect(await answer(SALES_ANSWER)).toBeInTheDocument();
   });
 
@@ -141,7 +141,7 @@ describe('Chat IA (P-12, RF-24)', () => {
     await waitFor(() => expect(browserStorageText()).toContain(SALES_ANSWER));
 
     await renderChat();
-    await userEvent.setup().click(within(conversations()).getByRole('button', { name: /¿Cuánto vendí\?/ }));
+    await userEvent.setup().click(within(conversations()).getByRole('button', { name: /^¿Cuánto vendí\?/ }));
     expect(await answer(SALES_ANSWER)).toBeInTheDocument();
   });
 
@@ -170,7 +170,7 @@ describe('Chat IA (P-12, RF-24)', () => {
     act(() => {
       window.dispatchEvent(new StorageEvent('storage', { key: CONVERSATIONS_STORAGE_KEY, newValue: fromOtherTab }));
     });
-    expect(await within(conversations()).findByRole('button', { name: /cuanto vendi/ })).toBeInTheDocument();
+    expect(await within(conversations()).findByRole('button', { name: /^cuanto vendi/ })).toBeInTheDocument();
 
     await ask('como esta mi inventario');
 
@@ -220,11 +220,11 @@ describe('Chat IA (P-12, RF-24)', () => {
     await answer('Pedidos por estado y reservas activas');
 
     const previous = within(conversations()).getByRole('list', { name: 'Anteriores' });
-    expect(within(previous).getByRole('button', { name: /Guía de tallas/ })).toBeInTheDocument();
+    expect(within(previous).getByRole('button', { name: /^Guía de tallas/ })).toBeInTheDocument();
 
     await userEvent.setup().type(within(conversations()).getByRole('searchbox', { name: 'Buscar conversación' }), 'tallas');
     expect(within(conversations()).queryByRole('button', { name: /pedidos/ })).not.toBeInTheDocument();
-    expect(within(conversations()).getByRole('button', { name: /Guía de tallas/ })).toBeInTheDocument();
+    expect(within(conversations()).getByRole('button', { name: /^Guía de tallas/ })).toBeInTheDocument();
   });
 
   it('«Nueva conversación» deja el hilo vacío y conserva el historial', async () => {
@@ -234,15 +234,15 @@ describe('Chat IA (P-12, RF-24)', () => {
     await user.click(screen.getByRole('button', { name: '+ Nueva conversación' }));
     expect(within(thread()).queryByText('¿Cuál fue mi ganancia?')).not.toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: 'Escribe tu mensaje' })).toHaveFocus();
-    expect(within(conversations()).getByRole('button', { name: /¿Cuál fue mi ganancia\?/ })).toBeInTheDocument();
+    expect(within(conversations()).getByRole('button', { name: /^¿Cuál fue mi ganancia\?/ })).toBeInTheDocument();
   });
 
-  it('ante una pregunta fuera del catálogo sugiere las consultas disponibles como texto de la burbuja', async () => {
+  it('ante una pregunta fuera del catálogo cuenta en prosa lo que sí puede responder', async () => {
     await renderChat();
     await ask('¿Qué clima hará mañana?');
-    const reply = await within(thread()).findByText(/^Esa pregunta está fuera de lo que puedo consultar/);
-    expect(reply).toHaveTextContent('Ganancia y prendas sin costo cargado');
-    expect(reply).toHaveTextContent('Indicadores del dashboard');
+    const reply = await within(thread()).findByText(/^Eso no lo puedo responder con los datos de la tienda/);
+    expect(reply).toHaveTextContent('ventas y ganancia');
+    expect(reply).not.toHaveTextContent('Indicadores del dashboard');
     expect(within(thread()).queryByRole('list', { name: 'Consultas disponibles' })).not.toBeInTheDocument();
   });
 
@@ -280,7 +280,7 @@ describe('Chat IA (P-12, RF-24)', () => {
     localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(stored));
     await renderChat();
 
-    const conversation = within(conversations()).getByRole('button', { name: /Guía de tallas/ });
+    const conversation = within(conversations()).getByRole('button', { name: /^Guía de tallas/ });
     expect(conversation).toHaveClass('group', 'hover:bg-canvas');
     // text-muted (#777482) sobre canvas (#f7f7fa) da 4,26:1; text-strong (#292735) da 13,68:1.
     expect(within(conversation).getByText(/\d{1,2}:\d{2}/)).toHaveClass('text-muted', 'group-hover:text-strong');
@@ -297,7 +297,7 @@ describe('Chat IA (P-12, RF-24)', () => {
     ];
     localStorage.setItem(CONVERSATIONS_STORAGE_KEY, JSON.stringify(stored));
     await renderChat();
-    await userEvent.setup().click(within(conversations()).getByRole('button', { name: /Reposición de stock/ }));
+    await userEvent.setup().click(within(conversations()).getByRole('button', { name: /^Reposición de stock/ }));
     expect(within(thread()).getByText('Tienes 25 agotados.')).toBeInstanceOf(HTMLParagraphElement);
     expect(within(thread()).getByText('¿Quieres consultar el inventario?')).toBeInstanceOf(HTMLParagraphElement);
   });

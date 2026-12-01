@@ -212,10 +212,16 @@ const limitationAnswer = (texto) => ({ texto, consulta: null, periodo: null, tab
 function answer(message) {
   const text = normalizeText(message);
   if (PERSONAL_DATA_PATTERN.test(text)) {
-    return limitationAnswer('No puedo compartir datos personales de clientes. Puedo responder con cifras agregadas de estas consultas:');
+    return limitationAnswer(
+      'No puedo compartir datos personales de clientes, pero sí cifras agregadas: ventas, ganancia, pedidos, inventario, prendas más vendidas o clientes por segmento.',
+    );
   }
   const query = QUERY_CATALOG.find((item) => item.pattern.test(text));
-  if (!query) return limitationAnswer('Esa pregunta está fuera de lo que puedo consultar. Estas son las consultas disponibles:');
+  if (!query) {
+    return limitationAnswer(
+      'Eso no lo puedo responder con los datos de la tienda. Sí puedo ayudarte con ventas y ganancia, qué prendas tienes disponibles y cuánto tardan en venderse, qué estilos o tipos se venden más, la demanda esperada para las próximas semanas, pedidos y reservas, o tus clientes por segmento.',
+    );
+  }
   const filas = query.rows();
   return {
     texto: describe(query, filas),

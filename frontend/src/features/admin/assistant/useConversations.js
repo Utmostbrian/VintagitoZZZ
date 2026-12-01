@@ -44,5 +44,10 @@ export function useConversations() {
     [save],
   );
 
-  return { conversations, startConversation, addMessage };
+  const removeConversation = useCallback(
+    (conversationId) => save((current) => current.filter((conversation) => conversation.id !== conversationId)),
+    [save],
+  );
+
+  return { conversations, startConversation, addMessage, removeConversation };
 }

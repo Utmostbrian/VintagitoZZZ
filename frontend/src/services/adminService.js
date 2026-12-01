@@ -50,7 +50,8 @@ export const importSalesCsv = (file) => {
 export const getForecast = () => apiRequest('/api/admin/predicciones');
 export const trainForecast = () => apiRequest('/api/admin/predicciones/entrenar', { method: 'POST' });
 
-export const askAssistant = (mensaje) => apiRequest('/api/admin/asistente', { method: 'POST', body: { mensaje } });
+export const askAssistant = (mensaje, historial = []) =>
+  apiRequest('/api/admin/asistente', { method: 'POST', body: { mensaje, historial } });
 
 export const replaceSiteImage = (block, { file, altText }) => {
   const form = new FormData();

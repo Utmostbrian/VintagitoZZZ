@@ -6,21 +6,28 @@ import { QUERY_CATALOG, findQuery } from './assistant/queryCatalog.js';
 import { resolveTaxonomyNames } from './productTaxonomy.js';
 
 const PLAN_ATTEMPTS = 2;
+// Consultas de apoyo que el plan puede sumar a la principal (p. ej. más vendidos + demanda para recomendar).
+const MAX_SUPPORTING_QUERIES = 2;
 
 const PERSONAL_DATA_PATTERN
   = /telefono|celular|whatsapp|correo|e-?mail|direccion|nombre|quien(es)? (me )?compr|datos personales/i;
 
 const TEXTS = Object.freeze({
-  personalData: 'No puedo compartir datos personales de clientes. Puedo responder con cifras agregadas de estas consultas:',
-  outOfCatalog: 'Esa pregunta está fuera de lo que puedo consultar. Estas son las consultas disponibles:',
+  personalData: 'No puedo compartir datos personales de clientes, pero sí cifras agregadas: ventas, ganancia, '
+    + 'pedidos, inventario, prendas más vendidas o clientes por segmento.',
+  outOfCatalog: 'Eso no lo puedo responder con los datos de la tienda. Sí puedo ayudarte con ventas y ganancia, '
+    + 'qué prendas tienes disponibles y cuánto tardan en venderse, qué estilos o tipos se venden más, la demanda '
+    + 'esperada para las próximas semanas, pedidos y reservas, o tus clientes por segmento.',
   emptyResult: 'No hay datos para esa consulta en el periodo indicado.',
   unknownTaxonomy: 'No encuentro en la tienda estos estilos, colecciones o tipos de prenda:',
   aiUnavailable: 'El asistente de IA no respondió a tiempo; la respuesta sale directamente de los reportes.',
 });
 
-const planSchema = z.object({
-  consulta: z.enum(QUERY_CATALOG.map(({ consulta }) => consulta)).nullable(),
-  parametros: z.record(z.string(), z.unknown()).default({}),
+const queryName = z.enum(QUERY_CATALOG.map(({ consulta }) => consulta));
+const planStepSchema = z.object({ consulta: queryName, parametros: z.record(z.string(), z.unknown()).default({}) });
+const planSchema = planStepSchema.extend({
+  consulta: queryName.nullable(),
+  adicionales: z.array(planStepSchema).max(MAX_SUPPORTING_QUERIES).default([]),
 });
 const answerSchema = z.object({ texto: z.string().trim().min(1) });
 
@@ -51,63 +58,111 @@ function formatValue(value, formato) {
   return String(value);
 }
 
-function describe(query, filas) {
-  if (!filas.length) return query.emptyText ?? TEXTS.emptyResult;
-  const summary = filas
+const formatRow = (row, columnas, separator) => row
+  .map((value, index) => formatValue(value, columnas[index].formato)).join(separator);
+
+/** Lista de prendas que respalda un conteo, una por línea y con el total al cierre. */
+function describeDetail({ descripcion, columnas, filas, total }) {
+  const shown = filas.length < total ? ` (se muestran ${filas.length})` : '';
+  return [`${descripcion}:`, ...filas.map((row) => `- ${formatRow(row, columnas, ' · ')}`), `Total: ${total}${shown}.`]
+    .join('\n');
+}
+
+function describe({ query, tabla }) {
+  if (!tabla) return query.emptyText ?? TEXTS.emptyResult;
+  const summary = tabla.filas
     .map((row) => row.map((value, index) => {
       const { etiqueta, formato } = query.columnas[index];
       return `${etiqueta}: ${formatValue(value, formato)}`;
     }).join(', '))
     .join('; ');
-  return `${query.descripcion}. ${summary}.`;
+  const text = `${query.descripcion}. ${summary}.`;
+  return tabla.detalle?.filas.length ? `${text}\n\n${describeDetail(tabla.detalle)}` : text;
 }
 
-function parsePlan(response) {
-  const plan = planSchema.safeParse(response);
-  if (!plan.success) return null;
-  if (plan.data.consulta === null) return { query: null };
-  const query = findQuery(plan.data.consulta);
-  const params = query.parametros.safeParse(plan.data.parametros);
+const describeAll = (results) => results.map(describe).join('\n\n');
+
+function parseStep({ consulta, parametros }) {
+  const query = findQuery(consulta);
+  const params = query.parametros.safeParse(parametros);
   return params.success ? { query, params: params.data } : null;
 }
 
-async function planWithAi(pregunta, requestId) {
+/** Una consulta de apoyo inválida se descarta; la principal inválida invalida el plan. */
+function parsePlan(response) {
+  const plan = planSchema.safeParse(response);
+  if (!plan.success) return null;
+  if (plan.data.consulta === null) return { steps: [] };
+  const main = parseStep(plan.data);
+  return main && { steps: [main, ...plan.data.adicionales.map(parseStep).filter(Boolean)] };
+}
+
+// en-CA formatea la fecha como AAAA-MM-DD.
+const storeDayFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: config.STORE_TIME_ZONE });
+
+async function planWithAi(pregunta, historial, requestId) {
+  const body = {
+    pregunta, historial, consultas: PLANNER_CATALOG, hoy: storeDayFormatter.format(new Date()),
+    zona_horaria: config.STORE_TIME_ZONE,
+  };
   for (let attempt = 1; attempt <= PLAN_ATTEMPTS; attempt += 1) {
-    const response = await postToAiService(AI_ROUTES.plan, { pregunta, consultas: PLANNER_CATALOG }, { requestId });
+    const response = await postToAiService(AI_ROUTES.plan, body, { requestId });
     const plan = parsePlan(response);
     if (plan) return plan;
   }
-  return { query: null };
+  return { steps: [], invalid: true };
 }
 
 function planByKeywords(pregunta) {
   const text = normalizeText(pregunta);
   const query = QUERY_CATALOG.find(({ pattern }) => pattern.test(text));
-  return { query, params: query?.parametros.parse({}) };
+  return { steps: query ? [{ query, params: query.parametros.parse({}) }] : [] };
 }
 
 /** RNF-09: si el servicio de IA no responde, se planifica por palabras clave y se avisa en la respuesta. */
-async function planQuery(pregunta, requestId) {
+async function planQuery(pregunta, historial, requestId) {
   try {
-    return await planWithAi(pregunta, requestId);
+    return await planWithAi(pregunta, historial, requestId);
   } catch (error) {
     if (!isAiUnavailable(error)) throw error;
     return { ...planByKeywords(pregunta), aviso: TEXTS.aiUnavailable };
   }
 }
 
-async function writeAnswer({ pregunta, query, periodo, tabla, requestId }) {
-  const response = await postToAiService(
-    AI_ROUTES.answer,
-    { pregunta, consulta: query.consulta, periodo, datos: tabla },
-    { requestId },
-  ).catch((error) => {
+async function runStep({ query, params }) {
+  const periodo = query.period(params);
+  const taxonomy = await resolveTaxonomyNames(params);
+  if (taxonomy.unknown.length) return { query, periodo, unknown: taxonomy.unknown };
+  const filters = { ...params, ...taxonomy.ids };
+  const [filas, detalle] = await Promise.all([query.run(filters), query.detail?.(filters)]);
+  const tabla = filas.length ? { columnas: query.columnas, filas, ...(detalle && { detalle }) } : null;
+  return { query, periodo, tabla };
+}
+
+const answerData = ({ query, tabla }) => tabla ?? { sin_datos: query.emptyText ?? TEXTS.emptyResult };
+
+/** El servicio de IA redacta; si no responde, se usa `fallback` con el aviso de RNF-09. */
+async function writeAnswer({ pregunta, historial, results, requestId }, fallback) {
+  const [main, ...supporting] = results;
+  const body = {
+    pregunta,
+    historial,
+    moneda: config.CURRENCY_CODE,
+    consultas_disponibles: AVAILABLE_QUERIES.map(({ descripcion }) => descripcion),
+    consulta: main?.query.consulta ?? null,
+    periodo: main?.periodo ?? null,
+    datos: main ? answerData(main) : null,
+    complementos: supporting.map((result) => ({
+      consulta: result.query.consulta, periodo: result.periodo, datos: answerData(result),
+    })),
+  };
+  const response = await postToAiService(AI_ROUTES.answer, body, { requestId }).catch((error) => {
     if (!isAiUnavailable(error)) throw error;
     return null;
   });
   const answer = answerSchema.safeParse(response);
   if (answer.success) return { texto: answer.data.texto };
-  return { texto: describe(query, tabla.filas), aviso: TEXTS.aiUnavailable };
+  return { texto: fallback, aviso: TEXTS.aiUnavailable };
 }
 
 class AsistenteService {
@@ -124,10 +179,11 @@ class AsistenteService {
   }
 
   /**
-   * Flujo del TRD §4.4: el servicio de IA elige una consulta del catálogo cerrado, se ejecuta con ReporteService
-   * y el servicio redacta la respuesta con esas cifras agregadas. Al LLM nunca llegan datos personales (RNF-07).
+   * Flujo del TRD §4.4: el servicio de IA elige una consulta del catálogo cerrado (y hasta dos de apoyo), se ejecutan
+   * con ReporteService y el servicio redacta la respuesta con esos datos y el historial reciente del chat.
+   * Al LLM nunca llegan datos personales (RNF-07).
    */
-  async responder(mensaje, { requestId } = {}) {
+  async responder(mensaje, { historial = [], requestId } = {}) {
     if (!this.isActivo()) {
       throw new AppError(503, 'IA_NO_DISPONIBLE', 'El asistente de IA esta temporalmente desactivado');
     }
@@ -136,22 +192,26 @@ class AsistenteService {
     }
     if (PERSONAL_DATA_PATTERN.test(normalizeText(mensaje))) return limitation(TEXTS.personalData);
 
-    const { query, params, aviso } = await planQuery(mensaje, requestId);
-    if (!query) return { ...limitation(TEXTS.outOfCatalog), ...(aviso && { aviso }) };
-
-    const periodo = query.period(params);
-    const taxonomy = await resolveTaxonomyNames(params);
-    if (taxonomy.unknown.length) {
-      const texto = `${TEXTS.unknownTaxonomy} ${taxonomy.unknown.join(', ')}.`;
-      return { texto, consulta: query.consulta, periodo, tabla: null, ...(aviso && { aviso }) };
+    const { steps, invalid, aviso } = await planQuery(mensaje, historial, requestId);
+    const context = { pregunta: mensaje, historial, requestId };
+    if (!steps.length) {
+      // Sin consulta relacionada el servicio igual redacta: explica una repregunta o dice qué sí puede responder.
+      if (invalid || aviso) return { ...limitation(TEXTS.outOfCatalog), ...(aviso && { aviso }) };
+      const answer = await writeAnswer({ ...context, results: [] }, TEXTS.outOfCatalog);
+      return { ...limitation(TEXTS.outOfCatalog), ...answer };
     }
 
-    const filas = await query.run({ ...params, ...taxonomy.ids });
-    const tabla = { columnas: query.columnas, filas };
-    const result = { consulta: query.consulta, periodo, tabla: filas.length ? tabla : null };
-    if (aviso || !filas.length) return { texto: describe(query, filas), ...result, ...(aviso && { aviso }) };
-
-    return { ...result, ...(await writeAnswer({ pregunta: mensaje, query, periodo, tabla, requestId })) };
+    const [main, ...extras] = await Promise.all(steps.map(runStep));
+    if (main.unknown) {
+      const texto = `${TEXTS.unknownTaxonomy} ${main.unknown.join(', ')}.`;
+      return { texto, consulta: main.query.consulta, periodo: main.periodo, tabla: null, ...(aviso && { aviso }) };
+    }
+    const results = [main, ...extras.filter((result) => !result.unknown)];
+    const response = { consulta: main.query.consulta, periodo: main.periodo, tabla: main.tabla };
+    if (aviso || !results.some(({ tabla }) => tabla)) {
+      return { texto: describeAll(results), ...response, ...(aviso && { aviso }) };
+    }
+    return { ...response, ...(await writeAnswer({ ...context, results }, describeAll(results))) };
   }
 }
 
