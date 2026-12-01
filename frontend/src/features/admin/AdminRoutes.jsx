@@ -15,10 +15,6 @@ const AssistantChat = lazy(() => import('./assistant/AssistantChat'));
 const Inventory = lazy(() => import('./inventory/Inventory'));
 const Finance = lazy(() => import('./finance/Finance'));
 const SocialEditor = lazy(() => import('./social/SocialEditor'));
-const Documents = lazy(() => import('./documents/Documents'));
-const Forecast = lazy(() => import('./forecast/Forecast'));
-const Orders = lazy(() => import('./orders/Orders'));
-const Customers = lazy(() => import('./customers/Customers'));
 
 const adminOnly = (element) => <RequireRole roles={[ROLES.admin]}>{element}</RequireRole>;
 
@@ -44,11 +40,7 @@ export default function AdminRoutes() {
           <Route path="chat-ia" element={adminOnly(<AssistantChat />)} />
           <Route path="inventario" element={<RequireRole roles={[ROLES.admin, ROLES.curator]}><Inventory /></RequireRole>} />
           <Route path="finanzas" element={adminOnly(<Finance />)} />
-          <Route path="pedidos" element={adminOnly(<Orders />)} />
-          <Route path="clientes" element={adminOnly(<Customers />)} />
           <Route path="redes-sociales" element={adminOnly(<SocialEditor />)} />
-          <Route path="documentos" element={adminOnly(<Documents />)} />
-          <Route path="prediccion" element={adminOnly(<Forecast />)} />
         </Route>
       </Routes>
     </Suspense>
