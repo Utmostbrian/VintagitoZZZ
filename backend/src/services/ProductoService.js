@@ -224,8 +224,12 @@ class ProductoService {
       {
         'estado_publicacion': 'publicada',
         'estado_stock': 'disponible',
-        'destacado.desde': { $lte: ahora },
-        'destacado.hasta': { $gte: ahora },
+        // Sin fecha de inicio o de fin (como las del seed), la prenda queda destacada sin límite por ese lado.
+        'destacado.orden': { $ne: null },
+        '$and': [
+          { $or: [{ 'destacado.desde': null }, { 'destacado.desde': { $lte: ahora } }] },
+          { $or: [{ 'destacado.hasta': null }, { 'destacado.hasta': { $gte: ahora } }] },
+        ],
       },
       { costo: 0 },
     )

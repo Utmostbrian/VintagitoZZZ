@@ -12,7 +12,9 @@ export const disponibilidadSchema = z.object({
   ids: z.array(z.string().trim().min(1, 'ID no puede estar vacío')).min(1, 'Se requiere al menos un ID').max(MAX_PRODUCT_IDS_PER_REQUEST),
 });
 
-export const crearProductoSchema = z.object({
+// Sin valores por defecto: en zod 4 un default dentro de .partial() igual se aplica, y una edición parcial devolvía la
+// prenda a borrador.
+const productFields = z.object({
   titulo: z.string({ error: 'El nombre es obligatorio' }).trim().min(1, 'El nombre es obligatorio').max(MAX_PRODUCT_TITLE_LENGTH),
   tipo_id: z.string({ error: 'Elige una categoría' }).trim().min(1, 'Elige una categoría'),
   coleccion_id: z.string({ error: 'Elige una colección' }).trim().min(1, 'Elige una colección'),
@@ -29,18 +31,23 @@ export const crearProductoSchema = z.object({
   descripcion: z.string().trim().nullable().optional(),
   estado_publicacion: z.enum(PUBLICATION_STATES, {
     error: 'Estado de publicación inválido',
-  }).default('borrador'),
+  }).optional(),
   publicar_en: z.union([z.string().datetime(), z.date(), z.string().trim()]).nullable().optional(),
   destacado: z.object({
     desde: z.union([z.string(), z.date()]).optional(),
     hasta: z.union([z.string(), z.date()]).optional(),
     orden: z.number().int().optional(),
   }).nullable().optional(),
-  imagenes: z.array(z.string().trim()).optional().default([]),
+  imagenes: z.array(z.string().trim()).optional(),
   sku: z.string().trim().optional(),
 });
 
-export const editarProductoSchema = crearProductoSchema.partial();
+export const crearProductoSchema = productFields.extend({
+  estado_publicacion: productFields.shape.estado_publicacion.default('borrador'),
+  imagenes: productFields.shape.imagenes.default([]),
+});
+
+export const editarProductoSchema = productFields.partial();
 
 export const listarProductosQuerySchema = z.object({
   estilo: z.string().optional(),
