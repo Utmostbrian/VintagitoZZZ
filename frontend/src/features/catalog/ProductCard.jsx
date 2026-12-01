@@ -13,6 +13,8 @@ import { useAddToCart } from './useAddToCart';
 // lienzo esos px no se escalan y la tarjeta desborda la pantalla. El SVG móvil estira el carrito de escritorio un 7,3 %
 // en alto (40,3 / 37,55 en Colección, 36,7 / 34,19 en CATÁLOGO); la máscara guarda la proporción del ícono, así que el
 // estirado va como escala.
+// La etiqueta de estado arranca en el borde interior del trazo, como en los SVG, y mide lo que su texto más el mismo
+// relleno a cada lado: con el ancho fijo de las cajas del SVG quedaba un hueco a la derecha (pedido del 01/12/2026).
 // El enlace del título se estira sobre el cuerpo para tener 44 px reales de área táctil; el carrito va después en el DOM y
 // queda encima.
 const CARD_VARIANTS = {
@@ -20,7 +22,7 @@ const CARD_VARIANTS = {
     width: 263,
     image: 'aspect-[263/287] max-lg:in-[.mobile-canvas]:aspect-[352/385]',
     badge:
-      'left-[3px] max-lg:in-[.mobile-canvas]:top-[calc(100%-181px)] max-lg:in-[.mobile-canvas]:left-0 max-lg:in-[.mobile-canvas]:h-[45px] max-lg:in-[.mobile-canvas]:w-[198.33px] max-lg:in-[.mobile-canvas]:pl-[12.5px] max-lg:in-[.mobile-canvas]:text-[33px]',
+      'left-[2px] max-lg:in-[.mobile-canvas]:top-[calc(100%-181px)] max-lg:in-[.mobile-canvas]:left-0 max-lg:in-[.mobile-canvas]:h-[45px] max-lg:in-[.mobile-canvas]:pr-[12.5px] max-lg:in-[.mobile-canvas]:pl-[12.5px] max-lg:in-[.mobile-canvas]:text-[33px]',
     body: 'pl-[14px] max-lg:in-[.mobile-canvas]:h-[178px] max-lg:in-[.mobile-canvas]:pt-[50px] max-lg:in-[.mobile-canvas]:pr-[19px] max-lg:in-[.mobile-canvas]:pl-[18px]',
     title: 'max-lg:in-[.mobile-canvas]:text-[22px] max-lg:in-[.mobile-canvas]:leading-[29px]',
     price: 'max-lg:in-[.mobile-canvas]:mt-[6px] max-lg:in-[.mobile-canvas]:text-[41px]',
@@ -31,7 +33,7 @@ const CARD_VARIANTS = {
     width: 259,
     image: 'aspect-[259/287] max-lg:in-[.mobile-canvas]:aspect-[388/430]',
     badge:
-      'left-px max-lg:in-[.mobile-canvas]:top-[calc(100%-200px)] max-lg:in-[.mobile-canvas]:left-0 max-lg:in-[.mobile-canvas]:h-[49px] max-lg:in-[.mobile-canvas]:w-[218px] max-lg:in-[.mobile-canvas]:pl-[13.5px] max-lg:in-[.mobile-canvas]:text-[36.5px]',
+      'left-0 max-lg:in-[.mobile-canvas]:top-[calc(100%-200px)] max-lg:in-[.mobile-canvas]:left-0 max-lg:in-[.mobile-canvas]:h-[49px] max-lg:in-[.mobile-canvas]:pr-[13.5px] max-lg:in-[.mobile-canvas]:pl-[13.5px] max-lg:in-[.mobile-canvas]:text-[36.5px]',
     body: 'pl-[12px] max-lg:in-[.mobile-canvas]:h-[197px] max-lg:in-[.mobile-canvas]:pt-[56px] max-lg:in-[.mobile-canvas]:pr-[21px] max-lg:in-[.mobile-canvas]:pl-[20px]',
     title: 'max-lg:in-[.mobile-canvas]:text-[25px] max-lg:in-[.mobile-canvas]:leading-[31px]',
     price: 'max-lg:in-[.mobile-canvas]:mt-[8px] max-lg:in-[.mobile-canvas]:text-[44px]',
@@ -70,7 +72,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
       </Link>
       <StockBadge
         status={product.estado_stock}
-        className={`absolute top-[calc(100%-114px)] flex h-[27px] w-[119px] items-center pt-0 pr-[6px] pb-[3px] pl-[7.5px] text-xl leading-none max-lg:in-[.mobile-canvas]:pt-px max-lg:in-[.mobile-canvas]:pb-0 ${card.badge}`}
+        className={`absolute top-[calc(100%-114px)] flex h-[27px] items-center pt-0 pr-[7.5px] pb-[3px] pl-[7.5px] text-xl leading-none max-lg:in-[.mobile-canvas]:pt-px max-lg:in-[.mobile-canvas]:pb-0 ${card.badge}`}
       />
       <div className={`relative h-[111px] border-2 border-t-0 border-ink pt-[40px] pr-11 max-lg:in-[.mobile-canvas]:border-3 max-lg:in-[.mobile-canvas]:border-t-0 ${card.body}`}>
         <h3 className={`truncate font-sans text-base leading-none max-lg:in-[.mobile-canvas]:line-clamp-2 max-lg:in-[.mobile-canvas]:h-[2lh] max-lg:in-[.mobile-canvas]:whitespace-normal ${card.title}`}>

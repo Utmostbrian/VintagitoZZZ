@@ -8,8 +8,12 @@ import { BrandStrip } from './BrandStrip';
  */
 export function Hero({ cover, brands }) {
   return (
-    <section aria-label="Portada" className="relative">
-      <div className="relative isolate overflow-hidden max-lg:h-[471px] lg:h-[594px]">
+    <section aria-label="Portada" className="relative @container">
+      {/* Desde lg el lienzo es más ancho que el SVG y la franja, girada sobre su centro, baja más a la izquierda de lo que
+          llega la foto: quedaba una cuña blanca. La foto se alarga hasta la línea media de la franja (centro en x = 690/1440
+          y 602 px, tan 2,684° = 0,046876) y se recorta por esa línea, así la franja tapa su borde en todo el ancho; el
+          margen negativo deja el flujo en los 594 px del SVG. */}
+      <div className="relative isolate overflow-hidden max-lg:h-[471px] lg:mb-[calc(-8px-2.2461cqw)] lg:h-[calc(602px+2.2461cqw)] lg:[clip-path:polygon(0_0,100%_0,100%_calc(602px-2.4414cqw),0_100%)]">
         <ResponsiveImage
           source={cover.cloudinary_public_id}
           alt={cover.texto_alternativo}

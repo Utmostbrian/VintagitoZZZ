@@ -1,10 +1,7 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useId } from 'react';
+import { Link } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { HOVER_SCRIM_CLASS } from '@/components/ui/hoverReveal';
-import { useAutoplay } from '@/hooks/useAutoplay';
-import { prefersReducedMotion } from '@/lib/motion';
-import { FADE_IN } from './cardMotion';
 
 // Bajo lg cada paralelogramo mide 407 de los 892 px del lienzo; desde lg la tarjeta más ancha (la columna central)
 // ocupa unos dos quintos de la ventana.
@@ -45,64 +42,14 @@ function SleepingCat() {
   );
 }
 
-// El tiempo y la curva del tema, los mismos de las transiciones del carrusel de Categorías; con movimiento reducido la
-// hoja global los deja en 0,01 ms.
-function themeTiming(element) {
-  const { transitionDuration, transitionTimingFunction } = getComputedStyle(element);
-  return { duration: parseFloat(transitionDuration) * 1000, easing: transitionTimingFunction };
-}
-
-const linksOf = (list) => [...list.querySelectorAll(':scope > li > a')];
-const isModifiedClick = (event) => event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
-
 /**
- * Lugar de cada tarjeta en la cascada (0 al fondo, count − 1 al frente): avanzar lleva cada una al lugar siguiente y la
- * del frente al fondo. Las tarjetas no se desplazan entre lugares: cambian de lugar de golpe y aparecen con un fundido.
- */
-function useCascade(count, reducedMotion) {
-  const navigate = useNavigate();
-  const listRef = useRef(null);
-  const committedShift = useRef(0);
-  const [shift, setShift] = useState(0);
-  const [opening, setOpening] = useState(null);
-  const slotOf = (index) => (index + shift) % count;
-
-  const advance = useCallback(() => setShift((current) => (current + 1) % count), [count]);
-
-  const bringToFront = (index, href) => {
-    setOpening({ index, href });
-    setShift((count - 1 - index + count) % count);
-  };
-
-  useLayoutEffect(() => {
-    if (committedShift.current === shift) return;
-    committedShift.current = shift;
-    const animations = linksOf(listRef.current).map((link) => {
-      link.getAnimations?.().forEach((animation) => animation.cancel());
-      if (reducedMotion || !link.animate) return null;
-      return link.animate(FADE_IN, themeTiming(link));
-    });
-    if (!opening) return;
-    const arrival = animations[opening.index];
-    if (arrival) arrival.finished.then(() => navigate(opening.href), () => {});
-    else navigate(opening.href);
-  });
-
-  return { listRef, slotOf, advance, bringToFront, opening };
-}
-
-/**
- * «Nuestras Colecciones»: estilos de site.colecciones_portada, cada uno a su página de colección (RF-12). La cascada
- * rota sola cambiando de lugar sin desplazarse; la que se toca pasa al frente y abre su colección.
+ * «Nuestras Colecciones»: estilos de site.colecciones_portada, cada uno a su página de colección (RF-12). Cada tarjeta
+ * queda fija en su lugar del wireframe, en el orden de las tarjetas.
  */
 export function StyleGrid({ cards, styles }) {
   const titleId = useId();
   const styleBySlug = new Map(styles.map((style) => [style.slug, style]));
   const shownCards = cards.filter((card) => styleBySlug.has(card.estilo));
-  const [reducedMotion] = useState(prefersReducedMotion);
-  const { listRef, slotOf, advance, bringToFront, opening } = useCascade(shownCards.length, reducedMotion);
-  const interruptionHandlers = useAutoplay(advance, !reducedMotion && !opening && shownCards.length > 1);
-  const frontSlot = shownCards.length - 1;
 
   return (
     <section id="colecciones" aria-labelledby={titleId} className="flex scroll-mt-24 flex-col items-center max-lg:pt-[33px]">
@@ -110,26 +57,14 @@ export function StyleGrid({ cards, styles }) {
       <h2 id={titleId} className="self-start font-heading text-[70px] leading-none max-lg:mt-[6px] max-lg:ml-[121px] lg:relative lg:mt-[3px] lg:wf-cx-739">
         Nuestras Colecciones
       </h2>
-      <ul
-        ref={listRef}
-        {...interruptionHandlers}
-        className="grid max-lg:mt-[50px] max-lg:w-full max-lg:grid-cols-1 max-lg:empty:hidden lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-[5px_auto_22px_auto_5px] lg:gap-x-[34px] lg:gap-y-0"
-      >
+      <ul className="grid max-lg:mt-[50px] max-lg:w-full max-lg:grid-cols-1 max-lg:empty:hidden lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-[5px_auto_22px_auto_5px] lg:gap-x-[34px] lg:gap-y-0">
         {shownCards.map((card, index) => {
           const style = styleBySlug.get(card.estilo);
-          const slot = slotOf(index);
-          const layout = CARD_LAYOUTS[slot % CARD_LAYOUTS.length];
-          const href = `/colecciones/${style.slug}`;
-          const openFromFront = (event) => {
-            if (slot === frontSlot || reducedMotion || isModifiedClick(event)) return;
-            event.preventDefault();
-            bringToFront(index, href);
-          };
+          const layout = CARD_LAYOUTS[index % CARD_LAYOUTS.length];
           return (
             <li key={card.estilo} className={`relative max-lg:col-start-1 max-lg:row-start-1 max-lg:h-[594.4px] max-lg:w-[406.8px] ${FOCUS_STROKE_CLASS} ${layout.card}`}>
               <Link
-                to={href}
-                onClick={openFromFront}
+                to={`/colecciones/${style.slug}`}
                 className="group absolute inset-0 block overflow-hidden border-ink max-lg:[clip-path:var(--clip-collection-card)] lg:border-4"
               >
                 <ResponsiveImage
