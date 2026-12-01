@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { PawRow } from './PawRow';
 
 // Por debajo de esta escala el texto deja de leerse; ahí la página vuelve a desplazarse.
-const MIN_CARD_SCALE = 0.55;
+const MIN_CARD_SCALE = 0.5;
 
 /** Achica la tarjeta (zoom) para que tarjeta y huellas quepan en el alto de la ventana. */
 function useFitToViewport() {
