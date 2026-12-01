@@ -3,8 +3,7 @@
 La interfaz sigue **al pie de la letra** los wireframes de alta fidelidad del equipo UI/UX
 (Eleanor Saucedo, Laura Flores, Bruno Pedraza, Marifer Carballo). Los wireframes definen la
 jerarquía, la composición, las medidas y los textos de interfaz; los recursos gráficos salen de la
-carpeta `Assets/` del equipo, ya importados en `frontend/public/assets/` con
-`scripts/assets/import-ui-assets.sh`. No se inventan estilos, colores ni ilustraciones nuevas.
+carpeta `Assets/` del equipo, ya importados en `frontend/public/assets/`. No se inventan estilos, colores ni ilustraciones nuevas.
 
 Los wireframes están en el lienzo de **1440 px** (solo versión escritorio). La versión móvil se
 construye con el mismo componente y los puntos de quiebre de Tailwind (`sm`, `md`, `lg`), sin
@@ -62,7 +61,7 @@ Desde lg (1024 px de ancho) la página se dibuja al 67 % del wireframe: `html` l
 - Medidas, posición, rotación, recorte y tamaño de cada elemento y de cada recurso son los del SVG
   del wireframe, sin redondear ni estimar sobre el PNG.
 - Lo que no viene suelto en `Assets/` se toma de lo que trae incrustado el propio wireframe
-  (`scripts/assets/extract-wireframe-images.py`) o del archivo de Figma; no se reemplaza por un
+  o del archivo de Figma; no se reemplaza por un
   recurso parecido.
 - Lo que el PRD o el TRD piden y los wireframes no dibujan queda fuera y se anota como desvío en
   `docs/CAMBIOS_PRD_TRD.md`.
@@ -174,15 +173,9 @@ existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada
 
 [`docs/wireframes/imagenes-por-pantalla.md`](wireframes/imagenes-por-pantalla.md) lista cada imagen de
 cada wireframe con su origen (archivo de `Assets/` o imagen extraída del wireframe), tamaño original,
-caja, rotación y recorte. Se regenera con:
+caja, rotación y recorte.
 
-```sh
-python3 scripts/wireframes/strip-svg.py "$ASSETS_DIR" <salida>
-python3 scripts/wireframes/image-placements.py <salida> docs/wireframes/imagenes-por-pantalla.md
-```
-
-Imágenes que solo venían incrustadas en los wireframes y se importan con
-`scripts/assets/import-ui-assets.sh`:
+Imágenes que solo venían incrustadas en los wireframes y ya están importadas:
 
 | Recurso | Dónde aparece |
 |---|---|
@@ -192,11 +185,11 @@ Imágenes que solo venían incrustadas en los wireframes y se importan con
 | `/assets/social/instagram.webp`, `/assets/social/tiktok.webp` | Pie de todas las pantallas públicas |
 | `/assets/icons/basura.webp` | Quitar prenda en el carrito |
 | `/assets/brands/dickies.webp` | Franja de marcas de la portada (versión del wireframe) |
-| `/assets/collections/<estilo>.webp` | Foto del banner de cada «Colección …» (`collection-banners.py`, recorte del pattern; es la `portada` de la colección, cambio 38) |
+| `/assets/collections/<estilo>.webp` | Foto del banner de cada «Colección …» (recorte del pattern; es la `portada` de la colección, cambio 38) |
 
 Además:
 
-- Los logos de `/assets/brands/` salen de `scripts/assets/brand-logos.py`: cada uno al doble de su caja
+- Los logos de `/assets/brands/` están exportados cada uno al doble de su caja
   del SVG Home, con el recorte de su pattern y el giro que se aparta del de la franja (−2,684°). La
   franja los dibuja a la mitad (`srcset … 2x`), separados 29 px (el promedio del SVG). Un logo subido
   desde Mi página, sin esa geometría, queda dentro de la caja común de 122×65 px.
@@ -392,8 +385,7 @@ abajo que el de Inventario, como si la ventana estuviera desplazada, así que el
 
 Cada pantalla se compara contra su wireframe antes de abrir o actualizar su PR:
 
-1. Las medidas, posiciones, rotaciones y recortes se leen del SVG de la pantalla (copia sin imágenes
-   con `scripts/wireframes/strip-svg.py`), no se estiman sobre el PNG.
+1. Las medidas, posiciones, rotaciones y recortes se leen del SVG de la pantalla (copia sin imágenes), no se estiman sobre el PNG.
 2. Captura de página completa con Playwright (navegador Brave en modo headless) en una ventana de
    1440 × 900 y 1920 × 1080 (ancho completo, escala 0,67), con el mock y las fotos de `vintagitozzz/dev`.
 3. Superposición y diferencia contra el wireframe (`magick compare`) para ubicar desvíos de
