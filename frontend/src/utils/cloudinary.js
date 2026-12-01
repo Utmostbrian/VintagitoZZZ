@@ -4,7 +4,7 @@ import { env } from '@/lib/env';
 /** Anchos responsivos del TRD v1.4 §2 (w_400, w_800, w_1200), entregados en WebP/AVIF por el CDN. */
 export const RESPONSIVE_WIDTHS = [400, 800, 1200];
 
-const isLocalAsset = (source) => source.startsWith('/') || /^https?:\/\//.test(source);
+const isLocalAsset = (source) => typeof source === 'string' && (source.startsWith('/') || /^https?:\/\//.test(source));
 
 const deliveryUrl = (source, transforms) =>
   cloudinaryImageUrl({ cloudName: env.cloudinaryCloudName, folder: env.cloudinaryFolder, publicId: source, transforms });
