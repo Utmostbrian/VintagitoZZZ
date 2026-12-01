@@ -4,7 +4,7 @@ import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { HOVER_SCRIM_CLASS } from '@/components/ui/hoverReveal';
 import { useAutoplay } from '@/hooks/useAutoplay';
 import { prefersReducedMotion } from '@/lib/motion';
-import { FADE_IN, layoutBox, slideKeyframes } from './cardMotion';
+import { FADE_IN } from './cardMotion';
 
 // Bajo lg cada paralelogramo mide 407 de los 892 px del lienzo; desde lg la tarjeta más ancha (la columna central)
 // ocupa unos dos quintos de la ventana.
@@ -57,48 +57,30 @@ const isModifiedClick = (event) => event.button !== 0 || event.metaKey || event.
 
 /**
  * Lugar de cada tarjeta en la cascada (0 al fondo, count − 1 al frente): avanzar lleva cada una al lugar siguiente y la
- * del frente al fondo. Cada cambio se anima con FLIP sobre el enlace, que va absoluto en su li: las cajas se toman justo
- * antes del cambio, así el scroll, el ancho de la ventana o una animación a medias no dejan medidas viejas.
+ * del frente al fondo. Las tarjetas no se desplazan entre lugares: cambian de lugar de golpe y aparecen con un fundido.
  */
 function useCascade(count, reducedMotion) {
   const navigate = useNavigate();
   const listRef = useRef(null);
-  const departure = useRef(null);
   const committedShift = useRef(0);
   const [shift, setShift] = useState(0);
   const [opening, setOpening] = useState(null);
-  const slotOf = (index, cascadeShift = shift) => (index + cascadeShift) % count;
+  const slotOf = (index) => (index + shift) % count;
 
-  const recordDeparture = useCallback(() => {
-    const list = listRef.current;
-    departure.current = linksOf(list).map((link) => layoutBox(link, list));
-  }, []);
-
-  const advance = useCallback(() => {
-    recordDeparture();
-    setShift((current) => (current + 1) % count);
-  }, [count, recordDeparture]);
+  const advance = useCallback(() => setShift((current) => (current + 1) % count), [count]);
 
   const bringToFront = (index, href) => {
-    recordDeparture();
     setOpening({ index, href });
     setShift((count - 1 - index + count) % count);
   };
 
   useLayoutEffect(() => {
-    const before = departure.current;
-    const previousShift = committedShift.current;
-    departure.current = null;
+    if (committedShift.current === shift) return;
     committedShift.current = shift;
-    if (!before) return;
-    const list = listRef.current;
-    const animations = linksOf(list).map((link, index) => {
+    const animations = linksOf(listRef.current).map((link) => {
       link.getAnimations?.().forEach((animation) => animation.cancel());
       if (reducedMotion || !link.animate) return null;
-      // La que salta del frente al fondo aparece con un fundido en vez de cruzar la cascada, como en Categorías.
-      const wrapped = slotOf(index) < slotOf(index, previousShift);
-      const keyframes = wrapped ? FADE_IN : slideKeyframes(before[index], layoutBox(link, list));
-      return link.animate(keyframes, themeTiming(link));
+      return link.animate(FADE_IN, themeTiming(link));
     });
     if (!opening) return;
     const arrival = animations[opening.index];
@@ -111,7 +93,7 @@ function useCascade(count, reducedMotion) {
 
 /**
  * «Nuestras Colecciones»: estilos de site.colecciones_portada, cada uno a su página de colección (RF-12). La cascada
- * rota sola como el carrusel de Categorías; la que se toca pasa al frente y al llegar abre su colección.
+ * rota sola cambiando de lugar sin desplazarse; la que se toca pasa al frente y abre su colección.
  */
 export function StyleGrid({ cards, styles }) {
   const titleId = useId();
