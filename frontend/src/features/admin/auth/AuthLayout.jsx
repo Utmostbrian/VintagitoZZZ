@@ -1,4 +1,28 @@
+import { useLayoutEffect, useRef } from 'react';
 import { PawRow } from './PawRow';
+
+// Por debajo de esta escala el texto deja de leerse; ahí la página vuelve a desplazarse.
+const MIN_CARD_SCALE = 0.5;
+
+/** Achica la tarjeta (zoom) para que tarjeta y huellas quepan en el alto de la ventana. */
+function useFitToViewport() {
+  const mainRef = useRef(null);
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    const fit = () => {
+      main.style.zoom = '';
+      const natural = main.offsetHeight;
+      if (!natural) return;
+      const rest = main.parentElement.scrollHeight - natural;
+      const scale = Math.min(1, (window.innerHeight - rest) / natural);
+      if (scale < 1) main.style.zoom = String(Math.max(MIN_CARD_SCALE, scale));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+  return mainRef;
+}
 
 function Brand({ isPageHeading, subtitle }) {
   const Heading = isPageHeading ? 'h1' : 'p';
@@ -18,9 +42,10 @@ function Brand({ isPageHeading, subtitle }) {
  * el formulario va sobre el negro (inicio de sesión); con `title` va en el panel blanco inferior.
  */
 export function AuthLayout({ title, titleWeight = 'font-semibold', subtitle, children }) {
+  const mainRef = useFitToViewport();
   return (
     <div data-admin-panel className="flex min-h-(--viewport-height) flex-col bg-paper text-ink">
-      <main className="flex justify-center px-4 pt-6 md:pt-[70px]">
+      <main ref={mainRef} className="flex justify-center px-4 pt-6 md:pt-[70px]">
         <div className="flex w-full max-w-[502px] flex-col overflow-hidden rounded-[30px] bg-ink lg:translate-x-0.5">
           <Brand isPageHeading={!title} subtitle={subtitle} />
           {title ? (
