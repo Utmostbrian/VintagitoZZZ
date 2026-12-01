@@ -17,9 +17,12 @@ const ORIGIN_LABELS = { modelo: 'modelo de IA', promedio_movil: 'promedio móvil
 const friendlyMessage = (error) => (error.code === AI_UNAVAILABLE_CODE ? AI_UNAVAILABLE_MESSAGE : error.message);
 const roundTenth = (value) => Math.round(value * 10) / 10;
 
-/** Semana ISO (lunes) a { desde, hasta } en hora local, con `hasta` exclusivo como los tramos del dashboard. */
+/**
+ * Semana (lunes) a { desde, hasta } en hora local, con `hasta` exclusivo como los tramos del dashboard. La API manda la
+ * semana como fecha ISO completa (2026-11-30T00:00:00.000Z); se toma solo el día para no correrla por la zona horaria.
+ */
 function weekRange(monday) {
-  const start = new Date(`${monday}T00:00:00`);
+  const start = new Date(`${monday.slice(0, 10)}T00:00:00`);
   const end = new Date(start);
   end.setDate(start.getDate() + DAYS_PER_WEEK);
   return { desde: start.toISOString(), hasta: end.toISOString() };
