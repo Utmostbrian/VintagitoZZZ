@@ -1345,9 +1345,9 @@ describe('cascada de «Nuestras Colecciones» en loop', () => {
     expect(cards.map(slotOf)).toEqual([0, 1, 2, 3]);
   });
 
-  // DISENO.md §Movimiento, como Categorías: transform con el tiempo y la curva del tema, sin transform en reposo; la que
-  // salta del frente al fondo aparece con un fundido en vez de cruzar la cascada.
-  it('cada tarjeta se desliza a su caja nueva con translate y su tamaño, con el tiempo del tema, y la que vuelve al fondo aparece con un fundido', async () => {
+  // Pedido del usuario (2026-12-01): la cascada no se desplaza; cada tarjeta cambia de lugar al instante y aparece con
+  // un fundido con el tiempo del tema.
+  it('cada tarjeta cambia de lugar sin desplazarse y aparece con un fundido, con el tiempo del tema', async () => {
     const { animate } = controlledAnimations();
     const { linkOf } = await renderCollections();
     const styles = visibleStyles();
@@ -1356,18 +1356,12 @@ describe('cascada de «Nuestras Colecciones» en loop', () => {
     fireEvent.click(linkOf(styles[1]));
 
     expect(animate.mock.contexts).toEqual(expect.arrayContaining(styles.map(linkOf)));
-    const [chosenFrames, timing] = keyframesOf(styles[1]);
-    expect(timing).toEqual({ duration: 200, easing: THEME_TIMING.transitionTimingFunction });
-    const [dx, dy] = chosenFrames[0].transform.match(/^translate\((-?[\d.]+)px, (-?[\d.]+)px\)$/).slice(1).map(Number);
-    expect(dx).toBeCloseTo(299.8 + 247);
-    expect(dy).toBeCloseTo(73.6 - 284.2);
-    expect(chosenFrames).toEqual([
-      { transform: chosenFrames[0].transform, width: '406.8px', height: '594.4px' },
-      { transform: 'none', width: '406.8px', height: '594.4px' },
-    ]);
-    expect(keyframesOf(styles[0])[0][1].transform).toBe('none');
-    for (const wrapped of [styles[2], styles[3]]) expect(keyframesOf(wrapped)[0]).toEqual([{ opacity: 0 }, { opacity: 1 }]);
-    for (const style of styles) expect(linkOf(style).style.transform).toBe('');
+    for (const style of styles) {
+      const [frames, timing] = keyframesOf(style);
+      expect(frames).toEqual([{ opacity: 0 }, { opacity: 1 }]);
+      expect(timing).toEqual({ duration: 200, easing: THEME_TIMING.transitionTimingFunction });
+      expect(linkOf(style).style.transform).toBe('');
+    }
   });
 
   it('con movimiento reducido no rota sola, no anima y abre la colección en el acto', async () => {
