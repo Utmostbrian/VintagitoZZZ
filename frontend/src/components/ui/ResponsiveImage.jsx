@@ -10,6 +10,18 @@ export function ResponsiveImage({ source, alt, width, height, sizes = '100vw', p
   const [settled, setSettled] = useState(false);
   const reveal = () => setSettled(true);
   const fadeClass = priority ? '' : settled ? 'animate-fade-in' : 'opacity-0';
+  // Una prenda sin fotos no debe tumbar la página: queda un recuadro neutro del mismo tamaño.
+  if (!source) {
+    return (
+      <span
+        role={alt ? 'img' : undefined}
+        aria-label={alt || undefined}
+        aria-hidden={alt ? undefined : true}
+        style={{ aspectRatio: `${width} / ${height}` }}
+        className={`${className} block bg-line`}
+      />
+    );
+  }
   return (
     <img
       src={imageUrl(source, { width })}
