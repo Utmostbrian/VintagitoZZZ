@@ -15,19 +15,6 @@ export const adminProducts = resource('/api/admin/productos');
 export const adminStyles = resource('/api/admin/estilos');
 export const adminCollections = resource('/api/admin/colecciones');
 export const adminGarmentTypes = resource('/api/admin/tipos');
-export const adminOrders = resource('/api/admin/pedidos');
-export const adminCustomers = resource('/api/admin/clientes');
-export const adminDocuments = resource('/api/admin/documentos');
-
-/** Documentos privados en Cloudinary (type: authenticated): el servidor devuelve una URL firmada de 5 minutos (TRD v1.4 4.7). */
-export const getDocumentDownloadUrl = (id) => apiRequest(`/api/admin/documentos/${encodeURIComponent(id)}`);
-
-export const uploadDocument = ({ file, ...link }) => {
-  const form = new FormData();
-  form.append('archivo', file);
-  Object.entries(link).forEach(([key, value]) => value && form.append(key, value));
-  return apiRequest('/api/admin/documentos', { method: 'POST', body: form });
-};
 export const adminSocialProfiles = resource('/api/admin/redes/perfiles');
 
 export const uploadProductImage = (file) => {
@@ -40,15 +27,6 @@ export const getReport = (type, query) => apiRequest(`/api/admin/reportes/${type
 export const exportReportCsv = (type, query) =>
   apiRequest(`/api/admin/reportes/${type}`, { query: { ...query, formato: 'csv' } });
 
-export const importSalesCsv = (file) => {
-  const form = new FormData();
-  form.append('archivo', file);
-  return apiRequest('/api/admin/importar/ventas', { method: 'POST', body: form });
-};
-
-/** Última predicción semanal guardada y su reentrenamiento en el servicio de IA (RF-23, TRD §4.4). */
-export const getForecast = () => apiRequest('/api/admin/predicciones');
-export const trainForecast = () => apiRequest('/api/admin/predicciones/entrenar', { method: 'POST' });
 
 export const askAssistant = (mensaje, historial = []) =>
   apiRequest('/api/admin/asistente', { method: 'POST', body: { mensaje, historial } });
