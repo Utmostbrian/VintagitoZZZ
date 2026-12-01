@@ -101,7 +101,7 @@ export default function AssistantChat() {
       <p className="mt-2 text-sm text-strong">Un asistente para gestionar mejor tu tienda.</p>
 
       <div className="mt-7 grid overflow-hidden rounded-panel bg-paper md:grid-cols-[minmax(240px,319px)_1fr] lg:h-[824px] lg:grid-cols-[319fr_833fr]">
-        <ConversationList conversations={conversations} activeId={activeId} onSelect={setActiveId} onNew={startNew} onDelete={setToDelete} />
+        <ConversationList conversations={conversations} activeId={activeId} onSelect={setActiveId} onNew={messages.length ? startNew : undefined} onDelete={setToDelete} />
 
         <section aria-labelledby="chat-ia-titulo" className="flex min-h-[560px] min-w-0 flex-col md:min-h-[820px] lg:min-h-0">
           <header className="flex h-[85px] shrink-0 items-center gap-[11px] border-b border-field px-4 lg:pl-[18px]">

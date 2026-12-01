@@ -89,13 +89,15 @@ export function ConversationList({ conversations, activeId, onSelect, onNew, onD
           className="min-w-0 flex-1 bg-transparent text-xs placeholder:text-strong focus:outline-none"
         />
       </label>
-      <button
-        type="button"
-        onClick={onNew}
-        className="mt-[18px] flex h-11 w-full items-center rounded-md border border-ink pl-[13px] text-left text-xs font-medium hover:bg-canvas lg:pointer-fine:h-10"
-      >
-        + Nueva conversación
-      </button>
+      {onNew && (
+        <button
+          type="button"
+          onClick={onNew}
+          className="mt-[18px] flex h-11 w-full items-center rounded-md border border-ink pl-[13px] text-left text-xs font-medium hover:bg-canvas lg:pointer-fine:h-10"
+        >
+          + Nueva conversación
+        </button>
+      )}
       <div className="mt-[25px] space-y-11">
         {GROUPS.map((group) => (
           <ConversationGroup
