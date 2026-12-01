@@ -1,17 +1,22 @@
 import rateLimit, { ipKeyGenerator } from 'express-rate-limit';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
+import { clientIp } from '../utils/clientIp.js';
 import { MINUTE_MS } from '../utils/time.js';
 
-/** Limitador con la respuesta 429 del contrato; la clave por defecto es la IP del cliente. */
-function createRateLimiter({ windowMinutes, limit, code, message, keyGenerator, skipSuccessfulRequests = false }) {
+const clientIpKey = (req) => ipKeyGenerator(clientIp(req));
+
+/** Limitador con la respuesta 429 del contrato; la clave por defecto es la IP del visitante. */
+function createRateLimiter({
+  windowMinutes, limit, code, message, keyGenerator = clientIpKey, skipSuccessfulRequests = false,
+}) {
   return rateLimit({
     windowMs: windowMinutes * MINUTE_MS,
     limit,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     skipSuccessfulRequests,
-    ...(keyGenerator && { keyGenerator }),
+    keyGenerator,
     handler: (_req, _res, next) => next(new AppError(429, code, message)),
   });
 }
@@ -26,7 +31,7 @@ export const loginLimiter = createRateLimiter({
   limit: config.LOGIN_MAX_INTENTOS,
   code: 'ACCESO_BLOQUEADO',
   message: `El acceso está bloqueado por ${config.LOGIN_BLOQUEO_MIN} minutos`,
-  keyGenerator: (req) => `${ipKeyGenerator(req.ip)}:${normalizedEmail(req)}`,
+  keyGenerator: (req) => `${clientIpKey(req)}:${normalizedEmail(req)}`,
   skipSuccessfulRequests: true,
 });
 
