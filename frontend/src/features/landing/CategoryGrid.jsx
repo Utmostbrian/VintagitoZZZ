@@ -6,6 +6,7 @@ import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { HOVER_GROW_CLASS } from '@/components/ui/hoverGrow';
 import { HOVER_REVEAL_CLASS, HOVER_SCRIM_CLASS } from '@/components/ui/hoverReveal';
 import { useAsync } from '@/hooks/useAsync';
+import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { listGarmentTypes } from '@/services/productService';
 import { carouselSlots } from './carouselSlots';
 import { useSwipe } from './useSwipe';
@@ -132,7 +133,9 @@ export function CategoryGrid({ cards }) {
   const typeBySlug = new Map((types.data ?? []).map((type) => [type.slug, type]));
   const shownCards = cards.filter((card) => typeBySlug.has(card.tipo));
   const { active, previous, moveTo, moveBy } = useLoopPosition(shownCards.length);
+  // Desde lg son cuatro columnas fijas: el gesto horizontal queda para el atrás/adelante del navegador.
   const swipeHandlers = useSwipe(moveBy);
+  const listHandlers = useMediaQuery(BELOW_LG_QUERY) ? swipeHandlers : {};
   const slots = carouselSlots(shownCards.length, active);
   const slotsBefore = carouselSlots(shownCards.length, previous);
 
@@ -144,7 +147,7 @@ export function CategoryGrid({ cards }) {
       <AsyncStatus status={types.status} errorText="No pudimos cargar las categorías." />
       {types.status === 'success' && (
         <ul
-          {...swipeHandlers}
+          {...listHandlers}
           className="max-lg:relative max-lg:mt-[32px] max-lg:h-[650px] max-lg:w-full max-lg:touch-pan-y lg:mt-[47px] lg:mr-[98px] lg:ml-[99px] lg:grid lg:w-auto lg:grid-cols-4 lg:gap-x-[59.5px] lg:self-stretch"
         >
           {shownCards.map((card, index) => (
