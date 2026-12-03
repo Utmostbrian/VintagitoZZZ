@@ -1,9 +1,11 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { delay, http, HttpResponse } from 'msw';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
+import { FADE_IN } from '@/features/landing/cardMotion';
+import { AUTOPLAY_INTERVAL_MS } from '@/hooks/useAutoplay';
 import { env } from '@/lib/env';
 import { formatPrice } from '@/lib/money';
 import { db } from '@/mocks/db';
@@ -97,7 +99,7 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(screen.getByText('Revisa tus productos antes de continuar')).toHaveClass('lg:ml-[72.5px]');
 
     expect(screen.getByRole('heading', { level: 2, name: 'Prendas que te pueden interesar' })).toHaveClass('lg:ml-[90px]');
-    expect((await recommendedAddButtons())[0].closest('article').parentElement).toHaveClass(
+    expect((await recommendedAddButtons())[0].closest('ul')).toHaveClass(
       'lg:ml-[90px]',
       'lg:mr-[76px]',
       'lg:grid-cols-4',
@@ -619,6 +621,120 @@ describe('CartPage (P-04 a P-06)', () => {
     renderCart([sold._id, 'prenda-inexistente-1']);
 
     await waitFor(() => expect(announcement()).toHaveTextContent(`Ya no está disponible y la retiramos de tu carrito: ${sold.titulo}, otra prenda.`));
+  });
+
+  describe('recomendadas bajo lg: carrusel en loop de tarjetas iguales', () => {
+    const recommendedCards = () => screen.getByRole('list', { name: 'Prendas que te pueden interesar' }).querySelectorAll(':scope > li');
+    const slotOf = (card) => Number(card.style.getPropertyValue('--slot'));
+    const slots = () => [...recommendedCards()].map(slotOf);
+    const mockMedia = ({ belowLg = true, reducedMotion = false } = {}) => {
+      window.matchMedia = (query) => ({
+        matches: (query === '(width < 64rem)' && belowLg) || (query === '(prefers-reduced-motion: reduce)' && reducedMotion),
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      });
+    };
+    const renderCarousel = async () => {
+      renderCart([]);
+      await recommendedAddButtons();
+      return recommendedCards().length;
+    };
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      Element.prototype.animate = vi.fn();
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+      delete Element.prototype.animate;
+      delete window.matchMedia;
+    });
+
+    it('muestra dos tarjetas del mismo tamaño y espera las demás fuera de la vista, sin destacar ninguna ni dejar huecos', async () => {
+      mockMedia();
+      const count = await renderCarousel();
+      expect(count).toBeGreaterThan(2);
+
+      expect(slots().filter((slot) => slot === 0 || slot === 1)).toHaveLength(2);
+      const cardClasses = [...recommendedCards()].map((card) => card.className);
+      expect(new Set(cardClasses).size).toBe(1);
+      expect(recommendedCards()[0].parentElement).toHaveClass('overflow-x-clip');
+    });
+
+    it('avanza sola una tarjeta cada intervalo y vuelve a empezar al final (loop)', async () => {
+      mockMedia();
+      const count = await renderCarousel();
+      const first = slots();
+
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
+      expect(slotOf(recommendedCards()[1])).toBe(0);
+
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * (count - 1)));
+      expect(slots()).toEqual(first);
+    });
+
+    // Con tres prendas la que sale por la izquierda vuelve a entrar por la derecha sin pasar por fuera de la vista.
+    it('la tarjeta que da la vuelta y entra a la vista aparece con un fundido en vez de cruzar la pantalla', async () => {
+      availableProducts()
+        .filter((product) => product.destacado)
+        .slice(3)
+        .forEach((product) => {
+          product.destacado = null;
+        });
+      mockMedia();
+      expect(await renderCarousel()).toBe(3);
+      const wrapping = recommendedCards()[2];
+      expect(slotOf(wrapping)).toBe(-1);
+
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
+      expect(slotOf(wrapping)).toBe(1);
+      expect(Element.prototype.animate.mock.contexts).toContain(wrapping);
+      expect(Element.prototype.animate).toHaveBeenCalledWith(FADE_IN, expect.objectContaining({ duration: expect.any(Number) }));
+    });
+
+    it('se desliza con el dedo hacia la siguiente y hacia la anterior', async () => {
+      mockMedia();
+      await renderCarousel();
+      const list = recommendedCards()[0].parentElement;
+
+      fireEvent.pointerDown(list, { clientX: 200 });
+      fireEvent.pointerUp(list, { clientX: 100 });
+      expect(slotOf(recommendedCards()[1])).toBe(0);
+
+      fireEvent.pointerDown(list, { clientX: 100 });
+      fireEvent.pointerUp(list, { clientX: 200 });
+      expect(slotOf(recommendedCards()[0])).toBe(0);
+    });
+
+    it('con el teclado, la tarjeta enfocada fuera de la vista pasa a verse (WCAG 2.4.11)', async () => {
+      mockMedia();
+      const count = await renderCarousel();
+      const hidden = recommendedCards()[count - 1];
+      expect(slotOf(hidden)).toBe(-1);
+
+      act(() => within(hidden).getByRole('button').focus());
+      expect(slotOf(hidden)).toBe(0);
+    });
+
+    it('con movimiento reducido no rota sola', async () => {
+      mockMedia({ reducedMotion: true });
+      await renderCarousel();
+      const first = slots();
+
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3));
+      expect(slots()).toEqual(first);
+    });
+
+    it('desde lg sigue la fila de cuatro columnas del wireframe, sin carrusel', async () => {
+      mockMedia({ belowLg: false });
+      await renderCarousel();
+      const cards = recommendedCards();
+
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3));
+      expect([...cards].every((card) => card.style.getPropertyValue('--slot') === '')).toBe(true);
+      expect(cards[0].parentElement).toHaveClass('grid-cols-2', 'lg:grid-cols-4');
+      expect(cards[0].parentElement).not.toHaveClass('overflow-x-clip');
+    });
   });
 
   describe('atribución del pedido a GA4 (RF-25, RNF-07)', () => {
