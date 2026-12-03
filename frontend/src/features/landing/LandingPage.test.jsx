@@ -926,6 +926,13 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
   });
 
   describe('carrusel de categorías', () => {
+    beforeEach(() => {
+      window.matchMedia = (query) => ({ matches: query === '(width < 64rem)', addEventListener: () => {}, removeEventListener: () => {} });
+    });
+    afterEach(() => {
+      delete window.matchMedia;
+    });
+
     const renderCategories = async () => {
       const { router } = renderLanding();
       const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
@@ -1024,6 +1031,18 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
       fireEvent.pointerUp(list, { clientX: 600, pointerId: 1 });
       isCentered(cards[0]);
       expect(within(categories).getAllByRole('button', { name: /^Mostrar / })[0]).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    // Desde lg son cuatro columnas fijas: el gesto de dos dedos del trackpad queda para el atrás/adelante del navegador.
+    it('desde lg no toma el gesto horizontal del trackpad ni el deslizamiento', async () => {
+      delete window.matchMedia;
+      const { cards } = await renderCategories();
+      const list = cards[0].parentElement;
+
+      expect(fireEvent.wheel(list, { deltaX: 60, deltaY: 0 })).toBe(true);
+      fireEvent.pointerDown(list, { clientX: 600, pointerId: 1 });
+      fireEvent.pointerUp(list, { clientX: 300, pointerId: 1 });
+      isCentered(cards[0]);
     });
 
     it('un toque sin deslizar sigue abriendo el catálogo de la categoría', async () => {
@@ -1143,6 +1162,8 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
   });
 
   it('arrastrar una categoría con el mouse no inicia el arrastre nativo del enlace ni de la foto', async () => {
+    window.matchMedia = (query) => ({ matches: query === '(width < 64rem)', addEventListener: () => {}, removeEventListener: () => {} });
+    onTestFinished(() => delete window.matchMedia);
     renderLanding();
     const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
     const [link] = await within(categories).findAllByRole('link', { name: /Ver más/ });
