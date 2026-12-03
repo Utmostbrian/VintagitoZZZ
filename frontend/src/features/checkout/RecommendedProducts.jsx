@@ -1,6 +1,5 @@
-import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useAsync } from '@/hooks/useAsync';
-import { useAutoplay } from '@/hooks/useAutoplay';
 import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
@@ -29,17 +28,16 @@ const CAROUSEL_CARD_CLASS = '[grid-area:1/1] translate-x-[calc(var(--slot)*(100%
 
 const isInView = (slot) => slot >= 0 && slot < VISIBLE_CARDS;
 
+// Quieto hasta que el pulgar lo desliza (pedido del 03/12/2026): no rota solo.
 function useLoopCarousel(count, enabled) {
   const [active, setActive] = useState(0);
   const [reducedMotion] = useState(prefersReducedMotion);
-  const moveBy = useCallback((step) => setActive((current) => (current + step + count) % count), [count]);
-  const advance = useCallback(() => moveBy(1), [moveBy]);
-  const autoplayHandlers = useAutoplay(advance, enabled && !reducedMotion);
+  const moveBy = (step) => setActive((current) => (current + step + count) % count);
   const swipeHandlers = useSwipe(moveBy);
   return {
     slots: carouselSlots(count, count ? active % count : 0),
     moveTo: setActive,
-    listHandlers: enabled ? { ...autoplayHandlers, ...swipeHandlers } : {},
+    listHandlers: enabled ? swipeHandlers : {},
     reducedMotion,
   };
 }

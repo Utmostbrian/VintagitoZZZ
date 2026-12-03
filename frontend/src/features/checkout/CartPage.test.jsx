@@ -634,10 +634,26 @@ describe('CartPage (P-04 a P-06)', () => {
         removeEventListener: () => {},
       });
     };
+    // direction -1: el pulgar va hacia la izquierda y entra la siguiente; 1: hacia la derecha y vuelve la anterior.
+    const swipe = (direction) => {
+      const list = recommendedCards()[0].parentElement;
+      fireEvent.pointerDown(list, { clientX: 200 });
+      fireEvent.pointerUp(list, { clientX: 200 + direction * 100 });
+    };
     const renderCarousel = async () => {
       renderCart([]);
       await recommendedAddButtons();
       return recommendedCards().length;
+    };
+    // Con tres prendas la que sale por la izquierda vuelve a entrar por la derecha sin pasar por fuera de la vista.
+    const renderThreeCards = () => {
+      availableProducts()
+        .filter((product) => product.destacado)
+        .slice(3)
+        .forEach((product) => {
+          product.destacado = null;
+        });
+      return renderCarousel();
     };
 
     beforeEach(() => {
@@ -661,32 +677,33 @@ describe('CartPage (P-04 a P-06)', () => {
       expect(recommendedCards()[0].parentElement).toHaveClass('overflow-x-clip');
     });
 
-    it('avanza sola una tarjeta cada intervalo y vuelve a empezar al final (loop)', async () => {
+    it('se queda quieto: no rota solo', async () => {
+      mockMedia();
+      await renderCarousel();
+      const first = slots();
+
+      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3));
+      expect(slots()).toEqual(first);
+    });
+
+    it('cada deslizamiento con el pulgar corre una tarjeta y al final vuelve a empezar (loop)', async () => {
       mockMedia();
       const count = await renderCarousel();
       const first = slots();
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
+      swipe(-1);
       expect(slotOf(recommendedCards()[1])).toBe(0);
-
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * (count - 1)));
+      for (let step = 1; step < count; step += 1) swipe(-1);
       expect(slots()).toEqual(first);
     });
 
-    // Con tres prendas la que sale por la izquierda vuelve a entrar por la derecha sin pasar por fuera de la vista.
     it('la tarjeta que da la vuelta y entra a la vista aparece con un fundido en vez de cruzar la pantalla', async () => {
-      availableProducts()
-        .filter((product) => product.destacado)
-        .slice(3)
-        .forEach((product) => {
-          product.destacado = null;
-        });
       mockMedia();
-      expect(await renderCarousel()).toBe(3);
+      expect(await renderThreeCards()).toBe(3);
       const wrapping = recommendedCards()[2];
       expect(slotOf(wrapping)).toBe(-1);
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
+      swipe(-1);
       expect(slotOf(wrapping)).toBe(1);
       expect(Element.prototype.animate.mock.contexts).toContain(wrapping);
       expect(Element.prototype.animate).toHaveBeenCalledWith(FADE_IN, expect.objectContaining({ duration: expect.any(Number) }));
@@ -695,14 +712,10 @@ describe('CartPage (P-04 a P-06)', () => {
     it('se desliza con el dedo hacia la siguiente y hacia la anterior', async () => {
       mockMedia();
       await renderCarousel();
-      const list = recommendedCards()[0].parentElement;
-
-      fireEvent.pointerDown(list, { clientX: 200 });
-      fireEvent.pointerUp(list, { clientX: 100 });
+      swipe(-1);
       expect(slotOf(recommendedCards()[1])).toBe(0);
 
-      fireEvent.pointerDown(list, { clientX: 100 });
-      fireEvent.pointerUp(list, { clientX: 200 });
+      swipe(1);
       expect(slotOf(recommendedCards()[0])).toBe(0);
     });
 
@@ -716,13 +729,14 @@ describe('CartPage (P-04 a P-06)', () => {
       expect(slotOf(hidden)).toBe(0);
     });
 
-    it('con movimiento reducido no rota sola', async () => {
+    it('con movimiento reducido la tarjeta que da la vuelta entra sin fundido', async () => {
       mockMedia({ reducedMotion: true });
-      await renderCarousel();
-      const first = slots();
+      await renderThreeCards();
+      const wrapping = recommendedCards()[2];
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3));
-      expect(slots()).toEqual(first);
+      swipe(-1);
+      expect(slotOf(wrapping)).toBe(1);
+      expect(Element.prototype.animate).not.toHaveBeenCalled();
     });
 
     it('desde lg sigue la fila de cuatro columnas del wireframe, sin carrusel', async () => {
