@@ -29,10 +29,12 @@ export function useSwipe(onSwipe) {
       startX.current = null;
     },
     onDragStart: (event) => event.preventDefault(),
+    // Un deslizamiento táctil no dispara clic y la marca queda puesta: un clic sin puntero (detail 0, teclado o lector de
+    // pantalla) nunca es el del gesto.
     onClickCapture: (event) => {
-      if (!swiped.current) return;
+      const fromSwipe = swiped.current && event.detail > 0;
       swiped.current = false;
-      event.preventDefault();
+      if (fromSwipe) event.preventDefault();
     },
   };
 }

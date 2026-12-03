@@ -1,7 +1,14 @@
-import { useId } from 'react';
+import { useCallback, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { HOVER_SCRIM_CLASS } from '@/components/ui/hoverReveal';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
+import { prefersReducedMotion } from '@/lib/motion';
+import { FADE_IN, layoutBox, slideKeyframes } from './cardMotion';
+import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
+import { useSwipe } from './useSwipe';
 
 // Bajo lg cada paralelogramo mide 407 de los 892 px del lienzo; desde lg la tarjeta más ancha (la columna central)
 // ocupa unos dos quintos de la ventana.
@@ -28,6 +35,11 @@ const CARD_LAYOUTS = [
 // trazo que sigue la forma recortada y sube sobre la tarjeta que lo tapa en la cascada.
 const FOCUS_STROKE_CLASS = 'max-lg:has-focus-visible:z-10 max-lg:has-focus-visible:focus-stroke';
 
+const CARD_CONTROL_CLASS = 'group absolute inset-0 block overflow-hidden border-ink max-lg:[clip-path:var(--clip-collection-card)] lg:border-4';
+const CARD_TIMING = { duration: FEATURED_TRANSITION_MS, easing: FEATURED_EASING };
+// La foto de la ventana ocupa 634 de los 892 px del lienzo móvil.
+const WINDOW_IMAGE_SIZES = '72vw';
+
 function SleepingCat() {
   return (
     <div
@@ -42,14 +54,97 @@ function SleepingCat() {
   );
 }
 
+// Quieta hasta que el pulgar la desliza (pedido del 03/12/2026): hacia la izquierda cada colección pasa al lugar siguiente
+// de la cascada y la del frente vuelve al fondo; hacia la derecha, al revés.
+function useCascadeRotation(count, enabled) {
+  const [shift, setShift] = useState(0);
+  const swipeHandlers = useSwipe((step) => setShift((current) => (current + step + count) % count));
+  return {
+    slotOf: (index) => (enabled ? (index + shift) % count : index) % CARD_LAYOUTS.length,
+    listHandlers: enabled ? swipeHandlers : {},
+  };
+}
+
+// Cada colección se desliza a su caja nueva (FLIP); la que da la vuelta por el extremo de la cascada cambia de lugar sin
+// cruzarla y aparece con un fundido, como las recomendadas del carrito. Las cajas son de reposo: se miden tras cancelar
+// el deslizamiento en curso.
+function useCascadeMotion(slots, animated) {
+  const cards = useRef([]);
+  const rest = useRef([]);
+
+  useLayoutEffect(() => {
+    slots.forEach((slot, index) => {
+      const card = cards.current[index];
+      const before = rest.current[index];
+      if (!card || before?.slot === slot) return;
+      card.getAnimations?.().forEach((animation) => animation.cancel());
+      const box = layoutBox(card);
+      rest.current[index] = { slot, box };
+      if (!before || !animated) return;
+      card.animate?.(Math.abs(slot - before.slot) > 1 ? FADE_IN : slideKeyframes(before.box, box), CARD_TIMING);
+    });
+  });
+
+  return (index) => (card) => {
+    cards.current[index] = card;
+  };
+}
+
+// Ventana de la colección de la captura del usuario sobre «01 · Home — MÓVIL» (el SVG solo trae la cascada en reposo):
+// la foto con marco negro de 4 px centrada sobre la cascada y la X circular en su esquina superior izquierda, en px del
+// lienzo de 892 medidos contra las cajas de la cascada. Va en la celda de la cascada para medirse desde su borde superior;
+// un toque fuera la cierra, como el fondo del Modal.
+function CollectionWindow({ card, style, onClose }) {
+  const dialogRef = useDialogFocus(true, onClose);
+  return (
+    <li role="none" className="pointer-events-none relative z-20 col-start-1 row-start-1">
+      <button type="button" aria-label="Cerrar" tabIndex={-1} onClick={onClose} className="pointer-events-auto fixed inset-0 cursor-default" />
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={style.nombre}
+        className="pointer-events-auto absolute inset-x-0 top-[174.4px] mx-auto h-[473.2px] w-[642.4px]"
+      >
+        <div className="absolute top-[-24.4px] left-[-22.4px] z-10 size-[58.5px]">
+          {/* El círculo va en un span: la hoja global le da a todo botón el radio del tema. */}
+          <button type="button" aria-label="Cerrar" onClick={onClose} className="tap-area block size-full">
+            <span className="flex size-full items-center justify-center rounded-full bg-ink text-paper">
+              <Icon name="x" className="size-[48px]" />
+            </span>
+          </button>
+        </div>
+        <Link to={`/colecciones/${style.slug}`} className="block size-full border-4 border-ink">
+          <ResponsiveImage
+            source={card.cloudinary_public_id}
+            alt={style.nombre}
+            width={642}
+            height={473}
+            sizes={WINDOW_IMAGE_SIZES}
+            className="size-full object-cover"
+          />
+        </Link>
+      </div>
+    </li>
+  );
+}
+
 /**
- * «Nuestras Colecciones»: estilos de site.colecciones_portada, cada uno a su página de colección (RF-12). Cada tarjeta
- * queda fija en su lugar del wireframe, en el orden de las tarjetas.
+ * «Nuestras Colecciones»: estilos de site.colecciones_portada, cada uno a su página de colección (RF-12). Desde lg cada
+ * tarjeta va directo a su colección; bajo lg la cascada rota al deslizarla y tocar una tarjeta abre su ventana.
  */
 export function StyleGrid({ cards, styles }) {
   const titleId = useId();
   const styleBySlug = new Map(styles.map((style) => [style.slug, style]));
   const shownCards = cards.filter((card) => styleBySlug.has(card.estilo));
+  const belowLg = useMediaQuery(BELOW_LG_QUERY);
+  const [reducedMotion] = useState(prefersReducedMotion);
+  const [openIndex, setOpenIndex] = useState(null);
+  const closeWindow = useCallback(() => setOpenIndex(null), []);
+  const windowCard = belowLg ? shownCards[openIndex] : undefined;
+  const { slotOf, listHandlers } = useCascadeRotation(shownCards.length, belowLg && shownCards.length > 1);
+  const slots = shownCards.map((_, index) => slotOf(index));
+  const registerCard = useCascadeMotion(slots, belowLg && !reducedMotion);
 
   return (
     <section id="colecciones" aria-labelledby={titleId} className="flex scroll-mt-24 flex-col items-center max-lg:pt-[33px]">
@@ -57,32 +152,56 @@ export function StyleGrid({ cards, styles }) {
       <h2 id={titleId} className="self-start font-heading text-[70px] leading-none max-lg:mt-[6px] max-lg:ml-[121px] lg:relative lg:mt-[3px] lg:wf-cx-739">
         Nuestras Colecciones
       </h2>
-      <ul className="grid max-lg:mt-[50px] max-lg:w-full max-lg:grid-cols-1 max-lg:empty:hidden lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-[5px_auto_22px_auto_5px] lg:gap-x-[34px] lg:gap-y-0">
+      <ul
+        {...(windowCard ? {} : listHandlers)}
+        className="grid max-lg:mt-[50px] max-lg:w-full max-lg:touch-pan-y max-lg:grid-cols-1 max-lg:empty:hidden lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-[5px_auto_22px_auto_5px] lg:gap-x-[34px] lg:gap-y-0"
+      >
         {shownCards.map((card, index) => {
           const style = styleBySlug.get(card.estilo);
-          const layout = CARD_LAYOUTS[index % CARD_LAYOUTS.length];
+          const layout = CARD_LAYOUTS[slots[index]];
+          const content = (
+            <>
+              <ResponsiveImage
+                source={card.cloudinary_public_id}
+                alt=""
+                width={569}
+                height={688}
+                sizes={CARD_IMAGE_SIZES}
+                className="size-full object-cover transition-transform pointer-fine:group-hover:scale-105 group-active:scale-105"
+              />
+              <span aria-hidden="true" className={HOVER_SCRIM_CLASS} />
+              <span className={`absolute font-heading leading-none text-paper max-lg:sr-only lg:text-[35px] ${layout.label}`}>
+                {style.nombre}
+              </span>
+            </>
+          );
           return (
-            <li key={card.estilo} className={`relative max-lg:col-start-1 max-lg:row-start-1 max-lg:h-[594.4px] max-lg:w-[406.8px] ${FOCUS_STROKE_CLASS} ${layout.card}`}>
-              <Link
-                to={`/colecciones/${style.slug}`}
-                className="group absolute inset-0 block overflow-hidden border-ink max-lg:[clip-path:var(--clip-collection-card)] lg:border-4"
-              >
-                <ResponsiveImage
-                  source={card.cloudinary_public_id}
-                  alt=""
-                  width={569}
-                  height={688}
-                  sizes={CARD_IMAGE_SIZES}
-                  className="size-full object-cover transition-transform pointer-fine:group-hover:scale-105 group-active:scale-105"
-                />
-                <span aria-hidden="true" className={HOVER_SCRIM_CLASS} />
-                <span className={`absolute font-heading leading-none text-paper max-lg:sr-only lg:text-[35px] ${layout.label}`}>
-                  {style.nombre}
-                </span>
-              </Link>
+            <li
+              key={card.estilo}
+              ref={registerCard(index)}
+              className={`relative max-lg:col-start-1 max-lg:row-start-1 max-lg:h-[594.4px] max-lg:w-[406.8px] ${FOCUS_STROKE_CLASS} ${layout.card}`}
+            >
+              {belowLg ? (
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={(event) => {
+                    // useSwipe anula el clic que dispara el mismo deslizamiento.
+                    if (!event.defaultPrevented) setOpenIndex(index);
+                  }}
+                  className={`${CARD_CONTROL_CLASS} cursor-pointer`}
+                >
+                  {content}
+                </button>
+              ) : (
+                <Link to={`/colecciones/${style.slug}`} className={CARD_CONTROL_CLASS}>
+                  {content}
+                </Link>
+              )}
             </li>
           );
         })}
+        {windowCard && <CollectionWindow card={windowCard} style={styleBySlug.get(windowCard.estilo)} onClose={closeWindow} />}
       </ul>
     </section>
   );
