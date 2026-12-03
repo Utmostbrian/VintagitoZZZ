@@ -1,7 +1,7 @@
-import { useContext, useEffect, useId, useRef } from 'react';
+import { useContext, useEffect, useId } from 'react';
+import { useDialogFocus } from '@/hooks/useDialogFocus';
 import { ExitingContext, PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 
-const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])';
 const CLOSE_PAW_SRC = '/assets/mascot/pata.webp';
 // La X del equipo UI viene en negro; el wireframe la pinta en blanco sobre la pata. Va con un filtro SVG
 // porque WebKit (Safari, iOS) ignora el filter de CSS en un <image> dentro de un SVG.
@@ -47,41 +47,21 @@ function PawCloseButton({ onClose, className }) {
  * variables `--paw-top`, `--paw-right` y `--paw-width` y cambiar el alto máximo de la tarjeta con `--modal-max-height`.
  */
 export function Modal({ open: requestedOpen, onClose, title, children, className = '', hideClose = false, classNames = {} }) {
-  const dialogRef = useRef(null);
   const titleId = useId();
   const exiting = useContext(ExitingContext);
   const open = requestedOpen && !exiting;
   const { mounted, presenceProps } = usePresence(open);
+  const dialogRef = useDialogFocus(open, onClose);
 
   useEffect(() => {
     if (!open) return undefined;
-    const opener = document.activeElement;
-    const dialog = dialogRef.current;
-    dialog?.querySelector(FOCUSABLE)?.focus();
-    const handleKey = (event) => {
-      if (event.key === 'Escape') onClose();
-      if (event.key !== 'Tab' || !dialog) return;
-      const focusables = [...dialog.querySelectorAll(FOCUSABLE)];
-      const first = focusables[0];
-      const last = focusables.at(-1);
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    };
-    document.addEventListener('keydown', handleKey);
     openModalCount += 1;
     document.body.style.overflow = 'hidden';
     return () => {
-      document.removeEventListener('keydown', handleKey);
       openModalCount -= 1;
       if (!openModalCount) document.body.style.overflow = '';
-      opener?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!mounted) return null;
   return (

@@ -12,6 +12,7 @@ import { canonicalUrl, jsonLdOfType } from '@/test/head';
 import { imageSrcSet, imageUrl } from '@/utils/cloudinary';
 import { AUTOPLAY_INTERVAL_MS } from '@/hooks/useAutoplay';
 import { BrandStrip } from './BrandStrip';
+import { FADE_IN } from './cardMotion';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
 import { renderCatalogRoute } from '@/features/catalog/testing';
@@ -760,7 +761,11 @@ describe('LandingPage (P-01)', () => {
       const user = userEvent.setup();
       const animate = vi.fn();
       Element.prototype.animate = animate;
-      window.matchMedia = (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' });
+      window.matchMedia = (query) => ({
+        matches: query === '(prefers-reduced-motion: reduce)',
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      });
       const { carousel, featured } = await renderCarousel();
 
       act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2 + 1));
@@ -1010,7 +1015,7 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
 
       fireEvent.pointerDown(link, { clientX: 600, pointerId: 1 });
       fireEvent.pointerUp(link, { clientX: 300, pointerId: 1 });
-      fireEvent.click(link);
+      fireEvent.click(link, { detail: 1 });
 
       expect(router.state.location.pathname).toBe('/');
       isCentered(cards[1]);
@@ -1243,5 +1248,243 @@ describe('«Nuestras Colecciones» fija en el lugar del wireframe', () => {
     await user.keyboard('{Enter}');
 
     await waitFor(() => expect(router.state.location.pathname).toBe(`/colecciones/${firstStyle.slug}`));
+  });
+});
+
+// Pedido del usuario (2026-12-03): bajo lg la cascada conserva sus lugares del wireframe, rota solo cuando el pulgar la
+// desliza y tocar una colección abre su ventana (captura del usuario: la foto con marco negro sobre la cascada y la X
+// circular en su esquina). Desde lg nada cambia.
+describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la colección', () => {
+  const SLOT_CLASSES = ['max-lg:ml-[573.2px]', 'max-lg:ml-[299.8px]', 'max-lg:ml-[19.2px]', 'max-lg:-ml-[247px]'];
+  const slotOf = (card) => SLOT_CLASSES.findIndex((slotClass) => card.classList.contains(slotClass));
+  const visibleCards = () => db.site.colecciones_portada.filter((card) => card.visible);
+  const styleOf = (card) => db.styles.find((style) => style.slug === card.estilo);
+  const mockMedia = ({ belowLg = true, reducedMotion = false } = {}) => {
+    window.matchMedia = (query) => ({
+      matches: (query === '(width < 64rem)' && belowLg) || (query === '(prefers-reduced-motion: reduce)' && reducedMotion),
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    });
+  };
+  // direction -1: el pulgar va hacia la izquierda; 1: hacia la derecha.
+  const swipe = (target, direction) => {
+    fireEvent.pointerDown(target, { clientX: 200 });
+    fireEvent.pointerUp(target, { clientX: 200 + direction * 100 });
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    Element.prototype.animate = vi.fn();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    delete Element.prototype.animate;
+    delete window.matchMedia;
+  });
+
+  const animationsInside = (section) =>
+    Element.prototype.animate.mock.calls
+      .map(([keyframes], call) => ({ element: Element.prototype.animate.mock.contexts[call], keyframes }))
+      .filter(({ element }) => section.contains(element));
+
+  const renderCollections = async () => {
+    const { router } = renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const cards = await within(collections).findAllByRole('listitem');
+    const list = cards[0].parentElement;
+    const places = () => cards.map(slotOf);
+    const cardControl = (card) => within(collections).getByRole('button', { name: styleOf(card).nombre });
+    return { collections, cards, list, places, cardControl, router };
+  };
+
+  it('deslizar hacia la izquierda lleva cada colección al lugar siguiente y la del frente vuelve al fondo (loop)', async () => {
+    mockMedia();
+    const { list, places } = await renderCollections();
+    expect(places()).toEqual([0, 1, 2, 3]);
+
+    swipe(list, -1);
+    expect(places()).toEqual([1, 2, 3, 0]);
+    for (let step = 1; step < 4; step += 1) swipe(list, -1);
+    expect(places()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('deslizar hacia la derecha las devuelve al lugar anterior', async () => {
+    mockMedia();
+    const { list, places } = await renderCollections();
+
+    swipe(list, 1);
+    expect(places()).toEqual([3, 0, 1, 2]);
+    swipe(list, -1);
+    expect(places()).toEqual([0, 1, 2, 3]);
+  });
+
+  it('se queda quieta hasta que se desliza: no rota sola ni anima', async () => {
+    mockMedia();
+    const { collections, places } = await renderCollections();
+
+    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 5));
+    expect(places()).toEqual([0, 1, 2, 3]);
+    expect(animationsInside(collections)).toEqual([]);
+  });
+
+  it('cada colección se desliza a su lugar nuevo y la que da la vuelta aparece con un fundido, sin cruzar la cascada', async () => {
+    mockMedia();
+    const { collections, cards, list } = await renderCollections();
+
+    swipe(list, -1);
+    const animations = animationsInside(collections);
+    expect(animations.map(({ element }) => element)).toEqual(cards);
+    expect(animations[3].keyframes).toBe(FADE_IN);
+    for (const { keyframes } of animations.slice(0, 3)) expect(keyframes[0]).toHaveProperty('transform');
+  });
+
+  it('con movimiento reducido cambia de lugar sin animar', async () => {
+    mockMedia({ reducedMotion: true });
+    const { collections, list, places } = await renderCollections();
+
+    swipe(list, -1);
+    expect(places()).toEqual([1, 2, 3, 0]);
+    expect(animationsInside(collections)).toEqual([]);
+  });
+
+  it('tocar una colección abre su ventana sobre la cascada con su foto, que lleva a su página', async () => {
+    mockMedia();
+    const { cards, places, cardControl, router } = await renderCollections();
+    const card = visibleCards()[1];
+    const style = styleOf(card);
+
+    fireEvent.click(cardControl(card));
+    const dialog = screen.getByRole('dialog', { name: style.nombre });
+    expect(dialog).toHaveAttribute('aria-modal', 'true');
+    expect(places()).toEqual([0, 1, 2, 3]);
+    expect(cards.every((item) => !item.contains(dialog))).toBe(true);
+    const photoLink = within(dialog).getByRole('link', { name: style.nombre });
+    expect(photoLink).toHaveAttribute('href', `/colecciones/${style.slug}`);
+    expect(photoLink.querySelector('img')).toHaveAttribute('src', imageUrl(card.cloudinary_public_id, { width: 642 }));
+
+    fireEvent.click(photoLink);
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/colecciones/${style.slug}`));
+  });
+
+  it('con la ventana abierta la cascada queda en su lugar rotado y deslizar no la mueve', async () => {
+    mockMedia();
+    const { list, places, cardControl } = await renderCollections();
+
+    swipe(list, -1);
+    fireEvent.click(cardControl(visibleCards()[0]));
+    expect(places()).toEqual([1, 2, 3, 0]);
+    swipe(list, -1);
+    expect(places()).toEqual([1, 2, 3, 0]);
+  });
+
+  it('la ventana tiene la caja, el marco negro y la X circular de la captura, en px del lienzo de 892', async () => {
+    mockMedia();
+    const { cardControl } = await renderCollections();
+    const [card] = visibleCards();
+
+    fireEvent.click(cardControl(card));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveClass('absolute', 'top-[174.4px]', 'mx-auto', 'w-[642.4px]', 'h-[473.2px]');
+    expect(within(dialog).getByRole('link')).toHaveClass('border-4', 'border-ink');
+    const close = within(dialog).getByRole('button', { name: 'Cerrar' });
+    expect(close).toHaveClass('tap-area', 'size-full');
+    expect(close.parentElement).toHaveClass('absolute', 'top-[-24.4px]', 'left-[-22.4px]', 'size-[58.5px]');
+    const circle = close.firstElementChild;
+    expect(circle).toHaveClass('rounded-full', 'bg-ink', 'text-paper', 'size-full');
+    expect(circle.querySelector('[style*="/assets/icons/x.svg"]')).not.toBeNull();
+  });
+
+  it('la X, Escape y un toque fuera cierran la ventana y el foco vuelve a la colección', async () => {
+    mockMedia();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { cardControl } = await renderCollections();
+    const [card] = visibleCards();
+    const control = cardControl(card);
+
+    await user.click(control);
+    const close = within(screen.getByRole('dialog')).getByRole('button', { name: 'Cerrar' });
+    expect(close).toHaveFocus();
+    await user.click(close);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(control).toHaveFocus();
+
+    await user.click(control);
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(control).toHaveFocus();
+
+    await user.click(control);
+    fireEvent.click(screen.getByRole('dialog').previousElementSibling);
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('el foco no sale de la ventana con Tab', async () => {
+    mockMedia();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { cardControl } = await renderCollections();
+    const [card] = visibleCards();
+
+    await user.click(cardControl(card));
+    const dialog = screen.getByRole('dialog');
+    await user.tab();
+    expect(within(dialog).getByRole('link')).toHaveFocus();
+    await user.tab();
+    expect(within(dialog).getByRole('button', { name: 'Cerrar' })).toHaveFocus();
+  });
+
+  it('deslizar sobre una colección no abre su ventana', async () => {
+    mockMedia();
+    const { cardControl } = await renderCollections();
+    const control = cardControl(visibleCards()[2]);
+
+    swipe(control, -1);
+    fireEvent.click(control, { detail: 1 });
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  // Un deslizamiento táctil no dispara clic: la activación con teclado que llegue después no es parte del gesto.
+  it('tras deslizar con el dedo, Enter sigue abriendo la ventana de la colección con foco', async () => {
+    mockMedia();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { list, cardControl } = await renderCollections();
+    const [card] = visibleCards();
+
+    swipe(list, -1);
+    act(() => cardControl(card).focus());
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('dialog', { name: styleOf(card).nombre })).toBeInTheDocument();
+  });
+
+  it('con el teclado se llega a cada colección y Enter abre su ventana (WCAG 2.1.1)', async () => {
+    mockMedia();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { cards, cardControl } = await renderCollections();
+
+    for (const [index, card] of visibleCards().entries()) {
+      const control = cardControl(card);
+      expect(cards[index]).toHaveClass('max-lg:has-focus-visible:z-10');
+      if (index) await user.tab();
+      else act(() => control.focus());
+      expect(control).toHaveFocus();
+      await user.keyboard('{Enter}');
+      expect(screen.getByRole('dialog', { name: styleOf(card).nombre })).toBeInTheDocument();
+      await user.keyboard('{Escape}');
+      expect(control).toHaveFocus();
+    }
+  });
+
+  it('desde lg sigue la grilla del wireframe: no rota y cada tarjeta es un enlace directo a su colección', async () => {
+    mockMedia({ belowLg: false });
+    const { collections, list, places, router } = await renderCollections();
+    const [card] = visibleCards();
+    const style = styleOf(card);
+
+    swipe(list, -1);
+    expect(places()).toEqual([0, 1, 2, 3]);
+    expect(within(collections).queryAllByRole('button')).toEqual([]);
+    fireEvent.click(within(collections).getByRole('link', { name: style.nombre }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await waitFor(() => expect(router.state.location.pathname).toBe(`/colecciones/${style.slug}`));
   });
 });
