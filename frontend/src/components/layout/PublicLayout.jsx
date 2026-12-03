@@ -6,6 +6,7 @@ import { useScrollToHash } from '@/hooks/useScrollToHash';
 import { BrowsingNotice } from './BrowsingNotice';
 import { Footer } from './Footer';
 import { Navbar } from './Navbar';
+import { SwipeBetweenPages } from './SwipeBetweenPages';
 
 const isLivePreview = () => window.self !== window.top;
 
@@ -20,6 +21,8 @@ export function PublicLayout() {
   }, []);
   return (
     <SiteProvider>
+      {/* En la vista en vivo del panel el gesto no saca de la página que se está editando. */}
+      {!isLivePreview() && <SwipeBetweenPages />}
       {!chromeHidden && (
         <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-3">
           Saltar al contenido
