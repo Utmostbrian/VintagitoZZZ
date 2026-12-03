@@ -1,37 +1,5 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
-
-// En px reales: un toque con temblor no cambia de tarjeta ni le quita el clic al enlace.
-const SWIPE_MIN_DISTANCE = 30;
-// El trackpad sigue mandando eventos de inercia tras soltar: el gesto termina cuando dejan de llegar.
-const WHEEL_GESTURE_END_MS = 200;
-
-/**
- * Deslizamiento con dos dedos en el trackpad (macOS): un gesto, con su inercia, mueve una sola tarjeta. Se escucha
- * fuera de React porque React registra la rueda como pasiva y sin preventDefault el navegador lo toma como atrás/adelante.
- */
-function listenToHorizontalWheel(element, onSwipe) {
-  let distance = 0;
-  let swiped = false;
-  let gestureEnd;
-  const onWheel = (event) => {
-    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-    event.preventDefault();
-    clearTimeout(gestureEnd);
-    gestureEnd = setTimeout(() => {
-      distance = 0;
-      swiped = false;
-    }, WHEEL_GESTURE_END_MS);
-    distance += event.deltaX;
-    if (swiped || Math.abs(distance) < SWIPE_MIN_DISTANCE) return;
-    swiped = true;
-    onSwipe(Math.sign(distance));
-  };
-  element.addEventListener('wheel', onWheel, { passive: false });
-  return () => {
-    clearTimeout(gestureEnd);
-    element.removeEventListener('wheel', onWheel);
-  };
-}
+import { listenToHorizontalWheel, SWIPE_MIN_DISTANCE } from '@/lib/horizontalWheel';
 
 /**
  * Deslizamiento horizontal con el dedo, el mouse o el trackpad: llama a onSwipe(1) hacia la izquierda y onSwipe(-1) hacia la
@@ -45,7 +13,7 @@ export function useSwipe(onSwipe) {
   useLayoutEffect(() => {
     latestOnSwipe.current = onSwipe;
   });
-  const listenToWheel = useCallback((element) => element && listenToHorizontalWheel(element, (step) => latestOnSwipe.current(step)), []);
+  const listenToWheel = useCallback((element) => element && listenToHorizontalWheel(element, { onSwipe: (step) => latestOnSwipe.current(step) }), []);
 
   return {
     ref: listenToWheel,

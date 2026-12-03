@@ -1,12 +1,23 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider, useParams } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
+import { useSwipe } from '@/features/landing/useSwipe';
+import { db } from '@/mocks/db';
 import { NotFound } from './NotFound';
 import { PublicLayout } from './PublicLayout';
 
 function CollectionTitle() {
   return <h1>{useParams().slug}</h1>;
+}
+
+function HomeWithCarousel() {
+  return (
+    <>
+      <h1>Inicio</h1>
+      <ul aria-label="Carrusel" {...useSwipe(() => {})} />
+    </>
+  );
 }
 
 function renderLayout(url = '/') {
@@ -16,7 +27,8 @@ function renderLayout(url = '/') {
         path: '/',
         element: <PublicLayout />,
         children: [
-          { index: true, element: <h1>Inicio</h1> },
+          { index: true, element: <HomeWithCarousel /> },
+          { path: 'catalogo', element: <h1>Catálogo</h1> },
           { path: 'colecciones/:slug', element: <CollectionTitle /> },
           { path: '*', element: <NotFound /> },
         ],
@@ -78,5 +90,95 @@ describe('PublicLayout', () => {
     expect(screen.getByRole('banner')).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Saltar al contenido' })).toBeInTheDocument();
+  });
+});
+
+// Pedido del 03/12/2026: con dos dedos en el trackpad se pasa a la página vecina del menú, como pasar pantallas en una app.
+describe('PublicLayout: pasar de página con el gesto de dos dedos del trackpad', () => {
+  const [firstStyle, secondStyle] = db.styles;
+  const PAGES = ['/', '/catalogo', `/colecciones/${firstStyle.slug}`, `/colecciones/${secondStyle.slug}`];
+  // Lo que manda el trackpad: el arrastre y luego la inercia. deltaX > 0 es deslizar los dedos hacia la izquierda.
+  const swipe = (target, direction) => [12, 20, 25, 18, 9, 4, 2, 1].map((delta) => fireEvent.wheel(target, { deltaX: direction * delta, deltaY: 0 }));
+  const endGesture = () => act(() => vi.advanceTimersByTime(500));
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+    db.site.colecciones_portada = [firstStyle, secondStyle].map((style, index) => ({
+      estilo: style.slug,
+      cloudinary_public_id: `products/${style.slug}`,
+      visible: true,
+      orden: index + 1,
+    }));
+  });
+
+  afterEach(() => vi.useRealTimers());
+
+  const renderAt = async (url) => {
+    const router = renderLayout(url);
+    // Las colecciones del menú llegan con el sitio: su triángulo aparece cuando hay lista.
+    await screen.findAllByRole('button', { name: 'Ver colecciones' });
+    return router;
+  };
+
+  it('recorre el menú en orden hacia la izquierda y vuelve hacia la derecha, una página por gesto', async () => {
+    const router = await renderAt('/');
+
+    for (const page of PAGES.slice(1)) {
+      swipe(screen.getByRole('main'), 1);
+      await endGesture();
+      expect(router.state.location.pathname).toBe(page);
+    }
+    for (const page of PAGES.slice(0, -1).reverse()) {
+      swipe(screen.getByRole('main'), -1);
+      await endGesture();
+      expect(router.state.location.pathname).toBe(page);
+    }
+  });
+
+  it('en los extremos del menú y fuera de él el gesto queda para el atrás/adelante del navegador', async () => {
+    const router = await renderAt(PAGES.at(-1));
+    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
+    expect(router.state.location.pathname).toBe(PAGES.at(-1));
+
+    await act(() => router.navigate('/'));
+    await endGesture();
+    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: -40, deltaY: 0 })).toBe(true);
+
+    await act(() => router.navigate('/no-existe'));
+    await endGesture();
+    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
+    expect(router.state.location.pathname).toBe('/no-existe');
+  });
+
+  it('el scroll vertical no cambia de página', async () => {
+    const router = await renderAt('/');
+    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 3, deltaY: 80 })).toBe(true);
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('no cambia de página sobre un carrusel, sobre algo que se desplaza de lado ni con una ventana abierta', async () => {
+    const router = await renderAt('/');
+    swipe(screen.getByRole('list', { name: 'Carrusel' }), 1);
+    await endGesture();
+    expect(router.state.location.pathname).toBe('/');
+
+    const sideways = screen.getByRole('main').appendChild(document.createElement('div'));
+    sideways.style.overflowX = 'auto';
+    Object.defineProperties(sideways, { scrollWidth: { value: 900 }, clientWidth: { value: 300 } });
+    expect(fireEvent.wheel(sideways, { deltaX: 40, deltaY: 0 })).toBe(true);
+    await endGesture();
+    expect(router.state.location.pathname).toBe('/');
+
+    const dialog = screen.getByRole('main').appendChild(document.createElement('div'));
+    dialog.setAttribute('aria-modal', 'true');
+    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
+    expect(router.state.location.pathname).toBe('/');
+  });
+
+  it('en la vista en vivo del panel no cambia de página', async () => {
+    vi.spyOn(window, 'top', 'get').mockReturnValue({});
+    const router = await renderAt('/');
+    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
+    expect(router.state.location.pathname).toBe('/');
   });
 });
