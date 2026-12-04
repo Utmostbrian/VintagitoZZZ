@@ -87,7 +87,6 @@ export function MobileMenu({ id, cartCount, contactLink, collections, presencePr
           <MenuRow current={atCatalog}>
             <Link to="/catalogo" state={SMOOTH_SCROLL_STATE} aria-current={atCatalog ? 'page' : undefined} className={rowLinkClass}>
               Catálogo
-              <SideTriangle direction="right" />
             </Link>
           </MenuRow>
           <MenuRow current={atCollection}>
