@@ -4,6 +4,7 @@ import { createMemoryRouter, Link, Outlet, RouterProvider } from 'react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { delay, http } from 'msw';
 import { env } from '@/lib/env';
+import { db } from '@/mocks/db';
 import { errorResponse } from '@/mocks/http';
 import { server } from '@/mocks/server';
 import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
@@ -56,6 +57,11 @@ const brandsList = () => screen.getByRole('list', { name: 'Marcas del carrusel' 
 const brandNames = () => within(brandsList()).getAllByRole('img').map((image) => image.getAttribute('alt'));
 const saveButton = () => screen.getByRole('button', { name: 'Guardar cambios' });
 const imageFile = (bytes = 10, name = 'tarjeta.webp') => new File([new Uint8Array(bytes)], name, { type: 'image/webp' });
+// Con una tarjeta por estilo no queda colección libre que elegir: estas pruebas quitan la de Y2K para tener una.
+const freeY2kCollection = () => {
+  db.site.colecciones_portada = db.site.colecciones_portada.filter((card) => card.estilo !== 'y2k');
+};
+const coverNames = () => within(screen.getByRole('list', { name: 'Colecciones de portada' })).getAllByRole('listitem').map((item) => item.querySelector('p').textContent);
 
 describe('Mi página (P-14, RF-06 y RF-26)', () => {
   beforeEach(async () => {
@@ -71,6 +77,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     const covers = screen.getByRole('list', { name: 'Colecciones de portada' });
     expect(within(covers).getByText('Streetwear')).toBeInTheDocument();
     expect(within(covers).getByText('Old Money')).toBeInTheDocument();
+    expect(within(covers).getByText('Y2K')).toBeInTheDocument();
   });
 
   it('reordena las marcas con el teclado y Guardar cambios lo refleja en el sitio público', async () => {
@@ -244,6 +251,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
   });
 
   it('la lista «Elegir colección» se cierra con un desvanecido y el diálogo sigue abierto', async () => {
+    freeY2kCollection();
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
     await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
@@ -267,6 +275,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
   });
 
   it('elige la colección de una tarjeta en la lista desplegable y la guarda', async () => {
+    freeY2kCollection();
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
     await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
@@ -289,6 +298,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
   });
 
   it('tras elegir otra colección, la tarjeta puede volver a la suya dentro del mismo diálogo', async () => {
+    freeY2kCollection();
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
     await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
@@ -300,6 +310,31 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     const options = within(dialog).getByRole('group', { name: 'Colecciones' });
     expect(within(options).getByRole('button', { name: 'Vintage' })).toBeEnabled();
     expect(within(options).getByRole('button', { name: 'Streetwear' })).toBeDisabled();
+  });
+
+  // Pedido del usuario (03/12/2026): con Y2K el superadmin ordena las cinco tarjetas, como las marcas.
+  it('reordena las colecciones de portada con el teclado y arrastrando, y Guardar cambios lo refleja en el sitio público', async () => {
+    const { user } = renderEditor();
+    const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
+    const initial = coverNames();
+    const editFirst = within(within(covers).getAllByRole('listitem')[0]).getByRole('button', { name: 'Editar' });
+    expect(editFirst).toHaveAccessibleDescription(`Posición 1 de ${initial.length}. Usa las flechas para moverla.`);
+
+    editFirst.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(coverNames().slice(0, 2)).toEqual([initial[1], initial[0]]);
+    expect(editFirst).toHaveFocus();
+    expect(screen.getByText(`${initial[0]} movida a la posición 2 de ${initial.length}.`)).toBeInTheDocument();
+
+    const items = within(covers).getAllByRole('listitem');
+    fireEvent.dragStart(items.at(-1));
+    fireEvent.dragOver(items[0]);
+    fireEvent.drop(items[0]);
+    expect(coverNames()).toEqual([initial.at(-1), initial[1], initial[0], ...initial.slice(2, -1)]);
+
+    await user.click(saveButton());
+    const styleNames = new Map(db.styles.map((style) => [style.slug, style.nombre]));
+    await waitFor(async () => expect((await publicSite()).colecciones_portada.map((card) => styleNames.get(card.estilo))).toEqual(coverNames()));
   });
 
   it('Guardar cambios envía el orden de cada marca y de cada colección de portada, como exige el contrato del PATCH', async () => {

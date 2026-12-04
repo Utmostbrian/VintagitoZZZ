@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import catalog from '../../../seed/catalog.json' with { type: 'json' };
 import orders from '../../../seed/orders.dev.json' with { type: 'json' };
+import site from '../../../seed/site.json' with { type: 'json' };
 import { MERCHANT_POLICIES_BLOCK } from '../lib/constants';
 import { PASSWORD_POLICY_MESSAGE } from '../lib/passwordPolicy';
 import { Counter } from '../models/counter';
@@ -49,6 +50,14 @@ describe('seedDatabase', () => {
     expect(categories.items.find((card) => card.tipo === 'chompas').cloudinary_public_id).toBe('site/home-category-sweaters');
     const covers = await SiteContent.findOne({ bloque: 'colecciones_portada' }).lean();
     expect(covers.items.find((card) => card.estilo === 'deportivos').cloudinary_public_id).toBe('site/home-collection-sports');
+  });
+
+  // Pedido del usuario (03/12/2026): toda colección del catálogo, Y2K incluida, tiene su tarjeta en la portada.
+  it('trae una tarjeta visible de portada por cada estilo del catálogo, dentro del límite de la portada', async () => {
+    const covers = await SiteContent.findOne({ bloque: 'colecciones_portada' }).lean();
+    const visibleStyles = covers.items.filter((card) => card.visible).map((card) => card.estilo);
+    expect(visibleStyles.toSorted()).toEqual(catalog.estilos.map((style) => style.slug).toSorted());
+    expect(covers.items.length).toBeLessThanOrEqual(site.limites_portada.colecciones);
   });
 
   it('da a cada perfil social la captura de «01 · Home — MÓVIL» con public_id propio y texto alternativo', async () => {

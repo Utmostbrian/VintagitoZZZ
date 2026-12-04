@@ -87,7 +87,8 @@
       "colecciones": [
         {
           "slug": "y2k",
-          "nombre": "Y2K"
+          "nombre": "Y2K",
+          "portada": "products/nike_sudadera_morada3"
         }
       ]
     }

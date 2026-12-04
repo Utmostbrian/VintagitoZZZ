@@ -1,13 +1,13 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { ACCEPTED_IMAGE_TYPES } from '@/lib/imageUpload';
 import { DraftImage } from './DraftImage';
 import { EditorSection, TextAction } from './EditorSection';
-import { moveItem, newBrand, updateByKey } from './editorState';
+import { newBrand, updateByKey } from './editorState';
 import { ImageProblem, ImageUploadField } from './ImageUploadField';
 import { useImagePicker } from './useImagePicker';
+import { useReorder } from './useReorder';
 
-const KEY_OFFSETS = { ArrowLeft: -1, ArrowRight: 1 };
 // Las flechas van centradas en el margen lateral de la sección, fuera de la fila de logos, como en el wireframe.
 const ARROW_CLASS = 'absolute top-1/2 z-10 flex size-11 -translate-y-1/2 items-center justify-center lg:pointer-fine:size-5';
 // Desde lg seis logos llenan la fila con los 26 px del wireframe entre sí y la proporción 164×70 de cada uno.
@@ -24,7 +24,7 @@ function ScrollArrow({ label, icon, className, onClick }) {
 }
 
 /** Logo del carrusel: el botón mueve la marca con ← → y al pulsarlo abre el selector para cambiar su imagen. */
-function BrandTile({ brand, position, total, buttonRef, onKeyDown, onImage, onRename }) {
+function BrandTile({ brand, position, total, control, onImage, onRename }) {
   const fileInput = useRef(null);
   const { pick, message } = useImagePicker(onImage);
   const label = brand.nombre || 'Marca nueva';
@@ -36,9 +36,8 @@ function BrandTile({ brand, position, total, buttonRef, onKeyDown, onImage, onRe
     <>
       <button
         type="button"
-        ref={buttonRef}
+        {...control}
         onClick={() => fileInput.current?.click()}
-        onKeyDown={onKeyDown}
         aria-label={`${label}, posición ${position} de ${total}. Cambiar imagen; usa las flechas para moverla`}
         className="size-full cursor-grab overflow-hidden rounded-md border border-ink bg-paper"
       >
@@ -75,35 +74,11 @@ function BrandTile({ brand, position, total, buttonRef, onKeyDown, onImage, onRe
 
 /** Carrusel de marcas (RF-26): reordenar arrastrando o con ← →, añadir una marca y cambiar su logo. */
 export function BrandCarouselSection({ brands, onChange }) {
-  const [announcement, setAnnouncement] = useState('');
-  const draggedIndex = useRef(null);
   const scroller = useRef(null);
   const addInput = useRef(null);
-  const tileButtons = useRef(new Map());
-  const pendingFocus = useRef(null);
-
-  useEffect(() => {
-    if (!pendingFocus.current) return;
-    tileButtons.current.get(pendingFocus.current)?.focus();
-    pendingFocus.current = null;
-  }, [brands]);
+  const { announcement, itemProps, controlProps } = useReorder(brands, onChange, (brand) => brand.nombre);
 
   const update = (key, changes) => onChange(updateByKey(brands, key, changes));
-
-  const move = (from, to) => {
-    const next = moveItem(brands, from, to);
-    if (next === brands) return;
-    pendingFocus.current = brands[from].key;
-    setAnnouncement(`${brands[from].nombre} movida a la posición ${to + 1} de ${brands.length}.`);
-    onChange(next);
-  };
-
-  const handleKeyDown = (event, index) => {
-    const offset = KEY_OFFSETS[event.key];
-    if (!offset) return;
-    event.preventDefault();
-    move(index, index + offset);
-  };
 
   const scrollBy = (direction) => scroller.current?.scrollBy({ left: direction * scroller.current.clientWidth, behavior: 'smooth' });
 
@@ -121,27 +96,12 @@ export function BrandCarouselSection({ brands, onChange }) {
         <ScrollArrow label="Ver marcas anteriores" icon="chevron-left" onClick={() => scrollBy(-1)} className="-left-2.5 -translate-x-1/2" />
         <ul ref={scroller} aria-label="Marcas del carrusel" className="flex snap-x gap-6.5 overflow-x-auto py-1 no-scrollbar">
           {brands.map((brand, index) => (
-            <li
-              key={brand.key}
-              draggable
-              onDragStart={(event) => {
-                draggedIndex.current = index;
-                event.dataTransfer?.setData('text/plain', brand.nombre);
-              }}
-              onDragOver={(event) => event.preventDefault()}
-              onDrop={(event) => {
-                event.preventDefault();
-                if (draggedIndex.current !== null) move(draggedIndex.current, index);
-                draggedIndex.current = null;
-              }}
-              className={TILE_CLASS}
-            >
+            <li key={brand.key} {...itemProps(brand, index)} className={TILE_CLASS}>
               <BrandTile
                 brand={brand}
                 position={index + 1}
                 total={brands.length}
-                buttonRef={(node) => (node ? tileButtons.current.set(brand.key, node) : tileButtons.current.delete(brand.key))}
-                onKeyDown={(event) => handleKeyDown(event, index)}
+                control={controlProps(brand, index)}
                 onImage={(file) => update(brand.key, { upload: file })}
                 onRename={(nombre) => update(brand.key, { nombre })}
               />

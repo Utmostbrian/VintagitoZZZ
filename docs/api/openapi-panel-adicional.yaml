@@ -102,7 +102,7 @@ paths:
                 type: object
                 properties:
                   bloques: { type: object }
-                  limites_portada: { type: object, properties: { destacados: { type: integer, example: 6 }, colecciones: { type: integer, example: 4 } } }
+                  limites_portada: { type: object, description: Límites vigentes del Core API (COVER_MAX_FEATURED y COVER_MAX_COLLECTIONS), properties: { destacados: { type: integer, example: 6 }, colecciones: { type: integer, example: 5 } } }
                   marcas: { type: array, items: { type: object } }
                   colecciones_portada: { type: array, items: { type: object } }
         '401': { description: Sin sesión }
@@ -110,7 +110,7 @@ paths:
     patch:
       x-estado-core-api: implementado
       summary: Guarda carrusel de marcas, destacados y colecciones de portada (Mi página)
-      description: Solo admin. Reemplaza las listas enviadas; destacados hasta 6 y colecciones de portada hasta 4 (wireframes de Mi página). Las imágenes se suben antes con PUT /api/admin/sitio/imagenes/:bloque o POST /api/admin/productos/imagenes.
+      description: Solo admin. Reemplaza las listas enviadas; destacados y colecciones de portada hasta los `limites_portada` que devuelve el GET (6 y 5 por defecto; CAMBIOS_PRD_TRD, cambio 45). Pasarlos responde 422. Las imágenes se suben antes con PUT /api/admin/sitio/imagenes/:bloque o POST /api/admin/productos/imagenes.
       security: [{ bearer: [] }]
       requestBody:
         required: true
@@ -124,11 +124,11 @@ paths:
                   items: { type: object, required: [nombre, imagen, orden], properties: { nombre: { type: string }, imagen: { type: string, description: public_id o ruta de assets }, orden: { type: integer } } }
                 destacados:
                   type: array
-                  maxItems: 6
+                  description: Hasta limites_portada.destacados
                   items: { type: object, required: [product_id, orden], properties: { product_id: { type: string }, orden: { type: integer }, desde: { type: string, format: date-time }, hasta: { type: string, format: date-time } } }
                 colecciones_portada:
                   type: array
-                  maxItems: 4
+                  description: Hasta limites_portada.colecciones
                   items: { type: object, required: [estilo, cloudinary_public_id, orden, visible], properties: { estilo: { type: string }, cloudinary_public_id: { type: string }, texto_alternativo: { type: string }, orden: { type: integer }, visible: { type: boolean } } }
                 politicas_comerciales:
                   type: object

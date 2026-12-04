@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import app from '../src/app.js';
 import cloudinary from '../src/config/cloudinary.js';
+import config from '../src/config/env.js';
 import { signAccessToken } from '../src/utils/jwt.js';
 
 let memoryDb;
@@ -158,6 +159,28 @@ describe('Bloque 2: Sitio, redes y eventos', () => {
     expect(resPatch.status).toBe(200);
     expect(resPatch.body.marcas).toHaveLength(1);
     expect(resPatch.body.marcas[0].nombre).toBe('Puma');
+  });
+
+  // Pedido del usuario (03/12/2026): la portada suma Y2K. El límite es configuración (COVER_MAX_*), no un número fijo.
+  it('PATCH /api/admin/sitio admite tantas colecciones y destacados como el límite configurado, y ni uno más', async () => {
+    const patchSite = (body) => request(app).patch('/api/admin/sitio').set('Authorization', `Bearer ${adminToken}`).send(body);
+    const cards = (count) =>
+      Array.from({ length: count }, (_, index) => ({ estilo: `estilo-${index}`, cloudinary_public_id: `site/c-${index}`, visible: true }));
+
+    const resGet = await request(app).get('/api/admin/sitio').set('Authorization', `Bearer ${adminToken}`);
+    expect(resGet.body.limites_portada).toEqual({
+      colecciones: config.COVER_MAX_COLLECTIONS,
+      destacados: config.COVER_MAX_FEATURED,
+    });
+    expect(config.COVER_MAX_COLLECTIONS).toBeGreaterThanOrEqual(5);
+
+    const full = await patchSite({ colecciones_portada: cards(config.COVER_MAX_COLLECTIONS) });
+    expect(full.status).toBe(200);
+    expect(full.body.colecciones_portada).toHaveLength(config.COVER_MAX_COLLECTIONS);
+    expect((await patchSite({ colecciones_portada: cards(config.COVER_MAX_COLLECTIONS + 1) })).status).toBe(422);
+    const tooManyFeatured = Array.from({ length: config.COVER_MAX_FEATURED + 1 }, () => ({}));
+    expect((await patchSite({ destacados: tooManyFeatured })).status).toBe(422);
+    await SiteContent.deleteOne({ bloque: 'colecciones_portada' });
   });
 
   it('PUT /api/admin/sitio/imagenes/:bloque recibe archivo y texto_alternativo', async () => {

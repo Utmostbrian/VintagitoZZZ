@@ -8,6 +8,7 @@ import * as collectionBanners from '../../migrations/20261124120000-portadas-de-
 import * as schemaValidators from '../../migrations/20261130120000-validadores-de-esquema';
 import * as merchantPolicies from '../../migrations/20261201120000-politicas-comerciales';
 import * as socialCaptures from '../../migrations/20261202120000-capturas-de-perfiles-sociales';
+import * as y2kCollection from '../../migrations/20261203120000-coleccion-y2k-en-portada';
 
 let memory;
 beforeAll(async () => {
@@ -123,5 +124,34 @@ describe('migraciones (TRD v1.4 §8)', () => {
     expect(await captureOf(instagram.url)).toBeNull();
     expect(await captureOf(tiktok.url)).toEqual(panelCapture);
     await links.deleteMany({});
+  });
+  // Pedido del usuario (03/12/2026): Y2K deja de ser solo filtro del catálogo y tiene tarjeta y banner como las demás.
+  it('suma la tarjeta y el banner de Y2K a las bases que ya cargaron la portada, sin pisar lo del panel, y down los quita', async () => {
+    const siteContent = memory.db.collection('site_content');
+    const collections = memory.db.collection('collections');
+    const y2kCard = site.colecciones_portada.find((card) => card.estilo === 'y2k');
+    const y2kBanner = catalog.estilos.find((style) => style.slug === 'y2k').colecciones[0];
+    const previousCards = site.colecciones_portada.filter((card) => card !== y2kCard);
+    await siteContent.insertOne({ bloque: 'colecciones_portada', items: previousCards });
+    await collections.updateOne({ slug: y2kBanner.slug }, { $set: { portada: null } });
+    const storedCards = async () => (await siteContent.findOne({ bloque: 'colecciones_portada' })).items;
+
+    await y2kCollection.up(memory.db);
+    await y2kCollection.up(memory.db);
+    expect(await storedCards()).toEqual([...previousCards, { ...y2kCard, orden: previousCards.length + 1 }]);
+    expect((await collections.findOne({ slug: y2kBanner.slug })).portada).toBe(y2kBanner.portada);
+
+    await y2kCollection.down(memory.db);
+    expect(await storedCards()).toEqual(previousCards);
+    expect((await collections.findOne({ slug: y2kBanner.slug })).portada).toBeNull();
+
+    // La portada ya llena (otra colección creada en el panel ocupa el último lugar) no pasa del límite.
+    const fullCards = [...previousCards, { estilo: 'western', cloudinary_public_id: 'site/subida-desde-el-panel', orden: 5, visible: true }];
+    await siteContent.updateOne({ bloque: 'colecciones_portada' }, { $set: { items: fullCards } });
+    await collections.updateOne({ slug: y2kBanner.slug }, { $set: { portada: 'collections/subida-desde-el-panel' } });
+    await y2kCollection.up(memory.db);
+    expect(await storedCards()).toEqual(fullCards);
+    expect((await collections.findOne({ slug: y2kBanner.slug })).portada).toBe('collections/subida-desde-el-panel');
+    await siteContent.deleteOne({ bloque: 'colecciones_portada' });
   });
 });

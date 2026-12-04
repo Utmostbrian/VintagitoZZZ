@@ -16,20 +16,47 @@ const CARD_IMAGE_SIZES = '(min-width: 1024px) 40vw, 46vw';
 
 // Bajo lg, la cascada de paralelogramos del SVG «01 · Home — MÓVIL», cada uno sobre el anterior y sin rótulo visible.
 // Se apilan en la única celda de la lista con márgenes en lugar de posición absoluta: así la lista mide hasta la base
-// de la última tarjeta y no deja hueco cuando hay menos de cuatro.
-// Desde lg, las cajas del SVG Home: dos tarjetas altas a los costados y dos apiladas al centro, cada rótulo en su
-// lugar del wireframe. Las del centro guardan la proporción 569×333 al crecer y fijan el alto de las filas; las filas
-// de 5 y 22 px reproducen el desfase vertical entre ellas y las altas, que se estiran a lo que sumen.
-// Van del fondo al frente de la cascada: la de más adelante queda encima, como en el SVG.
-const CARD_LAYOUTS = [
-  { card: 'z-1 max-lg:ml-[573.2px] lg:col-start-1 lg:row-span-4 lg:row-start-1', label: 'lg:left-[8.25px] lg:bottom-[43px]' },
-  { card: 'z-2 max-lg:mt-[73.6px] max-lg:ml-[299.8px] lg:col-start-2 lg:row-start-2 lg:aspect-569/333', label: 'lg:left-[38.25px] lg:bottom-[60px]' },
-  {
-    card: 'z-3 max-lg:mt-[208px] max-lg:ml-[19.2px] lg:col-start-2 lg:row-span-2 lg:row-start-4 lg:aspect-569/333',
-    label: 'lg:left-[19.25px] lg:bottom-[53px]',
-  },
-  { card: 'z-4 max-lg:mt-[284.2px] max-lg:-ml-[247px] lg:col-start-3 lg:row-span-4 lg:row-start-1', label: 'lg:left-[31.25px] lg:bottom-[43px]' },
+// de la última tarjeta y no deja hueco cuando hay menos de cuatro. Van del fondo al frente: la de más adelante queda
+// encima, como en el SVG. El SVG tiene cuatro lugares; las colecciones que no caben esperan tapadas por la del fondo
+// (BEHIND_CASCADE) y entran al deslizar.
+const CASCADE_SLOTS = [
+  { z: 'z-1', place: 'max-lg:ml-[573.2px]' },
+  { z: 'z-2', place: 'max-lg:mt-[73.6px] max-lg:ml-[299.8px]' },
+  { z: 'z-3', place: 'max-lg:mt-[208px] max-lg:ml-[19.2px]' },
+  { z: 'z-4', place: 'max-lg:mt-[284.2px] max-lg:-ml-[247px]' },
 ];
+const BEHIND_CASCADE = -1;
+const cascadeClass = (position) => {
+  const { z, place } = position === BEHIND_CASCADE ? { ...CASCADE_SLOTS[0], z: 'z-0' } : CASCADE_SLOTS[position];
+  return `${z} ${place}`;
+};
+
+// Desde lg, las cajas del SVG Home: la primera colección alta a la izquierda, la cuarta alta a la derecha y las de en
+// medio apiladas al centro, cada rótulo en su lugar del wireframe. Las del centro guardan la proporción 569×333 al crecer
+// y fijan el alto de las filas; las filas de 5 y 22 px reproducen el desfase vertical entre ellas y las altas, que se
+// estiran a lo que sumen. Con más de cuatro, la última sigue alta a la derecha y el centro apila una tarjeta más por
+// cada una: las filas van en --cover-rows y el lugar de cada tarjeta en --cover-row.
+const DESKTOP_BOXES = {
+  left: { card: 'lg:col-start-1', label: 'lg:left-[8.25px] lg:bottom-[43px]' },
+  center: { card: 'lg:col-start-2 lg:aspect-569/333', label: 'lg:left-[38.25px] lg:bottom-[60px]' },
+  lastCenter: { card: 'lg:col-start-2 lg:aspect-569/333', label: 'lg:left-[19.25px] lg:bottom-[53px]' },
+  right: { card: 'lg:col-start-3', label: 'lg:left-[31.25px] lg:bottom-[43px]' },
+};
+const WIREFRAME_CARDS = 4;
+
+function desktopGrid(count) {
+  const hasRight = count >= WIREFRAME_CARDS;
+  const centerCount = Math.max(count - (hasRight ? 2 : 1), 0);
+  const sideRow = `1 / span ${Math.max(centerCount * 2, 1)}`;
+  const placeOf = (index) => {
+    if (index === 0) return { ...DESKTOP_BOXES.left, row: sideRow };
+    if (hasRight && index === count - 1) return { ...DESKTOP_BOXES.right, row: sideRow };
+    const isLast = index === centerCount;
+    return { ...DESKTOP_BOXES[isLast ? 'lastCenter' : 'center'], row: `${index * 2} / span ${isLast ? 2 : 1}` };
+  };
+  const rows = ['5px', Array(centerCount).fill('auto').join(' 22px '), '5px'].filter(Boolean).join(' ');
+  return { rows, placeOf };
+}
 
 // Bajo lg el clip-path del paralelogramo recorta el outline del enlace (WCAG 2.4.7): con foco de teclado el li dibuja el
 // trazo que sigue la forma recortada y sube sobre la tarjeta que lo tapa en la cascada.
@@ -60,7 +87,10 @@ function useCascadeRotation(count, enabled) {
   const [shift, setShift] = useState(0);
   const swipeHandlers = useSwipe((step) => setShift((current) => (current + step + count) % count));
   return {
-    slotOf: (index) => (enabled ? (index + shift) % count : index) % CARD_LAYOUTS.length,
+    positionOf: (index) => {
+      const slot = enabled ? (index + shift) % count : index;
+      return slot < CASCADE_SLOTS.length ? slot : BEHIND_CASCADE;
+    },
     listHandlers: enabled ? swipeHandlers : {},
   };
 }
@@ -68,20 +98,20 @@ function useCascadeRotation(count, enabled) {
 // Cada colección se desliza a su caja nueva (FLIP); la que da la vuelta por el extremo de la cascada cambia de lugar sin
 // cruzarla y aparece con un fundido, como las recomendadas del carrito. Las cajas son de reposo: se miden tras cancelar
 // el deslizamiento en curso.
-function useCascadeMotion(slots, animated) {
+function useCascadeMotion(positions, animated) {
   const cards = useRef([]);
   const rest = useRef([]);
 
   useLayoutEffect(() => {
-    slots.forEach((slot, index) => {
+    positions.forEach((position, index) => {
       const card = cards.current[index];
       const before = rest.current[index];
-      if (!card || before?.slot === slot) return;
+      if (!card || before?.position === position) return;
       card.getAnimations?.().forEach((animation) => animation.cancel());
       const box = layoutBox(card);
-      rest.current[index] = { slot, box };
+      rest.current[index] = { position, box };
       if (!before || !animated) return;
-      card.animate?.(Math.abs(slot - before.slot) > 1 ? FADE_IN : slideKeyframes(before.box, box), CARD_TIMING);
+      card.animate?.(Math.abs(position - before.position) > 1 ? FADE_IN : slideKeyframes(before.box, box), CARD_TIMING);
     });
   });
 
@@ -142,9 +172,10 @@ export function StyleGrid({ cards, styles }) {
   const [openIndex, setOpenIndex] = useState(null);
   const closeWindow = useCallback(() => setOpenIndex(null), []);
   const windowCard = belowLg ? shownCards[openIndex] : undefined;
-  const { slotOf, listHandlers } = useCascadeRotation(shownCards.length, belowLg && shownCards.length > 1);
-  const slots = shownCards.map((_, index) => slotOf(index));
-  const registerCard = useCascadeMotion(slots, belowLg && !reducedMotion);
+  const { positionOf, listHandlers } = useCascadeRotation(shownCards.length, belowLg && shownCards.length > 1);
+  const positions = shownCards.map((_, index) => positionOf(index));
+  const registerCard = useCascadeMotion(positions, belowLg && !reducedMotion);
+  const grid = desktopGrid(shownCards.length);
 
   return (
     <section id="colecciones" aria-labelledby={titleId} className="flex scroll-mt-24 flex-col items-center max-lg:pt-[33px]">
@@ -154,11 +185,12 @@ export function StyleGrid({ cards, styles }) {
       </h2>
       <ul
         {...(windowCard ? {} : listHandlers)}
-        className="grid max-lg:mt-[50px] max-lg:w-full max-lg:touch-pan-y max-lg:grid-cols-1 max-lg:empty:hidden lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-[5px_auto_22px_auto_5px] lg:gap-x-[34px] lg:gap-y-0"
+        style={{ '--cover-rows': grid.rows }}
+        className="grid max-lg:mt-[50px] max-lg:w-full max-lg:touch-pan-y max-lg:grid-cols-1 max-lg:empty:hidden lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-(--cover-rows) lg:gap-x-[34px] lg:gap-y-0"
       >
         {shownCards.map((card, index) => {
           const style = styleBySlug.get(card.estilo);
-          const layout = CARD_LAYOUTS[slots[index]];
+          const desktop = grid.placeOf(index);
           const content = (
             <>
               <ResponsiveImage
@@ -170,7 +202,7 @@ export function StyleGrid({ cards, styles }) {
                 className="size-full object-cover transition-transform pointer-fine:group-hover:scale-105 group-active:scale-105"
               />
               <span aria-hidden="true" className={HOVER_SCRIM_CLASS} />
-              <span className={`absolute font-heading leading-none text-paper max-lg:sr-only lg:text-[35px] ${layout.label}`}>
+              <span className={`absolute font-heading leading-none text-paper max-lg:sr-only lg:text-[35px] ${desktop.label}`}>
                 {style.nombre}
               </span>
             </>
@@ -179,7 +211,8 @@ export function StyleGrid({ cards, styles }) {
             <li
               key={card.estilo}
               ref={registerCard(index)}
-              className={`relative max-lg:col-start-1 max-lg:row-start-1 max-lg:h-[594.4px] max-lg:w-[406.8px] ${FOCUS_STROKE_CLASS} ${layout.card}`}
+              style={{ '--cover-row': desktop.row }}
+              className={`relative max-lg:col-start-1 max-lg:row-start-1 max-lg:h-[594.4px] max-lg:w-[406.8px] lg:row-(--cover-row) ${FOCUS_STROKE_CLASS} ${cascadeClass(positions[index])} ${desktop.card}`}
             >
               {belowLg ? (
                 <button
