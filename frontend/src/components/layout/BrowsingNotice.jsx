@@ -62,7 +62,7 @@ export function BrowsingNotice() {
         height="240"
         className="relative z-10 ml-[37px] -mb-[23.6px] size-24 sm:-mb-[39.33px] sm:size-40 lg:-mb-[59px] lg:size-60"
       />
-      <div className="pointer-events-auto rounded-[31px] bg-paper px-6 pt-10 pb-6 sm:pt-16 lg:pt-[68px] lg:pr-[47px] lg:pb-[55px] lg:pl-[90px]">
+      <div className="pointer-events-auto rounded-[31px] bg-paper max-lg:border-[3px] max-lg:border-ink px-6 pt-10 pb-6 sm:pt-16 lg:pt-[68px] lg:pr-[47px] lg:pb-[55px] lg:pl-[90px]">
         <h2 id={titleId} className="font-display text-lg leading-none sm:text-2xl">
           COOKIES DE NAVEGACIÓN
         </h2>
