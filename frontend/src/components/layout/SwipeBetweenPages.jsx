@@ -17,22 +17,26 @@ function scrollsSideways(target) {
 }
 
 /**
- * Dos dedos en el trackpad pasan a la página vecina del menú (Inicio, Catálogo y cada colección de la lista), como pasar
- * pantallas en una app (pedido del 03/12/2026). El gesto queda para el navegador fuera del menú, en sus extremos, con
- * una ventana abierta y sobre lo que ya lo usa: los carruseles y lo que se desplaza de lado.
+ * Dos dedos en el trackpad, como pasar pantallas en una app (pedido del 03/12/2026): hacia la izquierda, la página
+ * siguiente del menú (Inicio, Catálogo y cada colección de la lista); hacia la derecha, se retrocede a la pantalla de la
+ * que vino, o a la anterior del menú si la visita empezó ahí. Sin página a la que ir el gesto queda para el navegador, y
+ * también con una ventana abierta y sobre lo que ya lo usa: los carruseles y lo que se desplaza de lado.
  */
 export function SwipeBetweenPages() {
-  const { pathname } = useLocation();
+  const { pathname, key } = useLocation();
   const navigate = useNavigate();
   const collections = useCoverCollections();
   const pages = [...MENU_PAGES, ...collections.map((style) => `/colecciones/${style.slug}`)];
   const current = pages.indexOf(pathname);
   const neighbourPage = (direction) => (current === -1 ? undefined : pages[current + direction]);
+  // React Router marca con la clave «default» la primera pantalla de la visita: antes de ella no hay a dónde volver.
+  const cameFromAnotherScreen = key !== 'default';
+  const destination = (direction) => (direction < 0 && cameFromAnotherScreen ? -1 : neighbourPage(direction));
 
   // El listener vive mientras dure el layout: si se recreara al cambiar de página, la inercia del mismo gesto pasaría otra.
-  const latestNeighbourPage = useRef(neighbourPage);
+  const latestDestination = useRef(destination);
   useLayoutEffect(() => {
-    latestNeighbourPage.current = neighbourPage;
+    latestDestination.current = destination;
   });
 
   useEffect(() => {
@@ -41,8 +45,8 @@ export function SwipeBetweenPages() {
         !event.defaultPrevented &&
         !isOpenDialog() &&
         !scrollsSideways(event.target) &&
-        latestNeighbourPage.current(direction) !== undefined,
-      onSwipe: (direction) => navigate(latestNeighbourPage.current(direction)),
+        latestDestination.current(direction) !== undefined,
+      onSwipe: (direction) => navigate(latestDestination.current(direction)),
     });
   }, [navigate]);
 
