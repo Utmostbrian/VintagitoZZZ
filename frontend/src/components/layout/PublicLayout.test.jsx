@@ -97,12 +97,22 @@ describe('PublicLayout', () => {
 describe('PublicLayout: pasar de página con el gesto de dos dedos del trackpad', () => {
   const [firstStyle, secondStyle] = db.styles;
   const PAGES = ['/', '/catalogo', `/colecciones/${firstStyle.slug}`, `/colecciones/${secondStyle.slug}`];
+  // Cada evento lleva su hora, a 60 Hz como el trackpad: con el reloj real una máquina cargada separa los eventos.
+  let clock = 0;
+  const wheel = (target, deltaX, deltaY = 0) => {
+    clock += 16;
+    const event = new WheelEvent('wheel', { deltaX, deltaY, bubbles: true, cancelable: true });
+    Object.defineProperty(event, 'timeStamp', { value: clock });
+    return fireEvent(target, event);
+  };
   // Lo que manda el trackpad: el arrastre y luego la inercia. deltaX > 0 es deslizar los dedos hacia la izquierda.
-  const swipe = (target, direction) => [12, 20, 25, 18, 9, 4, 2, 1].map((delta) => fireEvent.wheel(target, { deltaX: direction * delta, deltaY: 0 }));
-  const endGesture = () => act(() => vi.advanceTimersByTime(500));
+  const swipe = (target, direction) => [12, 20, 25, 18, 9, 4, 2, 1].map((delta) => wheel(target, direction * delta));
+  const endGesture = () => {
+    clock += 500;
+    return act(async () => {});
+  };
 
   beforeEach(() => {
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
     db.site.colecciones_portada = [firstStyle, secondStyle].map((style, index) => ({
       estilo: style.slug,
       cloudinary_public_id: `products/${style.slug}`,
@@ -110,8 +120,6 @@ describe('PublicLayout: pasar de página con el gesto de dos dedos del trackpad'
       orden: index + 1,
     }));
   });
-
-  afterEach(() => vi.useRealTimers());
 
   const renderAt = async (url) => {
     const router = renderLayout(url);
@@ -158,7 +166,7 @@ describe('PublicLayout: pasar de página con el gesto de dos dedos del trackpad'
 
   it('sin página a la que ir el gesto queda para el navegador: al final del menú, al inicio sin historial y fuera del menú', async () => {
     const router = await renderAt(PAGES.at(-1));
-    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
+    expect(wheel(screen.getByRole('main'), 40)).toBe(true);
     expect(router.state.location.pathname).toBe(PAGES.at(-1));
   });
 
@@ -170,13 +178,13 @@ describe('PublicLayout: pasar de página con el gesto de dos dedos del trackpad'
     const router = renderLayout(url);
     await screen.findByRole('main');
     await act(async () => {});
-    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX, deltaY: 0 })).toBe(true);
+    expect(wheel(screen.getByRole('main'), deltaX)).toBe(true);
     expect(router.state.location.pathname).toBe(url);
   });
 
   it('el scroll vertical no cambia de página', async () => {
     const router = await renderAt('/');
-    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 3, deltaY: 80 })).toBe(true);
+    expect(wheel(screen.getByRole('main'), 3, 80)).toBe(true);
     expect(router.state.location.pathname).toBe('/');
   });
 
@@ -189,20 +197,20 @@ describe('PublicLayout: pasar de página con el gesto de dos dedos del trackpad'
     const sideways = screen.getByRole('main').appendChild(document.createElement('div'));
     sideways.style.overflowX = 'auto';
     Object.defineProperties(sideways, { scrollWidth: { value: 900 }, clientWidth: { value: 300 } });
-    expect(fireEvent.wheel(sideways, { deltaX: 40, deltaY: 0 })).toBe(true);
+    expect(wheel(sideways, 40)).toBe(true);
     await endGesture();
     expect(router.state.location.pathname).toBe('/');
 
     const dialog = screen.getByRole('main').appendChild(document.createElement('div'));
     dialog.setAttribute('aria-modal', 'true');
-    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
+    expect(wheel(screen.getByRole('main'), 40)).toBe(true);
     expect(router.state.location.pathname).toBe('/');
   });
 
   it('en la vista en vivo del panel no cambia de página', async () => {
     vi.spyOn(window, 'top', 'get').mockReturnValue({});
     const router = await renderAt('/');
-    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
+    expect(wheel(screen.getByRole('main'), 40)).toBe(true);
     expect(router.state.location.pathname).toBe('/');
   });
 });

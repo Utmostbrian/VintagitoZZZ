@@ -32,6 +32,41 @@ describe('useSwipe con el gesto de dos dedos del trackpad', () => {
     expect(onSwipe).toHaveBeenLastCalledWith(-1);
   });
 
+  // Eventos a 60 Hz con su hora, como los manda el trackpad: [deltaX, ms].
+  const wheelAt = (area, events) =>
+    events.forEach(([deltaX, time]) => {
+      const event = new WheelEvent('wheel', { deltaX, deltaY: 0, bubbles: true, cancelable: true });
+      Object.defineProperty(event, 'timeStamp', { value: time });
+      fireEvent(area, event);
+    });
+  const every16ms = (deltas, start = 0) => deltas.map((deltaX, index) => [deltaX, start + index * 16]);
+
+  it('se puede deslizar varias veces seguidas: el gesto nuevo cuenta aunque la inercia del anterior siga llegando', () => {
+    const onSwipe = vi.fn();
+    render(<SwipeArea onSwipe={onSwipe} />);
+
+    // Tres gestos sin pausa entre ellos: los dedos vuelven a tocar el trackpad mientras la inercia frena.
+    wheelAt(screen.getByTestId('area'), every16ms([12, 20, 25, 18, 12, 8, 5, 3, 9, 18, 26, 14, 9, 6, 4, 10, 22, 30]));
+    expect(onSwipe.mock.calls).toEqual([[1], [1], [1]]);
+  });
+
+  it('al cambiar de sentido en plena inercia, el gesto nuevo va hacia el otro lado', () => {
+    const onSwipe = vi.fn();
+    render(<SwipeArea onSwipe={onSwipe} />);
+
+    wheelAt(screen.getByTestId('area'), every16ms([12, 20, 25, 18, 9, 5, -3, -10, -20, -25]));
+    expect(onSwipe.mock.calls).toEqual([[1], [-1]]);
+  });
+
+  it('la inercia con eventos agrupados por el navegador no pasa otra tarjeta', () => {
+    const onSwipe = vi.fn();
+    render(<SwipeArea onSwipe={onSwipe} />);
+
+    // Con la página ocupada el navegador junta dos eventos en uno: el doble de recorrido en el doble de tiempo.
+    wheelAt(screen.getByTestId('area'), [...every16ms([12, 20, 25, 18, 12, 8]), [12, 112], ...every16ms([5, 4, 3, 2, 2, 1], 128)]);
+    expect(onSwipe).toHaveBeenCalledTimes(1);
+  });
+
   it('un roce corto no cambia de tarjeta', () => {
     const onSwipe = vi.fn();
     render(<SwipeArea onSwipe={onSwipe} />);
