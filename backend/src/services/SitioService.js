@@ -85,7 +85,7 @@ class SitioService {
 
     return {
       bloques,
-      limites_portada: { colecciones: 4, destacados: 6 },
+      limites_portada: { colecciones: config.COVER_MAX_COLLECTIONS, destacados: config.COVER_MAX_FEATURED },
       marcas: [...marcas].sort((a, b) => (a.orden || 0) - (b.orden || 0)),
       colecciones_portada: [...colecciones_portada].sort((a, b) => (a.orden || 0) - (b.orden || 0)),
     };
@@ -117,8 +117,9 @@ class SitioService {
     }
 
     if (colecciones_portada && Array.isArray(colecciones_portada)) {
-      if (colecciones_portada.length > 4) {
-        throw AppError.validation('La portada admite hasta 4 colecciones', [{ campo: 'colecciones_portada', mensaje: 'Máximo 4 colecciones' }]);
+      const limit = config.COVER_MAX_COLLECTIONS;
+      if (colecciones_portada.length > limit) {
+        throw AppError.unprocessable(`La portada admite hasta ${limit} colecciones`, [{ campo: 'colecciones_portada', mensaje: `Máximo ${limit} colecciones` }]);
       }
       const coleccionesConOrden = colecciones_portada.map((c, idx) => ({
         ...c,
@@ -132,8 +133,9 @@ class SitioService {
     }
 
     if (destacados && Array.isArray(destacados)) {
-      if (destacados.length > 6) {
-        throw AppError.validation('La portada admite hasta 6 prendas destacadas', [{ campo: 'destacados', mensaje: 'Máximo 6 destacados' }]);
+      const limit = config.COVER_MAX_FEATURED;
+      if (destacados.length > limit) {
+        throw AppError.unprocessable(`La portada admite hasta ${limit} prendas destacadas`, [{ campo: 'destacados', mensaje: `Máximo ${limit} destacados` }]);
       }
       const productIds = destacados.map((d) => d.product_id).filter(Boolean);
       // Limpia los que ya no están destacados

@@ -25,11 +25,13 @@ describe('CollectionPage (P-02 por estilo)', () => {
     renderCollection(style.slug);
     const banner = (await screen.findByRole('heading', { level: 1 })).closest('section');
     const { portada } = db.collections.find((item) => item.estilo_id === style._id && item.portada);
-    await waitFor(() => expect(banner.querySelector(`img[src="${portada}"]`)).toBeInTheDocument());
+    // Una ruta de /assets/ se sirve tal cual; un public_id (Y2K) va dentro de la URL de Cloudinary.
+    await waitFor(() => expect(banner.querySelector(`img[src*="${portada}"]`)).toBeInTheDocument());
   });
 
   it('una colección sin portada deja el banner sin foto, solo con el gato', async () => {
-    const style = db.styles.find((item) => !stylesWithBanner.some((withBanner) => withBanner.slug === item.slug));
+    const [style] = db.styles;
+    for (const collection of db.collections.filter((item) => item.estilo_id === style._id)) collection.portada = null;
     renderCollection(style.slug);
     const banner = (await screen.findByRole('heading', { level: 1, name: `Colección ${style.nombre}` })).closest('section');
     const sources = [...banner.querySelectorAll('img')].map((image) => image.getAttribute('src'));

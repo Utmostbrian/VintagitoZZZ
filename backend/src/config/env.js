@@ -53,6 +53,10 @@ const envSchema = z.object({
   EVENTS_RATE_LIMIT_PER_MIN: positiveInt.default(60),
   ASSISTANT_RATE_LIMIT_PER_MIN: positiveInt.default(20),
   RESERVA_MINUTOS: positiveInt.default(30),
+  // Tarjetas de «Nuestras Colecciones» y prendas destacadas que admite la portada (Mi página, limites_portada). Cinco
+  // colecciones desde que entró Y2K (CAMBIOS_PRD_TRD, cambio 45).
+  COVER_MAX_COLLECTIONS: positiveInt.default(5),
+  COVER_MAX_FEATURED: positiveInt.default(6),
   WHATSAPP_BUSINESS_PHONE: z.string().regex(PHONE_DIGITS_PATTERN, 'solo dígitos, con código de país'),
   CURRENCY_CODE: z.string().regex(/^[A-Z]{3}$/, 'código ISO 4217 de tres letras'),
   STORE_TIME_ZONE: z.string().refine(isTimeZone, 'zona horaria IANA, p. ej. America/La_Paz').default('America/La_Paz'),

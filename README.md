@@ -196,6 +196,7 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 | `BREVO_API_KEY`, `MAIL_FROM` | Correo transaccional con el código de recuperación |
 | `ORDERS_RATE_LIMIT_PER_MIN`, `EVENTS_RATE_LIMIT_PER_MIN`, `ASSISTANT_RATE_LIMIT_PER_MIN` | Límites por minuto de pedidos, eventos y asistente |
 | `RESERVA_MINUTOS` | Minutos que una prenda queda reservada |
+| `COVER_MAX_COLLECTIONS`, `COVER_MAX_FEATURED` | Colecciones (5) y prendas destacadas (6) que admite la portada en Mi página |
 | `WHATSAPP_BUSINESS_PHONE`, `CURRENCY_CODE`, `PRIVACY_NOTICE_VERSION` | Datos del negocio: teléfono, moneda y versión del aviso de privacidad |
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER` | Credenciales de Cloudinary y carpeta raíz del ambiente |
 | `UPLOAD_MAX_MB`, `DOCS_MAX_MB` | Topes de subida de imágenes y de documentos |

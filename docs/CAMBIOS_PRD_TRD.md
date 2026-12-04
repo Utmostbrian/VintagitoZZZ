@@ -150,7 +150,7 @@ equipo UI/UX.
 | Old Money | Página «Colección Old Money», tarjeta en la portada y filtro del catálogo |
 | Streetwear | Página «Colección Streetwear», tarjeta en la portada y filtro del catálogo |
 | Vintage | Página «Colección Vintage», tarjeta en la portada y filtro del catálogo |
-| Y2K | Solo como filtro del catálogo (wireframe Catálogo); no tiene página ni tarjeta en la portada |
+| Y2K | Filtro del catálogo (wireframe Catálogo). Desde el 03/12/2026 también tiene página, tarjeta en la portada y lugar en el menú «Colecciones» (cambio 45) |
 
 El chip «Henley» del wireframe Ventana emergente no es una colección: en el wireframe del catálogo
 ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el cambio 5).
@@ -1146,3 +1146,35 @@ dos videos en TikTok); bajo lg sigue la captura del perfil de «01 · Home — M
 esta sección: desde lg cada tarjeta muestra la captura del perfil, igual que en móvil (tarjetas de 570 × 903, captura de
 525 × 765, un gato sobre cada una). La portada ya no pide `GET /api/social/publicaciones`; el endpoint sigue para la
 vista en vivo del panel.
+
+## 45. Y2K en la portada, el menú «Colecciones» y Mi página (03/12/2026)
+
+**Hoy:** Y2K es un estilo del catálogo con prendas, pero no tiene tarjeta en «Nuestras Colecciones» (cambio 6), así que
+no aparece en el desplegable «Colecciones» de escritorio, en el menú móvil ni en el gesto entre páginas, que listan las
+tarjetas de la portada. La portada y Mi página admitían hasta cuatro colecciones, fijo en el Core API.
+
+**Pedido del usuario (03/12/2026):** «falta agrega la coleccion Y2K […] para que lo tome en cuenta el superadmin, la
+version responsiva movil y la version desktop».
+
+**Cambio:**
+
+- `seed/site.json` suma la tarjeta de Y2K (quinta, visible) y `limites_portada.colecciones` pasa a 5. La foto de la
+  tarjeta es `products/russell_sudadera_chompa3` y la del banner de `/colecciones/y2k` (`collections.portada`),
+  `products/nike_sudadera_morada3`: fotos reales de prendas Y2K del inventario (carpeta `FOTOS/…/Chompas/Y2k`). No se
+  usó la sudadera Nike morada en la tarjeta porque la de Streetwear ya muestra esa prenda. El administrador puede
+  cambiar las dos fotos desde el panel.
+- La migración `20261203120000-coleccion-y2k-en-portada` suma esa tarjeta al final de `colecciones_portada` en las
+  bases que ya tenían la portada (si no la tienen y queda lugar) y llena el banner de Y2K solo si está vacío.
+- El Core API toma los límites de la portada de la configuración: `COVER_MAX_COLLECTIONS` (5 por defecto) y
+  `COVER_MAX_FEATURED` (6). `GET /api/admin/sitio` los devuelve en `limites_portada` y `PATCH` responde 422 al pasarlos
+  (antes respondía 500: llamaba a un `AppError.validation` que no existe).
+- Mi página ordena las tarjetas de colección como las marcas: arrastrando o con ← → sobre «Editar», con aviso para
+  lectores de pantalla. Con una tarjeta por estilo ya no queda una colección libre con la que intercambiarlas.
+- «Nuestras Colecciones» con más de cuatro tarjetas:
+  - **Bajo lg**, la cascada del SVG «01 · Home — MÓVIL» conserva sus cuatro lugares. La quinta espera tapada por la del
+    fondo y entra al deslizar; la del frente pasa detrás con un fundido. Con teclado, la tarjeta con foco sube al frente.
+  - **Desde lg**, la composición del SVG Home se estira: la primera sigue alta a la izquierda, la última alta a la
+    derecha y el centro apila una tarjeta más (tres de 569 × 333). Con cuatro tarjetas la grilla es la del wireframe.
+    Se eligió por ser la extensión más simple de la composición actual, sin piezas que los wireframes no dibujan; la
+    consecuencia es que las tarjetas altas pasan de unos 367 × 700 a unos 367 × 1050 px a 1440 y muestran una franja
+    más angosta de su foto.

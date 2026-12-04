@@ -99,15 +99,17 @@ describe('LandingPage (P-01)', () => {
   // Decisión «Columnas fluidas» (24/11/2026): mismo número de columnas que el wireframe Home, huecos y márgenes del SVG
   // en px de maqueta y tarjetas que crecen hasta llenar el ancho.
   it('desde lg categorías, colecciones y redes son columnas fluidas con los márgenes y huecos del wireframe', async () => {
+    db.site.colecciones_portada = db.site.colecciones_portada.slice(0, 4);
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const categories = await screen.findByRole('region', { name: 'Nuestras Categorías' });
     const categoryList = (await within(categories).findAllByRole('listitem'))[0].parentElement;
     expect(categoryList).toHaveClass('lg:grid-cols-4', 'lg:gap-x-[59.5px]', 'lg:ml-[99px]', 'lg:mr-[98px]', 'lg:w-auto', 'lg:self-stretch');
 
     const collectionItems = within(screen.getByRole('region', { name: 'Nuestras Colecciones' })).getAllByRole('listitem');
+    expect(collectionItems[0].parentElement.style.getPropertyValue('--cover-rows')).toBe('5px auto 22px auto 5px');
     expect(collectionItems[0].parentElement).toHaveClass(
       'lg:grid-cols-[367fr_569fr_367fr]',
-      'lg:grid-rows-[5px_auto_22px_auto_5px]',
+      'lg:grid-rows-(--cover-rows)',
       'lg:gap-x-[34px]',
       'lg:ml-[29.6px]',
       'lg:mr-[39.4px]',
@@ -125,6 +127,22 @@ describe('LandingPage (P-01)', () => {
 
     const home = document.body.innerHTML;
     expect(home).not.toMatch(/repeat\(4,266px\)|lg:wf-cx-(720\.5|386|1075)\b/);
+  });
+
+  // Pedido del usuario (03/12/2026): con Y2K la portada tiene cinco colecciones. Desde lg la composición del SVG Home se
+  // estira: la primera sigue alta a la izquierda, la última alta a la derecha y el centro apila una tarjeta más.
+  it('desde lg con cinco colecciones apila tres al centro y las altas de los costados llegan a la base de la última', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const items = await within(collections).findAllByRole('listitem');
+    const rowOf = (item) => item.style.getPropertyValue('--cover-row');
+    expect(items).toHaveLength(5);
+    expect(items[0].parentElement.style.getPropertyValue('--cover-rows')).toBe('5px auto 22px auto 22px auto 5px');
+    expect(items[0]).toHaveClass('lg:col-start-1', 'lg:row-(--cover-row)');
+    expect(items[4]).toHaveClass('lg:col-start-3', 'lg:row-(--cover-row)');
+    expect([rowOf(items[0]), rowOf(items[4])]).toEqual(['1 / span 6', '1 / span 6']);
+    for (const item of items.slice(1, 4)) expect(item).toHaveClass('lg:col-start-2', 'lg:aspect-569/333', 'lg:row-(--cover-row)');
+    expect(items.slice(1, 4).map(rowOf)).toEqual(['2 / span 1', '4 / span 1', '6 / span 2']);
   });
 
   it('muestra las marcas del sitio en la franja de la portada', async () => {
@@ -1193,7 +1211,7 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
   });
 
   // Hallazgo N1 de la re-QA de la PR #68: un alto fijo de cuatro tarjetas dejaba hueco con una a tres.
-  it.each([1, 2, 3, 4])('con %i colecciones la lista bajo lg mide hasta la base de su última tarjeta', async (count) => {
+  it.each([1, 2, 3, 4, 5])('con %i colecciones la lista bajo lg mide hasta la base de su última tarjeta', async (count) => {
     db.site.colecciones_portada = db.site.colecciones_portada.slice(0, count);
     renderLanding();
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
@@ -1216,6 +1234,7 @@ describe('«Nuestras Colecciones» fija en el lugar del wireframe', () => {
   const visibleStyles = () => db.site.colecciones_portada.filter((card) => card.visible).map((card) => db.styles.find((style) => style.slug === card.estilo));
 
   beforeEach(() => {
+    db.site.colecciones_portada = db.site.colecciones_portada.slice(0, 4);
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
     Element.prototype.animate = vi.fn();
   });
@@ -1293,7 +1312,9 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
     fireEvent.pointerUp(target, { clientX: 200 + direction * 100 });
   };
 
+  // Las cuatro tarjetas del SVG «01 · Home — MÓVIL»; con más, ver el describe siguiente.
   beforeEach(() => {
+    db.site.colecciones_portada = db.site.colecciones_portada.slice(0, 4);
     vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
     Element.prototype.animate = vi.fn();
   });
@@ -1507,5 +1528,42 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
     fireEvent.click(within(collections).getByRole('link', { name: style.nombre }));
     expect(screen.queryByRole('dialog')).toBeNull();
     await waitFor(() => expect(router.state.location.pathname).toBe(`/colecciones/${style.slug}`));
+  });
+});
+
+// Pedido del usuario (03/12/2026): con Y2K son cinco colecciones y la cascada del SVG tiene cuatro lugares. La quinta
+// espera detrás de la del fondo y entra a la cascada al deslizar; con el teclado sube al frente cuando recibe el foco.
+describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en la cascada', () => {
+  const SLOT_CLASSES = ['max-lg:ml-[573.2px]', 'max-lg:ml-[299.8px]', 'max-lg:ml-[19.2px]', 'max-lg:-ml-[247px]'];
+  const placeOf = (card) => (card.classList.contains('z-0') ? 'detrás' : SLOT_CLASSES.findIndex((slotClass) => card.classList.contains(slotClass)));
+  const swipeLeft = (target) => {
+    fireEvent.pointerDown(target, { clientX: 200 });
+    fireEvent.pointerUp(target, { clientX: 100 });
+  };
+
+  beforeEach(() => {
+    window.matchMedia = (query) => ({ matches: query === '(width < 64rem)', addEventListener: () => {}, removeEventListener: () => {} });
+    Element.prototype.animate = vi.fn();
+  });
+
+  afterEach(() => {
+    delete window.matchMedia;
+    delete Element.prototype.animate;
+  });
+
+  it('la quinta espera detrás de la del fondo, entra al deslizar y la del frente pasa detrás con un fundido', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
+    const cards = await within(collections).findAllByRole('listitem');
+    expect(cards.map(placeOf)).toEqual([0, 1, 2, 3, 'detrás']);
+    expect(cards[4]).toHaveClass('max-lg:ml-[573.2px]', 'max-lg:has-focus-visible:z-10');
+
+    swipeLeft(cards[0].parentElement);
+    expect(cards.map(placeOf)).toEqual([1, 2, 3, 'detrás', 0]);
+    const animated = Element.prototype.animate.mock.calls.map(([keyframes], call) => [Element.prototype.animate.mock.contexts[call], keyframes]);
+    expect(animated.find(([element]) => element === cards[3])[1]).toBe(FADE_IN);
+
+    for (let step = 1; step < cards.length; step += 1) swipeLeft(cards[0].parentElement);
+    expect(cards.map(placeOf)).toEqual([0, 1, 2, 3, 'detrás']);
   });
 });

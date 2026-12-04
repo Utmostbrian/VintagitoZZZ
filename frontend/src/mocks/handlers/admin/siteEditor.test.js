@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { env } from '@/lib/env';
+import { db } from '@/mocks/db';
 
 const API = 'http://localhost';
 const MEGABYTE = 1024 * 1024;
@@ -89,11 +90,21 @@ describe('Editar página (mock, RF-26)', () => {
     expect(featured.map((product) => product._id)).toEqual(['prd-vtz-0003', 'prd-vtz-0001']);
   });
 
-  it('PATCH responde 422 con más de 6 destacados o más de 4 colecciones de portada', async () => {
+  it('PATCH responde 422 con más destacados o más colecciones de portada que limites_portada', async () => {
     await login();
-    const seven = Array.from({ length: 7 }, (_, index) => ({ product_id: `prd-vtz-000${index + 1}`, orden: index + 1 }));
-    expect((await patchSite({ destacados: seven })).status).toBe(422);
+    const { limites_portada: limits } = await (await fetch(`${API}/api/admin/sitio`)).json();
+    const tooManyFeatured = Array.from({ length: limits.destacados + 1 }, (_, index) => ({ product_id: `prd-vtz-000${index + 1}`, orden: index + 1 }));
+    expect((await patchSite({ destacados: tooManyFeatured })).status).toBe(422);
     const card = { estilo: 'vintage', cloudinary_public_id: 'products/liquid_blue_90s1', visible: true };
-    expect((await patchSite({ colecciones_portada: Array(5).fill(card) })).status).toBe(422);
+    expect((await patchSite({ colecciones_portada: Array(limits.colecciones + 1).fill(card) })).status).toBe(422);
+  });
+
+  // Pedido del usuario (03/12/2026): Y2K entra a la portada; las tarjetas del seed caben en el límite y se guardan.
+  it('la portada del seed muestra cada estilo, Y2K incluido, y el límite admite guardarla tal cual', async () => {
+    await login();
+    const admin = await (await fetch(`${API}/api/admin/sitio`)).json();
+    expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).toEqual(expect.arrayContaining(db.styles.map((style) => style.slug)));
+    expect(admin.colecciones_portada.length).toBeLessThanOrEqual(admin.limites_portada.colecciones);
+    expect((await patchSite({ colecciones_portada: admin.colecciones_portada })).status).toBe(200);
   });
 });
