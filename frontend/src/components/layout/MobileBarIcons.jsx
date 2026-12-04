@@ -41,3 +41,12 @@ export function BarCloseIcon() {
     </svg>
   );
 }
+
+/** X del menú abierto, tomada del PNG de 58 × 58 que pidió el usuario (03/12/2026): dos trazos rectos de 6 px con punta redonda. */
+export function MenuCloseIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 58 58" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" className="absolute inset-0 size-full">
+      <path d="M3 3 55 55M55 3 3 55" />
+    </svg>
+  );
+}

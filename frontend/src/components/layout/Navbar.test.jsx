@@ -509,7 +509,8 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     expect(viewBoxOf(screen.getByRole('button', { name: 'Abrir búsqueda' }))).toBe('655.5 24.5 61.09 66.31');
 
     await user.click(screen.getByRole('button', { name: 'Abrir menú' }));
-    expect(viewBoxOf(screen.getByRole('button', { name: 'Cerrar menú' }))).toBe('796 38 60.64 48.83');
+    // La X del menú abierto es la del PNG de 58 × 58 que pidió el usuario (03/12/2026); la de la búsqueda sigue del wireframe.
+    expect(viewBoxOf(screen.getByRole('button', { name: 'Cerrar menú' }))).toBe('0 0 58 58');
     await user.click(screen.getByRole('button', { name: 'Cerrar menú' }));
 
     await user.click(screen.getByRole('button', { name: 'Abrir búsqueda' }));

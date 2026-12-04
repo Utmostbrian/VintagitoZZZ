@@ -7,7 +7,7 @@ import { useCart } from '@/hooks/useCart';
 import { useDismiss } from '@/hooks/useDismiss';
 import { PRESENCE_RISE_CLASS, usePresence } from '@/hooks/usePresence';
 import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
-import { BarCloseIcon, BarSearchIcon, FieldSearchIcon } from './MobileBarIcons';
+import { BarCloseIcon, BarSearchIcon, FieldSearchIcon, MenuCloseIcon } from './MobileBarIcons';
 import { MobileMenu } from './MobileMenu';
 import { useCoverCollections } from './useCoverCollections';
 
@@ -186,8 +186,9 @@ function MenuToggle({ open, menuId, onToggle, toggleRef }) {
       {[3.6, 20.6, 37.6].map((top) => (
         <span key={top} aria-hidden="true" className={`${hamburgerLineClass} ${open ? 'opacity-0' : ''}`} style={{ top }} />
       ))}
-      <span className={`absolute top-[0.6px] right-[4.36px] h-[48.83px] w-[60.64px] transition-opacity ${open ? '' : 'opacity-0'}`}>
-        <BarCloseIcon />
+      {/* Centrada donde iba la X anterior del wireframe (42,32 · 25 px dentro del botón). */}
+      <span className={`absolute -top-[4px] left-[13.32px] size-[58px] transition-opacity ${open ? '' : 'opacity-0'}`}>
+        <MenuCloseIcon />
       </span>
     </button>
   );
