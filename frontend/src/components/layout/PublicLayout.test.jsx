@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider, useParams } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { useSwipe } from '@/features/landing/useSwipe';
+import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 import { db } from '@/mocks/db';
 import { NotFound } from './NotFound';
 import { PublicLayout } from './PublicLayout';
@@ -135,6 +136,8 @@ describe('PublicLayout: pasar de página con el gesto de dos dedos del trackpad'
       swipe(screen.getByRole('main'), 1);
       await endGesture();
       expect(router.state.location.pathname).toBe(page);
+      // Como los enlaces del menú: la página nueva sube animada al inicio en vez de abrirse a la altura de la anterior.
+      expect(router.state.location.state).toEqual(SMOOTH_SCROLL_STATE);
     }
     for (const page of PAGES.slice(0, -1).reverse()) {
       swipe(screen.getByRole('main'), -1);
