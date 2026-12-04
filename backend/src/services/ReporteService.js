@@ -4,6 +4,7 @@ import {
   DASHBOARD_PERIOD_MESSAGE,
   INVENTORY_AGE_BUCKETS_DAYS,
   INVENTORY_REVIEW_AFTER_DAYS,
+  netProfit,
   Order,
   Product,
   salesKpis,
@@ -20,6 +21,9 @@ function groupingDimension(requested, fallback) {
 }
 
 const WEEK_DAYS = WEEK_MS / DAY_MS;
+
+// Una prenda sin precio de compra no tiene ganancia conocida: contarla como costo 0 inflaría la ganancia.
+const ITEM_HAS_COST = { $ne: [{ $ifNull: ['$items.costo_unitario', null] }, null] };
 
 function dashboardRange(filtros) {
   const from = new Date(filtros.desde);
@@ -116,13 +120,10 @@ class ReporteService {
         $group: {
           _id: null,
           total_ingresos: { $sum: '$items.precio_unitario' },
-          total_costo: { $sum: '$items.costo_unitario' },
-          prendas_con_costo: {
-            $sum: { $cond: [{ $gt: ['$items.costo_unitario', 0] }, 1, 0] },
-          },
-          prendas_sin_costo: {
-            $sum: { $cond: [{ $eq: ['$items.costo_unitario', 0] }, 1, 0] },
-          },
+          total_costo: { $sum: { $cond: [ITEM_HAS_COST, '$items.costo_unitario', 0] } },
+          ingresos_con_costo: { $sum: { $cond: [ITEM_HAS_COST, '$items.precio_unitario', 0] } },
+          prendas_con_costo: { $sum: { $cond: [ITEM_HAS_COST, 1, 0] } },
+          prendas_sin_costo: { $sum: { $cond: [ITEM_HAS_COST, 0, 1] } },
         },
       },
       {
@@ -130,7 +131,7 @@ class ReporteService {
           _id: 0,
           total_ingresos: 1,
           total_costo: 1,
-          ganancia_neta: { $subtract: ['$total_ingresos', '$total_costo'] },
+          ganancia_neta: { $subtract: ['$ingresos_con_costo', '$total_costo'] },
           prendas_con_costo: 1,
           prendas_sin_costo: 1,
         },
@@ -428,6 +429,20 @@ class ReporteService {
       return [...income, ...spending].sort((a, b) => a.fecha.localeCompare(b.fecha));
     }
 
+    function soldItems(range) {
+      return soldOrders(range)
+        .flatMap((order) => (order.items ?? []).map((item) => ({
+          fecha: toDay(order.fecha_pago),
+          pedido: order.codigo_orden,
+          prenda: item.titulo,
+          sku: item.sku,
+          precio_venta: item.precio_unitario,
+          precio_compra: item.costo_unitario ?? null,
+          ganancia_neta: netProfit(item.precio_unitario, item.costo_unitario),
+        })))
+        .sort((a, b) => a.fecha.localeCompare(b.fecha));
+    }
+
     const currentRange = { from, to };
     const current = totals(currentRange);
     const prev = totals(previous);
@@ -445,6 +460,19 @@ class ReporteService {
         column('monto', 'Monto', 'moneda'),
       ],
       filas: movements(currentRange),
+      detalle_prendas: {
+        titulo: 'Prendas vendidas',
+        columnas: [
+          column('fecha', 'Fecha', 'fecha'),
+          column('pedido', 'Pedido'),
+          column('prenda', 'Prenda'),
+          column('sku', 'SKU'),
+          column('precio_venta', 'Precio de venta', 'moneda'),
+          column('precio_compra', 'Precio de compra', 'moneda'),
+          column('ganancia_neta', 'Ganancia neta', 'moneda'),
+        ],
+        filas: soldItems(currentRange),
+      },
       resumen: [
         summary('ingresos', 'Ingresos', current.ingresos, 'moneda'),
         summary('gastos', 'Gastos', current.gastos, 'moneda'),
@@ -503,12 +531,16 @@ class ReporteService {
       return /[";\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
     };
 
+    const tableLines = ({ columnas, filas }) => [
+      columnas.map((col) => escapeCell(col.etiqueta)).join(DELIMITER),
+      ...filas.map((row) => columnas.map((col) => escapeCell(row[col.clave])).join(DELIMITER)),
+    ];
+
     if (datos.columnas && Array.isArray(datos.filas)) {
-      const headerLine = datos.columnas.map((col) => escapeCell(col.etiqueta)).join(DELIMITER);
-      const rowLines = datos.filas.map((row) =>
-        datos.columnas.map((col) => escapeCell(row[col.clave])).join(DELIMITER),
-      );
-      return BOM + [headerLine, ...rowLines].join('\r\n');
+      // El PDF imprime el mismo detalle de prendas debajo de los movimientos: el CSV lo sigue tras una línea vacía.
+      const detail = datos.detalle_prendas;
+      const detailLines = detail ? ['', escapeCell(detail.titulo), ...tableLines(detail)] : [];
+      return BOM + [...tableLines(datos), ...detailLines].join('\r\n');
     }
 
     const registros = Array.isArray(datos) ? datos : [datos];

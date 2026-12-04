@@ -52,7 +52,11 @@ const priceFormatter = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 0,
 });
 
+// Un dato que falta (p. ej. una prenda sin precio de compra) se escribe «—», nunca como un 0 inventado.
+const MISSING_VALUE = '—';
+
 function formatValue(value, formato) {
+  if (value == null) return MISSING_VALUE;
   if (formato === 'moneda') return priceFormatter.format(value);
   if (formato === 'porcentaje') return `${value} %`;
   return String(value);

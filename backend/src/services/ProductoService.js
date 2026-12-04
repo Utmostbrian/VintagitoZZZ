@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE_SIZE } from '@vintagitozzz/database';
+import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE_SIZE, netProfit } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
 import { effectiveStockState } from '../utils/stockState.js';
@@ -10,6 +10,16 @@ const pageSize = (limite) =>
   Math.min(Math.max(parseInt(limite, 10) || PRODUCT_PAGE_SIZE.default, 1), PRODUCT_PAGE_SIZE.max);
 
 const isPublished = (product) => product.estado_publicacion === 'publicada';
+
+// El precio de compra y la ganancia neta son solo del administrador (TRD §5). La ganancia se deriva al
+// responder y no se guarda, para que nunca quede desfasada del precio o del costo.
+const costProjection = (rol) => (rol === 'admin' ? '+costo' : '-costo');
+
+function forRole(product, rol) {
+  const { costo, ...visible } = product;
+  if (rol !== 'admin') return visible;
+  return { ...visible, costo: costo ?? null, ganancia_neta: netProfit(product.precio, costo) };
+}
 
 class ProductoService {
   /**
@@ -311,6 +321,7 @@ class ProductoService {
 
     const [datos, total, todos] = await Promise.all([
       Product.find(query)
+        .select(costProjection(rol))
         .sort({ _id: -1 })
         .limit(tamano + 1)
         .populate('estilo_id', 'nombre slug')
@@ -328,13 +339,7 @@ class ProductoService {
     }
 
     const ahora = new Date();
-    const items = datos.map((item) => {
-      const visible = { ...item, estado_stock: effectiveStockState(item, ahora) };
-      if (rol !== 'admin') {
-        delete visible.costo;
-      }
-      return visible;
-    });
+    const items = datos.map((item) => forRole({ ...item, estado_stock: effectiveStockState(item, ahora) }, rol));
 
     const counts = { disponible: 0, reservada: 0, vendida: 0 };
     let unsoldValue = 0;
@@ -368,6 +373,7 @@ class ProductoService {
     }
 
     const prenda = await Product.findById(id)
+      .select(costProjection(rol))
       .populate('estilo_id', 'nombre slug')
       .populate('coleccion_id', 'nombre slug')
       .populate('tipo_id', 'nombre slug')
@@ -377,13 +383,7 @@ class ProductoService {
       throw AppError.notFound('Prenda no encontrada');
     }
 
-    prenda.estado_stock = effectiveStockState(prenda);
-
-    if (rol !== 'admin') {
-      delete prenda.costo;
-    }
-
-    return prenda;
+    return forRole({ ...prenda, estado_stock: effectiveStockState(prenda) }, rol);
   }
 
   async crear(datos, archivos = [], rol = 'admin') {
@@ -448,11 +448,7 @@ class ProductoService {
     await prenda.save();
     if (isPublished(prenda)) IndexNowService.notifyProductsChanged([prenda._id]);
 
-    const resultado = prenda.toObject();
-    if (rol !== 'admin') {
-      delete resultado.costo;
-    }
-    return resultado;
+    return forRole(prenda.toObject(), rol);
   }
 
   async editar(id, datos, archivos = [], rol = 'admin') {
@@ -460,7 +456,7 @@ class ProductoService {
       throw AppError.notFound('Prenda no encontrada');
     }
 
-    const prenda = await Product.findById(id);
+    const prenda = await Product.findById(id).select(costProjection(rol));
     if (!prenda) {
       throw AppError.notFound('Prenda no encontrada');
     }
@@ -523,11 +519,7 @@ class ProductoService {
     // Despublicar también cambia la URL pública: el buscador debe enterarse de que ya no existe.
     if (wasPublished || isPublished(prenda)) IndexNowService.notifyProductsChanged([prenda._id]);
 
-    const resultado = prenda.toObject();
-    if (rol !== 'admin') {
-      delete resultado.costo;
-    }
-    return resultado;
+    return forRole(prenda.toObject(), rol);
   }
 
   async eliminar(id) {

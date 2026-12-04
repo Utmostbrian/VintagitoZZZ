@@ -35,7 +35,11 @@ async function seedStore() {
   });
   await Order.create({
     codigo_orden: 'VZ-ASIS-1', cliente_id: customer._id, total: 100, estado_flujo: 'pagado', fecha_pago: new Date('2026-11-10T12:00:00Z'),
-    items: [{ product_id: vendida1._id, titulo: vendida1.titulo, sku: vendida1.sku, precio_unitario: 100 }],
+    items: [
+      {
+        product_id: vendida1._id, titulo: vendida1.titulo, sku: vendida1.sku, precio_unitario: 100, costo_unitario: 40,
+      },
+    ],
   });
   await Order.create({
     codigo_orden: 'VZ-ASIS-2', total: 100, estado_flujo: 'pendiente',
@@ -250,12 +254,25 @@ describe('parámetros del catálogo cerrado (TRD §4.4)', () => {
     expect(todas.tabla.filas).toEqual([['2026-11', 2, 200]]);
   });
 
+  it('lista las prendas disponibles con precio de venta, de compra y ganancia, y sin costo escribe «—» en vez de inventar 0', async () => {
+    fakeAi.routes['/assistant/plan'] = () => ({ json: { consulta: 'inventario_estado', parametros: {} } });
+    fakeAi.routes['/assistant/answer'] = () => ({ status: 503 });
+
+    const respuesta = await AsistenteService.responder('¿Qué prendas tengo disponibles?');
+
+    expect(respuesta.tabla.detalle.columnas.map(({ etiqueta }) => etiqueta)).toEqual([
+      'Prenda', 'Estilo', 'Tipo', 'Colección', 'Precio de venta', 'Precio de compra', 'Ganancia neta', 'Publicación',
+    ]);
+    expect(respuesta.tabla.detalle.filas).toEqual([['Prenda CH-3', 'Retro', 'Chaqueta', 'Otoño', 100, null, null, 'publicada']]);
+    expect(respuesta.texto).toContain(' · — · — · publicada');
+  });
+
   it('filtra la ganancia por tipo de prenda', async () => {
     const chaquetas = await askWithPlan('ganancia_periodo', { tipo: 'Chaqueta' });
     const faldas = await askWithPlan('ganancia_periodo', { tipo: 'Falda' });
 
-    expect(chaquetas.tabla.filas[0][0]).toBe(100);
-    expect(faldas.tabla.filas[0][0]).toBe(0);
+    expect(chaquetas.tabla.filas[0]).toEqual([60, 0]);
+    expect(faldas.tabla.filas[0]).toEqual([0, 0]);
   });
 
   it('filtra la antigüedad del inventario por tipo de prenda', async () => {

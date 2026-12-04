@@ -1,5 +1,5 @@
 import {
-  CUSTOMER_SEGMENTS, INVENTORY_REVIEW_AFTER_DAYS, MAX_TAXONOMY_NAME_LENGTH, ORDER_STATES, Order, Product,
+  CUSTOMER_SEGMENTS, INVENTORY_REVIEW_AFTER_DAYS, MAX_TAXONOMY_NAME_LENGTH, ORDER_STATES, Order, Product, netProfit,
 } from '@vintagitozzz/database';
 import { z } from 'zod';
 import PrediccionService from '../PrediccionService.js';
@@ -106,12 +106,18 @@ async function demandForecast({ semana, ...filters }) {
 
 const groupName = (group, dimension) => group?.nombre ?? PRODUCT_DIMENSIONS[dimension].emptyLabel;
 
-/** Prendas disponibles detrás del conteo de inventario, para que el asistente nombre cuáles son y no solo cuántas. */
+/**
+ * Prendas disponibles detrás del conteo de inventario, para que el asistente nombre cuáles son y no solo cuántas.
+ * El asistente es solo del administrador, así que incluye el precio de compra y la ganancia (TRD §5).
+ */
 async function availableProducts(filters) {
   const match = { estado_stock: 'disponible', ...taxonomyMatch(filters) };
   const [total, products] = await Promise.all([
     Product.countDocuments(match),
-    Product.find(match, { titulo: 1, precio: 1, estilo_id: 1, tipo_id: 1, coleccion_id: 1, estado_publicacion: 1 })
+    Product.find(
+      match,
+      { titulo: 1, precio: 1, costo: 1, estilo_id: 1, tipo_id: 1, coleccion_id: 1, estado_publicacion: 1 },
+    )
       .sort({ fecha_publicacion: -1, _id: 1 })
       .limit(MAX_ASSISTANT_LIST_ROWS)
       .populate('estilo_id tipo_id coleccion_id', 'nombre')
@@ -120,12 +126,13 @@ async function availableProducts(filters) {
   return {
     descripcion: 'Prendas disponibles, las más recientes primero',
     columnas: [
-      column('Prenda'), column('Estilo'), column('Tipo'), column('Colección'), column('Precio', 'moneda'),
-      column('Publicación'),
+      column('Prenda'), column('Estilo'), column('Tipo'), column('Colección'), column('Precio de venta', 'moneda'),
+      column('Precio de compra', 'moneda'), column('Ganancia neta', 'moneda'), column('Publicación'),
     ],
     filas: products.map((product) => [
       product.titulo, groupName(product.estilo_id, 'estilo'), groupName(product.tipo_id, 'tipo'),
-      groupName(product.coleccion_id, 'coleccion'), product.precio, product.estado_publicacion,
+      groupName(product.coleccion_id, 'coleccion'), product.precio, product.costo ?? null,
+      netProfit(product.precio, product.costo), product.estado_publicacion,
     ]),
     total,
   };
