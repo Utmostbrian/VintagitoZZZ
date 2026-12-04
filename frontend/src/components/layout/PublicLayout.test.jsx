@@ -135,19 +135,43 @@ describe('PublicLayout: pasar de página con el gesto de dos dedos del trackpad'
     }
   });
 
-  it('en los extremos del menú y fuera de él el gesto queda para el atrás/adelante del navegador', async () => {
+  it('hacia la derecha retrocede a la pantalla de la que vino, aunque no esté en el menú', async () => {
+    const router = await renderAt('/catalogo');
+    await act(() => router.navigate(`/colecciones/${secondStyle.slug}`));
+    await act(() => router.navigate('/no-existe'));
+
+    swipe(screen.getByRole('main'), -1);
+    await endGesture();
+    expect(router.state.location.pathname).toBe(`/colecciones/${secondStyle.slug}`);
+
+    swipe(screen.getByRole('main'), -1);
+    await endGesture();
+    expect(router.state.location.pathname).toBe('/catalogo');
+  });
+
+  it('abierta directamente, sin pantalla a la que volver, retrocede a la anterior del menú', async () => {
+    const router = await renderAt(`/colecciones/${firstStyle.slug}`);
+    swipe(screen.getByRole('main'), -1);
+    await endGesture();
+    expect(router.state.location.pathname).toBe('/catalogo');
+  });
+
+  it('sin página a la que ir el gesto queda para el navegador: al final del menú, al inicio sin historial y fuera del menú', async () => {
     const router = await renderAt(PAGES.at(-1));
     expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
     expect(router.state.location.pathname).toBe(PAGES.at(-1));
+  });
 
-    await act(() => router.navigate('/'));
-    await endGesture();
-    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: -40, deltaY: 0 })).toBe(true);
-
-    await act(() => router.navigate('/no-existe'));
-    await endGesture();
-    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX: 40, deltaY: 0 })).toBe(true);
-    expect(router.state.location.pathname).toBe('/no-existe');
+  it.each([
+    ['/', -40],
+    ['/no-existe', 40],
+    ['/no-existe', -40],
+  ])('abierta directamente en %s, el gesto (%i) queda para el navegador', async (url, deltaX) => {
+    const router = renderLayout(url);
+    await screen.findByRole('main');
+    await act(async () => {});
+    expect(fireEvent.wheel(screen.getByRole('main'), { deltaX, deltaY: 0 })).toBe(true);
+    expect(router.state.location.pathname).toBe(url);
   });
 
   it('el scroll vertical no cambia de página', async () => {
