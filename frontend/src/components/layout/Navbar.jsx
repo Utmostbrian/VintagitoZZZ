@@ -13,23 +13,16 @@ import { useCoverCollections } from './useCoverCollections';
 
 const LOGO = { src: '/assets/logo/vintagitozzz.svg', width: 249.15, height: 28.19 };
 
-// Posición y subrayado de cada opción del menú medidos sobre los wireframes de 1440 px; el subrayado
-// solo existe en Catálogo y Colecciones, cada uno con la altura y el largo que trae su pantalla. Las
-// clases after: van solo en la opción activa: en Tailwind 4 cualquier after: crea el pseudo-elemento.
+// Posición de cada opción del menú medida sobre los wireframes de 1440 px. La página actual no se subraya
+// (pedido del 03/12/2026): se marca solo con aria-current.
 const MENU_ITEMS = {
   home: { position: 'lg:wf-cx-184.75' },
-  catalog: { position: 'lg:wf-cx-516.75', underline: 'lg:after:left-[0.25px] lg:after:top-[44.5px] lg:after:w-[140px]' },
-  collections: { underline: 'lg:after:-left-[2.27px] lg:after:top-[36.5px] lg:after:w-[186.5px]' },
+  catalog: { position: 'lg:wf-cx-516.75' },
   contact: { position: 'lg:wf-cx-1226' },
 };
 // Bajo lg el menú blanco no se dibuja: la hamburguesa de MobileMenu lo reemplaza.
 const itemClass = 'relative font-heading leading-none whitespace-nowrap lg:text-[36px]';
-const underlineClass =
-  "after:absolute after:bottom-1 after:left-0 after:h-[3px] after:w-full after:bg-ink after:content-[''] lg:after:bottom-auto";
-const menuLinkClass = (item, active) => {
-  const { position, underline } = MENU_ITEMS[item];
-  return `${itemClass} ${position} ${active ? `${underlineClass} ${underline}` : ''} lg:absolute lg:top-[35px] lg:block`;
-};
+const menuLinkClass = (item) => `${itemClass} ${MENU_ITEMS[item].position} lg:absolute lg:top-[35px] lg:block`;
 
 /** Buscador de la barra: en el catálogo muestra la búsqueda de la URL, que es la que filtra las prendas (RF-03). */
 function SearchForm({ mobileOpen, onMobileClose }) {
@@ -135,7 +128,7 @@ function CollectionsItem() {
           event.preventDefault();
           setOpen(!open);
         }}
-        className={`${itemClass} ${insideCollection ? `${underlineClass} ${MENU_ITEMS.collections.underline}` : ''} lg:block`}
+        className={`${itemClass} lg:block`}
       >
         Colecciones
       </Link>
@@ -266,19 +259,19 @@ export function Navbar() {
       <nav aria-label="Principal" className="border-b-4 border-ink bg-paper max-lg:hidden lg:h-[110px]">
         <ul className="relative h-[106px]">
           <li>
-            <Link to="/" state={SMOOTH_SCROLL_STATE} className={menuLinkClass('home', false)}>
+            <Link to="/" state={SMOOTH_SCROLL_STATE} className={menuLinkClass('home')}>
               Inicio
             </Link>
           </li>
           <li>
-            <Link to="/catalogo" state={SMOOTH_SCROLL_STATE} aria-current={insideCatalog ? 'page' : undefined} className={menuLinkClass('catalog', insideCatalog)}>
+            <Link to="/catalogo" state={SMOOTH_SCROLL_STATE} aria-current={insideCatalog ? 'page' : undefined} className={menuLinkClass('catalog')}>
               Catálogo
             </Link>
           </li>
           <CollectionsItem />
           <li>
             {/* Baja animado hasta «¡Nuestras Redes!» del inicio, desde cualquier página (pedido del 03/12/2026). */}
-            <Link to="/#redes" state={SMOOTH_SCROLL_STATE} className={menuLinkClass('contact', false)}>
+            <Link to="/#redes" state={SMOOTH_SCROLL_STATE} className={menuLinkClass('contact')}>
               Redes sociales
             </Link>
           </li>

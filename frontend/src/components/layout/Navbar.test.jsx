@@ -71,7 +71,7 @@ describe('Navbar', () => {
     expect(router.state.location.pathname).toBe('/catalogo');
   });
 
-  it('dentro de una colección «Colecciones» va subrayado con el triángulo cerrado del wireframe', async () => {
+  it('dentro de una colección «Colecciones» se marca como página actual con el triángulo cerrado del wireframe', async () => {
     renderNavbar('/colecciones/vintage');
     const link = within(menu()).getByRole('link', { name: 'Colecciones' });
     expect(link).toHaveAttribute('aria-current', 'page');
@@ -262,13 +262,15 @@ describe('Navbar', () => {
     });
   });
 
-  // En Tailwind 4 una clase after: crea el pseudo-elemento aunque no sea la opción activa, y en 360 px
-  // el subrayado de 186,5 px ensanchaba «Colecciones» hasta romper el menú en tres filas.
-  it('solo la opción activa lleva las clases del subrayado', () => {
-    renderNavbar('/catalogo');
-    const links = within(menu()).getAllByRole('link');
-    const underlined = links.filter((link) => link.className.includes('after:'));
-    expect(underlined.map((link) => link.textContent)).toEqual(['Catálogo']);
+  // Pedido del 03/12/2026: la opción de la pantalla actual ya no se subraya; sigue marcada para lectores con aria-current.
+  it.each([
+    ['/catalogo', 'Catálogo'],
+    ['/colecciones/vintage', 'Colecciones'],
+  ])('en %s «%s» no lleva subrayado pero sigue marcada como página actual', (url, name) => {
+    renderNavbar(url);
+    expect(within(menu()).getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+    const underlined = within(menu()).getAllByRole('link').filter((link) => link.className.includes('after:'));
+    expect(underlined).toEqual([]);
   });
 
   // A escala 0,67 el ícono de 55,93 × 51,93 mide unos 37 px reales: tap-area lleva el área táctil a 44 px.
