@@ -78,7 +78,8 @@ export function CategorySelect({ label, options, value, onChange, className = ''
       >
         {/* El recorte va en un span interior: overflow-hidden en el de tap-area recortaría su área táctil. */}
         <span className="tap-area max-lg:block">
-          <span className="max-lg:block max-lg:truncate">{options[selectedIndex]?.label}</span>
+          {/* Sin filtro el selector muestra su rótulo; la opción vacía se llama distinto en la lista («Todo»). */}
+          <span className="max-lg:block max-lg:truncate">{options[selectedIndex]?.value ? options[selectedIndex].label : label}</span>
         </span>
       </button>
       <Icon

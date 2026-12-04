@@ -27,7 +27,7 @@ export default function CatalogPage() {
   const { query, toggle, setValue } = useFilters();
   const banner = site.data?.site.bloques.catalogo;
   const selectedType = query.tipo?.length === 1 ? query.tipo[0] : '';
-  const categoryOptions = [{ value: '', label: 'Categorías' }, ...(types.data ?? []).map((type) => ({ value: type.slug, label: type.nombre }))];
+  const categoryOptions = [{ value: '', label: 'Todo' }, ...(types.data ?? []).map((type) => ({ value: type.slug, label: type.nombre }))];
 
   return (
     <div className="mobile-canvas">

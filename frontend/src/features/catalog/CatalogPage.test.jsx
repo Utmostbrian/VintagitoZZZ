@@ -264,12 +264,15 @@ describe('CatalogPage (P-02)', () => {
     expect(screen.getByRole('combobox', { name: 'Categorías' })).toHaveTextContent(type.nombre);
   });
 
-  it('la opción «Categorías» quita el filtro de tipo (RF-02)', async () => {
+  // Pedido del 03/12/2026: en la lista la opción sin filtro dice «Todo»; cerrado, el selector sigue rotulado «Categorías».
+  it('la opción «Todo» quita el filtro de tipo y el selector vuelve a decir «Categorías» (RF-02)', async () => {
     const user = userEvent.setup();
     renderCatalog(`/catalogo?tipo=${db.types[0].slug}`);
     await user.click(await screen.findByRole('combobox', { name: 'Categorías' }));
-    await user.click(screen.getByRole('option', { name: 'Categorías' }));
+    expect(screen.queryByRole('option', { name: 'Categorías' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('option', { name: 'Todo' }));
     await waitFor(() => expect(cards()).toHaveLength(db.products.filter(listed).length));
+    expect(screen.getByRole('combobox', { name: 'Categorías' })).toHaveTextContent('Categorías');
   });
 
   it('busca por el texto que llega desde la barra superior (RF-03)', async () => {

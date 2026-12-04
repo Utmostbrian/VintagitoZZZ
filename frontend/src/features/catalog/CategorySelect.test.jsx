@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CategorySelect } from './CategorySelect';
 
 const OPTIONS = [
-  { value: '', label: 'Categorías' },
+  { value: '', label: 'Todo' },
   { value: 'camisas', label: 'Camisas' },
   { value: 'pantalones', label: 'Pantalones' },
   { value: 'chaquetas', label: 'Chaquetas' },
@@ -37,7 +37,9 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     const { container } = render(<Harness />);
     expect(container.querySelector('select')).toBeNull();
     expect(combobox()).toHaveAttribute('aria-expanded', 'false');
+    // Sin filtro muestra su rótulo, no el texto de la opción vacía («Todo»).
     expect(combobox()).toHaveTextContent('Categorías');
+    expect(combobox()).not.toHaveTextContent('Todo');
     expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
   });
 
@@ -110,7 +112,7 @@ describe('CategorySelect (caja de despliegue del wireframe)', () => {
     expect(activeOption()).toHaveTextContent('Pantalones');
     expect(activeOption()).toHaveAttribute('data-active');
     await user.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}');
-    expect(activeOption()).toHaveTextContent('Categorías');
+    expect(activeOption()).toHaveTextContent('Todo');
     await user.keyboard('{End}');
     expect(activeOption()).toHaveTextContent('Chaquetas');
     await user.keyboard('{ArrowDown}');
