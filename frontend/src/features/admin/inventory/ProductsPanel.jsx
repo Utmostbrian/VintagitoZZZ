@@ -23,13 +23,13 @@ const WIREFRAME_WIDTHS = {
   actions: 'lg:w-[calc(127.5/1112*100%)]',
 };
 const ADMIN_WIDTHS = {
-  product: 'lg:w-[calc(292/1112*100%)]',
-  type: 'lg:w-[calc(140/1112*100%)]',
-  collection: 'lg:w-[calc(140/1112*100%)]',
-  price: 'lg:w-[calc(100/1112*100%)]',
-  cost: 'lg:w-[calc(100/1112*100%)]',
-  profit: 'lg:w-[calc(100/1112*100%)]',
-  state: 'lg:w-[calc(120/1112*100%)]',
+  product: 'lg:w-[calc(236/1112*100%)]',
+  type: 'lg:w-[calc(124/1112*100%)]',
+  collection: 'lg:w-[calc(128/1112*100%)]',
+  price: 'lg:w-[calc(124/1112*100%)]',
+  cost: 'lg:w-[calc(132/1112*100%)]',
+  profit: 'lg:w-[calc(124/1112*100%)]',
+  state: 'lg:w-[calc(124/1112*100%)]',
   actions: 'lg:w-[calc(120/1112*100%)]',
 };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
@@ -193,17 +193,17 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
       )}
 
       <div className="mt-4 overflow-x-auto lg:mt-[13px]">
-        <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className={`w-full ${isAdmin ? 'min-w-[960px]' : 'min-w-[760px]'} lg:table-fixed text-left text-sm lg:text-xs`}>
+        <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className={`w-full ${isAdmin ? 'min-w-[1040px]' : 'min-w-[760px]'} lg:table-fixed text-left text-sm lg:text-xs`}>
           <thead className="text-xs text-strong uppercase lg:text-[10px]">
             <tr className="bg-canvas">
-              <th scope="col" className={`${widths.product} rounded-l-[4px] py-2 pl-12 font-medium`}>Producto</th>
-              <th scope="col" className={`${widths.type} font-medium`}>Categoría</th>
-              <th scope="col" className={`${widths.collection} font-medium`}>Colección</th>
-              <th scope="col" className={`${widths.price} font-medium`}>Precio de venta</th>
+              <th scope="col" className={`${widths.product} rounded-l-[4px] py-2 pr-4 pl-12 font-medium`}>Producto</th>
+              <th scope="col" className={`${widths.type} pr-4 font-medium`}>Categoría</th>
+              <th scope="col" className={`${widths.collection} pr-4 font-medium`}>Colección</th>
+              <th scope="col" className={`${widths.price} pr-4 font-medium`}>Precio de venta</th>
               {isAdmin && (
                 <>
-                  <th scope="col" className={`${widths.cost} font-medium`}>Precio de compra</th>
-                  <th scope="col" className={`${widths.profit} font-medium`}>Ganancia neta</th>
+                  <th scope="col" className={`${widths.cost} pr-4 font-medium`}>Precio de compra</th>
+                  <th scope="col" className={`${widths.profit} pr-4 font-medium`}>Ganancia neta</th>
                 </>
               )}
               <th scope="col" className={`${widths.state} pl-5 font-medium`}>Estado</th>
