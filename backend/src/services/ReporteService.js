@@ -4,7 +4,7 @@ import {
   DASHBOARD_PERIOD_MESSAGE,
   INVENTORY_AGE_BUCKETS_DAYS,
   INVENTORY_REVIEW_AFTER_DAYS,
-  netProfit,
+  grossProfit,
   Order,
   Product,
   salesKpis,
@@ -438,7 +438,7 @@ class ReporteService {
           sku: item.sku,
           precio_venta: item.precio_unitario,
           precio_compra: item.costo_unitario ?? null,
-          ganancia_neta: netProfit(item.precio_unitario, item.costo_unitario),
+          ganancia_bruta: grossProfit(item.precio_unitario, item.costo_unitario),
         })))
         .sort((a, b) => a.fecha.localeCompare(b.fecha));
     }
@@ -469,7 +469,7 @@ class ReporteService {
           column('sku', 'SKU'),
           column('precio_venta', 'Precio de venta', 'moneda'),
           column('precio_compra', 'Precio de compra', 'moneda'),
-          column('ganancia_neta', 'Ganancia neta', 'moneda'),
+          column('ganancia_bruta', 'Ganancia bruta', 'moneda'),
         ],
         filas: soldItems(currentRange),
       },

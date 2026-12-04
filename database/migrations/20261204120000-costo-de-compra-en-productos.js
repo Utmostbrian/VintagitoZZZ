@@ -1,6 +1,6 @@
 import { Product } from '../src/models/product.js';
 
-// El precio de compra (costo) alimenta la ganancia neta de cada prenda y del reporte de finanzas: un costo
+// El precio de compra (costo) alimenta la ganancia bruta de cada prenda y la ganancia del reporte de finanzas: un costo
 // negativo o en texto cargado fuera de Mongoose daría ganancias falsas. Se suma al validador vigente de
 // products en vez de reescribirlo, para no pisar los requeridos y estados de la migración de validadores.
 // Una migración futura que vuelva a llamar al `up` de los validadores debe llamar después a este `up`.

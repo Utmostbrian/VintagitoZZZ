@@ -757,14 +757,14 @@ describe('Inventario: medidas de los SVG de Elegir colección y Añadir colecci�
   });
 });
 
-describe('Inventario: precio de compra y ganancia neta (TRD §5)', () => {
-  it('el admin ve precio de venta, de compra y la ganancia neta que calcula el API, y «—» si falta el costo', async () => {
+describe('Inventario: precio de compra y ganancia bruta (TRD §5)', () => {
+  it('el admin ve precio de venta, de compra y la ganancia bruta que calcula el API, y «—» si falta el costo', async () => {
     const [withCost, withoutCost] = db.products;
     Object.assign(withCost, { precio: 120, costo: 45 });
     Object.assign(withoutCost, { costo: null });
     const table = await renderInventory();
     const headers = table.getAllByRole('columnheader').map((header) => header.textContent);
-    expect(headers).toEqual(['Producto', 'Categoría', 'Colección', 'Precio de venta', 'Precio de compra', 'Ganancia neta', 'Estado', 'Acciones']);
+    expect(headers).toEqual(['Producto', 'Categoría', 'Colección', 'Precio de venta', 'Precio de compra', 'Ganancia bruta', 'Estado', 'Acciones']);
 
     const rowOf = (product) => within(table.getByText(product.titulo).closest('tr'));
     await waitFor(() => expect(table.getByText(withCost.titulo)).toBeInTheDocument());

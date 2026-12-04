@@ -1,7 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
 import { DAY_MS, WEEK_DAYS, WEEK_MS } from '@/lib/time';
-import { netProfit } from '@vintagitozzz/database/net-profit';
+import { grossProfit } from '@vintagitozzz/database/gross-profit';
 import { SOLD_STATES, db } from '../../db';
 import { apiPath, errorResponse } from '../../http';
 import { requireRole } from '../auth';
@@ -84,7 +84,7 @@ function soldItems(range) {
       sku: item.sku,
       precio_venta: item.precio_unitario,
       precio_compra: item.costo_unitario ?? null,
-      ganancia_neta: netProfit(item.precio_unitario, item.costo_unitario),
+      ganancia_bruta: grossProfit(item.precio_unitario, item.costo_unitario),
     })))
     .sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
@@ -109,7 +109,7 @@ function financeReport(range) {
         column('sku', 'SKU'),
         column('precio_venta', 'Precio de venta', 'moneda'),
         column('precio_compra', 'Precio de compra', 'moneda'),
-        column('ganancia_neta', 'Ganancia neta', 'moneda'),
+        column('ganancia_bruta', 'Ganancia bruta', 'moneda'),
       ],
       filas: soldItems(range),
     },

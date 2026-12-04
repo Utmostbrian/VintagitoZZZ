@@ -13,7 +13,7 @@ import { PAGE_SIZE } from './useProductPages';
 const PANEL_STOCK_LABELS = { ...STOCK_LABELS, vendida: 'Agotado' };
 const PUBLICATION_LABELS = { borrador: 'Borrador', programada: 'Programada' };
 // Anchos sobre la tabla de 1112 px del wireframe. El curador la ve tal cual; el admin suma precio de compra
-// y ganancia neta (TRD §5) repartiendo el mismo ancho. Tailwind solo genera clases escritas enteras.
+// y ganancia bruta (TRD §5) repartiendo el mismo ancho. Tailwind solo genera clases escritas enteras.
 const WIREFRAME_WIDTHS = {
   product: 'lg:w-[calc(364/1112*100%)]',
   type: 'lg:w-[calc(174/1112*100%)]',
@@ -79,7 +79,7 @@ function ProductRow({ product, taxonomies, isAdmin, onEdit, onDelete }) {
       {isAdmin && (
         <>
           <td className="pr-4 whitespace-nowrap">{formatCell(product.costo, 'moneda')}</td>
-          <td className="pr-4 whitespace-nowrap">{formatCell(product.ganancia_neta, 'moneda')}</td>
+          <td className="pr-4 whitespace-nowrap">{formatCell(product.ganancia_bruta, 'moneda')}</td>
         </>
       )}
       <td className="pr-4">
@@ -203,7 +203,7 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
               {isAdmin && (
                 <>
                   <th scope="col" className={`${widths.cost} pr-4 font-medium`}>Precio de compra</th>
-                  <th scope="col" className={`${widths.profit} pr-4 font-medium`}>Ganancia neta</th>
+                  <th scope="col" className={`${widths.profit} pr-4 font-medium`}>Ganancia bruta</th>
                 </>
               )}
               <th scope="col" className={`${widths.state} pl-5 font-medium`}>Estado</th>

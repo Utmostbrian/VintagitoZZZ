@@ -1,5 +1,5 @@
 import {
-  CUSTOMER_SEGMENTS, INVENTORY_REVIEW_AFTER_DAYS, MAX_TAXONOMY_NAME_LENGTH, ORDER_STATES, Order, Product, netProfit,
+  CUSTOMER_SEGMENTS, INVENTORY_REVIEW_AFTER_DAYS, MAX_TAXONOMY_NAME_LENGTH, ORDER_STATES, Order, Product, grossProfit,
 } from '@vintagitozzz/database';
 import { z } from 'zod';
 import PrediccionService from '../PrediccionService.js';
@@ -127,12 +127,12 @@ async function availableProducts(filters) {
     descripcion: 'Prendas disponibles, las más recientes primero',
     columnas: [
       column('Prenda'), column('Estilo'), column('Tipo'), column('Colección'), column('Precio de venta', 'moneda'),
-      column('Precio de compra', 'moneda'), column('Ganancia neta', 'moneda'), column('Publicación'),
+      column('Precio de compra', 'moneda'), column('Ganancia bruta', 'moneda'), column('Publicación'),
     ],
     filas: products.map((product) => [
       product.titulo, groupName(product.estilo_id, 'estilo'), groupName(product.tipo_id, 'tipo'),
       groupName(product.coleccion_id, 'coleccion'), product.precio, product.costo ?? null,
-      netProfit(product.precio, product.costo), product.estado_publicacion,
+      grossProfit(product.precio, product.costo), product.estado_publicacion,
     ]),
     total,
   };

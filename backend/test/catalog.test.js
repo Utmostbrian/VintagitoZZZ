@@ -230,7 +230,7 @@ describe('Bloque 1: Panel de administración de inventario y taxonomías', () =>
     expect(guardado.costo).toBeNull();
   });
 
-  describe('precio de compra y ganancia neta por prenda (TRD §5)', () => {
+  describe('precio de compra y ganancia bruta por prenda (TRD §5)', () => {
     const adminProduct = (sku, costo) => Product.create({
       sku, slug: sku.toLowerCase(), titulo: `Prenda ${sku}`, coleccion_id: collection._id,
       estilo_id: style._id, tipo_id: garmentType._id, precio: 120, costo,
@@ -241,30 +241,30 @@ describe('Bloque 1: Panel de administración de inventario y taxonomías', () =>
       return res.body.items.find((item) => item.sku === sku);
     };
 
-    it('el admin recibe costo y ganancia_neta en el listado y en el detalle', async () => {
+    it('el admin recibe costo y ganancia_bruta en el listado y en el detalle', async () => {
       const product = await adminProduct('GAN-0001', 45);
-      expect(await listFor(adminToken, 'GAN-0001')).toMatchObject({ precio: 120, costo: 45, ganancia_neta: 75 });
+      expect(await listFor(adminToken, 'GAN-0001')).toMatchObject({ precio: 120, costo: 45, ganancia_bruta: 75 });
 
       const detail = await request(app).get(`/api/admin/productos/${product._id}`).set('Authorization', `Bearer ${adminToken}`);
-      expect(detail.body).toMatchObject({ precio: 120, costo: 45, ganancia_neta: 75 });
+      expect(detail.body).toMatchObject({ precio: 120, costo: 45, ganancia_bruta: 75 });
     });
 
-    it('sin costo cargado el admin recibe costo y ganancia_neta en null, sin inventar un 0', async () => {
+    it('sin costo cargado el admin recibe costo y ganancia_bruta en null, sin inventar un 0', async () => {
       await adminProduct('GAN-0002', null);
       const item = await listFor(adminToken, 'GAN-0002');
       expect(item.costo).toBeNull();
-      expect(item.ganancia_neta).toBeNull();
+      expect(item.ganancia_bruta).toBeNull();
     });
 
-    it('el curador no recibe costo ni ganancia_neta en el listado ni en el detalle', async () => {
+    it('el curador no recibe costo ni ganancia_bruta en el listado ni en el detalle', async () => {
       const product = await adminProduct('GAN-0003', 30);
       const item = await listFor(curadorToken, 'GAN-0003');
       expect(item).not.toHaveProperty('costo');
-      expect(item).not.toHaveProperty('ganancia_neta');
+      expect(item).not.toHaveProperty('ganancia_bruta');
 
       const detail = await request(app).get(`/api/admin/productos/${product._id}`).set('Authorization', `Bearer ${curadorToken}`);
       expect(detail.body).not.toHaveProperty('costo');
-      expect(detail.body).not.toHaveProperty('ganancia_neta');
+      expect(detail.body).not.toHaveProperty('ganancia_bruta');
     });
 
     it('crear y editar como admin devuelven la ganancia, y editar otro campo no pierde el costo', async () => {
@@ -273,17 +273,17 @@ describe('Bloque 1: Panel de administración de inventario y taxonomías', () =>
         precio: 200, costo: 80, estado_publicacion: 'borrador',
       });
       expect(created.status).toBe(201);
-      expect(created.body).toMatchObject({ costo: 80, ganancia_neta: 120 });
+      expect(created.body).toMatchObject({ costo: 80, ganancia_bruta: 120 });
 
       const edited = await request(app).patch(`/api/admin/productos/${created.body._id}`)
         .set('Authorization', `Bearer ${adminToken}`).send({ precio: 150 });
       expect(edited.status).toBe(200);
-      expect(edited.body).toMatchObject({ precio: 150, costo: 80, ganancia_neta: 70 });
+      expect(edited.body).toMatchObject({ precio: 150, costo: 80, ganancia_bruta: 70 });
 
       const byCurator = await request(app).patch(`/api/admin/productos/${created.body._id}`)
         .set('Authorization', `Bearer ${curadorToken}`).send({ titulo: 'Blazer de lino crudo' });
       expect(byCurator.body).not.toHaveProperty('costo');
-      expect(byCurator.body).not.toHaveProperty('ganancia_neta');
+      expect(byCurator.body).not.toHaveProperty('ganancia_bruta');
       expect((await Product.findById(created.body._id).select('+costo').lean()).costo).toBe(80);
     });
   });

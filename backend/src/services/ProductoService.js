@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE_SIZE, netProfit } from '@vintagitozzz/database';
+import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE_SIZE, grossProfit } from '@vintagitozzz/database';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
 import { effectiveStockState } from '../utils/stockState.js';
@@ -11,14 +11,14 @@ const pageSize = (limite) =>
 
 const isPublished = (product) => product.estado_publicacion === 'publicada';
 
-// El precio de compra y la ganancia neta son solo del administrador (TRD §5). La ganancia se deriva al
+// El precio de compra y la ganancia bruta son solo del administrador (TRD §5). La ganancia se deriva al
 // responder y no se guarda, para que nunca quede desfasada del precio o del costo.
 const costProjection = (rol) => (rol === 'admin' ? '+costo' : '-costo');
 
 function forRole(product, rol) {
   const { costo, ...visible } = product;
   if (rol !== 'admin') return visible;
-  return { ...visible, costo: costo ?? null, ganancia_neta: netProfit(product.precio, costo) };
+  return { ...visible, costo: costo ?? null, ganancia_bruta: grossProfit(product.precio, costo) };
 }
 
 class ProductoService {

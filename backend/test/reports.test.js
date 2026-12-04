@@ -96,7 +96,7 @@ async function createSale(codigo, fecha, items) {
   });
 }
 
-const SOLD_ITEM_LABELS = ['Fecha', 'Pedido', 'Prenda', 'SKU', 'Precio de venta', 'Precio de compra', 'Ganancia neta'];
+const SOLD_ITEM_LABELS = ['Fecha', 'Pedido', 'Prenda', 'SKU', 'Precio de venta', 'Precio de compra', 'Ganancia bruta'];
 
 async function createProduct(sku, estado_stock) {
   return Product.create({
@@ -257,7 +257,7 @@ describe('GET /api/admin/reportes/finanzas (RF-21)', () => {
     expect(response.text).toMatch(/"'=HYPERLINK\(""https:\/\/example\.test""\)"/);
   });
 
-  it('detalla cada prenda vendida en el período con precio de venta, de compra y ganancia neta', async () => {
+  it('detalla cada prenda vendida en el período con precio de venta, de compra y ganancia bruta', async () => {
     await Promise.all([
       createSale('FIN-PR-1', '2026-10-03', [
         { sku: 'PR-COSTO', titulo: 'Blazer', precio_unitario: 120, costo_unitario: 45 },
@@ -272,10 +272,10 @@ describe('GET /api/admin/reportes/finanzas (RF-21)', () => {
     expect(detail.titulo).toBe('Prendas vendidas');
     expect(detail.columnas.map(({ etiqueta }) => etiqueta)).toEqual(SOLD_ITEM_LABELS);
     expect(detail.columnas.filter(({ formato }) => formato === 'moneda').map(({ clave }) => clave))
-      .toEqual(['precio_venta', 'precio_compra', 'ganancia_neta']);
+      .toEqual(['precio_venta', 'precio_compra', 'ganancia_bruta']);
     expect(detail.filas).toEqual([
-      { fecha: '2026-10-03', pedido: 'FIN-PR-1', prenda: 'Blazer', sku: 'PR-COSTO', precio_venta: 120, precio_compra: 45, ganancia_neta: 75 },
-      { fecha: '2026-10-03', pedido: 'FIN-PR-1', prenda: 'Falda', sku: 'PR-SIN-COSTO', precio_venta: 80, precio_compra: null, ganancia_neta: null },
+      { fecha: '2026-10-03', pedido: 'FIN-PR-1', prenda: 'Blazer', sku: 'PR-COSTO', precio_venta: 120, precio_compra: 45, ganancia_bruta: 75 },
+      { fecha: '2026-10-03', pedido: 'FIN-PR-1', prenda: 'Falda', sku: 'PR-SIN-COSTO', precio_venta: 80, precio_compra: null, ganancia_bruta: null },
     ]);
   });
 

@@ -9,7 +9,7 @@
     ".": "./src/index.js",
     "./constants": "./src/lib/constants.js",
     "./dashboard-kpis": "./src/lib/dashboardKpis.js",
-    "./net-profit": "./src/lib/netProfit.js",
+    "./gross-profit": "./src/lib/grossProfit.js",
     "./password-policy": "./src/lib/passwordPolicy.js",
     "./phone": "./src/lib/phone.js",
     "./seo": "./src/lib/seo.js",

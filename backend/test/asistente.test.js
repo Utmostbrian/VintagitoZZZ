@@ -261,7 +261,7 @@ describe('parámetros del catálogo cerrado (TRD §4.4)', () => {
     const respuesta = await AsistenteService.responder('¿Qué prendas tengo disponibles?');
 
     expect(respuesta.tabla.detalle.columnas.map(({ etiqueta }) => etiqueta)).toEqual([
-      'Prenda', 'Estilo', 'Tipo', 'Colección', 'Precio de venta', 'Precio de compra', 'Ganancia neta', 'Publicación',
+      'Prenda', 'Estilo', 'Tipo', 'Colección', 'Precio de venta', 'Precio de compra', 'Ganancia bruta', 'Publicación',
     ]);
     expect(respuesta.tabla.detalle.filas).toEqual([['Prenda CH-3', 'Retro', 'Chaqueta', 'Otoño', 100, null, null, 'publicada']]);
     expect(respuesta.texto).toContain(' · — · — · publicada');

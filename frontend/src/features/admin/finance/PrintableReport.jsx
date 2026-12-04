@@ -5,7 +5,7 @@ import { ReportSummary, ReportTable } from './ReportTable';
 // Al imprimir solo queda el reporte: el resto de la app se oculta sin tocar el layout del panel.
 const PRINT_ONLY_REPORT = '@media print { body > :not(.finance-print) { display: none !important; } }';
 
-/** Prendas vendidas del período con su precio de compra y ganancia neta, en el orden del CSV (TRD §5). */
+/** Prendas vendidas del período con su precio de compra y ganancia bruta, en el orden del CSV (TRD §5). */
 function SoldItems({ detail }) {
   return (
     <section className="space-y-3">

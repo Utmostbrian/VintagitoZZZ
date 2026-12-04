@@ -23,12 +23,12 @@ describe('PrintableReport', () => {
     vi.spyOn(window, 'print').mockImplementation(() => {});
     const columns = [
       ['fecha', 'Fecha', 'fecha'], ['pedido', 'Pedido', 'texto'], ['prenda', 'Prenda', 'texto'], ['sku', 'SKU', 'texto'],
-      ['precio_venta', 'Precio de venta', 'moneda'], ['precio_compra', 'Precio de compra', 'moneda'], ['ganancia_neta', 'Ganancia neta', 'moneda'],
+      ['precio_venta', 'Precio de venta', 'moneda'], ['precio_compra', 'Precio de compra', 'moneda'], ['ganancia_bruta', 'Ganancia bruta', 'moneda'],
     ].map(([clave, etiqueta, formato]) => ({ clave, etiqueta, formato }));
     const detail = {
       titulo: 'Prendas vendidas',
       columnas: columns,
-      filas: [{ fecha: '2026-10-05', pedido: 'ORD-1', prenda: 'Blazer', sku: 'SKU-1', precio_venta: 80, precio_compra: null, ganancia_neta: null }],
+      filas: [{ fecha: '2026-10-05', pedido: 'ORD-1', prenda: 'Blazer', sku: 'SKU-1', precio_venta: 80, precio_compra: null, ganancia_bruta: null }],
     };
     render(<PrintableReport title="Reporte" report={{ ...REPORT, detalle_prendas: detail }} onDone={() => {}} />);
 
