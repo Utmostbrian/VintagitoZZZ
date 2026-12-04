@@ -35,8 +35,8 @@
   "dependencies": {
     "argon2": "0.45.2",
     "migrate-mongo": "14.0.7",
-    "mongodb": "7.8.0",
-    "mongoose": "9.12.1"
+    "mongodb": "7.9.1",
+    "mongoose": "9.13.2"
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
