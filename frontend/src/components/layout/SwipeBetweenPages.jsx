@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router';
+import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 import { listenToHorizontalWheel } from '@/lib/horizontalWheel';
 import { useCoverCollections } from './useCoverCollections';
 
@@ -46,7 +47,12 @@ export function SwipeBetweenPages() {
         !isOpenDialog() &&
         !scrollsSideways(event.target) &&
         latestDestination.current(direction) !== undefined,
-      onSwipe: (direction) => navigate(latestDestination.current(direction)),
+      onSwipe: (direction) => {
+        const page = latestDestination.current(direction);
+        // Atrás (-1) recupera la altura en que se dejó la pantalla; una página nueva sube animada al inicio, como el menú.
+        if (page === -1) navigate(-1);
+        else navigate(page, { state: SMOOTH_SCROLL_STATE });
+      },
     });
   }, [navigate]);
 

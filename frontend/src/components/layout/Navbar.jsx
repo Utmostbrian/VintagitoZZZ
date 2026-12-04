@@ -197,7 +197,7 @@ function MenuToggle({ open, menuId, onToggle, toggleRef }) {
 export function Navbar() {
   const { count } = useCart();
   const insideCatalog = useMatch('/catalogo') !== null;
-  // Como en el pie: el contacto se queda en la página actual, con sus filtros, y baja animado hasta el pie.
+  // «Contacto» del menú móvil, como en el pie: se queda en la página actual, con sus filtros, y baja animado hasta el pie.
   const { search } = useLocation();
   const contactLink = { search, hash: '#contacto' };
   const collections = useCoverCollections();
@@ -276,7 +276,8 @@ export function Navbar() {
           </li>
           <CollectionsItem />
           <li>
-            <Link to={contactLink} state={SMOOTH_SCROLL_STATE} className={menuLinkClass('contact', false)}>
+            {/* Baja animado hasta «¡Nuestras Redes!» del inicio, desde cualquier página (pedido del 03/12/2026). */}
+            <Link to="/#redes" state={SMOOTH_SCROLL_STATE} className={menuLinkClass('contact', false)}>
               Redes sociales
             </Link>
           </li>

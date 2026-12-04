@@ -52,7 +52,8 @@ describe('Navbar', () => {
   it.each([
     ['Inicio', { pathname: '/', hash: '' }],
     ['Catálogo', { pathname: '/catalogo', hash: '' }],
-    ['Redes sociales', { pathname: '/catalogo', search: '?tipo=jeans', hash: '#contacto' }],
+    // Pedido del 03/12/2026: lleva a «¡Nuestras Redes!» del inicio, no al pie de la página actual.
+    ['Redes sociales', { pathname: '/', search: '', hash: '#redes' }],
   ])('«%s» navega con desplazamiento animado, como el pie', async (name, destination) => {
     const router = renderNavbar('/catalogo?tipo=jeans');
     await userEvent.click(within(menu()).getByRole('link', { name }));
