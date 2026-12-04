@@ -8,9 +8,10 @@ import * as schemaValidators from '../../migrations/20261130120000-validadores-d
 import * as merchantPolicies from '../../migrations/20261201120000-politicas-comerciales.js';
 import * as socialCaptures from '../../migrations/20261202120000-capturas-de-perfiles-sociales.js';
 import * as y2kCollection from '../../migrations/20261203120000-coleccion-y2k-en-portada.js';
+import * as productCost from '../../migrations/20261204120000-costo-de-compra-en-productos.js';
 import { connect, disconnect } from '../lib/connection.js';
 
-export const migrations = [createCollections, loadTaxonomies, expensesIndex, collectionBanners, schemaValidators, merchantPolicies, socialCaptures, y2kCollection];
+export const migrations = [createCollections, loadTaxonomies, expensesIndex, collectionBanners, schemaValidators, merchantPolicies, socialCaptures, y2kCollection, productCost];
 
 /** Replica set en memoria como Atlas M0, para probar transacciones. `migrate` aplica las migraciones. */
 export async function startMemoryDb({ migrate = true } = {}) {

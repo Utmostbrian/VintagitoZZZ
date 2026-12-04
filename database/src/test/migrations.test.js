@@ -9,6 +9,7 @@ import * as schemaValidators from '../../migrations/20261130120000-validadores-d
 import * as merchantPolicies from '../../migrations/20261201120000-politicas-comerciales';
 import * as socialCaptures from '../../migrations/20261202120000-capturas-de-perfiles-sociales';
 import * as y2kCollection from '../../migrations/20261203120000-coleccion-y2k-en-portada';
+import * as productCost from '../../migrations/20261204120000-costo-de-compra-en-productos';
 
 let memory;
 beforeAll(async () => {
@@ -153,5 +154,29 @@ describe('migraciones (TRD v1.4 §8)', () => {
     expect(await storedCards()).toEqual(fullCards);
     expect((await collections.findOne({ slug: y2kBanner.slug })).portada).toBe('collections/subida-desde-el-panel');
     await siteContent.deleteOne({ bloque: 'colecciones_portada' });
+  });
+
+  it('valida en la base el precio de compra (costo) de la prenda: número no negativo o null, y down lo revierte', async () => {
+    const products = memory.db.collection('products');
+    const { _id: coleccion_id, estilo_id } = await memory.db.collection('collections').findOne();
+    const { _id: tipo_id } = await memory.db.collection('garment_types').findOne();
+    const product = (sku, costo) => ({ sku, slug: sku.toLowerCase(), titulo: sku, coleccion_id, estilo_id, tipo_id, precio: 120, costo });
+    // Otro test reaplica los validadores generales: en una base real esta migración corre después de ellos.
+    await schemaValidators.up(memory.db);
+    await productCost.up(memory.db);
+
+    await products.insertMany([product('COSTO-NULO', null), product('COSTO-CERO', 0), product('COSTO-OK', 45)]);
+    await expect(products.insertOne(product('COSTO-NEGATIVO', -5))).rejects.toThrow(/Document failed validation/);
+    await expect(products.insertOne(product('COSTO-TEXTO', '45'))).rejects.toThrow(/Document failed validation/);
+
+    await productCost.down(memory.db);
+    await products.insertOne(product('COSTO-NEGATIVO', -5));
+    await expect(products.insertOne({ sku: 'SIN-REQUERIDOS' })).rejects.toThrow(/Document failed validation/);
+    await products.deleteOne({ sku: 'COSTO-NEGATIVO' });
+
+    await productCost.up(memory.db);
+    await productCost.up(memory.db);
+    await expect(products.insertOne(product('COSTO-NEGATIVO', -5))).rejects.toThrow(/Document failed validation/);
+    await products.deleteMany({ sku: /^COSTO-/ });
   });
 });

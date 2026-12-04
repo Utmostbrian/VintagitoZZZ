@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import catalog from '../../../seed/catalog.json' with { type: 'json' };
+import costs from '../../../seed/costs.dev.json' with { type: 'json' };
 import orders from '../../../seed/orders.dev.json' with { type: 'json' };
 import site from '../../../seed/site.json' with { type: 'json' };
 import { MERCHANT_POLICIES_BLOCK } from '../lib/constants';
@@ -74,6 +75,18 @@ describe('seedDatabase', () => {
     const sold = await Product.findOne({ sku: delivered.items[0].sku });
     expect(sold.estado_stock).toBe('vendida');
     expect(sold.fecha_venta).toEqual(new Date(delivered.fecha_pago));
+  });
+
+  it('carga el precio de compra sintético por SKU y cada item del pedido lo congela; sin costo queda null (TRD §5)', async () => {
+    const [withCost, withoutCost] = [
+      catalog.productos.find(({ sku }) => sku in costs.costos),
+      catalog.productos.find(({ sku }) => !(sku in costs.costos)),
+    ];
+    expect((await Product.findOne({ sku: withCost.sku }).select('+costo')).costo).toBe(costs.costos[withCost.sku]);
+    expect((await Product.findOne({ sku: withoutCost.sku }).select('+costo')).costo).toBeNull();
+
+    const { items } = await Order.findOne({ codigo_orden: orders.pedidos[0].codigo_orden }).lean();
+    expect(items[0].costo_unitario).toBe(costs.costos[items[0].sku] ?? null);
   });
 
   it('continúa la serie de códigos después del último pedido cargado', async () => {

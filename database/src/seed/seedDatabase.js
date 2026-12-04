@@ -1,4 +1,5 @@
 import catalog from '../../../seed/catalog.json' with { type: 'json' };
+import costs from '../../../seed/costs.dev.json' with { type: 'json' };
 import site from '../../../seed/site.json' with { type: 'json' };
 import orders from '../../../seed/orders.dev.json' with { type: 'json' };
 import users from '../../../seed/users.dev.json' with { type: 'json' };
@@ -30,6 +31,8 @@ async function seedProducts() {
     Product,
     catalog.productos.map(({ estilo, coleccion, tipo, destacado, ...product }) => ({
       ...product,
+      // El catálogo real no trae precio de compra: dev y staging usan el sintético de costs.dev.json.
+      costo: costs.costos[product.sku] ?? null,
       estilo_id: styleIds.get(estilo),
       coleccion_id: collectionIds.get(coleccion),
       tipo_id: typeIds.get(tipo),
@@ -45,7 +48,7 @@ async function seedOrders() {
   const customerIds = await idsBy(Customer.collection, 'telefono');
   const phoneBySeedId = new Map(orders.clientes.map(({ id, telefono }) => [id, telefono]));
   const products = new Map(
-    (await Product.find({}, { sku: 1, talla_etiqueta: 1 }).lean()).map((product) => [product.sku, product]),
+    (await Product.find({}, { sku: 1, talla_etiqueta: 1, costo: 1 }).lean()).map((product) => [product.sku, product]),
   );
 
   const docs = await prepareAll(
@@ -57,6 +60,7 @@ async function seedOrders() {
         ...item,
         product_id: products.get(item.sku)?._id ?? null,
         talla: products.get(item.sku)?.talla_etiqueta ?? null,
+        costo_unitario: products.get(item.sku)?.costo ?? null,
       })),
       historial_estados: [{ estado: order.estado_flujo, fecha: order.createdAt, actor: 'seed' }],
     })),
@@ -128,7 +132,7 @@ async function seedUsers() {
   await insertMissing(User.collection, ['email'], await prepareAll(User, docs));
 }
 
-/** Carga seed/*.json en dev o staging. Inserta solo lo que falta: se puede correr varias veces. */
+/** Carga seed/*.json en dev o staging (el costo de compra es sintético: nunca en producción). Inserta solo lo que falta: se puede correr varias veces. */
 export async function seedDatabase() {
   await seedProducts();
   await seedOrders();
