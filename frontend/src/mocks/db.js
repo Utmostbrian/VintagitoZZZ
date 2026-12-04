@@ -1,5 +1,6 @@
 import catalogSeed from '@seed/catalog.json';
 import siteSeed from '@seed/site.json';
+import costsSeed from '@seed/costs.dev.json';
 import ordersSeed from '@seed/orders.dev.json';
 import usersSeed from '@seed/users.dev.json';
 import documentsSeed from '@seed/documents.dev.json';
@@ -33,6 +34,7 @@ function buildProducts(publishedAt) {
   return catalogSeed.productos.map((product) => ({
     _id: toId('prd', product.sku.toLowerCase()),
     ...product,
+    costo: costsSeed.costos[product.sku] ?? null,
     tipo_id: toId('typ', product.tipo),
     estilo_id: toId('sty', product.estilo),
     coleccion_id: toId('col', product.coleccion),
@@ -50,6 +52,8 @@ function applyOrderStock(products, orders) {
       const product = bySku.get(item.sku);
       if (!product) return;
       item.product_id = product._id;
+      // Como al crear un pedido: el item congela el precio de compra de la prenda (TRD §5).
+      item.costo_unitario = product.costo;
       if (SOLD_STATES.has(order.estado_flujo)) {
         product.estado_stock = 'vendida';
         product.fecha_venta = order.fecha_pago;

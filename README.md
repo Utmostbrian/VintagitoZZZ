@@ -297,7 +297,8 @@ Mientras eso no esté, el frontend se prueba con el mock y el Core API con sus p
 - `seed/catalog.json`: 35 prendas reales del inventario con SKU, precio en bolivianos, estilo,
   tipo, colección y fotos. Talla, medidas, condición y costo se completan desde el panel.
 - `seed/site.json`: textos y fotos de la portada, marcas, categorías, colecciones y perfiles sociales.
-- `seed/orders.dev.json` y `seed/users.dev.json`: **datos sintéticos** solo para desarrollo y pruebas.
+- `seed/orders.dev.json`, `seed/users.dev.json` y `seed/costs.dev.json` (precio de compra por SKU): **datos
+  sintéticos** solo para desarrollo y pruebas.
 - `seed/media-sources.json`: relación entre cada `public_id` de Cloudinary y su archivo original.
 
 El mock (`frontend/src/mocks/`) sigue los contratos del TRD §4 y los de

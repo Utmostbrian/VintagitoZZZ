@@ -1,4 +1,5 @@
 import { PRODUCT_CONDITION_MESSAGE, PRODUCT_CONDITION_RANGE, PUBLICATION_STATES } from '@vintagitozzz/database/constants';
+import { netProfit } from '@vintagitozzz/database/net-profit';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/lib/env';
 import { ACCEPTED_IMAGE_TYPES, MISSING_PHOTO_MESSAGE, lacksRequiredPhoto, maxImageBytes } from '@/lib/imageUpload';
@@ -25,10 +26,11 @@ const slugify = (text) =>
 
 const pick = (source, fields) => Object.fromEntries(fields.filter((field) => field in source).map((field) => [field, source[field]]));
 
+/** Igual que el backend: el admin recibe costo y ganancia neta calculada; el curador, ninguno de los dos. */
 function toAdminProduct(product) {
-  const visible = { ...product, estado_stock: effectiveStock(product) };
-  if (!isAdmin()) delete visible.costo;
-  return visible;
+  const { costo, ...visible } = { ...product, estado_stock: effectiveStock(product) };
+  if (!isAdmin()) return visible;
+  return { ...visible, costo: costo ?? null, ganancia_neta: netProfit(product.precio, costo) };
 }
 
 /** El siguiente SKU sigue el correlativo del inventario, con el mismo prefijo y relleno. */

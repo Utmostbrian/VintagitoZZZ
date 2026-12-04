@@ -49,3 +49,6 @@ export function useAuth() {
   if (!auth) throw new Error('useAuth debe usarse dentro de AuthProvider');
   return auth;
 }
+
+/** El precio de compra y la ganancia neta de cada prenda son solo del administrador (TRD §5). */
+export const useIsAdmin = () => useAuth().user?.rol === ROLES.admin;

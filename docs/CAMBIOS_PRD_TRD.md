@@ -1178,3 +1178,42 @@ version responsiva movil y la version desktop».
     Se eligió por ser la extensión más simple de la composición actual, sin piezas que los wireframes no dibujan; la
     consecuencia es que las tarjetas altas pasan de unos 367 × 700 a unos 367 × 1050 px a 1440 y muestran una franja
     más angosta de su foto.
+
+## 46. Precio de venta, precio de compra y ganancia neta por prenda (04/12/2026)
+
+**Hoy:** la prenda guarda `costo` (TRD §3, solo admin, TRD §5), pero el panel no lo pide ni lo muestra: el formulario
+dice «Precio» y la tabla de Inventario no tiene compra ni ganancia. El reporte «ganancia» contaba la prenda sin costo
+como costo 0 (inflaba la ganancia y `prendas_sin_costo` no la contaba si el costo era null). El asistente mostraba
+el valor nulo como «$0». El validador `$jsonSchema` de `products` no conocía `costo`.
+
+**Pedido del usuario (04/12/2026):** «en producto tiene que contar la variable de precio de venta y precio de compra
+del producto, ajusta las tablas […] incluyendo el backend tomalo en cuenta para sacar la ganacia neta por producto,
+tiene que representarse igual en los csv y pdf que se exportan» y «que no se pierda estas nuevas variables en el panel
+admin e igualmente la base de datos de mongo».
+
+**Cambio:**
+
+- «Precio de compra» es el campo `costo` existente; no se crea otro. La ganancia neta es `precio − costo` y no se
+  guarda: la calcula `netProfit` (`@vintagitozzz/database`) y es `null` si falta el costo.
+- `GET /api/admin/productos` y `GET /api/admin/productos/:id` devuelven al admin `costo` y `ganancia_neta`; `POST` y
+  `PATCH` responden igual. El curador no recibe ninguno de los dos y su `PATCH` no toca el costo.
+- Formulario de prenda: «Precio» pasa a «Precio de venta» y el admin ve y edita «Precio de compra» (vacío = sin costo).
+  El curador ve el formulario como antes.
+- Tabla de Inventario del admin: Producto, Categoría, Colección, Precio de venta, Precio de compra, Ganancia neta,
+  Estado y Acciones, en el mismo ancho de 1112 del wireframe. El curador ve las seis columnas del wireframe (la de
+  precio se llama «Precio de venta»). Sin costo se muestra «—».
+- Reporte «finanzas»: suma `detalle_prendas` (título «Prendas vendidas»): una fila por prenda de los pedidos pagados o
+  entregados del período con Fecha, Pedido, Prenda, SKU, Precio de venta, Precio de compra y Ganancia neta. El precio
+  de compra es el `costo_unitario` que el pedido congeló al venderse. El CSV lo agrega debajo de los movimientos, tras
+  una línea vacía y el título; el PDF lo imprime como segunda tabla con las mismas columnas y el mismo orden (celdas
+  vacías en el CSV, «—» en el PDF). La ganancia neta de finanzas (ingresos − gastos) no cambia.
+- Reporte «ganancia»: `total_costo` y `ganancia_neta` usan solo las prendas con costo; `prendas_sin_costo` cuenta las
+  de costo null o ausente. `total_ingresos` sigue siendo el total.
+- Asistente: el detalle de «inventario disponible» suma Precio de venta, Precio de compra y Ganancia neta (el asistente
+  es solo del admin) y el valor nulo se lee «—».
+- MongoDB: la migración `20261204120000-costo-de-compra-en-productos` agrega `costo` (número ≥ 0 o null) al
+  `$jsonSchema` de `products` y su `down` lo quita conservando el resto. Debe correr después de cualquier migración que
+  vuelva a escribir los validadores.
+- Datos: `seed/catalog.json` es el catálogo real y sigue sin costo. Dev y staging (`npm run db:seed`) y el mock del
+  frontend toman precios de compra sintéticos de `seed/costs.dev.json`; tres SKU quedan sin costo a propósito. Los
+  pedidos sintéticos copian el costo de la prenda en `costo_unitario`, como un pedido real.

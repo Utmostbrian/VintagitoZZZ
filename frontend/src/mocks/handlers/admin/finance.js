@@ -1,6 +1,7 @@
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
 import { DAY_MS, WEEK_DAYS, WEEK_MS } from '@/lib/time';
+import { netProfit } from '@vintagitozzz/database/net-profit';
 import { SOLD_STATES, db } from '../../db';
 import { apiPath, errorResponse } from '../../http';
 import { requireRole } from '../auth';
@@ -73,6 +74,21 @@ function movements(range) {
   return [...income, ...spending].sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
 
+/** Una fila por prenda vendida en el período, como `detalle_prendas` del Core API (TRD §5). */
+function soldItems(range) {
+  return soldOrders(range)
+    .flatMap((order) => order.items.map((item) => ({
+      fecha: toDay(order.fecha_pago),
+      pedido: order.codigo_orden,
+      prenda: item.titulo,
+      sku: item.sku,
+      precio_venta: item.precio_unitario,
+      precio_compra: item.costo_unitario ?? null,
+      ganancia_neta: netProfit(item.precio_unitario, item.costo_unitario),
+    })))
+    .sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+
 /** Reporte «finanzas» del Core API (RF-21): KPIs contra el período anterior, serie semanal, gastos y movimientos. */
 function financeReport(range) {
   const current = totals(range);
@@ -84,6 +100,19 @@ function financeReport(range) {
     gastos_por_categoria: expensesByCategory(range),
     columnas: [column('fecha', 'Fecha', 'fecha'), column('tipo', 'Tipo'), column('concepto', 'Concepto'), column('categoria', 'Categoría'), column('monto', 'Monto', 'moneda')],
     filas: movements(range),
+    detalle_prendas: {
+      titulo: 'Prendas vendidas',
+      columnas: [
+        column('fecha', 'Fecha', 'fecha'),
+        column('pedido', 'Pedido'),
+        column('prenda', 'Prenda'),
+        column('sku', 'SKU'),
+        column('precio_venta', 'Precio de venta', 'moneda'),
+        column('precio_compra', 'Precio de compra', 'moneda'),
+        column('ganancia_neta', 'Ganancia neta', 'moneda'),
+      ],
+      filas: soldItems(range),
+    },
     resumen: [
       summary('ingresos', 'Ingresos', current.ingresos, 'moneda'),
       summary('gastos', 'Gastos', current.gastos, 'moneda'),
@@ -104,7 +133,7 @@ export const financeHandlers = [
     if (!range.from || !range.to) return errorResponse(422, 'DATOS_INVALIDOS', 'Indica desde y hasta');
     const report = financeReport(range);
     if (url.searchParams.get('formato') === 'csv') {
-      return csvResponse(`finanzas-${url.searchParams.get('desde')}_${url.searchParams.get('hasta')}.csv`, report.columnas, report.filas);
+      return csvResponse(`finanzas-${url.searchParams.get('desde')}_${url.searchParams.get('hasta')}.csv`, report);
     }
     return HttpResponse.json({ tipo: params.type, ...report });
   }),

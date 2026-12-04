@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { STOCK_LABELS } from '@/components/ui/stockLabels';
+import { useIsAdmin } from '@/context/AuthContext';
 import { formatPrice } from '@/lib/money';
+import { formatCell } from '../finance/reportFormat';
 import { CategoryFilter } from './CategoryFilter';
 import { nameById } from './nameById';
 import { RetryAlert } from './RetryAlert';
@@ -10,6 +12,26 @@ import { PAGE_SIZE } from './useProductPages';
 // El wireframe del panel llama «Agotado» a la prenda vendida.
 const PANEL_STOCK_LABELS = { ...STOCK_LABELS, vendida: 'Agotado' };
 const PUBLICATION_LABELS = { borrador: 'Borrador', programada: 'Programada' };
+// Anchos sobre la tabla de 1112 px del wireframe. El curador la ve tal cual; el admin suma precio de compra
+// y ganancia neta (TRD §5) repartiendo el mismo ancho. Tailwind solo genera clases escritas enteras.
+const WIREFRAME_WIDTHS = {
+  product: 'lg:w-[calc(364/1112*100%)]',
+  type: 'lg:w-[calc(174/1112*100%)]',
+  collection: 'lg:w-[calc(176/1112*100%)]',
+  price: 'lg:w-[calc(136/1112*100%)]',
+  state: 'lg:w-[calc(134.5/1112*100%)]',
+  actions: 'lg:w-[calc(127.5/1112*100%)]',
+};
+const ADMIN_WIDTHS = {
+  product: 'lg:w-[calc(292/1112*100%)]',
+  type: 'lg:w-[calc(140/1112*100%)]',
+  collection: 'lg:w-[calc(140/1112*100%)]',
+  price: 'lg:w-[calc(100/1112*100%)]',
+  cost: 'lg:w-[calc(100/1112*100%)]',
+  profit: 'lg:w-[calc(100/1112*100%)]',
+  state: 'lg:w-[calc(120/1112*100%)]',
+  actions: 'lg:w-[calc(120/1112*100%)]',
+};
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
 const ROW_ICON_CLASS = 'size-[15px] text-muted lg:translate-y-[2.5px]';
 // Caja de 24 px del wireframe; el ::before lleva el área táctil a 44 px de alto.
@@ -44,7 +66,7 @@ function SearchForm({ query, onSearch }) {
   );
 }
 
-function ProductRow({ product, taxonomies, onEdit, onDelete }) {
+function ProductRow({ product, taxonomies, isAdmin, onEdit, onDelete }) {
   return (
     <tr className="border-b border-field lg:h-12 lg:first:h-[50px] lg:first:*:pt-0.5">
       <td className="py-1 pr-4 pl-12">
@@ -54,6 +76,12 @@ function ProductRow({ product, taxonomies, onEdit, onDelete }) {
       <td className="pr-4 text-ink">{nameById(taxonomies.types, product.tipo_id)}</td>
       <td className="pr-4">{nameById(taxonomies.collections, product.coleccion_id)}</td>
       <td className="pr-4 whitespace-nowrap">{formatPrice(product.precio)}</td>
+      {isAdmin && (
+        <>
+          <td className="pr-4 whitespace-nowrap">{formatCell(product.costo, 'moneda')}</td>
+          <td className="pr-4 whitespace-nowrap">{formatCell(product.ganancia_neta, 'moneda')}</td>
+        </>
+      )}
       <td className="pr-4">
         <span className="inline-block min-w-20 rounded-[5px] bg-canvas px-2 text-center text-xs leading-[25px] font-medium text-ink lg:translate-y-[1.5px]">{PANEL_STOCK_LABELS[product.estado_stock]}</span>
         {PUBLICATION_LABELS[product.estado_publicacion] && (
@@ -121,13 +149,13 @@ function Pagination({ pages, page }) {
   );
 }
 
-function TableBody({ pages, taxonomies, onEdit, onDelete }) {
+function TableBody({ pages, taxonomies, isAdmin, onEdit, onDelete }) {
   if (!pages.data) return <tbody />;
   if (!pages.data.items.length) {
     return (
       <tbody>
         <tr>
-          <td colSpan={6} className="py-10 text-center text-muted">
+          <td colSpan={Object.keys(isAdmin ? ADMIN_WIDTHS : WIREFRAME_WIDTHS).length} className="py-10 text-center text-muted">
             No hay prendas que coincidan con la búsqueda.
           </td>
         </tr>
@@ -137,7 +165,7 @@ function TableBody({ pages, taxonomies, onEdit, onDelete }) {
   return (
     <tbody>
       {pages.data.items.map((product) => (
-        <ProductRow key={product._id} product={product} taxonomies={taxonomies} onEdit={onEdit} onDelete={onDelete} />
+        <ProductRow key={product._id} product={product} taxonomies={taxonomies} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} />
       ))}
     </tbody>
   );
@@ -145,6 +173,8 @@ function TableBody({ pages, taxonomies, onEdit, onDelete }) {
 
 /** Tarjeta «Productos» del wireframe P-10: búsqueda, filtro por categoría, tabla y paginación. */
 export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, onDelete }) {
+  const isAdmin = useIsAdmin();
+  const widths = isAdmin ? ADMIN_WIDTHS : WIREFRAME_WIDTHS;
   return (
     <section aria-labelledby="productos-titulo" className="rounded-(--radius-panel) bg-paper px-5 py-6 lg:py-[13px]">
       <div className="flex flex-wrap items-center gap-4 lg:-mr-0.5 lg:gap-x-2">
@@ -163,18 +193,24 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
       )}
 
       <div className="mt-4 overflow-x-auto lg:mt-[13px]">
-        <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className="w-full min-w-[760px] lg:table-fixed text-left text-sm lg:text-xs">
+        <table aria-labelledby="productos-titulo" aria-busy={pages.status === 'loading'} className={`w-full ${isAdmin ? 'min-w-[960px]' : 'min-w-[760px]'} lg:table-fixed text-left text-sm lg:text-xs`}>
           <thead className="text-xs text-strong uppercase lg:text-[10px]">
             <tr className="bg-canvas">
-              <th scope="col" className="lg:w-[calc(364/1112*100%)] rounded-l-[4px] py-2 pl-12 font-medium">Producto</th>
-              <th scope="col" className="lg:w-[calc(174/1112*100%)] font-medium">Categoría</th>
-              <th scope="col" className="lg:w-[calc(176/1112*100%)] font-medium">Colección</th>
-              <th scope="col" className="lg:w-[calc(136/1112*100%)] font-medium">Precio</th>
-              <th scope="col" className="lg:w-[calc(134.5/1112*100%)] pl-5 font-medium">Estado</th>
-              <th scope="col" className="lg:w-[calc(127.5/1112*100%)] rounded-r-[4px] pl-5 font-medium">Acciones</th>
+              <th scope="col" className={`${widths.product} rounded-l-[4px] py-2 pl-12 font-medium`}>Producto</th>
+              <th scope="col" className={`${widths.type} font-medium`}>Categoría</th>
+              <th scope="col" className={`${widths.collection} font-medium`}>Colección</th>
+              <th scope="col" className={`${widths.price} font-medium`}>Precio de venta</th>
+              {isAdmin && (
+                <>
+                  <th scope="col" className={`${widths.cost} font-medium`}>Precio de compra</th>
+                  <th scope="col" className={`${widths.profit} font-medium`}>Ganancia neta</th>
+                </>
+              )}
+              <th scope="col" className={`${widths.state} pl-5 font-medium`}>Estado</th>
+              <th scope="col" className={`${widths.actions} rounded-r-[4px] pl-5 font-medium`}>Acciones</th>
             </tr>
           </thead>
-          <TableBody pages={pages} taxonomies={taxonomies} onEdit={onEdit} onDelete={onDelete} />
+          <TableBody pages={pages} taxonomies={taxonomies} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} />
         </table>
       </div>
       {pages.data && <Pagination pages={pages} page={pages.data} />}

@@ -33,7 +33,8 @@ mocks/                MSW: db.js sobre seed/, handlers por dominio
   landing, perfiles sociales, marcas del carrusel, KPI y reportes.
 - **`seed/`** (raíz del monorepo) alimenta el mock en desarrollo y pruebas, y `npm run db:seed`
   (`database/`) lo carga en las bases de dev y staging. `catalog.json` y `site.json` salen del inventario y de los assets
-  reales del cliente; `orders.dev.json` y `users.dev.json` son **sintéticos** y nunca van a producción.
+  reales del cliente; `orders.dev.json`, `users.dev.json` y `costs.dev.json` (precio de compra por SKU) son
+  **sintéticos** y nunca van a producción.
 - **Configuración por entorno** en variables `VITE_*` (`frontend/.env.example`).
 - **Imágenes (TRD v1.4 §2 y 4.7, D-09)**: MongoDB guarda solo el `public_id` relativo
   (`products/fubu_solera1`); `utils/cloudinary.js` arma la URL del CDN con

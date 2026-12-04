@@ -169,7 +169,7 @@ describe('Inventario: tabla de productos', () => {
     expect(screen.getByRole('table', { name: 'Productos' })).toHaveClass('lg:text-xs');
     expect(screen.getByRole('columnheader', { name: 'Producto' }).closest('thead')).toHaveClass('lg:text-[10px]');
     expect(cells[1]).toHaveClass('text-ink');
-    expect(cells[4].querySelector('span')).toHaveClass('text-xs');
+    expect(cells.at(-2).querySelector('span')).toHaveClass('text-xs');
   });
 
   it('conserva el foco en el buscador al buscar con Enter', async () => {
@@ -264,7 +264,7 @@ describe('Inventario: tabla de productos', () => {
 
   // Bordes de cada ventana en su SVG: «04 · Inventario _ Eliminar producto», «_ Añadir_editar_producto» y «_ Añadir colección».
   it('desde lg la tabla de productos y el resumen reparten el ancho en las proporciones del wireframe', async () => {
-    const table = await renderInventory();
+    const table = await renderInventory({ email: CURATOR_EMAIL });
     const widths = table.getAllByRole('columnheader').map((header) => header.className.match(/lg:w-\[\S+\]/)?.[0]);
     expect(widths).toEqual([
       'lg:w-[calc(364/1112*100%)]',
@@ -384,7 +384,7 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Chompa sintética');
     await pick(user, form, 'Categoría', db.types[2].nombre);
     await pick(user, form, 'Colección', db.collections[0].nombre);
-    await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '150');
+    await user.type(form.getByRole('spinbutton', { name: 'Precio de venta' }), '150');
     await addPhoto(user, form);
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() => expect(db.products.at(-1).titulo).toBe('Chompa sintética'));
@@ -411,11 +411,12 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     expect(screen.getByRole('dialog', { name: 'Añadir prenda' })).toBeInTheDocument();
   });
 
-  it('el formulario trae solo los campos del wireframe: sin costo, publicación ni destacado', async () => {
+  it('el formulario trae los campos del wireframe más el precio de compra del admin: sin publicación ni destacado', async () => {
     const user = userEvent.setup();
     await renderInventory();
     const form = await openAddForm(user);
-    expect(form.queryByRole('spinbutton', { name: 'Costo' })).not.toBeInTheDocument();
+    expect(form.getByRole('spinbutton', { name: 'Precio de venta' })).toBeInTheDocument();
+    expect(form.getByRole('spinbutton', { name: 'Precio de compra' })).toBeInTheDocument();
     expect(form.queryByRole('combobox', { name: 'Publicación' })).not.toBeInTheDocument();
     expect(form.queryByRole('checkbox', { name: /Destacar/ })).not.toBeInTheDocument();
   });
@@ -451,14 +452,14 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await waitFor(() => expect(productRows(table)).toHaveLength(1));
     await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
     const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
-    const price = form.getByRole('spinbutton', { name: 'Precio' });
+    const price = form.getByRole('spinbutton', { name: 'Precio de venta' });
     await user.clear(price);
     await user.type(price, '999');
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() => expect(db.products[1].precio).toBe(999));
   });
 
-  it('editar no toca el costo, la publicación ni el destacado que ya tenía la prenda', async () => {
+  it('editar sin cambiar el precio de compra conserva el costo, la publicación y el destacado que ya tenía la prenda', async () => {
     const user = userEvent.setup();
     const target = db.products[1];
     Object.assign(target, { costo: 40, estado_publicacion: 'borrador', destacado: { desde: '2099-01-01T00:00:00.000Z', hasta: '2099-02-01T00:00:00.000Z' } });
@@ -467,10 +468,38 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     await waitFor(() => expect(productRows(table)).toHaveLength(1));
     await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
     const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
-    await user.type(form.getByRole('spinbutton', { name: 'Precio' }), '1');
+    await user.type(form.getByRole('spinbutton', { name: 'Precio de venta' }), '1');
     await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(db.products[1]).toMatchObject(before);
+  });
+
+  it('el admin carga el precio de compra al crear la prenda', async () => {
+    const user = userEvent.setup();
+    await renderInventory();
+    const form = await openAddForm(user);
+    await user.type(form.getByRole('textbox', { name: 'Nombre de la prenda' }), 'Chaleco sintético');
+    await pick(user, form, 'Categoría', db.types[0].nombre);
+    await pick(user, form, 'Colección', db.collections[0].nombre);
+    await user.type(form.getByRole('spinbutton', { name: 'Precio de venta' }), '150');
+    await user.type(form.getByRole('spinbutton', { name: 'Precio de compra' }), '35');
+    await addPhoto(user, form);
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(db.products.at(-1)).toMatchObject({ titulo: 'Chaleco sintético', precio: 150, costo: 35 }));
+  });
+
+  it('el admin ve el precio de compra al editar y vaciarlo deja la prenda sin costo', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    target.costo = 35;
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await user.click(await table.findByRole('button', { name: `Editar ${target.titulo}` }));
+    const edit = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    const cost = edit.getByRole('spinbutton', { name: 'Precio de compra' });
+    expect(cost).toHaveValue(35);
+    await user.clear(cost);
+    await user.click(edit.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(db.products[1].costo).toBeNull());
   });
 
   it('quita la foto principal y elige otra foto como portada', async () => {
@@ -728,12 +757,57 @@ describe('Inventario: medidas de los SVG de Elegir colección y Añadir colecci�
   });
 });
 
+describe('Inventario: precio de compra y ganancia neta (TRD §5)', () => {
+  it('el admin ve precio de venta, de compra y la ganancia neta que calcula el API, y «—» si falta el costo', async () => {
+    const [withCost, withoutCost] = db.products;
+    Object.assign(withCost, { precio: 120, costo: 45 });
+    Object.assign(withoutCost, { costo: null });
+    const table = await renderInventory();
+    const headers = table.getAllByRole('columnheader').map((header) => header.textContent);
+    expect(headers).toEqual(['Producto', 'Categoría', 'Colección', 'Precio de venta', 'Precio de compra', 'Ganancia neta', 'Estado', 'Acciones']);
+
+    const rowOf = (product) => within(table.getByText(product.titulo).closest('tr'));
+    await waitFor(() => expect(table.getByText(withCost.titulo)).toBeInTheDocument());
+    const cells = (product) => rowOf(product).getAllByRole('cell').slice(3, 6).map((cell) => cell.textContent.replace(/\s/g, ' '));
+    const price = (amount) => formatPrice(amount).replace(/\s/g, ' ');
+    expect(cells(withCost)).toEqual([price(120), price(45), price(75)]);
+    expect(cells(withoutCost)).toEqual([price(withoutCost.precio), '—', '—']);
+  });
+
+  it('desde lg las dos columnas del admin caben en el mismo ancho del wireframe', async () => {
+    const table = await renderInventory();
+    const widths = table.getAllByRole('columnheader').map((header) => Number(header.className.match(/lg:w-\[calc\(([\d.]+)\/1112/)[1]));
+    expect(widths.reduce((total, width) => total + width, 0)).toBe(1112);
+  });
+});
+
 describe('Inventario: curador (TRD §5)', () => {
-  it('el curador da de alta prendas con el mismo formulario, sin costo', async () => {
+  it('el curador da de alta prendas con el mismo formulario, sin precio de compra', async () => {
     const user = userEvent.setup();
     await renderInventory({ email: CURATOR_EMAIL });
     const form = await openAddForm(user);
     expect(form.getByRole('button', { name: 'Guardar cambios' })).toBeInTheDocument();
-    expect(form.queryByRole('spinbutton', { name: 'Costo' })).not.toBeInTheDocument();
+    expect(form.getByRole('spinbutton', { name: 'Precio de venta' })).toBeInTheDocument();
+    expect(form.queryByRole('spinbutton', { name: 'Precio de compra' })).not.toBeInTheDocument();
+  });
+
+  it('el curador no ve el precio de compra ni la ganancia en la tabla ni al editar, y editar no borra el costo', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    Object.assign(target, { costo: 40 });
+    const table = await renderInventory({ email: CURATOR_EMAIL, path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    expect(table.getAllByRole('columnheader').map((header) => header.textContent)).toEqual(
+      ['Producto', 'Categoría', 'Colección', 'Precio de venta', 'Estado', 'Acciones'],
+    );
+    expect(table.queryByText(formatPrice(40))).not.toBeInTheDocument();
+
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    expect(form.queryByRole('spinbutton', { name: 'Precio de compra' })).not.toBeInTheDocument();
+    await user.type(form.getByRole('spinbutton', { name: 'Precio de venta' }), '1');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(db.products[1].costo).toBe(40);
   });
 });

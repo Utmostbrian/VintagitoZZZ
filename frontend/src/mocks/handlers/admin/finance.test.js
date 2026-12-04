@@ -69,6 +69,31 @@ describe('GET /api/admin/reportes/finanzas (RF-21)', () => {
     expect(new TextDecoder().decode(bytes)).toContain('Paquetería');
   });
 
+  it('detalla cada prenda vendida con precio de venta, de compra y ganancia neta, igual que el Core API (TRD §5)', async () => {
+    const { detalle_prendas: detail } = await (await get('/api/admin/reportes/finanzas', OCTOBER)).json();
+    expect(detail.titulo).toBe('Prendas vendidas');
+    expect(detail.columnas.map(({ clave, formato }) => [clave, formato])).toEqual([
+      ['fecha', 'fecha'], ['pedido', 'texto'], ['prenda', 'texto'], ['sku', 'texto'],
+      ['precio_venta', 'moneda'], ['precio_compra', 'moneda'], ['ganancia_neta', 'moneda'],
+    ]);
+    expect(detail.filas).toHaveLength(12);
+    expect(detail.filas[0]).toEqual({
+      fecha: '2026-10-04', pedido: 'ORD-2026-801', prenda: 'Camiseta deportiva Under Armour', sku: 'VTZ-0032',
+      precio_venta: 45, precio_compra: 18, ganancia_neta: 27,
+    });
+    expect(detail.filas.find((row) => row.sku === 'VTZ-0035')).toMatchObject({ precio_compra: null, ganancia_neta: null });
+  });
+
+  it('el CSV trae las prendas vendidas debajo de los movimientos, con las mismas columnas que el PDF', async () => {
+    const text = await (await get('/api/admin/reportes/finanzas', { ...OCTOBER, formato: 'csv' })).text();
+    const lines = text.replace('\uFEFF', '').split('\r\n');
+    const start = lines.indexOf('Prendas vendidas');
+    expect(lines[start - 1]).toBe('');
+    expect(lines[start + 1]).toBe('Fecha;Pedido;Prenda;SKU;Precio de venta;Precio de compra;Ganancia neta');
+    expect(lines[start + 2]).toBe('2026-10-04;ORD-2026-801;Camiseta deportiva Under Armour;VTZ-0032;45;18;27');
+    expect(lines).toContain('2026-10-29;ORD-2026-809;Henley azul;VTZ-0035;45;;');
+  });
+
   it('responde 404 con un tipo de reporte desconocido', async () => {
     expect((await get('/api/admin/reportes/inexistente')).status).toBe(404);
   });

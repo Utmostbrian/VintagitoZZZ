@@ -13,12 +13,20 @@ function escapeCell(value) {
   return /[";\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
-const toCsv = (columns, rows) =>
-  [columns.map((column) => column.etiqueta), ...rows.map((row) => columns.map((column) => row[column.clave]))]
-    .map((cells) => cells.map(escapeCell).join(DELIMITER))
-    .join('\r\n');
+const tableLines = ({ columnas, filas }) =>
+  [columnas.map((column) => column.etiqueta), ...filas.map((row) => columnas.map((column) => row[column.clave]))].map((cells) =>
+    cells.map(escapeCell).join(DELIMITER),
+  );
 
-export const csvResponse = (filename, columns, rows) =>
-  new HttpResponse(BOM + toCsv(columns, rows), {
+// Igual que el Core API: las prendas vendidas van debajo de los movimientos, tras una línea vacía y su título.
+function toCsv(report) {
+  const detail = report.detalle_prendas;
+  const detailLines = detail ? ['', escapeCell(detail.titulo), ...tableLines(detail)] : [];
+  return [...tableLines(report), ...detailLines].join('\r\n');
+}
+
+/** CSV de un reporte con `columnas` y `filas`, más su `detalle_prendas` si lo trae. */
+export const csvResponse = (filename, report) =>
+  new HttpResponse(BOM + toCsv(report), {
     headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="${filename}"` },
   });

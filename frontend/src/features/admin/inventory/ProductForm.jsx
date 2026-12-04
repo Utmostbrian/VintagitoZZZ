@@ -4,6 +4,7 @@ import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { Presence } from '@/components/ui/Presence';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
+import { useIsAdmin } from '@/context/AuthContext';
 import { MISSING_PHOTO_MESSAGE, lacksRequiredPhoto } from '@/lib/imageUpload';
 import { currencySymbol } from '@/lib/money';
 import { adminProducts } from '@/services/adminService';
@@ -33,13 +34,15 @@ function draftFrom(product) {
     largo: product?.medidas_cm?.largo ?? '',
     ancho: product?.medidas_cm?.pecho ?? '',
     precio: product?.precio ?? '',
+    costo: product?.costo ?? '',
     imagenes: product?.imagenes ?? [],
   };
 }
 
 /**
  * «Ancho» del wireframe es el ancho de pecho de la prenda en plano (`medidas_cm.pecho` del TRD §3).
- * Al editar se envían solo los campos del formulario: el PATCH conserva costo, publicación y destacado.
+ * Al editar se envían solo los campos del formulario: el PATCH conserva publicación y destacado. El precio
+ * de compra (`costo`) va solo si edita el admin; sin él, el PATCH del curador tampoco lo toca.
  */
 function payloadFrom(draft, product) {
   const measures = { ...product?.medidas_cm, largo: toNumberOrNull(draft.largo), pecho: toNumberOrNull(draft.ancho) };
@@ -116,6 +119,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
   const [status, setStatus] = useState({ busy: false, uploading: false, error: null });
   const [collectionModalOpen, setCollectionModalOpen] = useState(false);
   const collectionModalRef = useRef(false);
+  const isAdmin = useIsAdmin();
   const title = product ? 'Editar prenda' : 'Añadir prenda';
 
   const update = (changes) => setDraft((current) => ({ ...current, ...changes }));
@@ -144,7 +148,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const payload = payloadFrom(draft, product);
+    const payload = { ...payloadFrom(draft, product), ...(isAdmin && { costo: toNumberOrNull(draft.costo) }) };
     if (lacksRequiredPhoto({ ...product, ...payload })) {
       setStatus({ busy: false, uploading: false, error: MISSING_PHOTO_MESSAGE });
       return;
@@ -230,7 +234,7 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
 
             <div className="mt-auto pt-8 text-2xl">
               <SpecField
-                label="Precio"
+                label="Precio de venta"
                 type="number"
                 min="0"
                 step="any"
@@ -238,6 +242,9 @@ export function ProductForm({ product, taxonomies, onClose, onSaved, onCollectio
                 valueClassName="text-[42px] font-medium leading-none"
                 {...bind('precio')}
               />
+              {isAdmin && (
+                <SpecField label="Precio de compra" type="number" min="0" step="any" suffix={currencySymbol} {...bind('costo')} />
+              )}
             </div>
             {status.error && (
               <p role="alert" className="mt-3 font-semibold">
