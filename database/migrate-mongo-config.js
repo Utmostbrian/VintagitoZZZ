@@ -1,9 +1,9 @@
-import { assertNotProduction, loadEnvFile, readRequired } from './src/lib/env.js';
+import { assertDatabaseAllowed, loadEnvFile, readRequired } from './src/lib/env.js';
 
 loadEnvFile();
 
 const databaseName = readRequired('MONGODB_DB');
-assertNotProduction(databaseName);
+assertDatabaseAllowed(databaseName);
 
 /** Configuración de migrate-mongo (TRD v1.4 §8). Solo MONGODB_URI y MONGODB_DB cambian por entorno. */
 export default {

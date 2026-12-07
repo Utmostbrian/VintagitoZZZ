@@ -180,6 +180,8 @@ El repositorio cubre los tres entornos, pero el trabajo diario se hace en desarr
 `dev` (entorno `dev` de GitHub) es la rama de integración donde entran los pull requests;
 staging (entorno `Staging`) recibe lo que se promueve desde `dev`. Producción (`main` y el despliegue de producción en Vercel y Render) se toca **solo con permiso explícito del responsable
 del proyecto** para cada publicación; ningún cambio llega a `main` sin esa autorización.
+Con ese permiso, la base de producción se arranca con `ALLOW_PRODUCTION_DB` igual a `MONGODB_DB` en
+`db:migrate` y `db:admin:create` ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md#entornos-dev-y-staging-producción-con-permiso)).
 
 La capa de datos (`database/`: modelos, migraciones, índices y seed en Atlas; el Core API ya no trae sus propios scripts de seed ni de migración) se describe en
 [`BASE_DE_DATOS.md`](BASE_DE_DATOS.md); su avance y pendientes, en [`AVANCE_BASE_DE_DATOS.md`](AVANCE_BASE_DE_DATOS.md).

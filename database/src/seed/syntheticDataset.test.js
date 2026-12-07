@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ORDER_STATES } from '../lib/constants';
 import { verifyPassword } from '../lib/passwords';
 import { Customer } from '../models/customer';
@@ -102,14 +102,11 @@ describe('seedSyntheticDataset', () => {
 });
 
 describe('protección de la base destino', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
   it('se niega a cargar con NODE_ENV=production', async () => {
-    const previous = process.env.NODE_ENV;
-    process.env.NODE_ENV = 'production';
-    try {
-      await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/bloqueada/);
-    } finally {
-      process.env.NODE_ENV = previous;
-    }
+    vi.stubEnv('NODE_ENV', 'production');
+    await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/bloqueada/);
   });
 
   it('se niega a cargar en una base que no es dev ni staging', async () => {
@@ -119,6 +116,19 @@ describe('protección de la base destino', () => {
     try {
       await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/bloqueada/);
       await expect(removeSyntheticData()).rejects.toThrow(/bloqueada/);
+    } finally {
+      connection.name = original;
+    }
+  });
+
+  it('se niega en producción aunque ALLOW_PRODUCTION_DB coincida con la base', async () => {
+    const { connection } = mongoose;
+    const original = connection.name;
+    connection.name = 'vintagitozzz_prod';
+    vi.stubEnv('ALLOW_PRODUCTION_DB', connection.name);
+    try {
+      await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/sintéticos nunca/);
+      await expect(removeSyntheticData()).rejects.toThrow(/sintéticos nunca/);
     } finally {
       connection.name = original;
     }

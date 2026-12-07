@@ -8,7 +8,9 @@ el mismo punto de partida. El detalle técnico (modelos, índices, comandos) est
 
 > **Regla del área:** se trabaja solo en `vintagitozzz_dev` y `vintagitozzz_staging`. Producción no
 > existe y no se crea ni se toca sin permiso explícito del responsable del proyecto (cambio 13 de
-> [`CAMBIOS_PRD_TRD.md`](CAMBIOS_PRD_TRD.md)). Lo mismo vale para la rama `main`.
+> [`CAMBIOS_PRD_TRD.md`](CAMBIOS_PRD_TRD.md)). Lo mismo vale para la rama `main`. Desde el 07/12/2026,
+> `migrate`, `seed` y `admin:create` pueden arrancar esa base solo con `ALLOW_PRODUCTION_DB` igual a
+> `MONGODB_DB`; los datos sintéticos siguen bloqueados en producción ([`BASE_DE_DATOS.md`](BASE_DE_DATOS.md#entornos-dev-y-staging-producción-con-permiso)).
 
 ## Contenido
 
@@ -126,7 +128,7 @@ próxima versión del TRD:
 | 10 | Índice único **parcial** de `idempotency_key` (las ventas importadas no traen clave) | Implementado |
 | 11 | Campos de `site_content`, `social_links` y `social_posts` que usa el frontend | Implementado |
 | 12 | Índices del catálogo sin filtros y por precio, con el SKU como desempate | Implementado |
-| 13 | Solo dev y staging en Atlas; producción bloqueada | Decidido el 23/11/2026 |
+| 13 | Solo dev y staging en Atlas; producción bloqueada salvo `ALLOW_PRODUCTION_DB` igual a `MONGODB_DB` en `migrate`, `seed` y `admin:create` (sintéticos siempre bloqueados) | Decidido el 23/11/2026; flag agregado el 07/12/2026 |
 | 14 | `monto` y `categoria` en `documents` para el reporte de Finanzas | Implementado |
 
 ## Pendientes
