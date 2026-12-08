@@ -1,6 +1,14 @@
 import { PHONE_DIGITS_PATTERN } from '@vintagitozzz/database/constants';
 import { z } from 'zod';
 
+function isLocale(locale) {
+  try {
+    return Intl.getCanonicalLocales(locale).length === 1;
+  } catch {
+    return false;
+  }
+}
+
 function isTimeZone(zone) {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: zone });
@@ -60,6 +68,8 @@ const envSchema = z.object({
   WHATSAPP_BUSINESS_PHONE: z.string().regex(PHONE_DIGITS_PATTERN, 'solo dígitos, con código de país'),
   CURRENCY_CODE: z.string().regex(/^[A-Z]{3}$/, 'código ISO 4217 de tres letras'),
   STORE_TIME_ZONE: z.string().refine(isTimeZone, 'zona horaria IANA, p. ej. America/La_Paz').default('America/La_Paz'),
+  // Idioma con que el asistente escribe los montos (separadores y símbolo de CURRENCY_CODE); igual a VITE_LOCALE.
+  STORE_LOCALE: z.string().refine(isLocale, 'etiqueta de idioma BCP 47, p. ej. es-BO').default('es-BO'),
   PRIVACY_NOTICE_VERSION: requiredText,
 
   CLOUDINARY_CLOUD_NAME: requiredText,

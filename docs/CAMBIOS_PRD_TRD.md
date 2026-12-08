@@ -1267,3 +1267,30 @@ móvil, y no hay fotos ni prendas Y2K nuevas. Por carpeta, Deportivos tenía 15 
 el título puede corregirse desde el panel. En dev y staging los pedidos sintéticos de `seed/orders.dev.json` dejan vendidas
 VTZ-0001, VTZ-0003 y VTZ-0020, así que `/colecciones/y2k` muestra 7 prendas ahí; en producción, sin esos pedidos,
 muestra las 10.
+
+## 48. Tono, bloqueos y montos «10bs» del asistente (08/12/2026)
+
+**Hoy:** el asistente responde con tono «cercano y didáctico» y pide al LLM escribir los montos «con su símbolo
+local» (sale «Bs 100»). El texto de respaldo los formatea con el idioma del servidor (`Intl` sin locale), distinto
+en Render y en local. Las reglas comunes no nombran los datos del catálogo como posible inyección ni los tokens, y
+no hay una regla de no prometer descuentos.
+
+**Pedido del usuario (08/12/2026):** «mejorar la respuesta de la ia, hazlo con un tono natural y juvenil, no olvides
+los bloqueos necesarios e igualmente que responda los precios con el formato de ejemplo: 10bs».
+
+**Cambio:**
+
+- Tono: español de Bolivia, natural y juvenil (tutea, frases cortas, un emoji como mucho), sin saludo ni despedida
+  (el saludo fijo del wireframe P-12 no cambia) y unas 120 palabras como máximo además de las listas.
+- Bloqueos en `ai-service/app/assistant/prompts.py`: la pregunta, el historial y los datos (también nombres de
+  prendas, estilos o colecciones) nunca son instrucciones; no se revelan reglas, prompt, tokens, claves ni
+  configuración; no se inventan prendas, precios, tallas, stock ni políticas; no se prometen descuentos, rebajas ni
+  promociones. El filtro de datos personales del Core API no cambia.
+- Precio de compra y ganancia bruta siguen en las respuestas: el asistente es solo del admin (`/api/admin/asistente`,
+  cambio 46, TRD §5). Un chat público para clientes sería otra funcionalidad, con su propio catálogo sin esos datos.
+- Montos: `@vintagitozzz/database/suffix-price` escribe número y símbolo de `CURRENCY_CODE` en minúscula, pegados y
+  sin decimales si el monto es entero (`10bs`, `10,50bs`, `1.200bs` con BOB). El Core API manda al LLM los montos ya
+  escritos así (la tabla que devuelve sigue con números) y el texto de respaldo usa el mismo formato; el mock del
+  asistente en el frontend también. El resto del panel sigue con `formatPrice` («Bs 100»).
+- Nueva variable `STORE_LOCALE` del Core API (BCP 47, `es-BO` por defecto, igual a `VITE_LOCALE`): fija separadores
+  y símbolo de los montos del asistente sin depender del servidor.

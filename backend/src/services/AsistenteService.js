@@ -1,3 +1,4 @@
+import { createSuffixPriceFormatter } from '@vintagitozzz/database/suffix-price';
 import { z } from 'zod';
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
@@ -46,18 +47,14 @@ const limitation = (texto) => ({
   texto, consulta: null, periodo: null, tabla: null, consultas_disponibles: AVAILABLE_QUERIES,
 });
 
-const priceFormatter = new Intl.NumberFormat(undefined, {
-  style: 'currency',
-  currency: config.CURRENCY_CODE,
-  maximumFractionDigits: 0,
-});
+const formatPrice = createSuffixPriceFormatter({ locale: config.STORE_LOCALE, currency: config.CURRENCY_CODE });
 
 // Un dato que falta (p. ej. una prenda sin precio de compra) se escribe «—», nunca como un 0 inventado.
 const MISSING_VALUE = '—';
 
 function formatValue(value, formato) {
   if (value == null) return MISSING_VALUE;
-  if (formato === 'moneda') return priceFormatter.format(value);
+  if (formato === 'moneda') return formatPrice(value);
   if (formato === 'porcentaje') return `${value} %`;
   return String(value);
 }
@@ -143,7 +140,17 @@ async function runStep({ query, params }) {
   return { query, periodo, tabla };
 }
 
-const answerData = ({ query, tabla }) => tabla ?? { sin_datos: query.emptyText ?? TEXTS.emptyResult };
+// Montos ya escritos para el redactor («100bs»): así el LLM los copia tal cual y no inventa otro formato.
+const withMoneyText = (table) => ({
+  ...table,
+  filas: table.filas.map((row) => row
+    .map((value, index) => (table.columnas[index].formato === 'moneda' && value != null ? formatPrice(value) : value))),
+});
+
+function answerData({ query, tabla }) {
+  if (!tabla) return { sin_datos: query.emptyText ?? TEXTS.emptyResult };
+  return { ...withMoneyText(tabla), ...(tabla.detalle && { detalle: withMoneyText(tabla.detalle) }) };
+}
 
 /** El servicio de IA redacta; si no responde, se usa `fallback` con el aviso de RNF-09. */
 async function writeAnswer({ pregunta, historial, results, requestId }, fallback) {

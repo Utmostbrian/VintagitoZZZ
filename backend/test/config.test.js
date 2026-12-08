@@ -30,6 +30,11 @@ describe('parseEnv', () => {
     expect(() => parseEnv(withEnv({ PROXY_SECRET: 'corto' }))).toThrow('PROXY_SECRET');
   });
 
+  it('STORE_LOCALE es es-BO por defecto y rechaza una etiqueta de idioma inválida', () => {
+    expect(parseEnv(TEST_ENV).STORE_LOCALE).toBe('es-BO');
+    expect(() => parseEnv(withEnv({ STORE_LOCALE: 'es_BO' }))).toThrow('STORE_LOCALE');
+  });
+
   it('rechaza un JWT_SECRET de menos de 32 caracteres', () => {
     expect(() => parseEnv(withEnv({ JWT_SECRET: 'corto' }))).toThrow('JWT_SECRET');
   });

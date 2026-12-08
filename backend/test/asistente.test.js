@@ -2,8 +2,11 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from
 import { Coleccion, Customer, Forecast, GarmentType, Order, Product, Style } from '@vintagitozzz/database';
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import { AI_TEST_TOKEN, aiEnv, startFakeAiService } from './fakeAiService.js';
+import { TEST_ENV } from './setupEnv.js';
 
 const CUSTOMER_PHONE = '59170000001';
+// XTS no tiene símbolo: Intl usa el código, así que el sufijo de los montos en los tests es «xts».
+const price = (amount) => `${amount}${TEST_ENV.CURRENCY_CODE.toLowerCase()}`;
 
 let memoryDb;
 let fakeAi;
@@ -87,8 +90,30 @@ describe('AsistenteService.responder con el servicio de IA', () => {
     expect(plan.body.consultas.find(({ nombre }) => nombre === 'ventas_periodo').parametros.properties)
       .toHaveProperty('agrupar');
     expect(answerRequests()[0].body).toMatchObject({
-      consulta: 'ventas_periodo', periodo: { desde: '2026-11-01', hasta: '2026-11-30' }, datos: respuesta.tabla,
+      consulta: 'ventas_periodo', periodo: { desde: '2026-11-01', hasta: '2026-11-30' },
+      datos: { columnas: respuesta.tabla.columnas },
     });
+  });
+
+  it('manda al redactor los montos ya escritos como «100bs» y devuelve la tabla con números', async () => {
+    fakeAi.routes['/assistant/plan'] = () => ({
+      json: {
+        consulta: 'ventas_periodo',
+        parametros: { desde: '2026-11-01', hasta: '2026-11-30', agrupar: 'mes' },
+        adicionales: [{ consulta: 'inventario_estado', parametros: {} }],
+      },
+    });
+    fakeAi.routes['/assistant/answer'] = () => ({ json: { texto: 'Vendiste 100bs.' } });
+
+    const respuesta = await AsistenteService.responder('¿Cuánto vendí en noviembre y qué tengo?');
+
+    expect(respuesta.tabla.filas).toEqual([['2026-11', 1, 100]]);
+    const [{ body }] = answerRequests();
+    expect(body.datos.filas).toEqual([['2026-11', 1, price(100)]]);
+    const [inventory] = body.complementos;
+    expect(inventory.datos.detalle.filas).toEqual([
+      ['Prenda CH-3', 'Retro', 'Chaqueta', 'Otoño', price(100), null, null, 'publicada'],
+    ]);
   });
 
   it('agrupa las prendas vendidas por la dimensión que pide el plan', async () => {
@@ -264,7 +289,7 @@ describe('parámetros del catálogo cerrado (TRD §4.4)', () => {
       'Prenda', 'Estilo', 'Tipo', 'Colección', 'Precio de venta', 'Precio de compra', 'Ganancia bruta', 'Publicación',
     ]);
     expect(respuesta.tabla.detalle.filas).toEqual([['Prenda CH-3', 'Retro', 'Chaqueta', 'Otoño', 100, null, null, 'publicada']]);
-    expect(respuesta.texto).toContain(' · — · — · publicada');
+    expect(respuesta.texto).toContain(`Prenda CH-3 · Retro · Chaqueta · Otoño · ${price(100)} · — · — · publicada`);
   });
 
   it('filtra la ganancia por tipo de prenda', async () => {
