@@ -10,6 +10,8 @@ import * as merchantPolicies from '../../migrations/20261201120000-politicas-com
 import * as socialCaptures from '../../migrations/20261202120000-capturas-de-perfiles-sociales';
 import * as y2kCollection from '../../migrations/20261203120000-coleccion-y2k-en-portada';
 import * as productCost from '../../migrations/20261204120000-costo-de-compra-en-productos';
+import * as y2kProducts from '../../migrations/20261208120000-prendas-en-coleccion-y2k';
+import { seedCatalog } from '../seed/seedDatabase';
 
 let memory;
 beforeAll(async () => {
@@ -178,5 +180,44 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await productCost.up(memory.db);
     await expect(products.insertOne(product('COSTO-NEGATIVO', -5))).rejects.toThrow(/Document failed validation/);
     await products.deleteMany({ sku: /^COSTO-/ });
+  });
+
+  // Pedido del usuario (08/12/2026, cambio 47): las bases sembradas antes del cambio terminan con el Y2K de catalog.json.
+  it('lleva a Y2K las prendas que estaban en otro estilo sin pisar lo del panel, y down las devuelve', async () => {
+    await seedCatalog();
+    const products = memory.db.collection('products');
+    const placeIn = async (slug) => {
+      const { _id: coleccion_id, estilo_id } = await memory.db.collection('collections').findOne({ slug });
+      return { coleccion_id, estilo_id };
+    };
+    const placeBySku = async () =>
+      Object.fromEntries((await products.find().toArray()).map(({ sku, coleccion_id, estilo_id }) => [sku, { coleccion_id, estilo_id }]));
+    const movedEntries = Object.entries(y2kProducts.PREVIOUS_COLLECTION_BY_SKU);
+    for (const [sku, slug] of movedEntries) await products.updateOne({ sku }, { $set: await placeIn(slug) });
+    const [[panelSku]] = movedEntries;
+    await products.updateOne({ sku: panelSku }, { $set: await placeIn('vintage') });
+    const seededBefore = await placeBySku();
+    const y2k = await placeIn('y2k');
+
+    await y2kProducts.up(memory.db);
+    await y2kProducts.up(memory.db);
+    const movedToY2k = movedEntries.filter(([sku]) => sku !== panelSku).map(([sku]) => [sku, y2k]);
+    expect(await placeBySku()).toEqual({ ...seededBefore, ...Object.fromEntries(movedToY2k) });
+    const catalogY2k = catalog.productos.filter((product) => product.estilo === 'y2k' && product.sku !== panelSku);
+    expect((await products.find(y2k).toArray()).map(({ sku }) => sku).sort()).toEqual(catalogY2k.map(({ sku }) => sku).sort());
+
+    await y2kProducts.down(memory.db);
+    expect(await placeBySku()).toEqual(seededBefore);
+
+    // Si el panel renombró la colección anterior, sus prendas no se mueven: el filtro no queda solo por SKU.
+    const collections = memory.db.collection('collections');
+    await collections.updateOne({ slug: 'streetwear' }, { $set: { slug: 'streetwear-renombrada' } });
+    await y2kProducts.up(memory.db);
+    const streetwearSkus = movedEntries.filter(([, slug]) => slug === 'streetwear').map(([sku]) => sku);
+    const afterRename = await placeBySku();
+    expect(streetwearSkus.length).toBeGreaterThan(0);
+    for (const sku of streetwearSkus) expect(afterRename[sku]).toEqual(seededBefore[sku]);
+    await y2kProducts.down(memory.db);
+    await collections.updateOne({ slug: 'streetwear-renombrada' }, { $set: { slug: 'streetwear' } });
   });
 });
