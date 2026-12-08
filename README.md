@@ -230,7 +230,7 @@ Desde la raíz del repositorio:
 | `npm run lint` | ESLint de los tres workspaces |
 | `npm test` | Vitest de los tres workspaces; `database` y `backend` levantan `mongod` en memoria y lo descargan la primera vez |
 | `npm run db:migrate` | Aplica las migraciones de MongoDB en la base de `database/.env` (dev y staging; producción solo con `ALLOW_PRODUCTION_DB`) |
-| `npm run db:seed` | Carga `seed/` en dev o staging (producción solo con `ALLOW_PRODUCTION_DB`) |
+| `npm run db:seed` | Carga `seed/` en dev o staging. En producción, solo con `ALLOW_PRODUCTION_DB`, carga el catálogo y el sitio, sin usuarios, pedidos ni costos sintéticos |
 | `npm run db:admin:create` | Crea el primer administrador del panel |
 | `npm run db:indexes:check` | Verifica con `explain` que el catálogo usa índices |
 | `npm run dev --workspace backend` | Core API en `:4000` con recarga (`--watch`) |

@@ -20,7 +20,7 @@ import { User } from '../models/user.js';
 // Fecha fija para que días hasta la venta y antigüedad den lo mismo en cada carga (pedidos desde octubre).
 const SEED_PUBLISHED_AT = new Date('2026-10-01T12:00:00Z');
 
-async function seedProducts() {
+async function seedProducts(costBySku) {
   const [styleIds, collectionIds, typeIds] = await Promise.all([
     idsBy(Style.collection, 'slug'),
     idsBy(Coleccion.collection, 'slug'),
@@ -32,7 +32,7 @@ async function seedProducts() {
     catalog.productos.map(({ estilo, coleccion, tipo, destacado, ...product }) => ({
       ...product,
       // El catálogo real no trae precio de compra: dev y staging usan el sintético de costs.dev.json.
-      costo: costs.costos[product.sku] ?? null,
+      costo: costBySku[product.sku] ?? null,
       estilo_id: styleIds.get(estilo),
       coleccion_id: collectionIds.get(coleccion),
       tipo_id: typeIds.get(tipo),
@@ -134,8 +134,14 @@ async function seedUsers() {
 
 /** Carga seed/*.json en dev o staging (el costo de compra es sintético: nunca en producción). Inserta solo lo que falta: se puede correr varias veces. */
 export async function seedDatabase() {
-  await seedProducts();
+  await seedProducts(costs.costos);
   await seedOrders();
   await seedSite();
   await seedUsers();
+}
+
+/** Producción: solo el catálogo real y el contenido del sitio; usuarios, pedidos y costos de seed/ son sintéticos. */
+export async function seedCatalog() {
+  await seedProducts({});
+  await seedSite();
 }

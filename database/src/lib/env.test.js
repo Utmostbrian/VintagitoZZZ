@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { assertDatabaseAllowed, assertNotProduction } from './env';
+import { assertDatabaseAllowed, assertNotProduction, isProductionDatabase } from './env';
 
 const DEV_DB = 'vintagitozzz_dev';
 const STAGING_DB = 'vintagitozzz_staging';
@@ -68,5 +68,21 @@ describe('assertNotProduction (datos sintéticos)', () => {
     vi.stubEnv('NODE_ENV', 'production');
     vi.stubEnv('ALLOW_PRODUCTION_DB', DEV_DB);
     expect(() => assertNotProduction(DEV_DB)).toThrow(/bloqueada/);
+  });
+});
+
+describe('isProductionDatabase (qué carga db:seed)', () => {
+  it('es falso en dev, staging y test', () => {
+    for (const dbName of [DEV_DB, STAGING_DB, TEST_DB]) expect(isProductionDatabase(dbName)).toBe(false);
+  });
+
+  it('es verdadero en producción aunque ALLOW_PRODUCTION_DB la habilite', () => {
+    vi.stubEnv('ALLOW_PRODUCTION_DB', PROD_DB);
+    expect(isProductionDatabase(PROD_DB)).toBe(true);
+  });
+
+  it('es verdadero con NODE_ENV=production', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    expect(isProductionDatabase(DEV_DB)).toBe(true);
   });
 });

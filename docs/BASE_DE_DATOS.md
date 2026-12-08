@@ -41,6 +41,8 @@ exige permiso explícito del responsable del proyecto, igual que `main` (ver `AR
 | `migrate`, `seed`, `admin:create` | Bloqueada salvo que `ALLOW_PRODUCTION_DB` sea **exactamente** igual a `MONGODB_DB` (sin espacios ni cambio de mayúsculas). Un valor vacío, `true` o el nombre de otra base sigue bloqueando |
 | `seed:sintetico` y `seed:sintetico:limpiar` | Bloqueada siempre, con o sin `ALLOW_PRODUCTION_DB` |
 
+En producción `seed` carga solo `seed/catalog.json` (con el precio de compra vacío) y `seed/site.json`. Los usuarios, pedidos, clientes y costos de `seed/*.dev.json` son sintéticos y no se cargan. El admin se crea con `admin:create`.
+
 `ALLOW_PRODUCTION_DB` no se guarda en `.env` ni en el entorno de la terminal: se pasa en línea solo en
 el comando que lo necesita, para que una corrida posterior no caiga en producción por accidente:
 

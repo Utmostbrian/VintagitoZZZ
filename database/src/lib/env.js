@@ -32,6 +32,10 @@ function productionReason(dbName) {
   return null;
 }
 
+export function isProductionDatabase(dbName) {
+  return productionReason(dbName) !== null;
+}
+
 /**
  * Guardia de migrate, seed y admin:create. Producción pasa solo si ALLOW_PRODUCTION_DB es idéntico al
  * nombre de la base destino: un valor genérico ("true", "1") o de otra base no abre la puerta.
