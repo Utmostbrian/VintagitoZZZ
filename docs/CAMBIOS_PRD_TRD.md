@@ -150,7 +150,7 @@ equipo UI/UX.
 | Old Money | Página «Colección Old Money», tarjeta en la portada y filtro del catálogo |
 | Streetwear | Página «Colección Streetwear», tarjeta en la portada y filtro del catálogo |
 | Vintage | Página «Colección Vintage», tarjeta en la portada y filtro del catálogo |
-| Y2K | Filtro del catálogo (wireframe Catálogo). Desde el 03/12/2026 también tiene página, tarjeta en la portada y lugar en el menú «Colecciones» (cambio 45) |
+| Y2K | Filtro del catálogo (wireframe Catálogo). Desde el 03/12/2026 también tiene página, tarjeta en la portada y lugar en el menú «Colecciones» (cambio 45). Desde el 08/12/2026 tiene 10 prendas, 8 tomadas de Deportivos y Streetwear (cambio 47) |
 
 El chip «Henley» del wireframe Ventana emergente no es una colección: en el wireframe del catálogo
 ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el cambio 5).
@@ -1222,7 +1222,53 @@ admin e igualmente la base de datos de mongo».
   frontend toman precios de compra sintéticos de `seed/costs.dev.json`; tres SKU quedan sin costo a propósito. Los
   pedidos sintéticos copian el costo de la prenda en `costo_unitario`, como un pedido real.
 
-## 47. Tono, bloqueos y montos «10bs» del asistente (08/12/2026)
+## 47. Y2K con 10 prendas tomadas de Deportivos y Streetwear (08/12/2026)
+
+**Hoy:** la colección Y2K tiene 2 prendas (VTZ-0019 Sudadera Nike morada y VTZ-0020 Chompa Russell), las únicas de la
+carpeta `FOTOS/…/Y2k`. Los wireframes dibujan la cuadrícula de una colección con 12 prendas en escritorio y 10 en
+móvil, y no hay fotos ni prendas Y2K nuevas. Por carpeta, Deportivos tenía 15 prendas y Streetwear 9.
+
+**Pedido del usuario (08/12/2026):** completar Y2K con «usa prendas en otros estilos».
+
+**Cambio:**
+
+- Ocho prendas pasan a estilo y colección `y2k`: seis de Deportivos y dos de Streetwear. Quedan Y2K 10, Deportivos 9,
+  Streetwear 7; Vintage (5) y Old Money (4) no cambian. Se eligieron mirando las fotos de Cloudinary
+  (`vintagitozzz/dev`) contra la estética de principios de los 2000: logos grandes, ropa deportiva de marca, colores
+  saturados y cortes holgados.
+
+  | SKU | Prenda | Venía de | Por qué es Y2K |
+  |---|---|---|---|
+  | VTZ-0001 | Solera FUBU | Deportivos | Musculosa azul con paneles de malla y logo FUBU, la marca hip-hop de fines de los 90 y principios de los 2000. |
+  | VTZ-0002 | Solera Adidas NFL | Deportivos | En la foto es una camiseta de baloncesto Adidas del Miami Heat (#6): roja y blanca, holgada, con número grande. |
+  | VTZ-0003 | Solera AND1 azul | Deportivos | Solera azul con ribete amarillo y logo AND1, la marca de baloncesto callejero de principios de los 2000. |
+  | VTZ-0013 | Short AND1 | Deportivos | Short de baloncesto holgado con estampado en todo el paño; con la VTZ-0003 arma un conjunto AND1. |
+  | VTZ-0006 | Track pant NFL azul | Deportivos | Pantalón cargo de nailon con bolsillos laterales y logo de equipo de la NFL. |
+  | VTZ-0007 | Track pant Nike negro | Deportivos | Pantalón cargo de nailon Nike, negro y holgado, con bolsillos laterales. |
+  | VTZ-0012 | Jeans Polo Jeans Company azul | Streetwear | Jean carpintero baggy de lavado claro: el pantalón ancho de marca que faltaba en Y2K. |
+  | VTZ-0024 | Jersey NFL morado | Streetwear | Camiseta de béisbol a rayas con mangas moradas y logo de los Lakers; combina con la sudadera Nike morada. |
+
+  Quedaron fuera los destacados de la portada (VTZ-0004, VTZ-0017 y VTZ-0022), para no mover prendas que ya muestra
+  el Home; los track pants Starter (VTZ-0010 y VTZ-0011) y el Adidas de tres rayas (VTZ-0005), lisos y más clásicos
+  que Y2K; y los shorts cargo de Streetwear (VTZ-0015 y VTZ-0016), más de skate. Los jerseys VTZ-0021 y VTZ-0023 son
+  los reemplazos si el cliente rechaza alguna.
+- `seed/catalog.json` marca esas ocho prendas como `y2k` y su `_nota` registra la excepción a la regla de las
+  carpetas FOTOS/COLECIONES.
+- El seed solo inserta lo que falta (`insertMissing`), así que las bases ya sembradas las mueven con la migración
+  `20261208120000-prendas-en-coleccion-y2k`. Cambia `estilo_id` y `coleccion_id` juntos, como el panel, y solo mueve la
+  prenda que sigue en su colección anterior: no pisa una reasignación hecha desde el panel, y no toca nada si el panel
+  renombró o borró la colección de origen o la de Y2K. Su `down` devuelve a su colección anterior solo las prendas que
+  siguen en Y2K; VTZ-0019 y VTZ-0020 no están en la migración y nunca se mueven.
+- Nada dependía del número de prendas por estilo: las pruebas del frontend, el mock (`frontend/src/mocks/db.js`) y la
+  portada calculan desde `seed/catalog.json`. La tarjeta de Streetwear en `colecciones_portada` sigue con la foto de
+  la sudadera Nike morada, que ya era Y2K antes de este cambio.
+
+**Observaciones para el cliente:** las fotos de VTZ-0002 y VTZ-0024 tienen etiqueta NBA, aunque el título dice NFL;
+el título puede corregirse desde el panel. En dev y staging los pedidos sintéticos de `seed/orders.dev.json` dejan vendidas
+VTZ-0001, VTZ-0003 y VTZ-0020, así que `/colecciones/y2k` muestra 7 prendas ahí; en producción, sin esos pedidos,
+muestra las 10.
+
+## 48. Tono, bloqueos y montos «10bs» del asistente (08/12/2026)
 
 **Hoy:** el asistente responde con tono «cercano y didáctico» y pide al LLM escribir los montos «con su símbolo
 local» (sale «Bs 100»). El texto de respaldo los formatea con el idioma del servidor (`Intl` sin locale), distinto

@@ -1,5 +1,5 @@
 {
-  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas y condición no venían en el inventario: son datos sintéticos de prueba (pedido del responsable, 26/11/2026) hasta que el cliente cargue los reales desde el panel. El costo queda en null. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas.",
+  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas y condición no venían en el inventario: son datos sintéticos de prueba (pedido del responsable, 26/11/2026) hasta que el cliente cargue los reales desde el panel. El costo queda en null. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas. Excepción: 8 prendas de las carpetas Deportivos y Streetwear pasaron a y2k por decisión del usuario del 08/12/2026 (CAMBIOS_PRD_TRD, cambio 47), para llenar la cuadrícula de la colección.",
   "moneda": {
     "codigo": "BOB",
     "simbolo": "Bs"
@@ -100,8 +100,8 @@
       "titulo": "Solera FUBU",
       "descripcion": null,
       "tipo": "soleras",
-      "estilo": "deportivos",
-      "coleccion": "deportivos",
+      "estilo": "y2k",
+      "coleccion": "y2k",
       "talla_etiqueta": "S",
       "medidas_cm": {
         "pecho": 52,
@@ -127,8 +127,8 @@
       "titulo": "Solera Adidas NFL",
       "descripcion": null,
       "tipo": "soleras",
-      "estilo": "deportivos",
-      "coleccion": "deportivos",
+      "estilo": "y2k",
+      "coleccion": "y2k",
       "talla_etiqueta": "M",
       "medidas_cm": {
         "pecho": 54,
@@ -155,8 +155,8 @@
       "titulo": "Solera AND1 azul",
       "descripcion": null,
       "tipo": "soleras",
-      "estilo": "deportivos",
-      "coleccion": "deportivos",
+      "estilo": "y2k",
+      "coleccion": "y2k",
       "talla_etiqueta": "L",
       "medidas_cm": {
         "pecho": 56,
@@ -239,8 +239,8 @@
       "titulo": "Track pant NFL azul",
       "descripcion": null,
       "tipo": "pantalones",
-      "estilo": "deportivos",
-      "coleccion": "deportivos",
+      "estilo": "y2k",
+      "coleccion": "y2k",
       "talla_etiqueta": "M - L",
       "medidas_cm": {
         "pecho": 42,
@@ -266,8 +266,8 @@
       "titulo": "Track pant Nike negro",
       "descripcion": null,
       "tipo": "pantalones",
-      "estilo": "deportivos",
-      "coleccion": "deportivos",
+      "estilo": "y2k",
+      "coleccion": "y2k",
       "talla_etiqueta": "S",
       "medidas_cm": {
         "pecho": 44,
@@ -403,8 +403,8 @@
       "titulo": "Jeans Polo Jeans Company azul",
       "descripcion": null,
       "tipo": "pantalones",
-      "estilo": "streetwear",
-      "coleccion": "streetwear",
+      "estilo": "y2k",
+      "coleccion": "y2k",
       "talla_etiqueta": "M - L",
       "medidas_cm": {
         "pecho": 46,
@@ -431,8 +431,8 @@
       "titulo": "Short AND1",
       "descripcion": null,
       "tipo": "shorts",
-      "estilo": "deportivos",
-      "coleccion": "deportivos",
+      "estilo": "y2k",
+      "coleccion": "y2k",
       "talla_etiqueta": "S",
       "medidas_cm": {
         "pecho": 41,
@@ -741,8 +741,8 @@
       "titulo": "Jersey NFL morado",
       "descripcion": null,
       "tipo": "camisetas",
-      "estilo": "streetwear",
-      "coleccion": "streetwear",
+      "estilo": "y2k",
+      "coleccion": "y2k",
       "talla_etiqueta": "M - L",
       "medidas_cm": {
         "pecho": 61,
