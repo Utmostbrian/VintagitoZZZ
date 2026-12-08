@@ -129,7 +129,9 @@ levantan su propio replica set en memoria.
 
 Las migraciones, el seed y el primer administrador viven en `database/` y leen `database/.env`
 (`MONGODB_URI`, `MONGODB_DB` y las variables de [`database/.env.example`](database/.env.example)). Los scripts
-rechazan cualquier base que no sea de dev o staging.
+rechazan cualquier base de producción; `migrate`, `seed` y `admin:create` la aceptan solo con
+`ALLOW_PRODUCTION_DB` igual a `MONGODB_DB`, pasado en línea en el comando (los datos sintéticos nunca:
+[`docs/BASE_DE_DATOS.md`](docs/BASE_DE_DATOS.md#entornos-dev-y-staging-producción-con-permiso)).
 
 ```bash
 cp database/.env.example database/.env   # completar los valores
@@ -213,6 +215,7 @@ API). En el Core API solo `backend/src/config/env.js` lee `process.env`, y ESLin
 |---|---|
 | `MONGODB_URI`, `MONGODB_DB` | Cluster y base (`vintagitozzz_dev` o `vintagitozzz_staging`) |
 | `DB_ENV_FILE` | Archivo de entorno alternativo, por ejemplo `.env.staging` |
+| `ALLOW_PRODUCTION_DB` | Solo en línea en el comando, nunca en `.env`: igual a `MONGODB_DB` habilita una base de producción en `db:migrate`, `db:seed` y `db:admin:create` |
 | `SEED_USER_PASSWORD` | Contraseña de los usuarios sintéticos del seed |
 | `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer administrador del panel |
 
@@ -226,8 +229,8 @@ Desde la raíz del repositorio:
 | `npm run build` | Build de producción en `frontend/dist` |
 | `npm run lint` | ESLint de los tres workspaces |
 | `npm test` | Vitest de los tres workspaces; `database` y `backend` levantan `mongod` en memoria y lo descargan la primera vez |
-| `npm run db:migrate` | Aplica las migraciones de MongoDB en la base de `database/.env` (solo dev y staging) |
-| `npm run db:seed` | Carga `seed/` en dev o staging |
+| `npm run db:migrate` | Aplica las migraciones de MongoDB en la base de `database/.env` (dev y staging; producción solo con `ALLOW_PRODUCTION_DB`) |
+| `npm run db:seed` | Carga `seed/` en dev o staging. En producción, solo con `ALLOW_PRODUCTION_DB`, carga el catálogo y el sitio, sin usuarios, pedidos ni costos sintéticos |
 | `npm run db:admin:create` | Crea el primer administrador del panel |
 | `npm run db:indexes:check` | Verifica con `explain` que el catálogo usa índices |
 | `npm run dev --workspace backend` | Core API en `:4000` con recarga (`--watch`) |

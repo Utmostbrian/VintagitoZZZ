@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import mongoose from 'mongoose';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ORDER_STATES } from '../lib/constants';
 import { verifyPassword } from '../lib/passwords';
 import { Customer } from '../models/customer';
@@ -102,26 +102,40 @@ describe('seedSyntheticDataset', () => {
 });
 
 describe('protección de la base destino', () => {
-  it('se niega a cargar con NODE_ENV=production', async () => {
-    const previous = process.env.NODE_ENV;
-    process.env.NODE_ENV = 'production';
-    try {
-      await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/bloqueada/);
-    } finally {
-      process.env.NODE_ENV = previous;
-    }
-  });
+  const PROD_DB = 'vintagitozzz_prod';
 
-  it('se niega a cargar en una base que no es dev ni staging', async () => {
+  /** Simula que la conexión apunta a otra base sin abrir una conexión real. */
+  async function onDatabase(dbName, check) {
     const { connection } = mongoose;
     const original = connection.name;
-    connection.name = 'vintagitozzz_prod';
+    connection.name = dbName;
     try {
-      await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/bloqueada/);
-      await expect(removeSyntheticData()).rejects.toThrow(/bloqueada/);
+      await check();
     } finally {
       connection.name = original;
     }
+  }
+
+  afterEach(() => vi.unstubAllEnvs());
+
+  it('se niega a cargar con NODE_ENV=production', async () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/bloqueada/);
+  });
+
+  it('se niega a cargar en una base que no es dev ni staging', async () => {
+    await onDatabase(PROD_DB, async () => {
+      await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/bloqueada/);
+      await expect(removeSyntheticData()).rejects.toThrow(/bloqueada/);
+    });
+  });
+
+  it('se niega en producción aunque ALLOW_PRODUCTION_DB coincida con la base', async () => {
+    vi.stubEnv('ALLOW_PRODUCTION_DB', PROD_DB);
+    await onDatabase(PROD_DB, async () => {
+      await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/sintéticos nunca/);
+      await expect(removeSyntheticData()).rejects.toThrow(/sintéticos nunca/);
+    });
   });
 });
 

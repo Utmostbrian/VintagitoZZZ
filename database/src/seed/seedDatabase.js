@@ -4,7 +4,7 @@ import site from '../../../seed/site.json' with { type: 'json' };
 import orders from '../../../seed/orders.dev.json' with { type: 'json' };
 import users from '../../../seed/users.dev.json' with { type: 'json' };
 import { RESERVED_ORDER_STATES, SOLD_ORDER_STATES } from '../lib/constants.js';
-import { readRequired } from '../lib/env.js';
+import { isProductionDatabase, readRequired } from '../lib/env.js';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../lib/passwordPolicy.js';
 import { hashPassword } from '../lib/passwords.js';
 import { idsBy, insertMissing, prepareAll } from '../lib/upsert.js';
@@ -20,7 +20,7 @@ import { User } from '../models/user.js';
 // Fecha fija para que días hasta la venta y antigüedad den lo mismo en cada carga (pedidos desde octubre).
 const SEED_PUBLISHED_AT = new Date('2026-10-01T12:00:00Z');
 
-async function seedProducts() {
+async function seedProducts(costBySku) {
   const [styleIds, collectionIds, typeIds] = await Promise.all([
     idsBy(Style.collection, 'slug'),
     idsBy(Coleccion.collection, 'slug'),
@@ -32,7 +32,7 @@ async function seedProducts() {
     catalog.productos.map(({ estilo, coleccion, tipo, destacado, ...product }) => ({
       ...product,
       // El catálogo real no trae precio de compra: dev y staging usan el sintético de costs.dev.json.
-      costo: costs.costos[product.sku] ?? null,
+      costo: costBySku[product.sku] ?? null,
       estilo_id: styleIds.get(estilo),
       coleccion_id: collectionIds.get(coleccion),
       tipo_id: typeIds.get(tipo),
@@ -134,8 +134,19 @@ async function seedUsers() {
 
 /** Carga seed/*.json en dev o staging (el costo de compra es sintético: nunca en producción). Inserta solo lo que falta: se puede correr varias veces. */
 export async function seedDatabase() {
-  await seedProducts();
+  await seedProducts(costs.costos);
   await seedOrders();
   await seedSite();
   await seedUsers();
+}
+
+/** Producción: solo el catálogo real y el contenido del sitio; usuarios, pedidos y costos de seed/ son sintéticos. */
+export async function seedCatalog() {
+  await seedProducts({});
+  await seedSite();
+}
+
+/** Lo que db:seed carga según la base destino: en producción, nunca los datos sintéticos de seed/. */
+export function seedFor(dbName) {
+  return isProductionDatabase(dbName) ? seedCatalog() : seedDatabase();
 }

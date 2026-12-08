@@ -1,14 +1,15 @@
 import { connect, disconnect } from '../src/lib/connection.js';
-import { assertNotProduction, loadEnvFile, readRequired } from '../src/lib/env.js';
-import { seedDatabase } from '../src/seed/seedDatabase.js';
+import { assertDatabaseAllowed, isProductionDatabase, loadEnvFile, readRequired } from '../src/lib/env.js';
+import { seedFor } from '../src/seed/seedDatabase.js';
 
 loadEnvFile();
 const dbName = readRequired('MONGODB_DB');
-assertNotProduction(dbName);
+assertDatabaseAllowed(dbName);
 await connect();
 try {
-  await seedDatabase();
-  console.log(`Seed cargado en ${dbName}`);
+  const production = isProductionDatabase(dbName);
+  await seedFor(dbName);
+  console.log(`Seed ${production ? 'de catálogo y sitio' : 'completo'} cargado en ${dbName}`);
 } finally {
   await disconnect();
 }

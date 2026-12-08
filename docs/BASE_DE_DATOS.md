@@ -30,11 +30,28 @@ await connect(); // MONGODB_URI y MONGODB_DB del entorno
 const prendas = await Product.find({ estado_publicacion: 'publicada' }).sort({ fecha_publicacion: -1, sku: 1 });
 ```
 
-## Entornos (solo dev y staging)
+## Entornos (dev y staging; producción con permiso)
 
-Producción está **bloqueada**: no existe su base y todos los scripts (`migrate`, `seed`,
-`admin:create`) rechazan cualquier base que no termine en `_dev` o `_staging`. Llegar a producción
+El trabajo diario va en dev y staging. Los scripts tratan como producción toda base que no termine en
+`_dev`, `_staging` o `_test`, y cualquier base cuando `NODE_ENV=production`. Llegar a producción
 exige permiso explícito del responsable del proyecto, igual que `main` (ver `ARQUITECTURA.md`).
+
+| Script | Base de producción |
+|---|---|
+| `migrate`, `seed`, `admin:create` | Bloqueada salvo que `ALLOW_PRODUCTION_DB` sea **exactamente** igual a `MONGODB_DB` (sin espacios ni cambio de mayúsculas). Un valor vacío, `true` o el nombre de otra base sigue bloqueando |
+| `seed:sintetico` y `seed:sintetico:limpiar` | Bloqueada siempre, con o sin `ALLOW_PRODUCTION_DB` |
+
+En producción `seed` carga solo `seed/catalog.json` (con el precio de compra vacío) y `seed/site.json`. Los usuarios, pedidos, clientes y costos de `seed/*.dev.json` son sintéticos y no se cargan. El admin se crea con `admin:create`.
+
+`ALLOW_PRODUCTION_DB` no se guarda en `.env` ni en el entorno de la terminal: se pasa en línea solo en
+el comando que lo necesita, para que una corrida posterior no caiga en producción por accidente:
+
+```bash
+DB_ENV_FILE=.env.production ALLOW_PRODUCTION_DB=<valor_de_MONGODB_DB> npm run db:migrate   # bash
+```
+
+Arranque de producción, cada comando con `ALLOW_PRODUCTION_DB` en línea: `db:migrate` →
+`db:admin:create` → `db:seed` (catálogo y sitio) → `db:indexes:check`.
 
 Las dos bases viven en el cluster que ya tenía la organización:
 
@@ -78,6 +95,7 @@ repositorio ni en un issue.
 |---|---|
 | `MONGODB_URI` | Cadena `mongodb+srv://` del cluster con el usuario del entorno, sin nombre de base |
 | `MONGODB_DB` | `vintagitozzz_dev` o `vintagitozzz_staging` |
+| `ALLOW_PRODUCTION_DB` | Solo en línea en el comando: igual a `MONGODB_DB` habilita una base de producción en `migrate`, `seed` y `admin:create` (ver [Entornos](#entornos-dev-y-staging-producción-con-permiso)) |
 | `SEED_USER_PASSWORD` | Contraseña de los usuarios sintéticos de `seed/users.dev.json` (mínimo 12) |
 | `ADMIN_NOMBRE`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Primer administrador del panel |
 
@@ -217,6 +235,6 @@ La aplican el seed, el primer administrador, el Core API y el panel, con el mism
 
 `mongodb-memory-server` levanta un replica set en memoria (como Atlas M0, con transacciones). Cubren:
 migraciones completas e idempotentes, índice único parcial de idempotencia, validaciones de los
-modelos, carga del seed dos veces sin duplicados, contador de pedidos, bloqueo de producción y los
+modelos, carga del seed dos veces sin duplicados, contador de pedidos, bloqueo de producción (con y sin `ALLOW_PRODUCTION_DB`) y los
 planes de consulta. El primer arranque descarga el binario de `mongod`. Las pruebas del Core API
 (`npm run test --workspace backend`) usan el mismo mecanismo.
