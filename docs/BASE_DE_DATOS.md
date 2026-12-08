@@ -50,8 +50,8 @@ el comando que lo necesita, para que una corrida posterior no caiga en producci�
 DB_ENV_FILE=.env.production ALLOW_PRODUCTION_DB=<valor_de_MONGODB_DB> npm run db:migrate   # bash
 ```
 
-`npm run db:seed` en producción carga también los pedidos, costos y usuarios sintéticos de `seed/`;
-el arranque de producción normal es `db:migrate` → `db:admin:create` → `db:indexes:check`.
+Arranque de producción, cada comando con `ALLOW_PRODUCTION_DB` en línea: `db:migrate` →
+`db:admin:create` → `db:seed` (catálogo y sitio) → `db:indexes:check`.
 
 Las dos bases viven en el cluster que ya tenía la organización:
 
