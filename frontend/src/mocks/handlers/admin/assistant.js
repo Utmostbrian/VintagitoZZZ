@@ -1,7 +1,8 @@
 import { INVENTORY_AGE_BUCKETS_DAYS, INVENTORY_REVIEW_AFTER_DAYS } from '@vintagitozzz/database/constants';
+import { createSuffixPriceFormatter } from '@vintagitozzz/database/suffix-price';
 import { http, HttpResponse } from 'msw';
 import { ROLES } from '@/context/AuthContext';
-import { formatPrice } from '@/lib/money';
+import { env } from '@/lib/env';
 import { normalizeText } from '@/lib/text';
 import { DAY_MS } from '@/lib/time';
 import { db, SOLD_STATES } from '../../db';
@@ -192,6 +193,9 @@ const QUERY_CATALOG = [
 const PERSONAL_DATA_PATTERN = /telefono|celular|whatsapp|correo|e-?mail|direccion|nombre|quien(es)? (me )?compr|datos personales/;
 
 const availableQueries = () => QUERY_CATALOG.map(({ consulta, descripcion }) => ({ consulta, descripcion }));
+
+// Mismo formato que el Core API en las respuestas del asistente («10bs»), no el «Bs 10» del resto del panel.
+const formatPrice = createSuffixPriceFormatter({ locale: env.locale, currency: env.currencyCode });
 
 const formatValue = (value, formato) => {
   if (formato === 'moneda') return formatPrice(value);

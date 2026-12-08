@@ -13,6 +13,7 @@
     "./password-policy": "./src/lib/passwordPolicy.js",
     "./phone": "./src/lib/phone.js",
     "./seo": "./src/lib/seo.js",
+    "./suffix-price": "./src/lib/suffixPrice.js",
     "./testing": "./src/test/memoryDb.js"
   },
   "engines": {

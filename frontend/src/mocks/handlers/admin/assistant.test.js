@@ -52,6 +52,12 @@ describe('POST /api/admin/asistente (mock, TRD v1.4 4.4, RF-24)', () => {
     expect(answer.periodo.desde).toBe(db.orders.map((order) => order.createdAt).sort()[0].slice(0, 10));
   });
 
+  it('escribe los montos como el Core API, con el formato «10bs» (.env.test usa BOB y es-BO)', async () => {
+    const answer = await askAssistant('¿Cuánto vendí?');
+    expect(answer.texto).toMatch(/Monto: [\d.]+(,\d{2})?bs\./);
+    expect(answer.texto).not.toContain('Bs');
+  });
+
   it('los clientes por segmento devuelven solo conteos, sin nombres ni teléfonos (RNF-07)', async () => {
     const answer = await askAssistant('¿Cuántos clientes tengo por segmento?');
     const serialized = JSON.stringify(answer);
