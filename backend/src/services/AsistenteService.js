@@ -141,17 +141,15 @@ async function runStep({ query, params }) {
 }
 
 // Montos ya escritos para el redactor («100bs»): así el LLM los copia tal cual y no inventa otro formato.
-const formatMoneyCells = ({ columnas, filas }) => filas
-  .map((row) => row.map((value, index) => (columnas[index].formato === 'moneda' && value != null ? formatPrice(value) : value)));
+const withMoneyText = (table) => ({
+  ...table,
+  filas: table.filas.map((row) => row
+    .map((value, index) => (table.columnas[index].formato === 'moneda' && value != null ? formatPrice(value) : value))),
+});
 
 function answerData({ query, tabla }) {
   if (!tabla) return { sin_datos: query.emptyText ?? TEXTS.emptyResult };
-  const { detalle } = tabla;
-  return {
-    ...tabla,
-    filas: formatMoneyCells(tabla),
-    ...(detalle && { detalle: { ...detalle, filas: formatMoneyCells(detalle) } }),
-  };
+  return { ...withMoneyText(tabla), ...(tabla.detalle && { detalle: withMoneyText(tabla.detalle) }) };
 }
 
 /** El servicio de IA redacta; si no responde, se usa `fallback` con el aviso de RNF-09. */
