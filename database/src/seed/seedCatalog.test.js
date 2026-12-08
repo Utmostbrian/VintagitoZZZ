@@ -6,7 +6,7 @@ import { Product } from '../models/product';
 import { SiteContent } from '../models/siteContent';
 import { User } from '../models/user';
 import { startMemoryDb } from '../test/memoryDb';
-import { seedCatalog } from './seedDatabase';
+import { seedCatalog, seedFor } from './seedDatabase';
 
 let memory;
 beforeAll(async () => {
@@ -38,5 +38,14 @@ describe('seedCatalog (producción)', () => {
   it('es idempotente', async () => {
     await seedCatalog();
     expect(await Product.countDocuments()).toBe(catalog.productos.length);
+  });
+});
+
+describe('seedFor (lo que carga db:seed)', () => {
+  it('en una base de producción carga solo el catálogo, sin usuarios ni pedidos', async () => {
+    await seedFor('vintagitozzz_prod');
+    expect(await User.countDocuments()).toBe(0);
+    expect(await Order.countDocuments()).toBe(0);
+    expect(await Product.countDocuments({ costo: { $ne: null } })).toBe(0);
   });
 });

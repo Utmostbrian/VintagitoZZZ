@@ -8,12 +8,23 @@ export function readRequired(name) {
   return value;
 }
 
+const NON_PRODUCTION_DB = /_(dev|staging|test)$/;
+const PRODUCTION_FLAG = 'ALLOW_PRODUCTION_DB';
+
 /**
  * Carga el archivo de entorno de los scripts: `.env` (dev) o el que indique DB_ENV_FILE, por ejemplo
  * `.env.staging`. Sin archivo, las variables llegan del entorno (CI y Render).
  */
 export function loadEnvFile() {
-  const file = process.env.DB_ENV_FILE;
+  const flagFromCommand = process.env[PRODUCTION_FLAG];
+  loadFile(process.env.DB_ENV_FILE);
+  // Guardado en un archivo, el flag abriría producción en todas las corridas siguientes.
+  if (process.env[PRODUCTION_FLAG] !== flagFromCommand) {
+    throw new Error(`${PRODUCTION_FLAG} no se guarda en archivos de entorno: pásala en línea solo en el comando que la necesita`);
+  }
+}
+
+function loadFile(file) {
   if (file) return process.loadEnvFile(file);
   try {
     process.loadEnvFile('.env');
@@ -21,9 +32,6 @@ export function loadEnvFile() {
     // Sin .env local.
   }
 }
-
-const NON_PRODUCTION_DB = /_(dev|staging|test)$/;
-const PRODUCTION_FLAG = 'ALLOW_PRODUCTION_DB';
 
 /** Producción es toda base sin sufijo _dev, _staging o _test, o cualquiera con NODE_ENV=production. */
 function productionReason(dbName) {

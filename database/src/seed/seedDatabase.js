@@ -4,7 +4,7 @@ import site from '../../../seed/site.json' with { type: 'json' };
 import orders from '../../../seed/orders.dev.json' with { type: 'json' };
 import users from '../../../seed/users.dev.json' with { type: 'json' };
 import { RESERVED_ORDER_STATES, SOLD_ORDER_STATES } from '../lib/constants.js';
-import { readRequired } from '../lib/env.js';
+import { isProductionDatabase, readRequired } from '../lib/env.js';
 import { isStrongPassword, PASSWORD_POLICY_MESSAGE } from '../lib/passwordPolicy.js';
 import { hashPassword } from '../lib/passwords.js';
 import { idsBy, insertMissing, prepareAll } from '../lib/upsert.js';
@@ -144,4 +144,9 @@ export async function seedDatabase() {
 export async function seedCatalog() {
   await seedProducts({});
   await seedSite();
+}
+
+/** Lo que db:seed carga según la base destino: en producción, nunca los datos sintéticos de seed/. */
+export function seedFor(dbName) {
+  return isProductionDatabase(dbName) ? seedCatalog() : seedDatabase();
 }

@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { assertDatabaseAllowed, assertNotProduction, isProductionDatabase } from './env';
+import { writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { assertDatabaseAllowed, assertNotProduction, isProductionDatabase, loadEnvFile } from './env';
 
 const DEV_DB = 'vintagitozzz_dev';
 const STAGING_DB = 'vintagitozzz_staging';
@@ -84,5 +87,26 @@ describe('isProductionDatabase (qué carga db:seed)', () => {
   it('es verdadero con NODE_ENV=production', () => {
     vi.stubEnv('NODE_ENV', 'production');
     expect(isProductionDatabase(DEV_DB)).toBe(true);
+  });
+});
+
+describe('loadEnvFile y ALLOW_PRODUCTION_DB', () => {
+  const envFileWith = (content) => {
+    const file = join(tmpdir(), `vz-env-${process.pid}-${Math.random().toString(36).slice(2)}`);
+    writeFileSync(file, content);
+    return file;
+  };
+
+  it('rechaza el flag guardado en el archivo de entorno', () => {
+    vi.stubEnv('ALLOW_PRODUCTION_DB', undefined);
+    vi.stubEnv('DB_ENV_FILE', envFileWith(`ALLOW_PRODUCTION_DB=${PROD_DB}\n`));
+    expect(() => loadEnvFile()).toThrow(/ALLOW_PRODUCTION_DB.*en línea/);
+  });
+
+  it('acepta el flag pasado en el comando aunque el archivo no lo traiga', () => {
+    vi.stubEnv('ALLOW_PRODUCTION_DB', PROD_DB);
+    vi.stubEnv('DB_ENV_FILE', envFileWith('LOG_LEVEL=info\n'));
+    expect(() => loadEnvFile()).not.toThrow();
+    expect(process.env.ALLOW_PRODUCTION_DB).toBe(PROD_DB);
   });
 });
