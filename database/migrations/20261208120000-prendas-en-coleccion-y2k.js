@@ -27,8 +27,9 @@ async function placesBySlug(db) {
 async function moveProducts(db, route) {
   const places = await placesBySlug(db);
   const y2k = places.get(Y2K_COLLECTION);
+  if (!y2k) return;
   const operations = Object.entries(PREVIOUS_COLLECTION_BY_SKU)
-    .filter(([, slug]) => y2k && places.has(slug))
+    .filter(([, slug]) => places.has(slug))
     .map(([sku, slug]) => {
       const [from, to] = route(places.get(slug), y2k);
       return { updateOne: { filter: { sku, ...from }, update: { $set: to } } };
