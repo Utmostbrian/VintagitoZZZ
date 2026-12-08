@@ -102,6 +102,20 @@ describe('seedSyntheticDataset', () => {
 });
 
 describe('protección de la base destino', () => {
+  const PROD_DB = 'vintagitozzz_prod';
+
+  /** Simula que la conexión apunta a otra base sin abrir una conexión real. */
+  async function onDatabase(dbName, check) {
+    const { connection } = mongoose;
+    const original = connection.name;
+    connection.name = dbName;
+    try {
+      await check();
+    } finally {
+      connection.name = original;
+    }
+  }
+
   afterEach(() => vi.unstubAllEnvs());
 
   it('se niega a cargar con NODE_ENV=production', async () => {
@@ -110,28 +124,18 @@ describe('protección de la base destino', () => {
   });
 
   it('se niega a cargar en una base que no es dev ni staging', async () => {
-    const { connection } = mongoose;
-    const original = connection.name;
-    connection.name = 'vintagitozzz_prod';
-    try {
+    await onDatabase(PROD_DB, async () => {
       await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/bloqueada/);
       await expect(removeSyntheticData()).rejects.toThrow(/bloqueada/);
-    } finally {
-      connection.name = original;
-    }
+    });
   });
 
   it('se niega en producción aunque ALLOW_PRODUCTION_DB coincida con la base', async () => {
-    const { connection } = mongoose;
-    const original = connection.name;
-    connection.name = 'vintagitozzz_prod';
-    vi.stubEnv('ALLOW_PRODUCTION_DB', connection.name);
-    try {
+    vi.stubEnv('ALLOW_PRODUCTION_DB', PROD_DB);
+    await onDatabase(PROD_DB, async () => {
       await expect(seedSyntheticDataset(FIXTURE_DIR)).rejects.toThrow(/sintéticos nunca/);
       await expect(removeSyntheticData()).rejects.toThrow(/sintéticos nunca/);
-    } finally {
-      connection.name = original;
-    }
+    });
   });
 });
 

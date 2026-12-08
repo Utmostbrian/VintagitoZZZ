@@ -50,9 +50,8 @@ export function assertDatabaseAllowed(dbName) {
 /** Guardia de los datos sintéticos: nunca en producción, ni siquiera con ALLOW_PRODUCTION_DB. */
 export function assertNotProduction(dbName) {
   const reason = productionReason(dbName);
-  if (reason) {
-    throw new Error(
-      `Base bloqueada: ${dbName} se trata como producción (${reason}); los datos sintéticos nunca se cargan ni se borran en producción, ni con ${PRODUCTION_FLAG}`,
-    );
-  }
+  if (!reason) return;
+  throw new Error(
+    `Base bloqueada: ${dbName} se trata como producción (${reason}); los datos sintéticos nunca se cargan ni se borran en producción, ni con ${PRODUCTION_FLAG}`,
+  );
 }
