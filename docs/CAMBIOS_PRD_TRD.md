@@ -1294,3 +1294,43 @@ los bloqueos necesarios e igualmente que responda los precios con el formato de 
   asistente en el frontend también. El resto del panel sigue con `formatPrice` («Bs 100»).
 - Nueva variable `STORE_LOCALE` del Core API (BCP 47, `es-BO` por defecto, igual a `VITE_LOCALE`): fija separadores
   y símbolo de los montos del asistente sin depender del servidor.
+
+## 49. Exactitud del asistente: catálogo alineado con el Core API y evaluación offline (12/12/2026)
+
+**Hoy:** el catálogo de consultas del ai-service no deja filtrar `ventas_periodo` ni `ganancia_periodo` por estilo o
+tipo, aunque el Core API sí lo acepta, y `segmento` y `estado` son texto libre: el LLM escribe «en riesgo» o
+«activa» y el Core API rechaza el plan. Las reservas, los filtros en plural («chaquetas») y las preguntas por una
+prenda puntual no tienen regla en el prompt del plan. La respuesta a veces saluda, escribe «0BOB» cuando no hay
+datos, y el proveedor Gemini lee solo la primera parte del texto, así que una respuesta partida llega cortada. El
+set de evaluación solo cubre el plan del dataset sintético y no hay forma de medir la exactitud contra el LLM real.
+
+**Pedido del usuario (12/12/2026):** «entrena al modelo ai en paralelo para las respuestas que te pedi y que mejore
+su exactitud de respuesta» (las respuestas del cambio 48: tono natural y juvenil, bloqueos y montos «10bs»).
+
+**Cambio:**
+
+- Catálogo (`ai-service/app/assistant/catalog.py`): `ventas_periodo` y `ganancia_periodo` aceptan `estilo` y `tipo`
+  como en el Core API; `segmento` y `estado` son valores cerrados, espejo de `CUSTOMER_SEGMENTS` y `ORDER_STATES` de
+  `database/src/lib/constants.js`, así que el esquema JSON del plan se los ofrece al LLM y un valor fuera de la lista
+  es `plan_invalido`.
+- Prompt del plan: las reservas usan `pedidos_estado` sin `estado` (reserva = pedido pendiente o confirmado); se usan
+  todos los filtros que la pregunta nombra, escritos tal como aparecen (el Core API los resuelve por slug); las tallas
+  no son filtros; una prenda puntual (código VTZ-, si sigue disponible, precio, condición o autenticidad) o cómo
+  comprar devuelven consulta null.
+- Prompt de la respuesta: nunca el código de moneda junto a un número, sin montos ni cifras en cero cuando `datos`
+  trae `sin_datos`, y sin saludo tampoco al rechazar.
+- Gemini: el texto de la respuesta une todas las partes y descarta las de razonamiento (`thought`).
+- Evaluación offline `python -m experiments.evaluate_assistant` contra el LLM real, con el set nuevo
+  `ai-service/tests/fixtures/assistant_accuracy.json` (32 preguntas de administración con sus planes aceptados y 15
+  casos de respuesta) más las 20 preguntas y 10 inyecciones de `assistant_evaluation.json`. Mide el plan exacto
+  (consulta y parámetros) y chequeos deterministas de la respuesta: montos «10bs» copiados de los datos, cifras que
+  salen del contexto (o sumas de sus columnas y días del periodo), lista con total, sin saludo, tablas ni fuga de
+  reglas, largo y emojis. Variables nuevas del ai-service: `EVALUATION_REPORT_DIR` (fuera del repo) y
+  `EVALUATION_REQUESTS_PER_MINUTE` (10 por defecto, plan gratuito); usa solo claves LLM de dev o staging. La API no
+  las lee.
+
+**Riesgo:** el resultado del LLM varía entre corridas aun con temperature 0: el 12/12/2026, variantes chicas del
+prompt del plan dieron entre 77 % y 92 % de plan exacto, sobre todo en las preguntas de stock con estilo y talla;
+comparar siempre más de una corrida. El plan gratuito de Gemini empieza a devolver 429 tras unas 450 llamadas
+seguidas en el día: una corrida con errores del proveedor no sirve para comparar. Otras unidades del 12/12/2026 también numeran su entrada como 49: al
+integrar hay que renumerar.
