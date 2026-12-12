@@ -1,5 +1,5 @@
 {
-  "_nota": "Origen de cada imagen dentro de la carpeta Assets del equipo UI. Lo usa scripts/cloudinary/upload-media.sh para subir cada archivo con su clave como public_id. Las fotos site/about-* de Acerca de no tienen archivo en Assets: vienen incrustadas en los wireframes «05 · Acerca de Nosotros» y se suben aparte. Lo mismo las capturas site/social-* de «¡Nuestras Redes!», que salen de «01 · Home — MÓVIL» con scripts/assets/social-captures.py.",
+  "_nota": "Origen de cada imagen dentro de la carpeta Assets del equipo UI. Lo usa scripts/cloudinary/upload-media.sh para subir cada archivo con su clave como public_id. Las fotos site/about-* de Acerca de no tienen archivo en Assets: vienen incrustadas en los wireframes «05 · Acerca de Nosotros» y se suben aparte. Lo mismo las imágenes site/social-*-post de «Nuestras Redes»: hasta tener los originales, son recortes de 211 × 263 de la captura del responsable del 12/12/2026, sin metadatos.",
   "imagenes": {
     "products/polo_ralph_lauren_azul1": "FOTOS/Nombre de Prendas/Camisetas/Con cuello/polo_ralph_lauren_azul1.HEIC",
     "products/polo_ralph_lauren_azul2": "FOTOS/Nombre de Prendas/Camisetas/Con cuello/polo_ralph_lauren_azul2.HEIC",

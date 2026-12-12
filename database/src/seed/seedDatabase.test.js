@@ -61,11 +61,11 @@ describe('seedDatabase', () => {
     expect(covers.items.length).toBeLessThanOrEqual(site.limites_portada.colecciones);
   });
 
-  it('da a cada perfil social la captura de «01 · Home — MÓVIL» con public_id propio y texto alternativo', async () => {
+  it('da a cada perfil social la imagen de su última publicación con public_id propio y texto alternativo', async () => {
     const profiles = await SocialLink.find().sort({ orden: 1 }).lean();
     expect(profiles.map(({ plataforma, captura }) => [plataforma, captura?.cloudinary_public_id])).toEqual([
-      ['instagram', 'site/social-instagram-profile'],
-      ['tiktok', 'site/social-tiktok-profile'],
+      ['instagram', 'site/social-instagram-post'],
+      ['tiktok', 'site/social-tiktok-post'],
     ]);
     for (const { captura } of profiles) expect(captura.texto_alternativo).toMatch(/\S/);
   });
