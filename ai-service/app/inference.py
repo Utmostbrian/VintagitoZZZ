@@ -5,7 +5,7 @@ from typing import Protocol
 
 import httpx
 
-from app.config import PROVIDER_NAMES, Settings
+from app.config import PROVIDER_NAMES, LlmSettings
 from app.service_logging import LOGGER_NAME
 
 logger = logging.getLogger(f"{LOGGER_NAME}.inference")
@@ -64,7 +64,9 @@ class GeminiProvider(HttpProvider):
         }
 
     def extract_text(self, payload: dict) -> str:
-        return payload["candidates"][0]["content"]["parts"][0]["text"]
+        # Gemini puede partir la respuesta en varias partes y, con razonamiento, sumar partes «thought».
+        parts = payload["candidates"][0]["content"]["parts"]
+        return "".join(part["text"] for part in parts if "text" in part and not part.get("thought"))
 
 
 class GroqProvider(HttpProvider):
@@ -108,7 +110,7 @@ AUTH_HEADERS = {
 }
 
 
-def build_provider(settings: Settings, transport: httpx.BaseTransport | None = None) -> FallbackProvider:
+def build_provider(settings: LlmSettings, transport: httpx.BaseTransport | None = None) -> FallbackProvider:
     order = sorted(PROVIDER_NAMES, key=lambda name: name != settings.llm_provider)
     providers = {
         name: _build_one(settings, name, transport) for name in order if settings.is_provider_configured(name)
@@ -116,7 +118,7 @@ def build_provider(settings: Settings, transport: httpx.BaseTransport | None = N
     return FallbackProvider(providers)
 
 
-def _build_one(settings: Settings, name: str, transport: httpx.BaseTransport | None) -> InferenceProvider:
+def _build_one(settings: LlmSettings, name: str, transport: httpx.BaseTransport | None) -> InferenceProvider:
     key = getattr(settings, f"{name}_api_key").get_secret_value()
     client = httpx.Client(
         base_url=f"{str(getattr(settings, f'{name}_base_url')).rstrip('/')}/",

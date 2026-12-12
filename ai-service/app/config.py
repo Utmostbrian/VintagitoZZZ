@@ -19,13 +19,10 @@ class ForecastSettings(BaseSettings):
     forecast_default_horizon_weeks: int = Field(4, ge=1)
 
 
-class Settings(ForecastSettings):
-    """Entorno de la API."""
+class LlmSettings(BaseSettings):
+    """Proveedores LLM: los usa la API y la evaluación offline del asistente."""
 
-    ai_service_token: SecretStr = Field(min_length=MIN_TOKEN_LENGTH)
-    service_version: str = Field("dev", validation_alias=AliasChoices("SERVICE_VERSION", "RENDER_GIT_COMMIT"))
-    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
-    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    model_config = SettingsConfigDict(env_file=".env", env_ignore_empty=True, extra="ignore")
 
     llm_provider: ProviderName = "gemini"
     llm_timeout_seconds: float = Field(3.5, gt=0)
@@ -35,16 +32,6 @@ class Settings(ForecastSettings):
     groq_api_key: SecretStr | None = None
     groq_model: str | None = None
     groq_base_url: HttpUrl | None = None
-
-    forecast_max_horizon_weeks: int = Field(12, ge=1)
-    forecast_max_rows: int = Field(20_000, ge=1)
-
-    @field_validator("cors_origins", mode="before")
-    @classmethod
-    def split_origins(cls, value: str | list[str]) -> list[str]:
-        if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
-        return value
 
     @model_validator(mode="after")
     def require_complete_providers(self) -> Self:
@@ -61,10 +48,37 @@ class Settings(ForecastSettings):
         return getattr(self, f"{name}_api_key") is not None
 
 
+class Settings(ForecastSettings, LlmSettings):
+    """Entorno de la API."""
+
+    ai_service_token: SecretStr = Field(min_length=MIN_TOKEN_LENGTH)
+    service_version: str = Field("dev", validation_alias=AliasChoices("SERVICE_VERSION", "RENDER_GIT_COMMIT"))
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+
+    forecast_max_horizon_weeks: int = Field(12, ge=1)
+    forecast_max_rows: int = Field(20_000, ge=1)
+
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def split_origins(cls, value: str | list[str]) -> list[str]:
+        if isinstance(value, str):
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+
 class DatasetSettings(ForecastSettings):
     """Entorno del generador de fixtures (no lo usa la API)."""
 
     datasets_dir: DirectoryPath
+
+
+class AssistantEvaluationSettings(LlmSettings):
+    """Entorno de la evaluación offline del asistente: claves de dev/staging, reporte fuera del repo y
+    un tope de llamadas por minuto para no agotar el plan gratuito del proveedor."""
+
+    evaluation_report_dir: Path
+    evaluation_requests_per_minute: float = Field(10, gt=0)
 
 
 class ExperimentSettings(DatasetSettings):
