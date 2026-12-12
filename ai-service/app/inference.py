@@ -64,7 +64,9 @@ class GeminiProvider(HttpProvider):
         }
 
     def extract_text(self, payload: dict) -> str:
-        return payload["candidates"][0]["content"]["parts"][0]["text"]
+        # Gemini puede partir la respuesta en varias partes y, con razonamiento, sumar partes «thought».
+        parts = payload["candidates"][0]["content"]["parts"]
+        return "".join(part["text"] for part in parts if "text" in part and not part.get("thought"))
 
 
 class GroqProvider(HttpProvider):

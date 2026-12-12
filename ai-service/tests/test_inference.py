@@ -47,6 +47,19 @@ def generate_with(recorder: Recorder, **overrides) -> str:
     return provider.generate("pregunta", PARAMS, SCHEMA)
 
 
+def test_gemini_joins_every_text_part_and_skips_thoughts():
+    parts = [
+        {"text": "pensando", "thought": True},
+        {"text": "- Chompa 180bs\n"},
+        {"text": "- Pantalón 150bs"},
+    ]
+    recorder = Recorder(
+        lambda _request: httpx.Response(200, json={"candidates": [{"content": {"parts": parts}}]})
+    )
+
+    assert generate_with(recorder) == "- Chompa 180bs\n- Pantalón 150bs"
+
+
 def test_gemini_is_primary_with_structured_output():
     recorder = Recorder(lambda _request: gemini_ok("desde gemini"))
 
