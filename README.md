@@ -37,7 +37,7 @@ cubre una parte del contrato; lo que falta está en [Estado del Core API](#estad
 |---|---|
 | `/` | Portada: foto principal, franja de marcas, categorías, colecciones, destacados y redes |
 | `/catalogo` | Catálogo con categorías y estilos; ficha de la prenda en ventana emergente (`?prenda=<slug>`) |
-| `/colecciones/:slug` | Colección de un estilo; se abre desde «Nuestras Colecciones» de la portada (deportivos, old money, streetwear, vintage, y2k) |
+| `/colecciones/:slug` | Colección de un estilo; se abre desde «Nuestras Colecciones» de la portada (deportivos, old money, streetwear, vintage) |
 | `/carrito` | Carrito, datos de contacto y confirmación del pedido por WhatsApp |
 | `/nosotros` | ¿Quiénes Somos? |
 

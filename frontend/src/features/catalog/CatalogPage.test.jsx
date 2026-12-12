@@ -141,9 +141,9 @@ describe('CatalogPage (P-02)', () => {
     expect(canvas).toContainElement(screen.getByRole('combobox', { name: 'Categorías' }));
   });
 
-  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px y
-  // crecen por igual hasta 60 px del borde derecho, a 28 px entre sí: no sobra espacio a la derecha en pantallas anchas.
-  it('desde lg las píldoras siguen al selector y llenan la fila hasta el margen derecho', async () => {
+  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px, a
+  // 28 px entre sí. Cada píldora mide 165×40 en el wireframe: no se estira para llenar la fila.
+  it('desde lg las píldoras siguen al selector con el ancho fijo del wireframe', async () => {
     renderCatalog();
     const styles = await screen.findByRole('group', { name: 'Estilos' });
     const allTitle = screen.getByRole('heading', { level: 2, name: 'Todo' });
@@ -151,10 +151,26 @@ describe('CatalogPage (P-02)', () => {
     expect(allTitle).toHaveClass('lg:ml-[90px]');
     expect(styles.parentElement).toHaveClass('lg:pl-[88px]', 'lg:gap-x-[55px]');
     expect(styles.parentElement).toHaveClass('lg:pr-[60px]');
-    expect(styles).toHaveClass('lg:flex-1', 'lg:gap-x-[28px]');
-    within(styles).getAllByRole('button').forEach((chip) => expect(chip).toHaveClass('lg:flex-1', 'lg:min-w-[165px]'));
+    expect(styles).toHaveClass('lg:gap-x-[28px]');
+    within(styles)
+      .getAllByRole('button')
+      .forEach((chip) => {
+        expect(chip).toHaveClass('w-[165px]', 'shrink-0', 'rounded-[19px]', 'text-2xl');
+        expect(chip.className).not.toMatch(/flex-1|min-w-/);
+      });
     expect(styles.className).not.toMatch(/justify-between|ml-\[calc/);
     [allTitle, selectBox, styles].forEach((element) => expect(element.className).not.toMatch(/wf-cx|lg:w-\[calc/));
+  });
+
+  // Wireframe Catálogo: la píldora elegida va rellena de negro con el texto blanco en negrita.
+  it('la píldora del estilo elegido va en negrita y las demás no', async () => {
+    renderCatalog('/catalogo?estilo=vintage');
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    const selected = within(styles).getByRole('button', { name: 'Vintage', pressed: true });
+    expect(selected).toHaveClass('bg-ink', 'text-paper', 'font-bold');
+    within(styles)
+      .getAllByRole('button', { pressed: false })
+      .forEach((chip) => expect(chip.className).not.toMatch(/font-bold/));
   });
 
   // RF-16 permite crear estilos: desde el sexto, una fila sin salto desborda la página a 1024 px.
@@ -191,7 +207,11 @@ describe('CatalogPage (P-02)', () => {
     await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
     expect(screen.getByRole('button', { name: 'Filtrar' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('checkbox', { name: 'Todo' })).toBeChecked();
-    db.styles.forEach((style) => expect(screen.getByRole('checkbox', { name: style.nombre })).not.toBeChecked());
+    const [activeStyles, inactiveStyles] = [db.styles.filter((style) => style.activo), db.styles.filter((style) => !style.activo)];
+    activeStyles.forEach((style) => expect(screen.getByRole('checkbox', { name: style.nombre })).not.toBeChecked());
+    // Cambio 49: Y2K quedó inactivo en el seed y no aparece en el sitio público.
+    expect(inactiveStyles.map((style) => style.slug)).toContain('y2k');
+    inactiveStyles.forEach((style) => expect(screen.queryByRole('checkbox', { name: style.nombre })).not.toBeInTheDocument());
     await user.click(screen.getByRole('checkbox', { name: 'Vintage' }));
     expect(screen.getByRole('checkbox', { name: 'Todo' })).not.toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Aplicar' }));

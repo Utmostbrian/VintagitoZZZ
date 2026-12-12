@@ -150,7 +150,7 @@ equipo UI/UX.
 | Old Money | Página «Colección Old Money», tarjeta en la portada y filtro del catálogo |
 | Streetwear | Página «Colección Streetwear», tarjeta en la portada y filtro del catálogo |
 | Vintage | Página «Colección Vintage», tarjeta en la portada y filtro del catálogo |
-| Y2K | Filtro del catálogo (wireframe Catálogo). Desde el 03/12/2026 también tiene página, tarjeta en la portada y lugar en el menú «Colecciones» (cambio 45). Desde el 08/12/2026 tiene 10 prendas, 8 tomadas de Deportivos y Streetwear (cambio 47) |
+| Y2K | Inactivo desde el 12/12/2026 (cambio 49): fuera del filtro del catálogo, la portada, el menú «Colecciones», su página y el sitemap. Antes tuvo página, tarjeta y menú (cambio 45) y 10 prendas (cambio 47) |
 
 El chip «Henley» del wireframe Ventana emergente no es una colección: en el wireframe del catálogo
 ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el cambio 5).
@@ -1294,3 +1294,30 @@ los bloqueos necesarios e igualmente que responda los precios con el formato de 
   asistente en el frontend también. El resto del panel sigue con `formatPrice` («Bs 100»).
 - Nueva variable `STORE_LOCALE` del Core API (BCP 47, `es-BO` por defecto, igual a `VITE_LOCALE`): fija separadores
   y símbolo de los montos del asistente sin depender del servidor.
+
+## 49. Y2K fuera del sitio público y píldoras del catálogo como el wireframe (12/12/2026)
+
+**Hoy:** Y2K tiene página, tarjeta en la portada, lugar en el menú «Colecciones», chip en el catálogo y entrada en el
+sitemap (cambio 45), y 10 prendas, 8 tomadas de Deportivos y Streetwear (cambio 47). Desde lg las píldoras de estilo del
+catálogo se estiran hasta el margen derecho, con texto de 18 px y esquinas de 19 px.
+
+**Pedido del usuario (12/12/2026, correcciones ítems 1 y 4):** quitar Y2K del menú «Colecciones», los chips del
+catálogo, la portada, las rutas y el sitemap, en escritorio y móvil, por datos y sin hardcode; devolver a su estilo las 8
+prendas del cambio 47; y corregir la barra de filtros del catálogo contra el wireframe (SVG CATÁLOGO).
+
+**Cambio:**
+
+- Y2K se desactiva, no se borra: `estilos.activo` y `collections.activa` en `false`. La API pública (`/api/estilos`),
+  el sitemap, la portada, el menú y `/colecciones/y2k` (404) ya ocultaban lo inactivo, y el panel puede reactivarlo.
+- La ficha de una prenda (`GET /api/productos/:id`) y su página SEO no exponen un estilo ni una colección inactivos:
+  llegan en `null`, las migas no los enlazan y las relacionadas se buscan solo en los activos.
+- Las 8 prendas del cambio 47 vuelven a Deportivos (VTZ-0001, 0002, 0003, 0006, 0007 y 0013) y Streetwear (VTZ-0012 y
+  0024). Quedan Deportivos 15, Streetwear 9, Vintage 5, Old Money 4. VTZ-0019 y VTZ-0020, de la carpeta `FOTOS/…/Y2k`,
+  siguen en Y2K inactivo: se venden en «Todo» y por búsqueda, sin colección pública.
+- `seed/catalog.json` y `seed/site.json` quedan así para bases nuevas. Las ya sembradas usan la migración reversible
+  `20261212120000-quitar-y2k-del-sitio-publico`: su `up` corre el `down` de las migraciones de los cambios 45 y 47 (no
+  pisan lo que cambió el panel) y desactiva estilo y colección; su `down` los reactiva y vuelve a correr ambas. La
+  migración `20261203120000` guarda la tarjeta y la portada de Y2K como constantes, porque ya no están en los seeds.
+- `COVER_MAX_COLLECTIONS` sigue en 5 para que el panel pueda reactivar Y2K o sumar otra colección.
+- Píldoras del catálogo desde lg: ancho fijo de 165 px (no se estiran) con rx=19, texto de 24 px y la elegida
+  en negrita, a 28 px entre sí, como el wireframe.

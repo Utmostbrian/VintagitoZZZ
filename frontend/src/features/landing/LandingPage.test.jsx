@@ -34,6 +34,13 @@ const tap = (element) => {
   fireEvent.mouseEnter(element);
 };
 
+// El seed tiene cuatro colecciones en portada desde que Y2K quedó inactivo (cambio 49); el panel puede reactivarlo y
+// volver a cinco, que estas pruebas reproducen.
+const addFifthCollection = () => {
+  db.styles.find((style) => style.slug === 'y2k').activo = true;
+  db.site.colecciones_portada.push({ estilo: 'y2k', cloudinary_public_id: 'products/russell_sudadera_chompa3', orden: 5, visible: true });
+};
+
 describe('LandingPage (P-01)', () => {
   it('lleva a cada tipo de la portada al catálogo filtrado y a cada estilo en un toque (RF-12)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
@@ -129,9 +136,10 @@ describe('LandingPage (P-01)', () => {
     expect(home).not.toMatch(/repeat\(4,266px\)|lg:wf-cx-(720\.5|386|1075)\b/);
   });
 
-  // Pedido del usuario (03/12/2026): con Y2K la portada tiene cinco colecciones. Desde lg la composición del SVG Home se
-  // estira: la primera sigue alta a la izquierda, la última alta a la derecha y el centro apila una tarjeta más.
+  // Pedido del usuario (03/12/2026): con cinco colecciones la composición del SVG Home se estira desde lg: la primera
+  // sigue alta a la izquierda, la última alta a la derecha y el centro apila una tarjeta más.
   it('desde lg con cinco colecciones apila tres al centro y las altas de los costados llegan a la base de la última', async () => {
+    addFifthCollection();
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     const items = await within(collections).findAllByRole('listitem');
@@ -1212,6 +1220,7 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
 
   // Hallazgo N1 de la re-QA de la PR #68: un alto fijo de cuatro tarjetas dejaba hueco con una a tres.
   it.each([1, 2, 3, 4, 5])('con %i colecciones la lista bajo lg mide hasta la base de su última tarjeta', async (count) => {
+    addFifthCollection();
     db.site.colecciones_portada = db.site.colecciones_portada.slice(0, count);
     renderLanding();
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
@@ -1531,7 +1540,7 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
   });
 });
 
-// Pedido del usuario (03/12/2026): con Y2K son cinco colecciones y la cascada del SVG tiene cuatro lugares. La quinta
+// Pedido del usuario (03/12/2026): con cinco colecciones y cuatro lugares en la cascada del SVG, la quinta
 // espera detrás de la del fondo y entra a la cascada al deslizar; con el teclado sube al frente cuando recibe el foco.
 describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en la cascada', () => {
   const SLOT_CLASSES = ['max-lg:ml-[573.2px]', 'max-lg:ml-[299.8px]', 'max-lg:ml-[19.2px]', 'max-lg:-ml-[247px]'];
@@ -1552,6 +1561,7 @@ describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en l
   });
 
   it('la quinta espera detrás de la del fondo, entra al deslizar y la del frente pasa detrás con un fundido', async () => {
+    addFifthCollection();
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     const cards = await within(collections).findAllByRole('listitem');

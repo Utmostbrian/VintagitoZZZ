@@ -74,8 +74,7 @@
     { "estilo": "streetwear", "cloudinary_public_id": "products/nike_sudadera_morada1", "orden": 1, "visible": true },
     { "estilo": "deportivos", "cloudinary_public_id": "site/home-collection-sports", "orden": 2, "visible": true },
     { "estilo": "vintage", "cloudinary_public_id": "products/liquid_blue_90s1", "orden": 3, "visible": true },
-    { "estilo": "old-money", "cloudinary_public_id": "products/polo_ralph_lauren_big_logo_azul1", "orden": 4, "visible": true },
-    { "estilo": "y2k", "cloudinary_public_id": "products/russell_sudadera_chompa3", "orden": 5, "visible": true }
+    { "estilo": "old-money", "cloudinary_public_id": "products/polo_ralph_lauren_big_logo_azul1", "orden": 4, "visible": true }
   ],
   "perfiles": [
     {

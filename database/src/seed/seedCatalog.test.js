@@ -4,7 +4,8 @@ import { Customer } from '../models/customer';
 import { Order } from '../models/order';
 import { Product } from '../models/product';
 import { SiteContent } from '../models/siteContent';
-import { Style } from '../models/taxonomy';
+import { Coleccion, Style } from '../models/taxonomy';
+import { PREVIOUS_COLLECTION_BY_SKU } from '../../migrations/20261208120000-prendas-en-coleccion-y2k';
 import { User } from '../models/user';
 import { startMemoryDb } from '../test/memoryDb';
 import { seedCatalog, seedFor } from './seedDatabase';
@@ -36,13 +37,19 @@ describe('seedCatalog (producción)', () => {
     );
   });
 
-  // Pedido del usuario (08/12/2026, cambio 47): Y2K llena su cuadrícula con prendas que estaban en otros estilos.
-  it('deja en Y2K las 10 prendas que catalog.json marca como y2k', async () => {
-    const y2kSkus = catalog.productos.filter((product) => product.estilo === 'y2k').map((product) => product.sku);
+  // Pedido del usuario (12/12/2026, cambio 49): Y2K sale del sitio público; sus prendas originales quedan en el estilo inactivo.
+  it('siembra Y2K inactivo y devuelve a su estilo las 8 prendas que el cambio 47 había llevado a Y2K', async () => {
     const y2k = await Style.findOne({ slug: 'y2k' }).lean();
+    expect(y2k.activo).toBe(false);
+    expect((await Coleccion.findOne({ slug: 'y2k' }).lean()).activa).toBe(false);
+    for (const [sku, slug] of Object.entries(PREVIOUS_COLLECTION_BY_SKU)) {
+      const { coleccion_id } = await Product.findOne({ sku }).populate('coleccion_id', 'slug').lean();
+      expect([sku, coleccion_id.slug]).toEqual([sku, slug]);
+    }
+    const y2kSkus = catalog.productos.filter((product) => product.estilo === 'y2k').map((product) => product.sku);
     const stored = await Product.find({ estilo_id: y2k._id }, { sku: 1 }).lean();
-    expect(y2kSkus).toHaveLength(10);
     expect(stored.map((product) => product.sku).sort()).toEqual(y2kSkus.sort());
+    expect(y2kSkus.some((sku) => sku in PREVIOUS_COLLECTION_BY_SKU)).toBe(false);
   });
 
   it('es idempotente', async () => {

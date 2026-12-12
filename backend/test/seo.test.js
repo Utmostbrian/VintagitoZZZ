@@ -117,6 +117,35 @@ describe('GET /api/seo/render/prenda/:id', () => {
       .toEqual(['Tienda Sintética', 'Estilo SEO', 'Colección SEO', 'Chaqueta "única" <denim>']);
   });
 
+  // Cambio 49: Y2K quedó inactivo con prendas a la venta; sus migas no llevan a un catálogo que ya no existe.
+  it('quita de las migas el estilo y la colección inactivos de la prenda', async () => {
+    const hiddenStyle = await Style.findOne({ slug: 'estilo-oculto' });
+    const hiddenCollection = await Coleccion.create({ nombre: 'Colección Oculta', slug: 'coleccion-oculta', activa: false, estilo_id: hiddenStyle._id });
+    const hidden = await Product.create({
+      sku: 'VTZ-SEO-OCULTA', slug: 'seo-oculta', titulo: 'Prenda oculta', precio: 10, imagenes: ['products/foto-a'],
+      estilo_id: hiddenStyle._id,
+      coleccion_id: hiddenCollection._id,
+      tipo_id: products.disponible.tipo_id,
+      estado_publicacion: 'publicada',
+    });
+    onTestFinished(() =>
+      Promise.all([Product.deleteOne({ _id: hidden._id }), Coleccion.deleteOne({ _id: hiddenCollection._id })]),
+    );
+
+    const res = await request(app).get(`/api/seo/render/prenda/${hidden._id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.text).not.toContain('/catalogo/estilo-oculto');
+    const document = parseHtml(res.text);
+    expect(ofType(document, 'BreadcrumbList').itemListElement.map(({ name }) => name)).toEqual(['Tienda Sintética', 'Prenda oculta']);
+
+    // Vendida, la página busca prendas parecidas: sin estilo ni colección visibles no sugiere ninguna.
+    await Product.updateOne({ _id: hidden._id }, { $set: { estado_stock: 'vendida' } });
+    const sold = await request(app).get(`/api/seo/render/prenda/${hidden._id}`);
+    expect(sold.status).toBe(200);
+    expect(sold.text).not.toContain(`/prenda/${products.disponible._id}`);
+  });
+
   it('redirige al humano a la URL pública con un script permitido por hash en la CSP y un enlace sin JS', async () => {
     const res = await request(app).get(`/api/seo/render/prenda/${products.disponible._id}`);
     const document = parseHtml(res.text);

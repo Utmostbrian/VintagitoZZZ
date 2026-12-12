@@ -55,7 +55,7 @@ export default function CatalogPage() {
             />
           )}
           {site.data && (
-            // Como en el wireframe: las píldoras siguen al selector y llenan la fila hasta el margen derecho, a 28 px entre sí.
+            // Como en el wireframe: las píldoras siguen al selector a 28 px entre sí y pasan a otra línea si no caben.
             <div
               className="flex min-w-0 flex-wrap gap-3 max-lg:hidden lg:flex-1 lg:gap-x-[28px]"
               aria-label="Estilos"

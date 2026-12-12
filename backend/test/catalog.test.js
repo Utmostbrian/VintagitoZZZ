@@ -2,7 +2,7 @@ import { Writable } from 'node:stream';
 import { Coleccion, GarmentType, hashPassword, Order, Product, Style, User } from '@vintagitozzz/database';
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, onTestFinished, vi } from 'vitest';
 import app from '../src/app.js';
 import cloudinary from '../src/config/cloudinary.js';
 import { signAccessToken } from '../src/utils/jwt.js';
@@ -167,6 +167,29 @@ describe('Bloque 1: Catálogo público', () => {
     expect(res.status).toBe(200);
     expect(res.body).toHaveProperty('publicaciones');
     expect(res.body).not.toHaveProperty('publicaciones_vinculadas');
+  });
+
+  // Cambio 49: Y2K quedó inactivo con prendas a la venta; el detalle no lleva a un estilo que el sitio ya no muestra.
+  it('GET /api/productos/:id no expone el estilo ni la colección inactivos', async () => {
+    const hiddenStyle = await Style.create({ nombre: 'Estilo Inactivo', slug: 'estilo-inactivo', activo: false, orden: 99 });
+    const hiddenCollection = await Coleccion.create({ nombre: 'Colección Inactiva', slug: 'coleccion-inactiva', activa: false, estilo_id: hiddenStyle._id });
+    const prenda = await Product.create({
+      sku: 'VTZ-INACTIVA-01', slug: 'inactiva-01', titulo: 'Prenda de estilo inactivo', precio: 90, estado_stock: 'disponible',
+      estado_publicacion: 'publicada', estilo_id: hiddenStyle._id, coleccion_id: hiddenCollection._id, tipo_id: garmentType._id,
+    });
+    onTestFinished(() =>
+      Promise.all([
+        Product.deleteOne({ _id: prenda._id }),
+        Coleccion.deleteOne({ _id: hiddenCollection._id }),
+        Style.deleteOne({ _id: hiddenStyle._id }),
+      ]),
+    );
+
+    const res = await request(app).get(`/api/productos/${prenda._id}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.estilo_id).toBeNull();
+    expect(res.body.coleccion_id).toBeNull();
   });
 
   it('POST /api/productos/disponibilidad incluye IDs inexistentes como vendida', async () => {

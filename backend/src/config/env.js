@@ -62,7 +62,7 @@ const envSchema = z.object({
   ASSISTANT_RATE_LIMIT_PER_MIN: positiveInt.default(20),
   RESERVA_MINUTOS: positiveInt.default(30),
   // Tarjetas de «Nuestras Colecciones» y prendas destacadas que admite la portada (Mi página, limites_portada). Cinco
-  // colecciones desde que entró Y2K (CAMBIOS_PRD_TRD, cambio 45).
+  // colecciones desde el cambio 45; siguen cinco tras el 49 para que el panel pueda reactivar Y2K o sumar otra.
   COVER_MAX_COLLECTIONS: positiveInt.default(5),
   COVER_MAX_FEATURED: positiveInt.default(6),
   WHATSAPP_BUSINESS_PHONE: z.string().regex(PHONE_DIGITS_PATTERN, 'solo dígitos, con código de país'),
