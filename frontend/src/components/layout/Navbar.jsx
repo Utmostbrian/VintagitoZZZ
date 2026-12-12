@@ -249,7 +249,16 @@ export function Navbar() {
             to="/carrito"
             className="tap-area absolute top-[30px] flex items-center justify-center max-lg:hidden lg:wf-cx-1320"
           >
-            <Icon name="cart-header" className="h-[51.93px] w-[55.93px]" label={`Carrito, ${count} prendas`} />
+            {/* Mira a la izquierda y lleva la cantidad de prendas (correcciones del 12/12/2026); el número ya está en el nombre accesible. */}
+            <Icon name="cart-header" className="h-[51.93px] w-[55.93px] -scale-x-100" label={`Carrito, ${count} prendas`} />
+            {count > 0 && (
+              <span
+                aria-hidden="true"
+                className="absolute -top-[8px] -right-[14px] flex h-[28px] min-w-[28px] items-center justify-center rounded-full bg-paper px-[6px] font-heading text-[20px] leading-none text-ink"
+              >
+                {count}
+              </span>
+            )}
           </Link>
           {menuMounted && (
             <MobileMenu id={menuId} cartCount={count} contactLink={contactLink} collections={collections} presenceProps={presenceProps} />
