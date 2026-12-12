@@ -323,6 +323,8 @@ portada un botón con nombre «Pausar» o «Reanudar».
 quita. La cantidad sigue en el nombre accesible del enlace («Carrito, 2 prendas») para el lector de
 pantalla.
 
+Reemplazado por el cambio 49: el número vuelve por pedido del usuario del 12/12/2026.
+
 ## 17. Favoritos cada 2,5 s con transición de cartas
 
 **Hoy:** «Algunos de Nuestros Favoritos» avanzaba cada 4 s y las tarjetas se movían animando su
@@ -1295,7 +1297,28 @@ los bloqueos necesarios e igualmente que responda los precios con el formato de 
 - Nueva variable `STORE_LOCALE` del Core API (BCP 47, `es-BO` por defecto, igual a `VITE_LOCALE`): fija separadores
   y símbolo de los montos del asistente sin depender del servidor.
 
-## 49. Exactitud del asistente: catálogo alineado con el Core API y evaluación offline (12/12/2026)
+## 49. Carrito que mira a la izquierda, con número, y botón «Agregar» (12/12/2026)
+
+**Hoy:** el ícono del carrito de la barra mira a la derecha y no muestra cuántas prendas lleva (cambio 16); la fila
+«Carrito» del menú móvil tampoco. Desde lg el botón de la ficha dice «Llevar al carrito» («Ya está en el carrito»
+después de agregar) y bajo lg «Agregar» («En el carrito»).
+
+**Pedido del usuario (12/12/2026, Correcciones.docx):** «El carrito debe mirar a la izquierda»; «Cambiar "Llevar al
+carrito" por "Agregar"; también falta el cambio de estado que muestre cuántos productos hay»; «En carrito no sale
+entre paréntesis cuántos productos se agregaron» (captura de la fila «Carrito» del menú móvil).
+
+**Cambio:**
+
+- El ícono `cart-header` se dibuja volteado en horizontal (`-scale-x-100`); el SVG no cambia.
+- Con una o más prendas, un círculo blanco con el número negro asoma en la esquina superior derecha del ícono y
+  sigue al carrito al agregar o quitar. Sin prendas no se dibuja. El wireframe no tiene este círculo: tamaño y
+  posición (28 px, 8 px arriba y 14 px a la derecha del ícono, en px del lienzo de 1440) los fija esta
+  corrección. Es decorativo para el lector de pantalla: el enlace ya se llama «Carrito, N prendas».
+- La fila del menú móvil dice «Carrito (N)», también con 0; ese texto es su nombre accesible.
+- El botón de la ficha dice «Agregar» en todas las pantallas y «En el carrito» después de agregar (antes, desde lg,
+  «Ya está en el carrito»), un solo texto para los dos anchos.
+
+## 50. Exactitud del asistente: catálogo alineado con el Core API y evaluación offline (12/12/2026)
 
 **Hoy:** el catálogo de consultas del ai-service no deja filtrar `ventas_periodo` ni `ganancia_periodo` por estilo o
 tipo, aunque el Core API sí lo acepta, y `segmento` y `estado` son texto libre: el LLM escribe «en riesgo» o
@@ -1332,5 +1355,4 @@ su exactitud de respuesta» (las respuestas del cambio 48: tono natural y juveni
 **Riesgo:** el resultado del LLM varía entre corridas aun con temperature 0: el 12/12/2026, variantes chicas del
 prompt del plan dieron entre 77 % y 92 % de plan exacto, sobre todo en las preguntas de stock con estilo y talla;
 comparar siempre más de una corrida. El plan gratuito de Gemini empieza a devolver 429 tras unas 450 llamadas
-seguidas en el día: una corrida con errores del proveedor no sirve para comparar. Otras unidades del 12/12/2026 también numeran su entrada como 49: al
-integrar hay que renumerar.
+seguidas en el día: una corrida con errores del proveedor no sirve para comparar.
