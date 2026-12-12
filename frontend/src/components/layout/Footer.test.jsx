@@ -4,6 +4,7 @@ import { createMemoryRouter, MemoryRouter, Outlet, RouterProvider } from 'react-
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SiteProvider } from '@/context/SiteContext';
 import { useScrollToHash } from '@/hooks/useScrollToHash';
+import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { Footer } from './Footer';
 
@@ -34,7 +35,15 @@ const renderSite = (url) => {
       {
         element: <Layout />,
         children: [
-          { index: true, element: <section id="colecciones">Nuestras Colecciones</section> },
+          {
+            index: true,
+            element: (
+              <>
+                <section id="colecciones">Nuestras Colecciones</section>
+                <section id="redes">Nuestras Redes</section>
+              </>
+            ),
+          },
           { path: 'catalogo', element: <p>Catálogo</p> },
           { path: 'nosotros', element: <p>¿Quiénes Somos?</p> },
         ],
@@ -46,13 +55,23 @@ const renderSite = (url) => {
   return router;
 };
 
-const footerLink = (name) => screen.getByRole('link', { name: name === 'Redes sociales' ? /Redes sociales/ : name });
+const footerLink = (name) => screen.getByRole('link', { name });
 
 describe('Footer', () => {
   it('«Colecciones» lleva a la sección de colecciones del inicio (cambio 7)', () => {
     renderFooter();
     const navigation = screen.getByRole('navigation', { name: 'Navegación' });
     expect(within(navigation).getByRole('link', { name: 'Colecciones' })).toHaveAttribute('href', '/#colecciones');
+  });
+
+  // Correcciones 12/12/2026: «Escríbenos» abre el chat de WhatsApp del negocio que entrega GET /api/sitio.
+  it('«Escríbenos» de Nosotros abre el WhatsApp del negocio en otra pestaña', async () => {
+    renderFooter();
+    const about = screen.getByRole('navigation', { name: 'Nosotros' });
+    const write = await within(about).findByRole('link', { name: 'Escríbenos' });
+    expect(write).toHaveAttribute('href', `https://wa.me/${env.mockWhatsappPhone}`);
+    expect(write).toHaveAttribute('target', '_blank');
+    expect(within(about).queryByText('Contáctanos')).not.toBeInTheDocument();
   });
 
   it('cada enlace se subraya bajo el cursor y también mientras el dedo lo toca', () => {
@@ -73,12 +92,11 @@ describe('Footer', () => {
 
 // jsdom no aplica los media queries: el pie móvil se mide en el lienzo de 892 px con Playwright (tabla del PR).
 describe('Footer móvil (01 · Home — MÓVIL)', () => {
-  it('bajo lg el último enlace de Navegación dice «Contacto» y desde lg «Redes sociales»', () => {
+  // Correcciones 12/12/2026: el mismo texto en móvil y escritorio; ya no dice «Contacto» bajo lg.
+  it('el último enlace de Navegación dice «Redes Sociales» en todas las pantallas', () => {
     renderFooter();
     const navigation = screen.getByRole('navigation', { name: 'Navegación' });
-    const contact = within(navigation).getAllByRole('link').at(-1);
-    expect(within(contact).getByText('Contacto')).toHaveClass('lg:hidden');
-    expect(within(contact).getByText('Redes sociales')).toHaveClass('max-lg:hidden');
+    expect(within(navigation).getAllByRole('link').at(-1)).toHaveTextContent(/^Redes Sociales$/);
   });
 
   it('el pie se dibuja en el lienzo de 892 px del wireframe móvil', () => {
@@ -144,8 +162,8 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
   it.each([
     ['Colecciones', '/catalogo', 'colecciones'],
     ['Colecciones', '/', 'colecciones'],
-    ['Redes sociales', '/catalogo', 'contacto'],
-    ['Contáctanos', '/nosotros', 'contacto'],
+    ['Redes Sociales', '/catalogo', 'redes'],
+    ['Redes Sociales', '/', 'redes'],
   ])('«%s» desde %s baja con animación a #%s', async (name, from, sectionId) => {
     renderSite(from);
     await userEvent.click(footerLink(name));
@@ -153,19 +171,13 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
     expect(window.scrollTo).not.toHaveBeenCalled();
   });
 
-  it('«Redes sociales» conserva el filtro de la página actual', () => {
-    renderSite('/catalogo?tipo=chaquetas');
-    expect(footerLink('Redes sociales')).toHaveAttribute('href', '/catalogo?tipo=chaquetas#contacto');
-    expect(footerLink('Contáctanos')).toHaveAttribute('href', '/catalogo?tipo=chaquetas#contacto');
-  });
-
   it('con prefers-reduced-motion el salto es instantáneo', async () => {
     window.matchMedia = (query) => ({ matches: query === '(prefers-reduced-motion: reduce)' });
     renderSite('/catalogo');
     await userEvent.click(footerLink('Inicio'));
     expect(window.scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0, behavior: 'auto' });
-    await userEvent.click(footerLink('Redes sociales'));
-    await vi.waitFor(() => expect(scrolledInto).toEqual([['contacto', 'auto']]));
+    await userEvent.click(footerLink('Redes Sociales'));
+    await vi.waitFor(() => expect(scrolledInto).toEqual([['redes', 'auto']]));
   });
 
   it('Atrás y Adelante no repiten la animación del enlace', async () => {
@@ -182,18 +194,12 @@ describe('Footer: desplazamiento animado al destino (cambio 37)', () => {
     ['Inicio', '/catalogo', () => screen.getByRole('main')],
     ['Acerca de vintagitozzz', '/', () => screen.getByRole('main')],
     ['Colecciones', '/catalogo', () => document.getElementById('colecciones')],
+    ['Redes Sociales', '/catalogo', () => document.getElementById('redes')],
   ])('«%s» desde %s deja el foco en el destino, sin desplazar: el siguiente Tab no vuelve al pie', async (name, from, destination) => {
     const focus = vi.spyOn(HTMLElement.prototype, 'focus');
     renderSite(from);
     await userEvent.click(footerLink(name));
     await vi.waitFor(() => expect(destination()).toHaveFocus());
     expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
-  });
-
-  it('«Redes sociales» deja el foco en el enlace: ya está dentro del destino', async () => {
-    renderSite('/catalogo');
-    await userEvent.click(footerLink('Redes sociales'));
-    await vi.waitFor(() => expect(scrolledInto).toEqual([['contacto', 'smooth']]));
-    expect(footerLink('Redes sociales')).toHaveFocus();
   });
 });

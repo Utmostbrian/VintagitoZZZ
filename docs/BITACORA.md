@@ -544,7 +544,7 @@ Implementación del Bloque 1 según el contrato del frontend y la documentación
 ## Core API: Bloque 2 - Sitio, redes y eventos (26/11/2026)
 
 Implementación del Bloque 2 según el contrato del frontend y la documentación (Issue #49):
-- `GET /api/sitio`: respuesta completa con `moneda`, `bloques` (`cloudinary_public_id`), `marcas`, `categorias_portada`, `colecciones_portada` filtradas por visibilidad y `perfiles` visibles.
+- `GET /api/sitio`: respuesta completa con `moneda`, `whatsapp_url` (chat del negocio, desde el 12/12/2026), `bloques` (`cloudinary_public_id`), `marcas`, `categorias_portada`, `colecciones_portada` filtradas por visibilidad y `perfiles` visibles.
 - `GET` y `PATCH /api/admin/sitio`: soporte de «Mi página» en panel de administración para carrusel de marcas, colecciones de portada y destacado de prendas con límites validados.
 - `PUT /api/admin/sitio/imagenes/:bloque`: soporte para campo `archivo` (o `imagen`) y validación de `texto_alternativo`.
 - `/api/admin/redes/perfiles`: lista también perfiles ocultos para el admin y persiste `usuario` y `lema`.

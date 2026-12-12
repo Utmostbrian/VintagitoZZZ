@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 import { db } from '../db';
-import { apiPath } from '../http';
+import { apiPath, whatsappChatUrl } from '../http';
 
 export const byOrder = (a, b) => a.orden - b.orden;
 
@@ -16,6 +16,7 @@ export const siteHandlers = [
     const { bloques, marcas, categorias_portada, colecciones_portada, perfiles } = db.site;
     return HttpResponse.json({
       moneda: db.currency,
+      whatsapp_url: whatsappChatUrl(),
       bloques,
       marcas: [...marcas].sort(byOrder),
       categorias_portada: [...categorias_portada].sort(byOrder),

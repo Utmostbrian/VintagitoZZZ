@@ -3,7 +3,7 @@ import { normalizePhone } from '@vintagitozzz/database/phone';
 import { http, HttpResponse } from 'msw';
 import { env } from '@/lib/env';
 import { db } from '../db';
-import { apiPath, effectiveStock, errorResponse } from '../http';
+import { apiPath, effectiveStock, errorResponse, whatsappChatUrl } from '../http';
 
 function validateOrder(body) {
   const missing = [];
@@ -101,7 +101,7 @@ export const orderHandlers = [
 
     const response = {
       pedido: { codigo_orden: code, items, total, estado_flujo: 'pendiente', reserva_expira: until },
-      whatsapp_url: `https://wa.me/${env.mockWhatsappPhone}?text=${encodeURIComponent(message)}`,
+      whatsapp_url: `${whatsappChatUrl()}?text=${encodeURIComponent(message)}`,
     };
     db.idempotency.set(idempotencyKey, response);
     return HttpResponse.json(response, { status: 201 });

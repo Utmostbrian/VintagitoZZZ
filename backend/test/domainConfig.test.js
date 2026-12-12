@@ -39,6 +39,11 @@ describe('WhatsAppService', () => {
     expect(link.searchParams.get('text')).toBe('Hola, soy Ana. Pedido VZ-0001: Chaqueta (M), Bufanda. Total: 120.');
   });
 
+  it('el enlace del pedido y el del chat apuntan al mismo número', () => {
+    const link = new URL(WhatsAppService.construirEnlace(order, 'Ana'));
+    expect(`${link.origin}${link.pathname}`).toBe(WhatsAppService.construirEnlaceChat());
+  });
+
   it('no inventa un nombre de cliente', () => {
     expect(WhatsAppService.construirTextoMensaje(order)).toMatch(/^Hola\. Pedido VZ-0001/);
   });

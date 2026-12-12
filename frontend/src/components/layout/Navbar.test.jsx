@@ -384,6 +384,14 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
     expect(screen.getByRole('button', { name: 'Abrir menú' })).toHaveFocus();
   });
 
+  // Correcciones 12/12/2026: «Catálogo» lleva directo al catálogo, sin el triángulo que sugiere un submenú.
+  it('la fila de «Catálogo» no dibuja triángulo', async () => {
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await openMenu(user);
+    expect(within(mobileMenu()).getByRole('link', { name: 'Catálogo' }).children).toHaveLength(0);
+  });
+
   it('elegir una opción navega y cierra el menú', async () => {
     const user = userEvent.setup();
     const router = renderNavbar('/');
