@@ -63,9 +63,20 @@ def test_plan_sends_question_as_json_and_offered_queries(client, provider):
             "plan_invalido",
         ),
         ({"consulta": "inventario_estado", "parametros": {"estilo": "x'; drop"}}, "plan_invalido"),
+        ({"consulta": "clientes_segmento", "parametros": {"segmento": "en riesgo"}}, "plan_invalido"),
+        ({"consulta": "pedidos_estado", "parametros": {"estado": "activa"}}, "plan_invalido"),
         ("esto no es json", "plan_invalido"),
     ],
-    ids=["unknown", "llm-motivo-not-echoed", "extra-param", "inverted-range", "unsafe-id", "not-json"],
+    ids=[
+        "unknown",
+        "llm-motivo-not-echoed",
+        "extra-param",
+        "inverted-range",
+        "unsafe-id",
+        "unknown-segment",
+        "unknown-order-state",
+        "not-json",
+    ],
 )
 def test_plan_rejects_with_fixed_reason_codes(client_for, llm_reply, motivo):
     response = plan_with(client_for, llm_reply)
