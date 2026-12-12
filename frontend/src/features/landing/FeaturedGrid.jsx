@@ -1,18 +1,20 @@
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { AsyncStatus } from '@/components/ui/AsyncStatus';
 import { GROW_TRANSITION_CLASS } from '@/components/ui/hoverGrow';
 import { productHref } from '@/features/catalog/productLink';
 import { useAsync } from '@/hooks/useAsync';
-import { useAutoplay } from '@/hooks/useAutoplay';
+import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
 import { carouselSlots, isParked, VISIBLE_REACH } from './carouselSlots';
 import { FADE_IN, layoutBox, offsetTransform, slideKeyframes } from './cardMotion';
+import { useSwipe } from './useSwipe';
 
 const FEATURED_LIST = 'destacados';
+const ARROW_STEPS = { ArrowLeft: -1, ArrowRight: 1 };
 
 export const FEATURED_TRANSITION_MS = 600;
 export const FEATURED_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -197,8 +199,11 @@ function FeaturedCarousel({ products }) {
   const [active, setActive] = useState(0);
   const [reducedMotion] = useState(prefersReducedMotion);
   const count = products.length;
-  const advance = useCallback(() => setActive((current) => (current + 1) % count), [count]);
-  const interruptionHandlers = useAutoplay(advance, !reducedMotion && count > 1);
+  // Sin rotación sola: cambia solo cuando la persona lo pide, aunque la tarjeta anterior siga animándose.
+  const moveBy = (step) => setActive((current) => (current + step + count) % count);
+  // Desde lg el gesto horizontal pasa de página del sitio (SwipeBetweenPages).
+  const swipeHandlers = useSwipe(moveBy);
+  const gestureHandlers = useMediaQuery(BELOW_LG_QUERY) ? swipeHandlers : {};
   const slots = carouselSlots(products.length, active).map((slot) => ({ ...slot, id: products[slot.index]._id }));
   // Antes que las transiciones: la escala tiene que estar puesta cuando ellas miden las cajas, al montar y al cambiar
   // el ancho de la ventana.
@@ -219,11 +224,16 @@ function FeaturedCarousel({ products }) {
     setActive(index);
   };
 
+  const moveWithArrows = (event) => {
+    const step = ARROW_STEPS[event.key];
+    if (!step) return;
+    event.preventDefault();
+    focusCenterOnMove.current = true;
+    moveBy(step);
+  };
+
   return (
-    <div
-      {...interruptionHandlers}
-      className="relative w-full"
-    >
+    <div {...gestureHandlers} className="relative w-full max-lg:touch-pan-y">
       {/* Desde lg la tarjeta central crece un 30 % desde su centro y sube un 15 % del alto del carril (51 px): el margen
           superior suma esa subida para que no tape el título. */}
       <div
@@ -244,6 +254,7 @@ function FeaturedCarousel({ products }) {
                   aria-current
                   aria-label={product.titulo}
                   onClick={() => track(EVENT_NAMES.selectItem, { product, listName: FEATURED_LIST, position: index })}
+                  onKeyDown={moveWithArrows}
                   className={CARD_CONTROL_CLASS}
                 />
               ) : (
@@ -251,6 +262,7 @@ function FeaturedCarousel({ products }) {
                   type="button"
                   aria-label={`Ver ${product.titulo}`}
                   onClick={() => bringToCenter(index)}
+                  onKeyDown={moveWithArrows}
                   className={`${CARD_CONTROL_CLASS} cursor-pointer`}
                 />
               )}

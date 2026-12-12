@@ -1317,3 +1317,23 @@ entre paréntesis cuántos productos se agregaron» (captura de la fila «Carrit
 - La fila del menú móvil dice «Carrito (N)», también con 0; ese texto es su nombre accesible.
 - El botón de la ficha dice «Agregar» en todas las pantallas y «En el carrito» después de agregar (antes, desde lg,
   «Ya está en el carrito»), un solo texto para los dos anchos.
+
+## 50. Favoritos a mano y animaciones de la cascada de Colecciones (12/12/2026)
+
+**Hoy:** «Algunos de Nuestros Favoritos» avanza solo cada 2,5 s (cambio 17) y bajo lg no responde al dedo: para
+cambiar de prenda hay que tocar una tarjeta lateral o esperar. En la cascada de «Nuestras Colecciones» bajo lg, la
+ventana de la colección aparece y desaparece de golpe, y la tarjeta que da la vuelta salta del frente al fondo.
+
+**Pedido del usuario (12/12/2026):** en favoritos, «No deja cambiar manualmente, se debe esperar. Cambiar eso»; en
+la cascada, «Falta agregar las animaciones a esta sección».
+
+**Cambio:**
+
+- Favoritos ya no avanza solo, como el carrusel del carrito: cambia cuando la persona lo pide. Esto reemplaza el
+  avance cada 2,5 s y la pausa con el puntero de los cambios 3 y 17; se borra `useAutoplay`.
+- Bajo lg se desliza con el dedo (o el gesto de dos dedos) hacia la siguiente o la anterior; desde lg el gesto sigue
+  pasando de página del sitio. En todos los anchos, las flechas izquierda y derecha del teclado cambian de prenda y el
+  foco sigue a la del centro. Cada cambio vale en el acto aunque la animación anterior no haya terminado.
+- Cascada bajo lg: la tarjeta que da la vuelta se desvanece en su lugar y reaparece en el nuevo; la ventana de la
+  colección entra y sale con un fundido y un leve zoom, y al cerrarla el foco vuelve en el acto a la tarjeta.
+- Con «reducir movimiento» las tarjetas no se deslizan y los fundidos son instantáneos; el cambio manual funciona igual.

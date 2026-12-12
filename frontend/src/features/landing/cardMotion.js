@@ -26,3 +26,15 @@ export const slideKeyframes = (before, after) => [
   { transform: offsetTransform(before, after), width: `${before.width}px`, height: `${before.height}px` },
   { transform: 'none', width: `${after.width}px`, height: `${after.height}px` },
 ];
+
+// La tarjeta que da la vuelta por el extremo de una pila se desvanece en su caja anterior y reaparece en la nueva:
+// cambiar de lugar a mitad de camino evita que cruce sobre las demás.
+export const fadeAcrossKeyframes = (before, after) => {
+  const from = offsetTransform(before, after);
+  return [
+    { transform: from, opacity: 1 },
+    { transform: from, opacity: 0, offset: 0.5 },
+    { transform: 'none', opacity: 0, offset: 0.5 },
+    { transform: 'none', opacity: 1 },
+  ];
+};

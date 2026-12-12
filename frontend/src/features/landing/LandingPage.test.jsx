@@ -8,11 +8,11 @@ import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
+import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
 import { canonicalUrl, jsonLdOfType } from '@/test/head';
+import { IDLE_WAIT_MS } from '@/test/idle';
 import { imageSrcSet, imageUrl } from '@/utils/cloudinary';
-import { AUTOPLAY_INTERVAL_MS } from '@/hooks/useAutoplay';
 import { BrandStrip } from './BrandStrip';
-import { FADE_IN } from './cardMotion';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
 import { renderCatalogRoute } from '@/features/catalog/testing';
@@ -20,12 +20,14 @@ import { renderCatalogRoute } from '@/features/catalog/testing';
 const featuredProducts = () =>
   db.products.filter((product) => product.destacado).sort((a, b) => a.destacado.orden - b.destacado.orden);
 
-// jsdom trata :focus-visible como :focus; el navegador solo lo marca cuando el foco llega desde el teclado.
-const mockFocusVisible = (isKeyboardFocus) => {
-  const matches = Element.prototype.matches;
-  return vi.spyOn(Element.prototype, 'matches').mockImplementation(function matchesFocusVisible(selector) {
-    return selector === ':focus-visible' ? isKeyboardFocus(this) : matches.call(this, selector);
-  });
+// Tarjeta de la cascada que da la vuelta: se desvanece donde estaba y reaparece en su lugar nuevo, sin cruzar las demás.
+const expectFadesAcross = (keyframes) => {
+  const [leaving, gone, arriving, shown] = keyframes;
+  expect(leaving.transform).toMatch(/^translate\(/);
+  expect(leaving.opacity).toBe(1);
+  expect(gone).toEqual({ transform: leaving.transform, opacity: 0, offset: 0.5 });
+  expect(arriving).toEqual({ transform: 'none', opacity: 0, offset: 0.5 });
+  expect(shown).toEqual({ transform: 'none', opacity: 1 });
 };
 
 // Un toque dispara el puntero táctil y después los eventos de mouse de compatibilidad, sin salida.
@@ -239,84 +241,80 @@ describe('LandingPage (P-01)', () => {
     expect(carousel.innerHTML).not.toMatch(/max-lg:hidden/);
   });
 
-  describe('carrusel de favoritos en loop', () => {
-    // Solo el intervalo del carrusel es falso: React, MSW y waitFor siguen con el reloj real y los efectos se aplican antes de avanzar.
-    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
-    afterEach(() => {
-      vi.useRealTimers();
-      vi.restoreAllMocks();
-    });
-
-    it('avanza solo y vuelve a la primera prenda después de la última', async () => {
+  // Pedido del usuario (12/12/2026): «No deja cambiar manualmente, se debe esperar». El carrusel queda quieto hasta que se
+  // lo cambia (como el del carrito, #95) y responde al gesto, al clic y a las flechas aunque una carta siga moviéndose.
+  describe('carrusel de favoritos a mano', () => {
+    const mockBelowLg = (belowLg) => {
+      window.matchMedia = (query) => ({ matches: query === '(width < 64rem)' && belowLg, addEventListener: () => {}, removeEventListener: () => {} });
+    };
+    // direction 1: el pulgar va hacia la izquierda; -1: hacia la derecha.
+    const swipe = (target, direction) => {
+      fireEvent.pointerDown(target, { clientX: 300 });
+      fireEvent.pointerUp(target, { clientX: 300 - direction * 100 });
+    };
+    const renderFavorites = async () => {
       const featured = featuredProducts();
       renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
       const carousel = await screen.findByRole('region', { name: /Favoritos/ });
       await within(carousel).findByRole('link', { name: featured[0].titulo });
+      const centerLink = () => within(carousel).getByRole('link', { current: true });
+      return { carousel, featured, centerLink };
+    };
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
-
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * (featured.length - 1)));
-      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
+    afterEach(() => {
+      vi.useRealTimers();
+      delete window.matchMedia;
     });
 
-    it('no dibuja botón de pausa: se detiene solo con el cursor encima y sigue al salir, aunque un clic deje el foco dentro', async () => {
+    it('no avanza solo: la prenda del centro sigue ahí con el tiempo', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+      const { featured, centerLink } = await renderFavorites();
+
+      act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
+      expect(centerLink()).toHaveAccessibleName(featured[0].titulo);
+    });
+
+    it('bajo lg el pulgar hacia la izquierda trae la siguiente, hacia la derecha la anterior, y da la vuelta', async () => {
+      mockBelowLg(true);
+      const { featured, centerLink } = await renderFavorites();
+
+      swipe(centerLink(), 1);
+      expect(centerLink()).toHaveAccessibleName(featured[1].titulo);
+      swipe(centerLink(), -1);
+      swipe(centerLink(), -1);
+      expect(centerLink()).toHaveAccessibleName(featured.at(-1).titulo);
+    });
+
+    it('el clic que suelta un deslizamiento no abre la prenda del centro', async () => {
+      mockBelowLg(true);
+      const { centerLink } = await renderFavorites();
+
+      swipe(centerLink(), 1);
+      const navigation = vi.fn((event) => event.defaultPrevented);
+      centerLink().addEventListener('click', navigation);
+      fireEvent.click(centerLink(), { detail: 1 });
+      expect(navigation).toHaveReturnedWith(true);
+    });
+
+    it('desde lg el gesto queda para pasar de página (pedido del 03/12/2026) y el carrusel no se mueve', async () => {
+      mockBelowLg(false);
+      const { featured, centerLink } = await renderFavorites();
+
+      swipe(centerLink(), 1);
+      expect(centerLink()).toHaveAccessibleName(featured[0].titulo);
+    });
+
+    it('las flechas del teclado cambian de prenda y el foco sigue a la del centro (WCAG 2.1.1)', async () => {
       const user = userEvent.setup();
-      const featured = featuredProducts();
-      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
-      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
-      const sideCard = await within(carousel).findByRole('button', { name: `Ver ${featured[1].titulo}` });
-      expect(within(carousel).queryByRole('button', { name: /Pausar|Reanudar/ })).not.toBeInTheDocument();
+      const { featured, centerLink } = await renderFavorites();
 
-      mockFocusVisible(() => false);
-      await user.click(sideCard);
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
-      isCenter(featured[1]);
-      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveFocus();
-
-      const centerLink = within(carousel).getByRole('link', { name: featured[1].titulo });
-      await user.hover(centerLink);
-      await user.unhover(centerLink);
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      isCenter(featured[2]);
-    });
-
-    it('se detiene mientras el mouse está encima y un toque no la deja detenida', async () => {
-      const featured = featuredProducts();
-      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
-      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
-      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
-      const area = centerLink.parentElement.parentElement.parentElement;
-
-      tap(area);
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      isCenter(featured[1]);
-
-      fireEvent.pointerEnter(area, { pointerType: 'mouse' });
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
-      isCenter(featured[1]);
-      fireEvent.pointerLeave(area, { pointerType: 'mouse' });
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      isCenter(featured[2]);
-    });
-
-    it('el foco de teclado también la detiene, porque la rotación desmontaría el enlace enfocado (WCAG 2.2.2)', async () => {
-      const featured = featuredProducts();
-      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
-      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
-      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
-      mockFocusVisible((element) => element === centerLink);
-
-      act(() => centerLink.focus());
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
-      isCenter(featured[0]);
-
-      act(() => centerLink.blur());
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      isCenter(featured[1]);
+      act(() => centerLink().focus());
+      await user.keyboard('{ArrowRight}');
+      expect(centerLink()).toHaveAccessibleName(featured[1].titulo);
+      expect(centerLink()).toHaveFocus();
+      await user.keyboard('{ArrowLeft}{ArrowLeft}');
+      expect(centerLink()).toHaveAccessibleName(featured.at(-1).titulo);
+      expect(centerLink()).toHaveFocus();
     });
   });
 
@@ -619,6 +617,21 @@ describe('LandingPage (P-01)', () => {
       expect(parseFloat(start.height)).toBeCloseTo(centerHeight * LIVE_PULL.scaleY);
     });
 
+    it('bajo lg cada deslizamiento cambia de prenda en el acto aunque la carta anterior siga animándose', async () => {
+      window.matchMedia = (query) => ({ matches: query === '(width < 64rem)', addEventListener: () => {}, removeEventListener: () => {} });
+      runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const swipeLeft = (target) => {
+        fireEvent.pointerDown(target, { clientX: 300 });
+        fireEvent.pointerUp(target, { clientX: 200 });
+      };
+
+      swipeLeft(cardOf(carousel, featured[0]));
+      expect(running.size).toBeGreaterThan(0);
+      swipeLeft(cardOf(carousel, featured[1]));
+      expect(within(carousel).getByRole('link', { current: true })).toHaveAccessibleName(featured[2].titulo);
+    });
+
     it('la prenda destacada crece un 30 % con la transición de las tarjetas y lo pasa a la siguiente (hot feature 26/11/2026)', async () => {
       const user = userEvent.setup();
       const { carousel, featured } = await renderCarousel();
@@ -786,7 +799,7 @@ describe('LandingPage (P-01)', () => {
       });
       const { carousel, featured } = await renderCarousel();
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2 + 1));
+      act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
       expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
@@ -1264,7 +1277,7 @@ describe('«Nuestras Colecciones» fija en el lugar del wireframe', () => {
 
   it('no rota sola ni anima: con el tiempo las tarjetas siguen en su lugar', async () => {
     const { collections, cards } = await renderCollections();
-    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 5));
+    act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
     expect(cards.map(slotOf)).toEqual([0, 1, 2, 3]);
     expect(animatedInside(collections)).toEqual([]);
   });
@@ -1365,19 +1378,19 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
     mockMedia();
     const { collections, places } = await renderCollections();
 
-    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 5));
+    act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
     expect(places()).toEqual([0, 1, 2, 3]);
     expect(animationsInside(collections)).toEqual([]);
   });
 
-  it('cada colección se desliza a su lugar nuevo y la que da la vuelta aparece con un fundido, sin cruzar la cascada', async () => {
+  it('cada colección se desliza a su lugar nuevo y la que da la vuelta se desvanece donde estaba y reaparece en el fondo', async () => {
     mockMedia();
     const { collections, cards, list } = await renderCollections();
 
     swipe(list, -1);
     const animations = animationsInside(collections);
     expect(animations.map(({ element }) => element)).toEqual(cards);
-    expect(animations[3].keyframes).toBe(FADE_IN);
+    expectFadesAcross(animations[3].keyframes);
     for (const { keyframes } of animations.slice(0, 3)) expect(keyframes[0]).toHaveProperty('transform');
   });
 
@@ -1459,6 +1472,24 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
     await user.click(control);
     fireEvent.click(screen.getByRole('dialog').previousElementSibling);
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('la ventana aparece con un fundido y un leve zoom, y al cerrarse se desvanece antes de irse; el foco vuelve en el acto', async () => {
+    mockMedia();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { cardControl } = await renderCollections();
+    const control = cardControl(visibleCards()[0]);
+
+    await user.click(control);
+    const dialog = screen.getByRole('dialog');
+    const windowItem = dialog.parentElement;
+    expect(windowItem).toHaveClass('starting:opacity-0', 'data-closing:opacity-0');
+    expect(dialog).toHaveClass('transition-[scale]', 'starting:scale-90', 'group-data-closing:scale-90');
+
+    const exit = stubExitAnimation();
+    await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+    expect(control).toHaveFocus();
+    await expectFadesOut(windowItem, exit);
   });
 
   it('el foco no sale de la ventana con Tab', async () => {
@@ -1561,7 +1592,7 @@ describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en l
     swipeLeft(cards[0].parentElement);
     expect(cards.map(placeOf)).toEqual([1, 2, 3, 'detrás', 0]);
     const animated = Element.prototype.animate.mock.calls.map(([keyframes], call) => [Element.prototype.animate.mock.contexts[call], keyframes]);
-    expect(animated.find(([element]) => element === cards[3])[1]).toBe(FADE_IN);
+    expectFadesAcross(animated.find(([element]) => element === cards[3])[1]);
 
     for (let step = 1; step < cards.length; step += 1) swipeLeft(cards[0].parentElement);
     expect(cards.map(placeOf)).toEqual([0, 1, 2, 3, 'detrás']);
