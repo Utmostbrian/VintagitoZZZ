@@ -19,7 +19,7 @@ const socialPostSchema = new Schema(
   schemaOptions('social_posts'),
 );
 
-// Captura del perfil que muestra la tarjeta de «¡Nuestras Redes!» («01 · Home — MÓVIL»).
+// Imagen de la última publicación de la red que muestra la tarjeta de «Nuestras Redes» (corrección del 12/12/2026).
 const profileCaptureSchema = subdocument({ cloudinary_public_id: requiredString, texto_alternativo: requiredString });
 
 const socialLinkSchema = new Schema(

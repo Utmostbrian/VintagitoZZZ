@@ -1294,3 +1294,29 @@ los bloqueos necesarios e igualmente que responda los precios con el formato de 
   asistente en el frontend también. El resto del panel sigue con `formatPrice` («Bs 100»).
 - Nueva variable `STORE_LOCALE` del Core API (BCP 47, `es-BO` por defecto, igual a `VITE_LOCALE`): fija separadores
   y símbolo de los montos del asistente sin depender del servidor.
+
+## 49. Última publicación en «Nuestras Redes» (12/12/2026)
+
+**Hoy:** la sección muestra, por red, una captura del perfil (cambio 44) con el título «¡Nuestras Redes!».
+
+**Corrección del responsable (12/12/2026, captura «Nuestras Redes»):** título «Mira lo último en / Nuestras
+Redes» y dos tarjetas negras, Instagram y «Tik Tok», cada una con ícono, nombre, flecha al perfil, la imagen de la
+última publicación y el pie «Ve más en nuestro perfil», con un gato apoyado encima. La sección entra con una
+animación suave.
+
+**Cambio:**
+
+- `social_links.captura` sigue siendo el mismo campo, pero ahora guarda la imagen de la última publicación de la red
+  (no la captura del perfil). El panel la sigue editando igual (P-13).
+- Seed: `site/social-instagram-post` y `site/social-tiktok-post`, recortes de 211 × 263 de la captura del
+  responsable, sin metadatos, subidos a `vintagitozzz/dev` y `vintagitozzz/staging`.
+- Migración `20261212120000-capturas-de-ultima-publicacion`: cambia la captura de perfil del seed por la del seed
+  nuevo solo donde la base todavía tiene la del seed anterior; no pisa una imagen cargada desde el panel. `down` la
+  devuelve.
+- Escritorio: las dos tarjetas en dos columnas a la escala de la captura. Móvil: fila con desplazamiento horizontal
+  de tarjetas de 636 px del lienzo de 892.
+- Animación: las tarjetas suben 8 px y aparecen la primera vez que la sección entra en la vista (TikTok 100 ms
+  después); con `prefers-reduced-motion` se muestran sin movimiento.
+
+**Pendiente:** subir las dos imágenes a `vintagitozzz/prod` antes de correr la migración en producción, y
+reemplazar los recortes por los originales en alta resolución cuando el responsable los entregue.

@@ -68,11 +68,8 @@
   /* Tinte en multiplicar sobre la foto de portada y degradado bajo los rótulos de las tarjetas (wireframe Home). */
   --color-hero-tint: #c3bfbf;
   --color-scrim: #252424;
-  /* Tarjetas de redes del wireframe Home: título, textos secundarios y divisor. */
+  /* Aviso de la tarjeta de redes del Home cuando falta la imagen de la última publicación. */
   --color-social-ink: #111111;
-  --color-social-caption: #626262;
-  --color-social-caption-dark: #bbbbbb;
-  --color-social-divider: #dcdcdc;
 
   /* Radios: tarjetas de producto rectas; paneles y modales muy redondeados; todos los botones con 12 px. */
   --radius-badge: 4px;
