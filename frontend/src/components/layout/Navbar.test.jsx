@@ -5,6 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { SiteProvider, useSite } from '@/context/SiteContext';
+import { useCart } from '@/hooks/useCart';
 import { PRESENCE_RISE_CLASS } from '@/hooks/usePresence';
 import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 import { db } from '@/mocks/db';
@@ -17,7 +18,7 @@ function SiteStatus() {
   return <output>{useSite().status}</output>;
 }
 
-const renderNavbar = (url) => {
+const renderNavbar = (url, extra = null) => {
   const router = createMemoryRouter(
     [
       {
@@ -26,6 +27,7 @@ const renderNavbar = (url) => {
           <>
             <SiteStatus />
             <Navbar />
+            {extra}
           </>
         ),
       },
@@ -42,6 +44,21 @@ const renderNavbar = (url) => {
   return router;
 };
 const menu = () => screen.getByRole('navigation', { name: 'Principal' });
+const cartEntry = (id) => ({ id, addedAt: new Date().toISOString() });
+
+function CartControls() {
+  const { add, clear } = useCart();
+  return (
+    <>
+      <button type="button" onClick={() => add('prd-3')}>
+        Agregar prd-3
+      </button>
+      <button type="button" onClick={clear}>
+        Quitar todo
+      </button>
+    </>
+  );
+}
 
 describe('Navbar', () => {
   it('«Colecciones» lleva a la sección de colecciones del inicio (cambio 7)', () => {
@@ -281,13 +298,32 @@ describe('Navbar', () => {
     expect(cart.firstElementChild).toHaveClass('h-[51.93px]', 'w-[55.93px]');
   });
 
-  it('el carrito no dibuja el número de prendas: el wireframe solo tiene el ícono', () => {
-    localStorage.setItem('vtz-carrito', JSON.stringify([{ id: 'prd-1', addedAt: new Date().toISOString() }]));
+  // Correcciones del 12/12/2026: el carrito mira a la izquierda y muestra cuántas prendas lleva.
+  it('el ícono del carrito mira a la izquierda', () => {
     renderNavbar('/');
-    const cart = screen.getByRole('link', { name: 'Carrito, 1 prendas' });
+    expect(screen.getByRole('img', { name: /^Carrito/ })).toHaveClass('-scale-x-100');
+  });
+
+  it('sin prendas el carrito no dibuja número', () => {
+    renderNavbar('/');
+    const cart = screen.getByRole('link', { name: 'Carrito, 0 prendas' });
     expect(cart.textContent).toBe('');
-    expect(cart.children).toHaveLength(1);
-    localStorage.clear();
+  });
+
+  it('el número del carrito sigue a las prendas que se agregan y se quitan', async () => {
+    localStorage.setItem('vtz-carrito', JSON.stringify([cartEntry('prd-1'), cartEntry('prd-2')]));
+    const user = userEvent.setup();
+    renderNavbar('/', <CartControls />);
+    const cart = screen.getByRole('link', { name: 'Carrito, 2 prendas' });
+    expect(cart).toHaveTextContent('2');
+
+    await user.click(screen.getByRole('button', { name: 'Agregar prd-3' }));
+    expect(cart).toHaveAccessibleName('Carrito, 3 prendas');
+    expect(cart).toHaveTextContent('3');
+
+    await user.click(screen.getByRole('button', { name: 'Quitar todo' }));
+    expect(cart).toHaveAccessibleName('Carrito, 0 prendas');
+    expect(cart.textContent).toBe('');
   });
 
   it('desde lg el buscador crece con la barra entre el logo y el carrito, en la proporción del wireframe', () => {
@@ -348,14 +384,23 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
 
     expect(screen.getByRole('button', { name: 'Cerrar menú' })).toHaveAttribute('aria-expanded', 'true');
     const rows = within(mobileMenu()).getAllByRole('listitem');
-    expect(rows.map((row) => row.textContent)).toEqual(['Inicio', 'Catálogo', 'Colecciones', 'Carrito', 'Contacto']);
-    expect(within(mobileMenu()).getByRole('link', { name: 'Carrito, 0 prendas' })).toHaveAttribute('href', '/carrito');
+    expect(rows.map((row) => row.textContent)).toEqual(['Inicio', 'Catálogo', 'Colecciones', 'Carrito (0)', 'Contacto']);
+    expect(within(mobileMenu()).getByRole('link', { name: 'Carrito (0)' })).toHaveAttribute('href', '/carrito');
+  });
+
+  // Correcciones del 12/12/2026: bajo lg no hay ícono de carrito y la fila dice cuántas prendas lleva.
+  it('la fila «Carrito» muestra entre paréntesis cuántas prendas lleva', async () => {
+    localStorage.setItem('vtz-carrito', JSON.stringify([cartEntry('prd-1')]));
+    const user = userEvent.setup();
+    renderNavbar('/');
+    await openMenu(user);
+    expect(within(mobileMenu()).getByRole('link', { name: 'Carrito (1)' })).toHaveAttribute('href', '/carrito');
   });
 
   it.each([
     ['/', 'Inicio'],
     ['/catalogo', 'Catálogo'],
-    ['/carrito', 'Carrito, 0 prendas'],
+    ['/carrito', 'Carrito (0)'],
   ])('en %s pinta en blanco la fila de «%s», la página actual', async (url, name) => {
     const user = userEvent.setup();
     renderNavbar(url);
