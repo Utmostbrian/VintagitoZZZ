@@ -4,9 +4,10 @@ import { Icon } from '@/components/ui/Icon';
 import { ResponsiveImage } from '@/components/ui/ResponsiveImage';
 import { HOVER_SCRIM_CLASS } from '@/components/ui/hoverReveal';
 import { useDialogFocus } from '@/hooks/useDialogFocus';
+import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { prefersReducedMotion } from '@/lib/motion';
-import { FADE_IN, layoutBox, slideKeyframes } from './cardMotion';
+import { fadeAcrossKeyframes, layoutBox, slideKeyframes } from './cardMotion';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import { useSwipe } from './useSwipe';
 
@@ -95,9 +96,9 @@ function useCascadeRotation(count, enabled) {
   };
 }
 
-// Cada colección se desliza a su caja nueva (FLIP); la que da la vuelta por el extremo de la cascada cambia de lugar sin
-// cruzarla y aparece con un fundido, como las recomendadas del carrito. Las cajas son de reposo: se miden tras cancelar
-// el deslizamiento en curso.
+// Cada colección se desliza a su caja nueva (FLIP); la que da la vuelta por el extremo de la cascada se desvanece donde
+// estaba y reaparece en su lugar nuevo, sin cruzarla. Las cajas son de reposo: se miden tras cancelar el deslizamiento
+// en curso.
 function useCascadeMotion(positions, animated) {
   const cards = useRef([]);
   const rest = useRef([]);
@@ -111,7 +112,8 @@ function useCascadeMotion(positions, animated) {
       const box = layoutBox(card);
       rest.current[index] = { position, box };
       if (!before || !animated) return;
-      card.animate?.(Math.abs(position - before.position) > 1 ? FADE_IN : slideKeyframes(before.box, box), CARD_TIMING);
+      const keyframes = Math.abs(position - before.position) > 1 ? fadeAcrossKeyframes(before.box, box) : slideKeyframes(before.box, box);
+      card.animate?.(keyframes, CARD_TIMING);
     });
   });
 
@@ -123,18 +125,21 @@ function useCascadeMotion(positions, animated) {
 // Ventana de la colección de la captura del usuario sobre «01 · Home — MÓVIL» (el SVG solo trae la cascada en reposo):
 // la foto con marco negro de 4 px centrada sobre la cascada y la X circular en su esquina superior izquierda, en px del
 // lienzo de 892 medidos contra las cajas de la cascada. Va en la celda de la cascada para medirse desde su borde superior;
-// un toque fuera la cierra, como el fondo del Modal.
-function CollectionWindow({ card, style, onClose }) {
-  const dialogRef = useDialogFocus(true, onClose);
+// un toque fuera la cierra, como el fondo del Modal. Aparece y se va con un fundido y un leve zoom, como el Modal; el
+// foco vuelve a la tarjeta en cuanto se cierra, sin esperar el fundido.
+function CollectionWindow({ card, style, open, onClose }) {
+  const { mounted, presenceProps } = usePresence(open);
+  const dialogRef = useDialogFocus(open, onClose);
+  if (!mounted) return null;
   return (
-    <li role="none" className="pointer-events-none relative z-20 col-start-1 row-start-1">
+    <li {...presenceProps} role="none" className={`group pointer-events-none relative z-20 col-start-1 row-start-1 ${PRESENCE_FADE_CLASS}`}>
       <button type="button" aria-label="Cerrar" tabIndex={-1} onClick={onClose} className="pointer-events-auto fixed inset-0 cursor-default" />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={style.nombre}
-        className="pointer-events-auto absolute inset-x-0 top-[174.4px] mx-auto h-[473.2px] w-[642.4px]"
+        className="pointer-events-auto absolute inset-x-0 top-[174.4px] mx-auto h-[473.2px] w-[642.4px] transition-[scale] starting:scale-90 group-data-closing:scale-90"
       >
         <div className="absolute top-[-24.4px] left-[-22.4px] z-10 size-[58.5px]">
           {/* El círculo va en un span: la hoja global le da a todo botón el radio del tema. */}
@@ -169,9 +174,11 @@ export function StyleGrid({ cards, styles }) {
   const shownCards = cards.filter((card) => styleBySlug.has(card.estilo));
   const belowLg = useMediaQuery(BELOW_LG_QUERY);
   const [reducedMotion] = useState(prefersReducedMotion);
-  const [openIndex, setOpenIndex] = useState(null);
-  const closeWindow = useCallback(() => setOpenIndex(null), []);
-  const windowCard = belowLg ? shownCards[openIndex] : undefined;
+  // Al cerrar la ventana queda su colección: la ventana se desvanece con ella.
+  const [collectionWindow, setCollectionWindow] = useState({ index: null, open: false });
+  const closeWindow = useCallback(() => setCollectionWindow((current) => ({ ...current, open: false })), []);
+  const windowCard = belowLg ? shownCards[collectionWindow.index] : undefined;
+  const windowOpen = collectionWindow.open && windowCard !== undefined;
   const { positionOf, listHandlers } = useCascadeRotation(shownCards.length, belowLg && shownCards.length > 1);
   const positions = shownCards.map((_, index) => positionOf(index));
   const registerCard = useCascadeMotion(positions, belowLg && !reducedMotion);
@@ -184,7 +191,7 @@ export function StyleGrid({ cards, styles }) {
         Nuestras Colecciones
       </h2>
       <ul
-        {...(windowCard ? {} : listHandlers)}
+        {...(windowOpen ? {} : listHandlers)}
         style={{ '--cover-rows': grid.rows }}
         className="grid max-lg:mt-[50px] max-lg:w-full max-lg:touch-pan-y max-lg:grid-cols-1 max-lg:empty:hidden lg:mt-[44px] lg:mr-[39.4px] lg:ml-[29.6px] lg:w-auto lg:self-stretch lg:grid-cols-[367fr_569fr_367fr] lg:grid-rows-(--cover-rows) lg:gap-x-[34px] lg:gap-y-0"
       >
@@ -220,7 +227,7 @@ export function StyleGrid({ cards, styles }) {
                   aria-haspopup="dialog"
                   onClick={(event) => {
                     // useSwipe anula el clic que dispara el mismo deslizamiento.
-                    if (!event.defaultPrevented) setOpenIndex(index);
+                    if (!event.defaultPrevented) setCollectionWindow({ index, open: true });
                   }}
                   className={`${CARD_CONTROL_CLASS} cursor-pointer`}
                 >
@@ -234,7 +241,9 @@ export function StyleGrid({ cards, styles }) {
             </li>
           );
         })}
-        {windowCard && <CollectionWindow card={windowCard} style={styleBySlug.get(windowCard.estilo)} onClose={closeWindow} />}
+        {windowCard && (
+          <CollectionWindow card={windowCard} style={styleBySlug.get(windowCard.estilo)} open={windowOpen} onClose={closeWindow} />
+        )}
       </ul>
     </section>
   );
