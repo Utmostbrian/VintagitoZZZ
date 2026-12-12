@@ -129,7 +129,7 @@ existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada
   la que salta de un lado al otro (tramo lejano o loop de tres) no cruza la pantalla: entra desde opacidad 0 en su caja
   nueva, con la duración de su transición.
   La pausa de la franja de marcas es invisible y solo la causa un cursor encima; un toque no la deja detenida.
-- **Favoritas a mano** (pedido del 12/12/2026, cambio 49): el carrusel no avanza solo. Cambia al tocar una
+- **Favoritas a mano** (pedido del 12/12/2026, cambio 50): el carrusel no avanza solo. Cambia al tocar una
   tarjeta lateral, con las flechas izquierda y derecha del teclado (el foco sigue a la prenda del centro) y,
   bajo lg, al deslizarlo; desde lg el gesto horizontal pasa de página. Cada cambio vale en el acto aunque la
   carta anterior siga moviéndose: la animación en curso se cancela y la nueva parte desde donde se ve la carta.

@@ -21,9 +21,9 @@ describe('ProductModal (P-03)', () => {
     Object.assign(product, { talla_etiqueta: null, condicion: null, medidas_cm: null });
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    expect(within(dialog).getByRole('button', { name: /Llevar al carrito/ })).toBeEnabled();
+    expect(within(dialog).getByRole('button', { name: 'Agregar' })).toBeEnabled();
     // El fondo que da el cursor también responde al dedo, que no tiene hover.
-    expect(within(dialog).getByRole('button', { name: /Llevar al carrito/ })).toHaveClass('hover:bg-strong', 'active:bg-strong');
+    expect(within(dialog).getByRole('button', { name: 'Agregar' })).toHaveClass('hover:bg-strong', 'active:bg-strong');
     expect(within(dialog).queryByText(/talla/i)).not.toBeInTheDocument();
     expect(within(dialog).queryByText(/largo/i)).not.toBeInTheDocument();
   });
@@ -143,20 +143,19 @@ describe('ProductModal (P-03)', () => {
     expect(price.firstElementChild).toHaveClass('text-[48px]', 'leading-none');
   });
 
-  it('bajo lg el botón dice «Agregar» como el wireframe y desde lg sigue diciendo «Llevar al carrito»', async () => {
+  // Correcciones del 12/12/2026: «Agregar» también desde lg, en lugar de «Llevar al carrito».
+  it('el botón dice «Agregar» en todas las pantallas y «En el carrito» después de agregar', async () => {
     const product = available();
     const user = userEvent.setup();
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    const button = within(dialog).getByRole('button', { name: /Llevar al carrito/ });
+    const button = within(dialog).getByRole('button', { name: 'Agregar' });
     expect(button).toHaveClass('h-[76.26px]', 'w-full', 'max-lg:font-heading', 'text-[40px]', 'max-lg:tap-area');
     expect(button).not.toHaveClass('font-heading');
-    expect(within(button).getByText('Agregar')).toHaveClass('lg:hidden');
-    expect(within(button).getByText('Llevar al carrito')).toHaveClass('max-lg:hidden');
+    expect(within(dialog).queryByText(/Llevar al carrito/)).not.toBeInTheDocument();
     await user.click(button);
     expect(button).toBeDisabled();
-    expect(within(button).getByText('En el carrito')).toHaveClass('lg:hidden');
-    expect(within(button).getByText('Ya está en el carrito')).toHaveClass('max-lg:hidden');
+    expect(button).toHaveTextContent(/^En el carrito$/);
   });
 
   // Las miniaturas del wireframe miden 37 px reales a 320 px de ancho: el carrusel deja aire alrededor para que su área
@@ -180,7 +179,7 @@ describe('ProductModal (P-03)', () => {
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     expect(within(dialog).getByText('Reservada')).toBeInTheDocument();
-    expect(within(dialog).queryByRole('button', { name: /Llevar al carrito/ })).not.toBeInTheDocument();
+    expect(within(dialog).queryByRole('button', { name: 'Agregar' })).not.toBeInTheDocument();
   });
 
   it('lleva la prenda al carrito una sola vez y registra view_item y add_to_cart (RF-07, RF-25)', async () => {
@@ -188,8 +187,8 @@ describe('ProductModal (P-03)', () => {
     const user = userEvent.setup();
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    await user.click(within(dialog).getByRole('button', { name: /Llevar al carrito/ }));
-    expect(within(dialog).getByRole('button', { name: /Ya está en el carrito/ })).toBeDisabled();
+    await user.click(within(dialog).getByRole('button', { name: 'Agregar' }));
+    expect(within(dialog).getByRole('button', { name: 'En el carrito' })).toBeDisabled();
     expect(JSON.parse(localStorage.getItem('vtz-carrito')).map((entry) => entry.id)).toEqual([product._id]);
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toEqual(expect.arrayContaining(['view_item', 'add_to_cart'])));
   });
@@ -204,7 +203,7 @@ describe('ProductModal (P-03)', () => {
       acceptGa4();
       openProduct(product);
       const dialog = await screen.findByRole('dialog', { name: product.titulo });
-      await user.click(within(dialog).getByRole('button', { name: /Llevar al carrito/ }));
+      await user.click(within(dialog).getByRole('button', { name: 'Agregar' }));
       const expected = {
         currency: env.currencyCode,
         value: product.precio,

@@ -83,8 +83,7 @@ function CartAction({ product }) {
       disabled={inCart}
       className="h-[76.26px] w-full rounded-xl bg-ink text-[40px] text-paper max-lg:tap-area max-lg:pb-[8.86px] max-lg:font-heading lg:h-[calc(77*var(--wf-px))] lg:max-w-[calc(336*var(--wf-px))] lg:text-[calc(36*var(--wf-px))] lg:font-semibold hover:bg-strong active:bg-strong disabled:opacity-60"
     >
-      <span className="lg:hidden">{inCart ? 'En el carrito' : 'Agregar'}</span>
-      <span className="max-lg:hidden">{inCart ? 'Ya está en el carrito' : 'Llevar al carrito'}</span>
+      {inCart ? 'En el carrito' : 'Agregar'}
     </button>
   );
 }
