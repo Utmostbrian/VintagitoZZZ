@@ -44,6 +44,7 @@ const renderNavbar = (url, extra = null) => {
   return router;
 };
 const menu = () => screen.getByRole('navigation', { name: 'Principal' });
+const cartEntry = (id) => ({ id, addedAt: new Date().toISOString() });
 
 function CartControls() {
   const { add, clear } = useCart();
@@ -310,7 +311,6 @@ describe('Navbar', () => {
   });
 
   it('el número del carrito sigue a las prendas que se agregan y se quitan', async () => {
-    const cartEntry = (id) => ({ id, addedAt: new Date().toISOString() });
     localStorage.setItem('vtz-carrito', JSON.stringify([cartEntry('prd-1'), cartEntry('prd-2')]));
     const user = userEvent.setup();
     renderNavbar('/', <CartControls />);
@@ -390,7 +390,7 @@ describe('Navbar móvil (wireframes 01 · Home — MÓVIL)', () => {
 
   // Correcciones del 12/12/2026: bajo lg no hay ícono de carrito y la fila dice cuántas prendas lleva.
   it('la fila «Carrito» muestra entre paréntesis cuántas prendas lleva', async () => {
-    localStorage.setItem('vtz-carrito', JSON.stringify([{ id: 'prd-1', addedAt: new Date().toISOString() }]));
+    localStorage.setItem('vtz-carrito', JSON.stringify([cartEntry('prd-1')]));
     const user = userEvent.setup();
     renderNavbar('/');
     await openMenu(user);

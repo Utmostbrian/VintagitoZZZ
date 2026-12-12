@@ -249,7 +249,7 @@ export function Navbar() {
             to="/carrito"
             className="tap-area absolute top-[30px] flex items-center justify-center max-lg:hidden lg:wf-cx-1320"
           >
-            {/* Mira a la izquierda y lleva la cantidad de prendas (correcciones del 12/12/2026); el número ya está en el nombre accesible. */}
+            {/* El número ya va en el nombre accesible del enlace: el globo es solo visual. */}
             <Icon name="cart-header" className="h-[51.93px] w-[55.93px] -scale-x-100" label={`Carrito, ${count} prendas`} />
             {count > 0 && (
               <span
