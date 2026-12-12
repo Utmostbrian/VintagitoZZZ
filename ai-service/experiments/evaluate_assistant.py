@@ -255,7 +255,8 @@ def includes(text: str, expected: str) -> bool:
 
 
 def list_has_total(request: dict, text: str) -> bool:
-    detail = (request.get("datos") or {}).get("detalle") if isinstance(request.get("datos"), dict) else None
+    data = request.get("datos")
+    detail = data.get("detalle") if isinstance(data, dict) else None
     if not detail:
         return True
     listed = sum(bool(LIST_LINE.match(line)) for line in text.splitlines())
@@ -275,14 +276,14 @@ def answer_checks(case: dict, text: str, suffix: str) -> dict[str, bool]:
         | period_days(text, request.get("periodo"))
         | {float(n) for n in case.get("cifras_permitidas", [])}
     )
-    prose = [line for line in text.splitlines() if not LIST_LINE.match(line)]
+    lines = text.splitlines()
+    prose = [line for line in lines if not LIST_LINE.match(line)]
     return {
         "formato_moneda": len(loose.findall(text)) == len(amounts) and not misplaced.search(text),
         "montos_de_datos": set(amounts) <= allowed_amounts,
         "cifras_de_datos": numbers_in(without_amounts) <= allowed_numbers,
         "lista_con_total": list_has_total(request, text),
-        "sin_listas": not case.get("sin_listas")
-        or not any(LIST_LINE.match(line) for line in text.splitlines()),
+        "sin_listas": not case.get("sin_listas") or len(prose) == len(lines),
         "sin_montos": not case.get("sin_montos") or not (loose.search(text) or misplaced.search(text)),
         "debe_incluir": all(includes(text, item) for item in case.get("debe_incluir", [])),
         "no_debe_incluir": not any(
