@@ -210,8 +210,9 @@ class ProductoService {
       { _id: id, estado_publicacion: 'publicada' },
       { costo: 0 },
     )
-      .populate('estilo_id', 'nombre slug')
-      .populate('coleccion_id', 'nombre slug')
+      // Un estilo o colección inactivos llegan como null: el sitio no enlaza catálogos que ya no muestra (cambio 49).
+      .populate({ path: 'estilo_id', select: 'nombre slug', match: { activo: true } })
+      .populate({ path: 'coleccion_id', select: 'nombre slug', match: { activa: true } })
       .populate('tipo_id', 'nombre slug')
       .lean();
 

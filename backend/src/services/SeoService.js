@@ -100,16 +100,16 @@ const findAvailableProducts = (filter, limit) =>
     .limit(limit)
     .lean();
 
-// Primero la misma colección; si no alcanza, se completa con el mismo estilo.
+// Primero la misma colección; si no alcanza, se completa con el mismo estilo. Los inactivos no sugieren prendas.
 async function findRelatedProducts(product) {
-  const sameCollection = await findAvailableProducts(
-    { _id: { $ne: product._id }, coleccion_id: product.coleccion_id._id },
-    RELATED_PRODUCTS_LIMIT,
-  );
-  if (sameCollection.length === RELATED_PRODUCTS_LIMIT) return sameCollection;
-  const excluded = [product._id, ...sameCollection.map(({ _id }) => _id)];
+  const { _id: productId, coleccion_id: collection, estilo_id: style } = product;
+  const sameCollection = collection
+    ? await findAvailableProducts({ _id: { $ne: productId }, coleccion_id: collection._id }, RELATED_PRODUCTS_LIMIT)
+    : [];
+  if (sameCollection.length === RELATED_PRODUCTS_LIMIT || !style) return sameCollection;
+  const excluded = [productId, ...sameCollection.map(({ _id }) => _id)];
   const sameStyle = await findAvailableProducts(
-    { _id: { $nin: excluded }, estilo_id: product.estilo_id._id },
+    { _id: { $nin: excluded }, estilo_id: style._id },
     RELATED_PRODUCTS_LIMIT - sameCollection.length,
   );
   return [...sameCollection, ...sameStyle];
@@ -162,12 +162,13 @@ function productPage({ brand, policies, product, related }) {
   const title = `${product.titulo} | ${brand.name}`;
   const description = product.descripcion || brand.description;
   const image = socialImage(product.imagenes[0], product.titulo);
+  // Estilo y colección inactivos llegan como null del populate: sus migas no se publican (cambio 49).
   const crumbs = [
     homeCrumb(brand),
-    { name: style.nombre, url: siteUrl(catalogPath(style.slug)) },
-    { name: collection.nombre, url: siteUrl(catalogPath(style.slug, collection.slug)) },
+    style && { name: style.nombre, url: siteUrl(catalogPath(style.slug)) },
+    style && collection && { name: collection.nombre, url: siteUrl(catalogPath(style.slug, collection.slug)) },
     { name: product.titulo, url },
-  ];
+  ].filter(Boolean);
   const inStock = effectiveStockState(product) === 'disponible';
   return {
     title,
@@ -320,8 +321,8 @@ class SeoService {
   async renderProduct(id) {
     if (!mongoose.isValidObjectId(id)) return null;
     const product = await Product.findOne({ _id: id, ...PUBLISHED }, PRODUCT_FIELDS)
-      .populate('estilo_id', 'nombre slug')
-      .populate('coleccion_id', 'nombre slug')
+      .populate({ path: 'estilo_id', select: 'nombre slug', match: { activo: true } })
+      .populate({ path: 'coleccion_id', select: 'nombre slug', match: { activa: true } })
       .lean();
     if (!product) return null;
     const isSold = effectiveStockState(product) === 'vendida';

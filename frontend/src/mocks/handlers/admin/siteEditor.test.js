@@ -99,11 +99,14 @@ describe('Editar página (mock, RF-26)', () => {
     expect((await patchSite({ colecciones_portada: Array(limits.colecciones + 1).fill(card) })).status).toBe(422);
   });
 
-  // Pedido del usuario (03/12/2026): Y2K entra a la portada; las tarjetas del seed caben en el límite y se guardan.
-  it('la portada del seed muestra cada estilo, Y2K incluido, y el límite admite guardarla tal cual', async () => {
+  // Pedido del usuario (03/12/2026, cambio 45; Y2K fuera desde el cambio 49): cada estilo activo tiene su tarjeta en la
+  // portada; las tarjetas del seed caben en el límite y se guardan.
+  it('la portada del seed muestra cada estilo activo, sin Y2K, y el límite admite guardarla tal cual', async () => {
     await login();
     const admin = await (await fetch(`${API}/api/admin/sitio`)).json();
-    expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).toEqual(expect.arrayContaining(db.styles.map((style) => style.slug)));
+    const coverStyles = (await publicSite()).colecciones_portada.map((card) => card.estilo);
+    expect(coverStyles.toSorted()).toEqual(db.styles.filter((style) => style.activo).map((style) => style.slug).toSorted());
+    expect(coverStyles).not.toContain('y2k');
     expect(admin.colecciones_portada.length).toBeLessThanOrEqual(admin.limites_portada.colecciones);
     expect((await patchSite({ colecciones_portada: admin.colecciones_portada })).status).toBe(200);
   });

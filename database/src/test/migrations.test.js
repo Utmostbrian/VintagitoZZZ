@@ -11,6 +11,7 @@ import * as socialCaptures from '../../migrations/20261202120000-capturas-de-per
 import * as y2kCollection from '../../migrations/20261203120000-coleccion-y2k-en-portada';
 import * as productCost from '../../migrations/20261204120000-costo-de-compra-en-productos';
 import * as y2kProducts from '../../migrations/20261208120000-prendas-en-coleccion-y2k';
+import * as removeY2k from '../../migrations/20261212120000-quitar-y2k-del-sitio-publico';
 import { seedCatalog } from '../seed/seedDatabase';
 
 let memory;
@@ -132,9 +133,10 @@ describe('migraciones (TRD v1.4 §8)', () => {
   it('suma la tarjeta y el banner de Y2K a las bases que ya cargaron la portada, sin pisar lo del panel, y down los quita', async () => {
     const siteContent = memory.db.collection('site_content');
     const collections = memory.db.collection('collections');
-    const y2kCard = site.colecciones_portada.find((card) => card.estilo === 'y2k');
-    const y2kBanner = catalog.estilos.find((style) => style.slug === 'y2k').colecciones[0];
-    const previousCards = site.colecciones_portada.filter((card) => card !== y2kCard);
+    // Cambio 49: Y2K ya no está en los seeds, así que la migración guarda su tarjeta y su banner.
+    const { Y2K_CARD: y2kCard, Y2K_BANNER: y2kBanner } = y2kCollection;
+    const previousCards = site.colecciones_portada;
+    expect(previousCards.some((card) => card.estilo === 'y2k')).toBe(false);
     await siteContent.insertOne({ bloque: 'colecciones_portada', items: previousCards });
     await collections.updateOne({ slug: y2kBanner.slug }, { $set: { portada: null } });
     const storedCards = async () => (await siteContent.findOne({ bloque: 'colecciones_portada' })).items;
@@ -182,7 +184,7 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await products.deleteMany({ sku: /^COSTO-/ });
   });
 
-  // Pedido del usuario (08/12/2026, cambio 47): las bases sembradas antes del cambio terminan con el Y2K de catalog.json.
+  // Pedido del usuario (08/12/2026, cambio 47; revertido por el cambio 49): las bases sembradas antes llevan prendas a Y2K.
   it('lleva a Y2K las prendas que estaban en otro estilo sin pisar lo del panel, y down las devuelve', async () => {
     await seedCatalog();
     const products = memory.db.collection('products');
@@ -203,8 +205,6 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await y2kProducts.up(memory.db);
     const movedToY2k = movedEntries.filter(([sku]) => sku !== panelSku).map(([sku]) => [sku, y2k]);
     expect(await placeBySku()).toEqual({ ...seededBefore, ...Object.fromEntries(movedToY2k) });
-    const catalogY2k = catalog.productos.filter((product) => product.estilo === 'y2k' && product.sku !== panelSku);
-    expect((await products.find(y2k).toArray()).map(({ sku }) => sku).sort()).toEqual(catalogY2k.map(({ sku }) => sku).sort());
 
     await y2kProducts.down(memory.db);
     expect(await placeBySku()).toEqual(seededBefore);
@@ -219,5 +219,51 @@ describe('migraciones (TRD v1.4 §8)', () => {
     for (const sku of streetwearSkus) expect(afterRename[sku]).toEqual(seededBefore[sku]);
     await y2kProducts.down(memory.db);
     await collections.updateOne({ slug: 'streetwear-renombrada' }, { $set: { slug: 'streetwear' } });
+  });
+  // Pedido del usuario (12/12/2026, cambio 49): Y2K sale del sitio público; el panel puede volver a activarlo.
+  it('saca Y2K del sitio público sin pisar lo del panel y down lo deja como estaba tras los cambios 45 y 47', async () => {
+    await seedCatalog();
+    const products = memory.db.collection('products');
+    const siteContent = memory.db.collection('site_content');
+    const y2kStyle = () => memory.db.collection('styles').findOne({ slug: 'y2k' });
+    const y2kCollectionDoc = () => memory.db.collection('collections').findOne({ slug: 'y2k' });
+    const storedCards = async () => (await siteContent.findOne({ bloque: 'colecciones_portada' })).items;
+    const skusIn = async (slug) => {
+      const { _id } = await memory.db.collection('collections').findOne({ slug });
+      return (await products.find({ coleccion_id: _id }, { projection: { sku: 1 } }).toArray()).map(({ sku }) => sku).sort();
+    };
+    const placeIn = async (slug) => {
+      const { _id: coleccion_id, estilo_id } = await memory.db.collection('collections').findOne({ slug });
+      return { coleccion_id, estilo_id };
+    };
+    // Otros tests movieron prendas: todas vuelven a donde las deja seed/catalog.json.
+    for (const { sku, coleccion } of catalog.productos) await products.updateOne({ sku }, { $set: await placeIn(coleccion) });
+    const movedSkus = Object.keys(y2kProducts.PREVIOUS_COLLECTION_BY_SKU);
+    const seededY2kSkus = catalog.productos.filter((product) => product.estilo === 'y2k').map(({ sku }) => sku).sort();
+    // seedCatalog ya cargó la portada del seed; el banner de Y2K vuelve a vacío, como lo deja el seed actual.
+    await memory.db.collection('collections').updateOne({ slug: 'y2k' }, { $set: { portada: null } });
+    expect(await storedCards()).toEqual(site.colecciones_portada);
+
+    await removeY2k.down(memory.db);
+    expect((await y2kStyle()).activo).toBe(true);
+    expect((await y2kCollectionDoc()).activa).toBe(true);
+    expect((await y2kCollectionDoc()).portada).toBe(y2kCollection.Y2K_BANNER.portada);
+    expect((await storedCards()).map(({ estilo }) => estilo)).toContain('y2k');
+    expect(await skusIn('y2k')).toEqual([...seededY2kSkus, ...movedSkus].sort());
+
+    const [panelSku] = movedSkus;
+    await products.updateOne({ sku: panelSku }, { $set: await placeIn('vintage') });
+
+    await removeY2k.up(memory.db);
+    await removeY2k.up(memory.db);
+    expect((await y2kStyle()).activo).toBe(false);
+    expect((await y2kCollectionDoc()).activa).toBe(false);
+    expect((await y2kCollectionDoc()).portada).toBeNull();
+    expect(await storedCards()).toEqual(site.colecciones_portada);
+    expect(await skusIn('y2k')).toEqual(seededY2kSkus);
+    expect(await skusIn('vintage')).toContain(panelSku);
+    for (const [sku, slug] of Object.entries(y2kProducts.PREVIOUS_COLLECTION_BY_SKU)) {
+      if (sku !== panelSku) expect(await skusIn(slug)).toContain(sku);
+    }
   });
 });

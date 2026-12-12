@@ -57,9 +57,9 @@ const brandsList = () => screen.getByRole('list', { name: 'Marcas del carrusel' 
 const brandNames = () => within(brandsList()).getAllByRole('img').map((image) => image.getAttribute('alt'));
 const saveButton = () => screen.getByRole('button', { name: 'Guardar cambios' });
 const imageFile = (bytes = 10, name = 'tarjeta.webp') => new File([new Uint8Array(bytes)], name, { type: 'image/webp' });
-// Con una tarjeta por estilo no queda colección libre que elegir: estas pruebas quitan la de Y2K para tener una.
-const freeY2kCollection = () => {
-  db.site.colecciones_portada = db.site.colecciones_portada.filter((card) => card.estilo !== 'y2k');
+// Con una tarjeta por estilo activo no queda colección libre que elegir: estas pruebas quitan la de Old Money para tener una.
+const freeOldMoneyCollection = () => {
+  db.site.colecciones_portada = db.site.colecciones_portada.filter((card) => card.estilo !== 'old-money');
 };
 const coverNames = () => within(screen.getByRole('list', { name: 'Colecciones de portada' })).getAllByRole('listitem').map((item) => item.querySelector('p').textContent);
 
@@ -77,7 +77,8 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     const covers = screen.getByRole('list', { name: 'Colecciones de portada' });
     expect(within(covers).getByText('Streetwear')).toBeInTheDocument();
     expect(within(covers).getByText('Old Money')).toBeInTheDocument();
-    expect(within(covers).getByText('Y2K')).toBeInTheDocument();
+    // Cambio 49: Y2K está inactivo y no tiene tarjeta en la portada.
+    expect(within(covers).queryByText('Y2K')).not.toBeInTheDocument();
   });
 
   it('reordena las marcas con el teclado y Guardar cambios lo refleja en el sitio público', async () => {
@@ -251,7 +252,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
   });
 
   it('la lista «Elegir colección» se cierra con un desvanecido y el diálogo sigue abierto', async () => {
-    freeY2kCollection();
+    freeOldMoneyCollection();
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
     await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
@@ -259,7 +260,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     const exit = stubExitAnimation();
     await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
     const options = within(dialog).getByRole('group', { name: 'Colecciones' });
-    await user.click(within(options).getByRole('button', { name: 'Y2K' }));
+    await user.click(within(options).getByRole('button', { name: 'Old Money' }));
     expect(dialog.parentElement).not.toHaveAttribute('data-closing');
     await expectFadesOut(options, exit);
   });
@@ -275,7 +276,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
   });
 
   it('elige la colección de una tarjeta en la lista desplegable y la guarda', async () => {
-    freeY2kCollection();
+    freeOldMoneyCollection();
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
     await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
@@ -290,21 +291,21 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect(screen.getByRole('dialog', { name: 'Editar presentación de la colección' })).toBeInTheDocument();
 
     await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
-    await user.click(within(dialog).getByRole('button', { name: 'Y2K' }));
-    expect(within(dialog).getByRole('button', { name: /Nombre de visualización/ })).toHaveTextContent('Y2K');
+    await user.click(within(dialog).getByRole('button', { name: 'Old Money' }));
+    expect(within(dialog).getByRole('button', { name: /Nombre de visualización/ })).toHaveTextContent('Old Money');
     await user.click(within(dialog).getByRole('button', { name: 'Guardar' }));
     await user.click(saveButton());
-    await waitFor(async () => expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).toContain('y2k'));
+    await waitFor(async () => expect((await publicSite()).colecciones_portada.map((card) => card.estilo)).toContain('old-money'));
   });
 
   it('tras elegir otra colección, la tarjeta puede volver a la suya dentro del mismo diálogo', async () => {
-    freeY2kCollection();
+    freeOldMoneyCollection();
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
     await user.click(within(within(covers).getByText('Vintage').closest('li')).getByRole('button', { name: 'Editar' }));
     const dialog = screen.getByRole('dialog', { name: 'Editar presentación de la colección' });
     await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
-    await user.click(within(dialog).getByRole('button', { name: 'Y2K' }));
+    await user.click(within(dialog).getByRole('button', { name: 'Old Money' }));
     await user.click(within(dialog).getByRole('button', { name: /Nombre de visualización/ }));
 
     const options = within(dialog).getByRole('group', { name: 'Colecciones' });
@@ -312,7 +313,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     expect(within(options).getByRole('button', { name: 'Streetwear' })).toBeDisabled();
   });
 
-  // Pedido del usuario (03/12/2026): con Y2K el superadmin ordena las cinco tarjetas, como las marcas.
+  // Pedido del usuario (03/12/2026): el superadmin ordena las tarjetas de colecciones, como las marcas.
   it('reordena las colecciones de portada con el teclado y arrastrando, y Guardar cambios lo refleja en el sitio público', async () => {
     const { user } = renderEditor();
     const covers = await screen.findByRole('list', { name: 'Colecciones de portada' });
