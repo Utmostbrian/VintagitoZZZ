@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE_SIZE, grossProfit } from '@vintagitozzz/database';
+import { ACTIVE_COLLECTION_POPULATE, ACTIVE_STYLE_POPULATE } from '../utils/activeTaxonomy.js';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
 import { effectiveStockState } from '../utils/stockState.js';
@@ -210,9 +211,8 @@ class ProductoService {
       { _id: id, estado_publicacion: 'publicada' },
       { costo: 0 },
     )
-      // Un estilo o colección inactivos llegan como null: el sitio no enlaza catálogos que ya no muestra (cambio 49).
-      .populate({ path: 'estilo_id', select: 'nombre slug', match: { activo: true } })
-      .populate({ path: 'coleccion_id', select: 'nombre slug', match: { activa: true } })
+      .populate(ACTIVE_STYLE_POPULATE)
+      .populate(ACTIVE_COLLECTION_POPULATE)
       .populate('tipo_id', 'nombre slug')
       .lean();
 

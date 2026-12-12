@@ -11,6 +11,7 @@ import {
   webSiteJsonLd,
 } from '@vintagitozzz/database/seo';
 import config from '../config/env.js';
+import { ACTIVE_COLLECTION_POPULATE, ACTIVE_STYLE_POPULATE } from '../utils/activeTaxonomy.js';
 import { memoizeFor } from '../utils/memoizeFor.js';
 import { MERCHANT_FEED_END, renderMerchantFeedItem, renderMerchantFeedStart, renderSitemap } from '../utils/seoTemplates.js';
 import { productUrl, siteUrl } from '../utils/siteUrls.js';
@@ -321,8 +322,8 @@ class SeoService {
   async renderProduct(id) {
     if (!mongoose.isValidObjectId(id)) return null;
     const product = await Product.findOne({ _id: id, ...PUBLISHED }, PRODUCT_FIELDS)
-      .populate({ path: 'estilo_id', select: 'nombre slug', match: { activo: true } })
-      .populate({ path: 'coleccion_id', select: 'nombre slug', match: { activa: true } })
+      .populate(ACTIVE_STYLE_POPULATE)
+      .populate(ACTIVE_COLLECTION_POPULATE)
       .lean();
     if (!product) return null;
     const isSold = effectiveStockState(product) === 'vendida';
