@@ -216,5 +216,5 @@ La capa de datos (`database/`: modelos, migraciones, índices y seed en Atlas; e
 | `view_item_list` | Grilla del catálogo y de cada colección (cada página), carrusel de destacados | Las de la página o del carrusel |
 | `select_item` | Tarjeta de la grilla y prenda central del carrusel | La elegida, con lista y posición |
 | `view_item` | Ficha de la prenda | La de la ficha |
-| `add_to_cart` | «Llevar al carrito» en la tarjeta o la ficha | La agregada |
+| `add_to_cart` | Ícono del carrito en la tarjeta o «Agregar» en la ficha | La agregada |
 | `begin_checkout` | Primer envío del pedido con ese contenido del carrito | Las del carrito |
