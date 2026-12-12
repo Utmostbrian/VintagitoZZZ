@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { useSite } from '@/context/SiteContext';
 import { SMOOTH_SCROLL_STATE } from '@/hooks/useScrollToHash';
 
@@ -29,8 +29,7 @@ function FooterLink({ to, children }) {
 export function Footer() {
   const { data } = useSite();
   const profiles = data?.site.perfiles ?? [];
-  // Un enlace solo con fragmento perdería la búsqueda (?tipo=) de la página actual.
-  const contactLink = { search: useLocation().search, hash: '#contacto' };
+  const whatsappUrl = data?.site.whatsapp_url;
   return (
     <footer id="contacto" className="mobile-canvas bg-ink text-paper [anchor-name:--site-footer]">
       <div className="relative h-[1142px] lg:h-[365px]">
@@ -42,12 +41,8 @@ export function Footer() {
             <li><FooterLink to="/">Inicio</FooterLink></li>
             <li><FooterLink to="/catalogo">Catálogo</FooterLink></li>
             <li><FooterLink to="/#colecciones">Colecciones</FooterLink></li>
-            <li>
-              <FooterLink to={contactLink}>
-                <span className="lg:hidden">Contacto</span>
-                <span className="max-lg:hidden">Redes sociales</span>
-              </FooterLink>
-            </li>
+            {/* Baja a «Nuestras Redes» del inicio desde cualquier página, como el menú de escritorio (Correcciones 12/12/2026). */}
+            <li><FooterLink to="/#redes">Redes Sociales</FooterLink></li>
           </ul>
         </nav>
         <nav aria-labelledby="footer-about" className={`${columnClass} max-lg:top-[831px] lg:w-[197.25px] lg:wf-cx-503.25`}>
@@ -56,7 +51,13 @@ export function Footer() {
           </h2>
           <ul className={listClass}>
             <li><FooterLink to="/nosotros">Acerca de vintagitozzz</FooterLink></li>
-            <li><FooterLink to={contactLink}>Contáctanos</FooterLink></li>
+            {whatsappUrl && (
+              <li>
+                <a href={whatsappUrl} target="_blank" rel="noreferrer" className={linkClass}>
+                  Escríbenos
+                </a>
+              </li>
+            )}
           </ul>
         </nav>
         <section aria-labelledby="footer-social" className={`${columnClass} max-lg:top-[522px] lg:w-[181px] lg:wf-cx-781.5`}>

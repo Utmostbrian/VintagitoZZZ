@@ -1317,3 +1317,26 @@ entre paréntesis cuántos productos se agregaron» (captura de la fila «Carrit
 - La fila del menú móvil dice «Carrito (N)», también con 0; ese texto es su nombre accesible.
 - El botón de la ficha dice «Agregar» en todas las pantallas y «En el carrito» después de agregar (antes, desde lg,
   «Ya está en el carrito»), un solo texto para los dos anchos.
+
+## 50. Pie con «Escríbenos» y «Redes Sociales» (12/12/2026)
+
+**Hoy:** en el pie, Navegación termina en «Contacto» bajo lg y «Redes sociales» desde lg, y Nosotros en «Contáctanos»;
+los tres bajan al propio pie (`#contacto`) sin salir de la página.
+
+**Pedido del usuario (Correcciones, 12/12/2026):** «En NOSOTROS ya no dice "Contáctanos", cambiar a "Escríbenos". En
+NAVEGACIÓN debe decir "Redes Sociales" en lugar de "Contacto", en móvil y escritorio. "Escríbenos" redirige a
+WhatsApp, "Redes sociales" a las publicaciones en el home.»
+
+**Cambio:**
+
+- Navegación del pie: «Redes Sociales» en todas las pantallas, enlace a `/#redes` («Nuestras Redes» del inicio) con
+  desplazamiento animado desde cualquier página, igual que «Redes sociales» del menú de escritorio.
+- Nosotros del pie: «Escríbenos» abre en otra pestaña el chat de WhatsApp del negocio. `GET /api/sitio` suma
+  `whatsapp_url` (`https://wa.me/<WHATSAPP_BUSINESS_PHONE>`, sin mensaje); `WhatsAppService` arma ese enlace y el del
+  pedido desde el mismo número. Mientras el sitio carga, o si la API no lo trae, la fila no se dibuja.
+- El número del negocio pasa a ser público en la API del sitio: ya lo veía cualquier cliente al confirmar un pedido.
+  El pre-render SEO sigue sin él.
+- «Contacto» del menú hamburguesa sigue bajando al pie (`#contacto`); el pedido no lo nombra.
+- El subrayado de la opción actual del menú de escritorio (cambio del 03/12/2026) y el triángulo de «Catálogo» en el
+  menú móvil (03/12/2026) ya no están en `dev`; las capturas del pedido muestran un despliegue anterior. Quedan
+  pruebas que fijan ambos.

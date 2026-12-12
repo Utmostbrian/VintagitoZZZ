@@ -127,6 +127,12 @@ describe('Bloque 2: Sitio, redes y eventos', () => {
     expect(res.body.perfiles[0].usuario).toBe('vintagitozzz');
   });
 
+  // «Escríbenos» del pie abre el chat del negocio (Correcciones 12/12/2026): sin mensaje armado, como un contacto.
+  it('GET /api/sitio entrega el enlace al WhatsApp del negocio sin texto de pedido', async () => {
+    const res = await request(app).get('/api/sitio');
+    expect(res.body.whatsapp_url).toBe(`https://wa.me/${config.WHATSAPP_BUSINESS_PHONE}`);
+  });
+
   it('GET /api/sitio entrega la captura de cada perfil y null cuando no tiene', async () => {
     await SocialLink.create({ plataforma: 'tiktok', usuario: 'sin-captura', url: 'https://tiktok.com/@sin-captura', visible: true, orden: 3 });
 
