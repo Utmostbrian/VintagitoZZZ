@@ -296,6 +296,17 @@ describe('LandingPage (P-01)', () => {
       expect(navigation).toHaveReturnedWith(true);
     });
 
+    // La lateral que sale sigue montada (se desvanece en su lugar) y recibe el clic del mismo gesto.
+    it('el clic que suelta un deslizamiento sobre una tarjeta lateral no la trae al centro', async () => {
+      mockBelowLg(true);
+      const { carousel, featured, centerLink } = await renderFavorites();
+      const leftCard = within(carousel).getByRole('button', { name: `Ver ${featured.at(-1).titulo}` });
+
+      swipe(leftCard, 1);
+      fireEvent.click(leftCard, { detail: 1 });
+      expect(centerLink()).toHaveAccessibleName(featured[1].titulo);
+    });
+
     it('desde lg el gesto queda para pasar de página (pedido del 03/12/2026) y el carrusel no se mueve', async () => {
       mockBelowLg(false);
       const { featured, centerLink } = await renderFavorites();

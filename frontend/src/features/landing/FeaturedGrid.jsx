@@ -261,7 +261,9 @@ function FeaturedCarousel({ products }) {
                 <button
                   type="button"
                   aria-label={`Ver ${product.titulo}`}
-                  onClick={() => bringToCenter(index)}
+                  onClick={(event) => {
+                    if (!event.defaultPrevented) bringToCenter(index);
+                  }}
                   onKeyDown={moveWithArrows}
                   className={`${CARD_CONTROL_CLASS} cursor-pointer`}
                 />
