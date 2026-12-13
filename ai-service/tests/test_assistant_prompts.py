@@ -82,6 +82,15 @@ def test_plan_prompt_names_filters_reservations_and_single_garments(rule):
     assert rule in PLAN_RULES
 
 
+def test_plan_prompt_rejects_one_identified_garment_not_a_described_group_in_stock():
+    assert "prenda descrita" not in PLAN_RULES
+    assert "una sola prenda, con su código vtz-" in PLAN_RULES
+
+
+def test_plan_prompt_keeps_the_named_filters_when_the_question_adds_a_size():
+    assert "tallas u ocasiones no son filtros: se dejan fuera sin quitar el estilo" in PLAN_RULES
+
+
 @pytest.mark.parametrize(("field", "value"), [("segmento", "en_riesgo"), ("estado", "pendiente")])
 def test_plan_schema_offers_the_closed_values_of_segment_and_order_state(field, value):
     params = plan_response_schema(["clientes_segmento", "pedidos_estado"])["properties"]["parametros"]

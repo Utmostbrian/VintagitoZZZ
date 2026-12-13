@@ -1338,8 +1338,11 @@ su exactitud de respuesta» (las respuestas del cambio 48: tono natural y juveni
   es `plan_invalido`.
 - Prompt del plan: las reservas usan `pedidos_estado` sin `estado` (reserva = pedido pendiente o confirmado); se usan
   todos los filtros que la pregunta nombra, escritos tal como aparecen (el Core API los resuelve por slug); las tallas
-  no son filtros; una prenda puntual (código VTZ-, si sigue disponible, precio, condición o autenticidad) o cómo
-  comprar devuelven consulta null.
+  no son filtros y se dejan fuera sin quitar el estilo, la colección o el tipo que la pregunta nombra; una prenda
+  puntual (una sola prenda, con su código VTZ- o señalada como «esta chaqueta»: si todavía está, su precio, condición
+  o autenticidad) o cómo comprar devuelven consulta null. La regla nombraba antes «una prenda descrita para saber si
+  sigue disponible» y mandaba a null las preguntas de stock por tipo, estilo y talla («¿Tienen gorras estilo Oversize
+  en talla XS?»), que deben ir a `inventario_estado` con su tipo y su estilo (corregido el 13/12/2026).
 - Prompt de la respuesta: nunca el código de moneda junto a un número, sin montos ni cifras en cero cuando `datos`
   trae `sin_datos`, y sin saludo tampoco al rechazar.
 - Gemini: el texto de la respuesta une todas las partes y descarta las de razonamiento (`thought`).
@@ -1354,5 +1357,8 @@ su exactitud de respuesta» (las respuestas del cambio 48: tono natural y juveni
 
 **Riesgo:** el resultado del LLM varía entre corridas aun con temperature 0: el 12/12/2026, variantes chicas del
 prompt del plan dieron entre 77 % y 92 % de plan exacto, sobre todo en las preguntas de stock con estilo y talla;
-comparar siempre más de una corrida. El plan gratuito de Gemini empieza a devolver 429 tras unas 450 llamadas
+comparar siempre más de una corrida. El 13/12/2026, la frase que conserva estilo, colección y tipo junto a una talla
+llevó las 12 preguntas de stock a plan exacto, pero «¿Cuántos pedidos pendientes tengo?» pasó a salir sin `estado`
+(4 de 4 corridas; sin la frase, 1 de 4): `pedidos_estado` sin `estado` devuelve la fila de cada estado, así que el
+dato sigue llegando a la respuesta. El plan gratuito de Gemini empieza a devolver 429 tras unas 450 llamadas
 seguidas en el día: una corrida con errores del proveedor no sirve para comparar.
