@@ -12,6 +12,7 @@ import * as y2kCollection from '../../migrations/20261203120000-coleccion-y2k-en
 import * as productCost from '../../migrations/20261204120000-costo-de-compra-en-productos';
 import * as y2kProducts from '../../migrations/20261208120000-prendas-en-coleccion-y2k';
 import * as removeY2k from '../../migrations/20261212120000-quitar-y2k-del-sitio-publico';
+import * as latestPosts from '../../migrations/20261212130000-capturas-de-ultima-publicacion';
 import { seedCatalog } from '../seed/seedDatabase';
 
 let memory;
@@ -119,14 +120,58 @@ describe('migraciones (TRD v1.4 §8)', () => {
     const captureOf = async (url) => (await links.findOne({ url })).captura;
 
     await socialCaptures.up(memory.db);
-    expect(instagram.captura).toBeTruthy();
-    expect(await captureOf(instagram.url)).toEqual(instagram.captura);
+    expect(await captureOf(instagram.url)).toEqual(socialCaptures.PROFILE_CAPTURES[instagram.plataforma]);
     expect(await captureOf(tiktok.url)).toEqual(panelCapture);
     expect(await captureOf(otherUrl)).toBeUndefined();
 
     await socialCaptures.down(memory.db);
     expect(await captureOf(instagram.url)).toBeNull();
     expect(await captureOf(tiktok.url)).toEqual(panelCapture);
+    await links.deleteMany({});
+  });
+  // Corrección del 12/12/2026: la tarjeta de «Nuestras Redes» muestra la última publicación en vez del perfil.
+  it('cambia la captura de perfil del seed por la última publicación sin pisar la del panel ni otros perfiles, y down la devuelve', async () => {
+    const links = memory.db.collection('social_links');
+    const [instagram, tiktok] = site.perfiles;
+    const panelCapture = { cloudinary_public_id: 'site/subida-desde-el-panel', texto_alternativo: 'Captura subida desde el panel' };
+    const otherUrl = 'https://www.instagram.com/otra-cuenta';
+    const instagramProfileCapture = socialCaptures.PROFILE_CAPTURES[instagram.plataforma];
+    await links.insertMany([
+      { plataforma: instagram.plataforma, usuario: instagram.usuario, url: instagram.url, captura: instagramProfileCapture },
+      { plataforma: tiktok.plataforma, usuario: tiktok.usuario, url: tiktok.url, captura: panelCapture },
+      { plataforma: 'instagram', usuario: 'otra-cuenta', url: otherUrl, captura: instagramProfileCapture },
+    ]);
+    const captureOf = async (url) => (await links.findOne({ url })).captura;
+
+    await latestPosts.up(memory.db);
+    expect(instagram.captura.cloudinary_public_id).toBe('site/social-instagram-post');
+    expect(await captureOf(instagram.url)).toEqual(instagram.captura);
+    expect(await captureOf(tiktok.url)).toEqual(panelCapture);
+    expect(await captureOf(otherUrl)).toEqual(instagramProfileCapture);
+
+    await latestPosts.down(memory.db);
+    expect(await captureOf(instagram.url)).toEqual(instagramProfileCapture);
+    expect(await captureOf(tiktok.url)).toEqual(panelCapture);
+    await links.deleteMany({});
+  });
+  it('down de 20261202 quita las capturas de perfil aunque el seed ya tenga la última publicación, solo o tras 20261212', async () => {
+    const links = memory.db.collection('social_links');
+    const insertSeededProfiles = () => links.insertMany(site.perfiles.map(({ plataforma, usuario, url }) => ({ plataforma, usuario, url })));
+    const captures = async () => (await links.find({}).sort({ url: 1 }).toArray()).map((link) => link.captura);
+    const nullCaptures = site.perfiles.map(() => null);
+
+    await insertSeededProfiles();
+    await socialCaptures.up(memory.db);
+    await latestPosts.up(memory.db);
+    await latestPosts.down(memory.db);
+    await socialCaptures.down(memory.db);
+    expect(await captures()).toEqual(nullCaptures);
+    await links.deleteMany({});
+
+    await insertSeededProfiles();
+    await socialCaptures.up(memory.db);
+    await socialCaptures.down(memory.db);
+    expect(await captures()).toEqual(nullCaptures);
     await links.deleteMany({});
   });
   // Pedido del usuario (03/12/2026): Y2K deja de ser solo filtro del catálogo y tiene tarjeta y banner como las demás.
