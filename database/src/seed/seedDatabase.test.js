@@ -53,19 +53,21 @@ describe('seedDatabase', () => {
     expect(covers.items.find((card) => card.estilo === 'deportivos').cloudinary_public_id).toBe('site/home-collection-sports');
   });
 
-  // Pedido del usuario (03/12/2026): toda colección del catálogo, Y2K incluida, tiene su tarjeta en la portada.
-  it('trae una tarjeta visible de portada por cada estilo del catálogo, dentro del límite de la portada', async () => {
+  // Pedido del usuario (03/12/2026, cambio 45; Y2K fuera desde el cambio 50): cada estilo activo tiene su tarjeta en la portada.
+  it('trae una tarjeta visible de portada por cada estilo activo del catálogo, dentro del límite de la portada', async () => {
     const covers = await SiteContent.findOne({ bloque: 'colecciones_portada' }).lean();
     const visibleStyles = covers.items.filter((card) => card.visible).map((card) => card.estilo);
-    expect(visibleStyles.toSorted()).toEqual(catalog.estilos.map((style) => style.slug).toSorted());
+    const activeStyles = catalog.estilos.filter((style) => style.activo !== false).map((style) => style.slug);
+    expect(activeStyles).not.toContain('y2k');
+    expect(visibleStyles.toSorted()).toEqual(activeStyles.toSorted());
     expect(covers.items.length).toBeLessThanOrEqual(site.limites_portada.colecciones);
   });
 
-  it('da a cada perfil social la captura de «01 · Home — MÓVIL» con public_id propio y texto alternativo', async () => {
+  it('da a cada perfil social la imagen de su última publicación con public_id propio y texto alternativo', async () => {
     const profiles = await SocialLink.find().sort({ orden: 1 }).lean();
     expect(profiles.map(({ plataforma, captura }) => [plataforma, captura?.cloudinary_public_id])).toEqual([
-      ['instagram', 'site/social-instagram-profile'],
-      ['tiktok', 'site/social-tiktok-profile'],
+      ['instagram', 'site/social-instagram-post'],
+      ['tiktok', 'site/social-tiktok-post'],
     ]);
     for (const { captura } of profiles) expect(captura.texto_alternativo).toMatch(/\S/);
   });

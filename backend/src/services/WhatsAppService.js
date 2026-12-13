@@ -15,8 +15,12 @@ class WhatsAppService {
     return this.construirEnlaceDesdeTexto(this.construirTextoMensaje(pedido, nombreCliente));
   }
 
+  construirEnlaceChat() {
+    return `${WHATSAPP_CHAT_URL}/${config.WHATSAPP_BUSINESS_PHONE}`;
+  }
+
   construirEnlaceDesdeTexto(textoMensaje) {
-    return `${WHATSAPP_CHAT_URL}/${config.WHATSAPP_BUSINESS_PHONE}?text=${encodeURIComponent(textoMensaje)}`;
+    return `${this.construirEnlaceChat()}?text=${encodeURIComponent(textoMensaje)}`;
   }
 }
 

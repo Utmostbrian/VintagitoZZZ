@@ -8,30 +8,39 @@ import { env } from '@/lib/env';
 import { db } from '@/mocks/db';
 import { server } from '@/mocks/server';
 import { acceptGa4, gaEvent, resetGa4 } from '@/test/ga4';
+import { expectFadesOut, stubExitAnimation } from '@/test/exitAnimation';
 import { canonicalUrl, jsonLdOfType } from '@/test/head';
+import { IDLE_WAIT_MS } from '@/test/idle';
 import { imageSrcSet, imageUrl } from '@/utils/cloudinary';
-import { AUTOPLAY_INTERVAL_MS } from '@/hooks/useAutoplay';
 import { BrandStrip } from './BrandStrip';
-import { FADE_IN } from './cardMotion';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
-import { renderCatalogRoute } from '@/features/catalog/testing';
+import { renderCatalogRoute, scrollToGridEnd } from '@/features/catalog/testing';
 
 const featuredProducts = () =>
   db.products.filter((product) => product.destacado).sort((a, b) => a.destacado.orden - b.destacado.orden);
 
-// jsdom trata :focus-visible como :focus; el navegador solo lo marca cuando el foco llega desde el teclado.
-const mockFocusVisible = (isKeyboardFocus) => {
-  const matches = Element.prototype.matches;
-  return vi.spyOn(Element.prototype, 'matches').mockImplementation(function matchesFocusVisible(selector) {
-    return selector === ':focus-visible' ? isKeyboardFocus(this) : matches.call(this, selector);
-  });
+// Tarjeta de la cascada que da la vuelta: se desvanece donde estaba y reaparece en su lugar nuevo, sin cruzar las demás.
+const expectFadesAcross = (keyframes) => {
+  const [leaving, gone, arriving, shown] = keyframes;
+  expect(leaving.transform).toMatch(/^translate\(/);
+  expect(leaving.opacity).toBe(1);
+  expect(gone).toEqual({ transform: leaving.transform, opacity: 0, offset: 0.5 });
+  expect(arriving).toEqual({ transform: 'none', opacity: 0, offset: 0.5 });
+  expect(shown).toEqual({ transform: 'none', opacity: 1 });
 };
 
 // Un toque dispara el puntero táctil y después los eventos de mouse de compatibilidad, sin salida.
 const tap = (element) => {
   fireEvent.pointerEnter(element, { pointerType: 'touch' });
   fireEvent.mouseEnter(element);
+};
+
+// El seed tiene cuatro colecciones en portada desde que Y2K quedó inactivo (cambio 50); el panel puede reactivarlo y
+// volver a cinco, que estas pruebas reproducen.
+const addFifthCollection = () => {
+  db.styles.find((style) => style.slug === 'y2k').activo = true;
+  db.site.colecciones_portada.push({ estilo: 'y2k', cloudinary_public_id: 'products/russell_sudadera_chompa3', orden: 5, visible: true });
 };
 
 describe('LandingPage (P-01)', () => {
@@ -121,17 +130,19 @@ describe('LandingPage (P-01)', () => {
 
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     const socialList = social.querySelector(':scope > ul');
-    expect(socialList).toHaveClass('lg:grid-cols-2', 'lg:gap-x-[66px]', 'lg:ml-[123px]', 'lg:mr-[111px]', 'lg:w-auto', 'lg:self-stretch');
-    for (const card of socialList.children) expect(card).toHaveClass('lg:aspect-[570/903]', 'lg:@container');
+    expect(social).toHaveClass('lg:@container');
+    expect(socialList).toHaveClass('lg:grid', 'lg:grid-cols-2', 'lg:w-[calc(546/608*100%)]', 'lg:gap-x-[calc(54/546*100%)]');
+    for (const card of socialList.children) expect(card).toHaveClass('aspect-[246/339]', '@container', '[--u:calc(100cqw/246)]');
     for (const card of socialList.children) expect(`${card.className} ${card.firstElementChild?.nextElementSibling?.className}`).not.toMatch(/(?<!max-)lg:(absolute|w-\[|h-\[)/);
 
     const home = document.body.innerHTML;
     expect(home).not.toMatch(/repeat\(4,266px\)|lg:wf-cx-(720\.5|386|1075)\b/);
   });
 
-  // Pedido del usuario (03/12/2026): con Y2K la portada tiene cinco colecciones. Desde lg la composición del SVG Home se
-  // estira: la primera sigue alta a la izquierda, la última alta a la derecha y el centro apila una tarjeta más.
+  // Pedido del usuario (03/12/2026): con cinco colecciones la composición del SVG Home se estira desde lg: la primera
+  // sigue alta a la izquierda, la última alta a la derecha y el centro apila una tarjeta más.
   it('desde lg con cinco colecciones apila tres al centro y las altas de los costados llegan a la base de la última', async () => {
+    addFifthCollection();
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     const items = await within(collections).findAllByRole('listitem');
@@ -239,85 +250,116 @@ describe('LandingPage (P-01)', () => {
     expect(carousel.innerHTML).not.toMatch(/max-lg:hidden/);
   });
 
-  describe('carrusel de favoritos en loop', () => {
-    // Solo el intervalo del carrusel es falso: React, MSW y waitFor siguen con el reloj real y los efectos se aplican antes de avanzar.
-    beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
-    afterEach(() => {
-      vi.useRealTimers();
-      vi.restoreAllMocks();
-    });
-
-    it('avanza solo y vuelve a la primera prenda después de la última', async () => {
+  // Pedido del usuario (12/12/2026): «No deja cambiar manualmente, se debe esperar». El carrusel queda quieto hasta que se
+  // lo cambia (como el del carrito, #95) y responde al gesto, al clic y a las flechas aunque una carta siga moviéndose.
+  describe('carrusel de favoritos a mano', () => {
+    const mockBelowLg = (belowLg) => {
+      window.matchMedia = (query) => ({ matches: query === '(width < 64rem)' && belowLg, addEventListener: () => {}, removeEventListener: () => {} });
+    };
+    // direction 1: el pulgar va hacia la izquierda; -1: hacia la derecha.
+    const swipe = (target, direction) => {
+      fireEvent.pointerDown(target, { clientX: 300 });
+      fireEvent.pointerUp(target, { clientX: 300 - direction * 100 });
+    };
+    const renderFavorites = async () => {
       const featured = featuredProducts();
       renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
       const carousel = await screen.findByRole('region', { name: /Favoritos/ });
       await within(carousel).findByRole('link', { name: featured[0].titulo });
+      const centerLink = () => within(carousel).getByRole('link', { current: true });
+      return { carousel, featured, centerLink };
+    };
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveAttribute('aria-current', 'true');
-
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * (featured.length - 1)));
-      expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
+    afterEach(() => {
+      vi.useRealTimers();
+      delete window.matchMedia;
     });
 
-    it('no dibuja botón de pausa: se detiene solo con el cursor encima y sigue al salir, aunque un clic deje el foco dentro', async () => {
+    it('no avanza solo: la prenda del centro sigue ahí con el tiempo', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'], shouldAdvanceTime: true });
+      const { featured, centerLink } = await renderFavorites();
+
+      act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
+      expect(centerLink()).toHaveAccessibleName(featured[0].titulo);
+    });
+
+    it('bajo lg el pulgar hacia la izquierda trae la siguiente, hacia la derecha la anterior, y da la vuelta', async () => {
+      mockBelowLg(true);
+      const { featured, centerLink } = await renderFavorites();
+
+      swipe(centerLink(), 1);
+      expect(centerLink()).toHaveAccessibleName(featured[1].titulo);
+      swipe(centerLink(), -1);
+      swipe(centerLink(), -1);
+      expect(centerLink()).toHaveAccessibleName(featured.at(-1).titulo);
+    });
+
+    it('el clic que suelta un deslizamiento no abre la prenda del centro', async () => {
+      mockBelowLg(true);
+      const { centerLink } = await renderFavorites();
+
+      swipe(centerLink(), 1);
+      const navigation = vi.fn((event) => event.defaultPrevented);
+      centerLink().addEventListener('click', navigation);
+      fireEvent.click(centerLink(), { detail: 1 });
+      expect(navigation).toHaveReturnedWith(true);
+    });
+
+    // El clic anulado no abre la ficha: un select_item ahí contaría una prenda que nadie abrió (RF-25).
+    it('el clic que suelta un deslizamiento sobre la prenda del centro no registra select_item', async () => {
+      mockBelowLg(true);
+      acceptGa4();
+      onTestFinished(resetGa4);
+      const { centerLink } = await renderFavorites();
+
+      swipe(centerLink(), 1);
+      fireEvent.click(centerLink(), { detail: 1 });
+      expect(gaEvent('select_item')).toBeUndefined();
+    });
+
+    // La lateral que sale sigue montada (se desvanece en su lugar) y recibe el clic del mismo gesto.
+    it('el clic que suelta un deslizamiento sobre una tarjeta lateral no la trae al centro', async () => {
+      mockBelowLg(true);
+      const { carousel, featured, centerLink } = await renderFavorites();
+      const leftCard = within(carousel).getByRole('button', { name: `Ver ${featured.at(-1).titulo}` });
+
+      swipe(leftCard, 1);
+      fireEvent.click(leftCard, { detail: 1 });
+      expect(centerLink()).toHaveAccessibleName(featured[1].titulo);
+    });
+
+    it('desde lg el gesto queda para pasar de página (pedido del 03/12/2026) y el carrusel no se mueve', async () => {
+      mockBelowLg(false);
+      const { featured, centerLink } = await renderFavorites();
+
+      swipe(centerLink(), 1);
+      expect(centerLink()).toHaveAccessibleName(featured[0].titulo);
+    });
+
+    it('las flechas del teclado cambian de prenda y el foco sigue a la del centro (WCAG 2.1.1)', async () => {
       const user = userEvent.setup();
-      const featured = featuredProducts();
-      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
-      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
-      const sideCard = await within(carousel).findByRole('button', { name: `Ver ${featured[1].titulo}` });
-      expect(within(carousel).queryByRole('button', { name: /Pausar|Reanudar/ })).not.toBeInTheDocument();
+      const { featured, centerLink } = await renderFavorites();
 
-      mockFocusVisible(() => false);
-      await user.click(sideCard);
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
-      isCenter(featured[1]);
-      expect(within(carousel).getByRole('link', { name: featured[1].titulo })).toHaveFocus();
-
-      const centerLink = within(carousel).getByRole('link', { name: featured[1].titulo });
-      await user.hover(centerLink);
-      await user.unhover(centerLink);
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      isCenter(featured[2]);
+      act(() => centerLink().focus());
+      await user.keyboard('{ArrowRight}');
+      expect(centerLink()).toHaveAccessibleName(featured[1].titulo);
+      expect(centerLink()).toHaveFocus();
+      await user.keyboard('{ArrowLeft}{ArrowLeft}');
+      expect(centerLink()).toHaveAccessibleName(featured.at(-1).titulo);
+      expect(centerLink()).toHaveFocus();
     });
 
-    it('se detiene mientras el mouse está encima y un toque no la deja detenida', async () => {
-      const featured = featuredProducts();
-      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
-      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
-      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
-      const area = centerLink.parentElement.parentElement.parentElement;
+    it.each(['Alt', 'Meta', 'Control', 'Shift'])(
+      'con %s presionada la flecha queda para el navegador y el carrusel no se mueve',
+      async (modifier) => {
+        const user = userEvent.setup();
+        const { featured, centerLink } = await renderFavorites();
 
-      tap(area);
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      isCenter(featured[1]);
-
-      fireEvent.pointerEnter(area, { pointerType: 'mouse' });
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
-      isCenter(featured[1]);
-      fireEvent.pointerLeave(area, { pointerType: 'mouse' });
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      isCenter(featured[2]);
-    });
-
-    it('el foco de teclado también la detiene, porque la rotación desmontaría el enlace enfocado (WCAG 2.2.2)', async () => {
-      const featured = featuredProducts();
-      renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
-      const carousel = await screen.findByRole('region', { name: /Favoritos/ });
-      const centerLink = await within(carousel).findByRole('link', { name: featured[0].titulo });
-      const isCenter = (product) => expect(within(carousel).getByRole('link', { name: product.titulo })).toHaveAttribute('aria-current', 'true');
-      mockFocusVisible((element) => element === centerLink);
-
-      act(() => centerLink.focus());
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2));
-      isCenter(featured[0]);
-
-      act(() => centerLink.blur());
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS));
-      isCenter(featured[1]);
-    });
+        act(() => centerLink().focus());
+        await user.keyboard(`{${modifier}>}{ArrowLeft}{/${modifier}}`);
+        expect(centerLink()).toHaveAccessibleName(featured[0].titulo);
+      },
+    );
   });
 
   describe('transición de cartas del carrusel', () => {
@@ -619,6 +661,21 @@ describe('LandingPage (P-01)', () => {
       expect(parseFloat(start.height)).toBeCloseTo(centerHeight * LIVE_PULL.scaleY);
     });
 
+    it('bajo lg cada deslizamiento cambia de prenda en el acto aunque la carta anterior siga animándose', async () => {
+      window.matchMedia = (query) => ({ matches: query === '(width < 64rem)', addEventListener: () => {}, removeEventListener: () => {} });
+      runAnimations();
+      const { carousel, featured } = await renderCarousel();
+      const swipeLeft = (target) => {
+        fireEvent.pointerDown(target, { clientX: 300 });
+        fireEvent.pointerUp(target, { clientX: 200 });
+      };
+
+      swipeLeft(cardOf(carousel, featured[0]));
+      expect(running.size).toBeGreaterThan(0);
+      swipeLeft(cardOf(carousel, featured[1]));
+      expect(within(carousel).getByRole('link', { current: true })).toHaveAccessibleName(featured[2].titulo);
+    });
+
     it('la prenda destacada crece un 30 % con la transición de las tarjetas y lo pasa a la siguiente (hot feature 26/11/2026)', async () => {
       const user = userEvent.setup();
       const { carousel, featured } = await renderCarousel();
@@ -786,7 +843,7 @@ describe('LandingPage (P-01)', () => {
       });
       const { carousel, featured } = await renderCarousel();
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 2 + 1));
+      act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
       expect(within(carousel).getByRole('link', { name: featured[0].titulo })).toHaveAttribute('aria-current', 'true');
 
       await user.click(within(carousel).getByRole('button', { name: `Ver ${featured[1].titulo}` }));
@@ -830,8 +887,9 @@ describe('LandingPage (P-01)', () => {
     });
   });
 
-  // Los dos wireframes Home dibujan en la tarjeta la captura del perfil, en móvil y desde lg.
-  it('enlaza los perfiles con la captura de cada red en todos los anchos (RF-13)', async () => {
+  // Corrección del 12/12/2026 (captura «Nuestras Redes»): cada tarjeta muestra la última publicación de su red,
+  // guardada en site.perfiles[].captura, en móvil y desde lg.
+  it('enlaza los perfiles con la imagen de su última publicación en todos los anchos (RF-13)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     expect(social).toHaveAttribute('id', 'redes');
@@ -849,22 +907,44 @@ describe('LandingPage (P-01)', () => {
     expect([...social.querySelectorAll('img')].some((image) => postImages.includes(image.getAttribute('srcset')))).toBe(false);
   });
 
-  it('si la captura no descarga, la tarjeta muestra el aviso en vez de una imagen rota', async () => {
+  it('titula «Mira lo último en / Nuestras Redes» y cada tarjeta lleva su red y «Ve más en nuestro perfil»', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const social = await screen.findByRole('region', { name: 'Mira lo último en Nuestras Redes' });
+    expect([...within(social).getByRole('heading', { level: 2 }).children].map((line) => line.textContent)).toEqual([
+      'Mira lo último en',
+      'Nuestras Redes',
+    ]);
+    const cards = within(social).getAllByRole('article');
+    expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual(['Instagram', 'Tik Tok']);
+    for (const card of cards) expect(within(card).getByText('Ve más en nuestro perfil')).toBeInTheDocument();
+  });
+
+  it('las tarjetas entran con un fundido al llegar a la vista, solo con opacidad y desplazamiento', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    const cards = within(social).getAllByRole('article').map((card) => card.closest('li'));
+    for (const card of cards) expect(card).toHaveClass('transition-[opacity,translate]', 'opacity-0', 'translate-y-2');
+    scrollToGridEnd();
+    for (const card of cards) expect(card).not.toHaveClass('opacity-0', 'translate-y-2');
+    expect(cards[1].className).toMatch(/(^|\s)delay-\d+/);
+  });
+
+  it('si la publicación no descarga, la tarjeta muestra el aviso en vez de una imagen rota', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     const [instagram] = db.site.perfiles;
     fireEvent.error(within(social).getByRole('img', { name: instagram.captura.texto_alternativo }));
-    expect(await within(social).findByText('Aún no cargamos la captura de Instagram.')).toBeInTheDocument();
+    expect(await within(social).findByText('Aún no cargamos la última publicación de Instagram.')).toBeInTheDocument();
     expect(within(social).queryByRole('img', { name: instagram.captura.texto_alternativo })).toBeNull();
     expect(within(social).getByRole('img', { name: db.site.perfiles[1].captura.texto_alternativo })).toBeInTheDocument();
   });
 
-  it('sin captura cargada, la tarjeta lo dice en su lugar y sigue enlazando el perfil', async () => {
+  it('sin publicación cargada, la tarjeta lo dice en su lugar y sigue enlazando el perfil', async () => {
     for (const profile of db.site.perfiles) profile.captura = null;
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
-    expect(within(social).getByText('Aún no cargamos la captura de Instagram.')).toBeInTheDocument();
-    expect(within(social).getByText('Aún no cargamos la captura de TikTok.')).toBeInTheDocument();
+    expect(within(social).getByText('Aún no cargamos la última publicación de Instagram.')).toBeInTheDocument();
+    expect(within(social).getByText('Aún no cargamos la última publicación de Tik Tok.')).toBeInTheDocument();
     expect([...social.querySelectorAll('img')].every((image) => image.getAttribute('src').startsWith('/assets/mascot/'))).toBe(true);
     expect(within(social).getAllByRole('link', { name: /^Abrir .+ de @/ })).toHaveLength(db.site.perfiles.length);
   });
@@ -1096,7 +1176,6 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     expect([mobileSize(favoriteIntro), mobileSize(favoriteName)]).toEqual(['70', '70']);
     const [socialIntro, socialName] = screen.getByRole('heading', { level: 2, name: /Nuestras Redes/ }).children;
     expect([mobileSize(socialIntro), mobileSize(socialName)]).toEqual(['50', '70']);
-    expect(mobileSize(screen.getByRole('heading', { level: 3, name: 'Instagram' }))).toBe('50');
     expect(screen.getByRole('link', { name: 'Ver Catálogo' }).firstElementChild).toHaveClass('max-lg:font-sans', 'max-lg:font-semibold', 'max-lg:text-[40px]');
   });
 
@@ -1127,13 +1206,12 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     }
   });
 
-  it('las redes son una fila que se desliza: Instagram entera y TikTok asomando 78 px más abajo', async () => {
+  it('las redes son una fila que se desliza: Instagram entera y Tik Tok asomando a su lado, del mismo tamaño', async () => {
     renderLanding();
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     const [instagram, tiktok] = within(social).getAllByRole('article').map((card) => card.closest('li'));
     expect(instagram.parentElement).toHaveClass('max-lg:flex', 'max-lg:snap-x', 'max-lg:overflow-x-auto');
-    expect(instagram).toHaveClass('max-lg:w-[636px]', 'max-lg:snap-start');
-    expect(tiktok).toHaveClass('max-lg:w-[509px]', 'max-lg:mt-[78px]');
+    for (const card of [instagram, tiktok]) expect(card).toHaveClass('max-lg:w-[636px]', 'max-lg:shrink-0', 'max-lg:snap-start');
   });
 
   it('el aviso de carga va fuera del lienzo, como en Nosotros, y el lienzo recortado por fuera', async () => {
@@ -1144,7 +1222,7 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
   });
 
   // El lienzo se dibuja a 360/892 del tamaño en el teléfono más angosto: un texto del lienzo debe medir 12 px reales ahí.
-  it('el aviso de captura pendiente mide 12 px reales o más a 360 px', async () => {
+  it('el aviso de publicación pendiente y «Ve más en nuestro perfil» miden 12 px reales o más a 360 px', async () => {
     const mobileWireframeWidth = Number(
       readFileSync(path.resolve(import.meta.dirname, '../../styles/theme.css'), 'utf8').match(/--mobile-wireframe-width: (\d+);/)[1],
     );
@@ -1152,16 +1230,19 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     for (const profile of db.site.perfiles) profile.captura = null;
     renderLanding();
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
-    for (const notice of within(social).getAllByText(/^Aún no cargamos la captura de /)) expect(realSizeAt360(notice)).toBeGreaterThanOrEqual(12);
+    const texts = [...within(social).getAllByText(/^Aún no cargamos la última publicación de /), ...within(social).getAllByText('Ve más en nuestro perfil')];
+    expect(texts).toHaveLength(4);
+    for (const text of texts) expect(realSizeAt360(text)).toBeGreaterThanOrEqual(12);
   });
 
-  it('la captura llena el panel blanco de la tarjeta y su anillo de foco queda por dentro del recorte', async () => {
+  it('la publicación llena su caja de 211 × 263 y su anillo de foco queda por dentro del recorte', async () => {
     renderLanding();
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     for (const profile of db.site.perfiles) {
       const capture = within(social).getByRole('img', { name: profile.captura.texto_alternativo });
-      expect(capture).toHaveClass('size-full', 'object-cover', 'object-top');
+      expect(capture).toHaveClass('size-full', 'object-cover');
       expect(capture.closest('a')).toHaveClass('focus-visible:outline-offset-[-3px]');
+      expect(capture.closest('a').parentElement).toHaveClass('aspect-[211/263]');
     }
   });
 
@@ -1212,6 +1293,7 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
 
   // Hallazgo N1 de la re-QA de la PR #68: un alto fijo de cuatro tarjetas dejaba hueco con una a tres.
   it.each([1, 2, 3, 4, 5])('con %i colecciones la lista bajo lg mide hasta la base de su última tarjeta', async (count) => {
+    addFifthCollection();
     db.site.colecciones_portada = db.site.colecciones_portada.slice(0, count);
     renderLanding();
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
@@ -1264,7 +1346,7 @@ describe('«Nuestras Colecciones» fija en el lugar del wireframe', () => {
 
   it('no rota sola ni anima: con el tiempo las tarjetas siguen en su lugar', async () => {
     const { collections, cards } = await renderCollections();
-    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 5));
+    act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
     expect(cards.map(slotOf)).toEqual([0, 1, 2, 3]);
     expect(animatedInside(collections)).toEqual([]);
   });
@@ -1365,19 +1447,19 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
     mockMedia();
     const { collections, places } = await renderCollections();
 
-    act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 5));
+    act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
     expect(places()).toEqual([0, 1, 2, 3]);
     expect(animationsInside(collections)).toEqual([]);
   });
 
-  it('cada colección se desliza a su lugar nuevo y la que da la vuelta aparece con un fundido, sin cruzar la cascada', async () => {
+  it('cada colección se desliza a su lugar nuevo y la que da la vuelta se desvanece donde estaba y reaparece en el fondo', async () => {
     mockMedia();
     const { collections, cards, list } = await renderCollections();
 
     swipe(list, -1);
     const animations = animationsInside(collections);
     expect(animations.map(({ element }) => element)).toEqual(cards);
-    expect(animations[3].keyframes).toBe(FADE_IN);
+    expectFadesAcross(animations[3].keyframes);
     for (const { keyframes } of animations.slice(0, 3)) expect(keyframes[0]).toHaveProperty('transform');
   });
 
@@ -1461,6 +1543,24 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('la ventana aparece con un fundido y un leve zoom, y al cerrarse se desvanece antes de irse; el foco vuelve en el acto', async () => {
+    mockMedia();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { cardControl } = await renderCollections();
+    const control = cardControl(visibleCards()[0]);
+
+    await user.click(control);
+    const dialog = screen.getByRole('dialog');
+    const windowItem = dialog.parentElement;
+    expect(windowItem).toHaveClass('starting:opacity-0', 'data-closing:opacity-0');
+    expect(dialog).toHaveClass('transition-[scale]', 'starting:scale-90', 'group-data-closing:scale-90');
+
+    const exit = stubExitAnimation();
+    await user.click(within(dialog).getByRole('button', { name: 'Cerrar' }));
+    expect(control).toHaveFocus();
+    await expectFadesOut(windowItem, exit);
+  });
+
   it('el foco no sale de la ventana con Tab', async () => {
     mockMedia();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
@@ -1531,7 +1631,7 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
   });
 });
 
-// Pedido del usuario (03/12/2026): con Y2K son cinco colecciones y la cascada del SVG tiene cuatro lugares. La quinta
+// Pedido del usuario (03/12/2026): con cinco colecciones y cuatro lugares en la cascada del SVG, la quinta
 // espera detrás de la del fondo y entra a la cascada al deslizar; con el teclado sube al frente cuando recibe el foco.
 describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en la cascada', () => {
   const SLOT_CLASSES = ['max-lg:ml-[573.2px]', 'max-lg:ml-[299.8px]', 'max-lg:ml-[19.2px]', 'max-lg:-ml-[247px]'];
@@ -1552,6 +1652,7 @@ describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en l
   });
 
   it('la quinta espera detrás de la del fondo, entra al deslizar y la del frente pasa detrás con un fundido', async () => {
+    addFifthCollection();
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     const cards = await within(collections).findAllByRole('listitem');
@@ -1561,7 +1662,7 @@ describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en l
     swipeLeft(cards[0].parentElement);
     expect(cards.map(placeOf)).toEqual([1, 2, 3, 'detrás', 0]);
     const animated = Element.prototype.animate.mock.calls.map(([keyframes], call) => [Element.prototype.animate.mock.contexts[call], keyframes]);
-    expect(animated.find(([element]) => element === cards[3])[1]).toBe(FADE_IN);
+    expectFadesAcross(animated.find(([element]) => element === cards[3])[1]);
 
     for (let step = 1; step < cards.length; step += 1) swipeLeft(cards[0].parentElement);
     expect(cards.map(placeOf)).toEqual([0, 1, 2, 3, 'detrás']);

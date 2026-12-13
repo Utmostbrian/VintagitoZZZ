@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { carouselSlots, isParked } from './carouselSlots';
+import { carouselSlots, isParked, wrapIndex } from './carouselSlots';
 
 describe('carouselSlots', () => {
   it('reparte las prendas alrededor de la activa, dando la vuelta en los extremos', () => {
@@ -33,5 +33,13 @@ describe('carouselSlots', () => {
     ]);
     expect(carouselSlots(1, 0)).toEqual([{ index: 0, offset: 0 }]);
     expect(carouselSlots(0, 0)).toEqual([]);
+  });
+});
+
+describe('wrapIndex', () => {
+  it('da la vuelta por ambos extremos de la lista', () => {
+    expect(wrapIndex(-1, 6)).toBe(5);
+    expect(wrapIndex(6, 6)).toBe(0);
+    expect(wrapIndex(3, 6)).toBe(3);
   });
 });

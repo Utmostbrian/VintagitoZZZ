@@ -8,7 +8,7 @@ import { HOVER_REVEAL_CLASS, HOVER_SCRIM_CLASS } from '@/components/ui/hoverReve
 import { useAsync } from '@/hooks/useAsync';
 import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { listGarmentTypes } from '@/services/productService';
-import { carouselSlots } from './carouselSlots';
+import { carouselSlots, wrapIndex } from './carouselSlots';
 import { useSwipe } from './useSwipe';
 
 // Bajo lg la tarjeta central ocupa 500 de los 892 px del lienzo; desde lg, una de las cuatro columnas fluidas.
@@ -117,7 +117,7 @@ function useLoopPosition(count) {
   const [position, setPosition] = useState({ active: 0, previous: 0 });
   const moveTo = (index) => setPosition((current) => ({ active: index, previous: current.active }));
   const moveBy = (direction) =>
-    setPosition((current) => ({ active: (current.active + direction + count) % count, previous: current.active }));
+    setPosition((current) => ({ active: wrapIndex(current.active + direction, count), previous: current.active }));
   return { ...position, moveTo, moveBy };
 }
 
