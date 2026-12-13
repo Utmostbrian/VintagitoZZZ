@@ -141,9 +141,9 @@ describe('CatalogPage (P-02)', () => {
     expect(canvas).toContainElement(screen.getByRole('combobox', { name: 'Categorías' }));
   });
 
-  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px y
-  // crecen por igual hasta 60 px del borde derecho, a 28 px entre sí: no sobra espacio a la derecha en pantallas anchas.
-  it('desde lg las píldoras siguen al selector y llenan la fila hasta el margen derecho', async () => {
+  // «Todo» y Categorías empiezan sobre la primera columna (x 90 y 88 del SVG); los estilos siguen al selector a 55 px, a
+  // 28 px entre sí. Cada píldora mide 165×40 en el wireframe: no se estira para llenar la fila.
+  it('desde lg las píldoras siguen al selector con el ancho fijo del wireframe', async () => {
     renderCatalog();
     const styles = await screen.findByRole('group', { name: 'Estilos' });
     const allTitle = screen.getByRole('heading', { level: 2, name: 'Todo' });
@@ -151,10 +151,26 @@ describe('CatalogPage (P-02)', () => {
     expect(allTitle).toHaveClass('lg:ml-[90px]');
     expect(styles.parentElement).toHaveClass('lg:pl-[88px]', 'lg:gap-x-[55px]');
     expect(styles.parentElement).toHaveClass('lg:pr-[60px]');
-    expect(styles).toHaveClass('lg:flex-1', 'lg:gap-x-[28px]');
-    within(styles).getAllByRole('button').forEach((chip) => expect(chip).toHaveClass('lg:flex-1', 'lg:min-w-[165px]'));
+    expect(styles).toHaveClass('lg:gap-x-[28px]');
+    within(styles)
+      .getAllByRole('button')
+      .forEach((chip) => {
+        expect(chip).toHaveClass('w-[165px]', 'shrink-0', 'rounded-[19px]', 'text-2xl');
+        expect(chip.className).not.toMatch(/flex-1|min-w-/);
+      });
     expect(styles.className).not.toMatch(/justify-between|ml-\[calc/);
     [allTitle, selectBox, styles].forEach((element) => expect(element.className).not.toMatch(/wf-cx|lg:w-\[calc/));
+  });
+
+  // Wireframe Catálogo: la píldora elegida va rellena de negro con el texto blanco en negrita.
+  it('la píldora del estilo elegido va en negrita y las demás no', async () => {
+    renderCatalog('/catalogo?estilo=vintage');
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    const selected = within(styles).getByRole('button', { name: 'Vintage', pressed: true });
+    expect(selected).toHaveClass('bg-ink', 'text-paper', 'font-bold');
+    within(styles)
+      .getAllByRole('button', { pressed: false })
+      .forEach((chip) => expect(chip.className).not.toMatch(/font-bold/));
   });
 
   // RF-16 permite crear estilos: desde el sexto, una fila sin salto desborda la página a 1024 px.
@@ -174,6 +190,19 @@ describe('CatalogPage (P-02)', () => {
       .forEach((chip) => expect(chip).toHaveClass('h-[40px]', 'before:absolute', 'before:-inset-y-[4px]'));
   });
 
+  // RF-16 deja crear estilos de hasta 100 caracteres: en 165 px el nombre largo se corta con puntos suspensivos dentro
+  // del borde, sin overflow-hidden en el botón para no recortar el área táctil del pseudo-elemento.
+  it('un nombre de estilo largo se corta dentro de la píldora y conserva el nombre completo', async () => {
+    const longName = 'Streetwear Premium de temporada';
+    db.styles.push({ _id: 'sty-largo', nombre: longName, slug: 'largo', activo: true });
+    renderCatalog();
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    const chip = await within(styles).findByRole('button', { name: longName });
+    expect(chip).toHaveAttribute('title', longName);
+    expect(chip.className).not.toMatch(/overflow-hidden/);
+    expect(within(chip).getByText(longName)).toHaveClass('truncate');
+  });
+
   // Wireframe Catálogo móvil: sin «Todo» visible ni píldoras; Categorías y «Filtrar» comparten la fila.
   it('bajo lg cambia el título «Todo» y las píldoras por la caja «Filtrar»', async () => {
     renderCatalog();
@@ -191,7 +220,11 @@ describe('CatalogPage (P-02)', () => {
     await user.click(await screen.findByRole('button', { name: 'Filtrar' }));
     expect(screen.getByRole('button', { name: 'Filtrar' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('checkbox', { name: 'Todo' })).toBeChecked();
-    db.styles.forEach((style) => expect(screen.getByRole('checkbox', { name: style.nombre })).not.toBeChecked());
+    const [activeStyles, inactiveStyles] = [db.styles.filter((style) => style.activo), db.styles.filter((style) => !style.activo)];
+    activeStyles.forEach((style) => expect(screen.getByRole('checkbox', { name: style.nombre })).not.toBeChecked());
+    // Cambio 50: Y2K quedó inactivo en el seed y no aparece en el sitio público.
+    expect(inactiveStyles.map((style) => style.slug)).toContain('y2k');
+    inactiveStyles.forEach((style) => expect(screen.queryByRole('checkbox', { name: style.nombre })).not.toBeInTheDocument());
     await user.click(screen.getByRole('checkbox', { name: 'Vintage' }));
     expect(screen.getByRole('checkbox', { name: 'Todo' })).not.toBeChecked();
     await user.click(screen.getByRole('button', { name: 'Aplicar' }));
@@ -252,6 +285,30 @@ describe('CatalogPage (P-02)', () => {
     await waitFor(() => expect(cards()).toHaveLength(expected));
   });
 
+  // Cambio 50: /catalogo?estilo=y2k es la URL que generaba el chip retirado. Sin píldora, ese filtro no se podría ver ni
+  // quitar (cambio 7): se descarta de la URL y el catálogo queda en «Todo».
+  it('descarta de la URL el estilo que ya no tiene píldora y muestra todo el catálogo', async () => {
+    const user = userEvent.setup();
+    const { router } = renderCatalog('/catalogo?estilo=y2k&q=');
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    await waitFor(() => expect(cards()).toHaveLength(db.products.filter(listed).length));
+    expect(within(styles).queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+    expect(router.state.location.search).not.toContain('estilo');
+
+    await user.click(within(styles).getByRole('button', { name: 'Vintage' }));
+    expect(router.state.location.search).toContain('estilo=vintage');
+    const expected = db.products.filter((product) => product.estilo === 'vintage' && listed(product)).length;
+    await waitFor(() => expect(cards()).toHaveLength(expected));
+  });
+
+  it('conserva los estilos con píldora al descartar el que no la tiene, sin sumar una entrada al historial', async () => {
+    const { router } = renderCatalog('/catalogo?estilo=y2k,vintage');
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    await waitFor(() => expect(router.state.location.search).toBe('?estilo=vintage'));
+    expect(within(styles).getByRole('button', { name: 'Vintage' })).toHaveAttribute('aria-pressed', 'true');
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
   it('filtra por categoría con la caja de despliegue del wireframe, sin el menú nativo (RF-02)', async () => {
     const user = userEvent.setup();
     const { container } = renderCatalog();
@@ -282,8 +339,10 @@ describe('CatalogPage (P-02)', () => {
   });
 
   it('avisa cuando ningún resultado cumple los filtros', async () => {
-    renderCatalog('/catalogo?estilo=estilo-sin-prendas');
+    db.products.filter((product) => product.estilo === 'vintage').forEach((product) => Object.assign(product, { estado_stock: 'vendida' }));
+    renderCatalog('/catalogo?estilo=vintage');
     expect(await screen.findByText(/no encontramos prendas con estos filtros/i)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Vintage', pressed: true })).toBeInTheDocument();
   });
 
   it('sin resultados por la búsqueda, el aviso la nombra y manda al buscador, no a las categorías (RF-03)', async () => {
