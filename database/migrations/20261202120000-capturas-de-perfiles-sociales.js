@@ -2,7 +2,7 @@ import site from '../../seed/site.json' with { type: 'json' };
 
 // Captura de cada perfil para las tarjetas de «¡Nuestras Redes!» («01 · Home — MÓVIL») en las bases que ya cargaron
 // los perfiles sin ella. Solo llena capturas vacías del mismo perfil (por url): no pisa la que se cargó después.
-// Las capturas quedan fijas aquí y no se leen del seed: el seed cambió a la última publicación (20261212120000) y
+// Las capturas quedan fijas aquí y no se leen del seed: el seed cambió a la última publicación (20261212130000) y
 // down tiene que seguir reconociendo las que puso up.
 export const PROFILE_CAPTURES = {
   instagram: {

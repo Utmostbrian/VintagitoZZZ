@@ -3,8 +3,11 @@ import { db } from '../db';
 import { apiPath, effectiveStock, errorResponse, productPageSize, toPublicProduct } from '../http';
 
 const splitList = (value) => (value ? value.split(',').filter(Boolean) : []);
-const slugsToIds = (slugs, collection) =>
-  new Set(collection.filter((item) => slugs.includes(item.slug)).map((item) => item._id));
+const isActiveStyle = (style) => style.activo;
+const isActiveCollection = (collection) => collection.activa;
+// Como ProductoService.listar: un estilo o colección inactivos no filtran, igual que un slug que no existe (cambio 50).
+const slugsToIds = (slugs, collection, isVisible = () => true) =>
+  new Set(collection.filter((item) => slugs.includes(item.slug) && isVisible(item)).map((item) => item._id));
 
 const SORTERS = {
   novedad: (a, b) => b.fecha_publicacion.localeCompare(a.fecha_publicacion) || a.sku.localeCompare(b.sku),
@@ -12,14 +15,15 @@ const SORTERS = {
   precio_desc: (a, b) => b.precio - a.precio || a.sku.localeCompare(b.sku),
 };
 
-// Como ProductoService.obtener del Core API: estilo, colección y tipo llegan poblados con { _id, nombre, slug }.
-const taxonomyRef = (collection, id) => {
-  const item = collection.find((entry) => entry._id === id);
+// Como ProductoService.obtener del Core API: estilo, colección y tipo llegan poblados con { _id, nombre, slug } y un
+// estilo o colección inactivos llegan como null (activeTaxonomy.js, cambio 50).
+const taxonomyRef = (collection, id, isActive = () => true) => {
+  const item = collection.find((entry) => entry._id === id && isActive(entry));
   return item ? { _id: item._id, nombre: item.nombre, slug: item.slug } : null;
 };
 const populateTaxonomies = (product) => ({
-  estilo_id: taxonomyRef(db.styles, product.estilo_id),
-  coleccion_id: taxonomyRef(db.collections, product.coleccion_id),
+  estilo_id: taxonomyRef(db.styles, product.estilo_id, isActiveStyle),
+  coleccion_id: taxonomyRef(db.collections, product.coleccion_id, isActiveCollection),
   tipo_id: taxonomyRef(db.types, product.tipo_id),
 });
 
@@ -80,10 +84,10 @@ export const catalogHandlers = [
   http.get(apiPath('/api/estilos'), () =>
     HttpResponse.json(
       db.styles
-        .filter((style) => style.activo)
+        .filter(isActiveStyle)
         .map((style) => ({
           ...style,
-          colecciones: db.collections.filter((collection) => collection.estilo_id === style._id && collection.activa),
+          colecciones: db.collections.filter((collection) => collection.estilo_id === style._id && isActiveCollection(collection)),
         })),
     ),
   ),
@@ -128,8 +132,8 @@ export const catalogHandlers = [
     const url = new URL(request.url);
     const filters = readFilters(url);
     const ids = {
-      styles: slugsToIds(filters.estilo, db.styles),
-      collections: slugsToIds(filters.coleccion, db.collections),
+      styles: slugsToIds(filters.estilo, db.styles, isActiveStyle),
+      collections: slugsToIds(filters.coleccion, db.collections, isActiveCollection),
       types: slugsToIds(filters.tipo, db.types),
     };
     const matches = db.products.filter((product) => matchesFilters(product, filters, ids)).sort(SORTERS[filters.orden]);
