@@ -117,7 +117,7 @@ describe('GET /api/seo/render/prenda/:id', () => {
       .toEqual(['Tienda Sintética', 'Estilo SEO', 'Colección SEO', 'Chaqueta "única" <denim>']);
   });
 
-  // Cambio 49: Y2K quedó inactivo con prendas a la venta; sus migas no llevan a un catálogo que ya no existe.
+  // Cambio 50: Y2K quedó inactivo con prendas a la venta; sus migas no llevan a un catálogo que ya no existe.
   it('quita de las migas el estilo y la colección inactivos de la prenda', async () => {
     const hiddenStyle = await Style.findOne({ slug: 'estilo-oculto' });
     const hiddenCollection = await Coleccion.create({ nombre: 'Colección Oculta', slug: 'coleccion-oculta', activa: false, estilo_id: hiddenStyle._id });

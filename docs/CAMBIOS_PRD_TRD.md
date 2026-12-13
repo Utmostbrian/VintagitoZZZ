@@ -150,7 +150,7 @@ equipo UI/UX.
 | Old Money | Página «Colección Old Money», tarjeta en la portada y filtro del catálogo |
 | Streetwear | Página «Colección Streetwear», tarjeta en la portada y filtro del catálogo |
 | Vintage | Página «Colección Vintage», tarjeta en la portada y filtro del catálogo |
-| Y2K | Inactivo desde el 12/12/2026 (cambio 49): fuera del filtro del catálogo, la portada, el menú «Colecciones», su página y el sitemap. Antes tuvo página, tarjeta y menú (cambio 45) y 10 prendas (cambio 47) |
+| Y2K | Inactivo desde el 12/12/2026 (cambio 50): fuera del filtro del catálogo, la portada, el menú «Colecciones», su página y el sitemap. Antes tuvo página, tarjeta y menú (cambio 45) y 10 prendas (cambio 47) |
 
 El chip «Henley» del wireframe Ventana emergente no es una colección: en el wireframe del catálogo
 ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el cambio 5).
@@ -322,6 +322,8 @@ portada un botón con nombre «Pausar» o «Reanudar».
 **Decisión del responsable (23/11/2026):** el wireframe solo dibuja el ícono, así que el número se
 quita. La cantidad sigue en el nombre accesible del enlace («Carrito, 2 prendas») para el lector de
 pantalla.
+
+Reemplazado por el cambio 49: el número vuelve por pedido del usuario del 12/12/2026.
 
 ## 17. Favoritos cada 2,5 s con transición de cartas
 
@@ -1295,7 +1297,28 @@ los bloqueos necesarios e igualmente que responda los precios con el formato de 
 - Nueva variable `STORE_LOCALE` del Core API (BCP 47, `es-BO` por defecto, igual a `VITE_LOCALE`): fija separadores
   y símbolo de los montos del asistente sin depender del servidor.
 
-## 49. Y2K fuera del sitio público y píldoras del catálogo como el wireframe (12/12/2026)
+## 49. Carrito que mira a la izquierda, con número, y botón «Agregar» (12/12/2026)
+
+**Hoy:** el ícono del carrito de la barra mira a la derecha y no muestra cuántas prendas lleva (cambio 16); la fila
+«Carrito» del menú móvil tampoco. Desde lg el botón de la ficha dice «Llevar al carrito» («Ya está en el carrito»
+después de agregar) y bajo lg «Agregar» («En el carrito»).
+
+**Pedido del usuario (12/12/2026, Correcciones.docx):** «El carrito debe mirar a la izquierda»; «Cambiar "Llevar al
+carrito" por "Agregar"; también falta el cambio de estado que muestre cuántos productos hay»; «En carrito no sale
+entre paréntesis cuántos productos se agregaron» (captura de la fila «Carrito» del menú móvil).
+
+**Cambio:**
+
+- El ícono `cart-header` se dibuja volteado en horizontal (`-scale-x-100`); el SVG no cambia.
+- Con una o más prendas, un círculo blanco con el número negro asoma en la esquina superior derecha del ícono y
+  sigue al carrito al agregar o quitar. Sin prendas no se dibuja. El wireframe no tiene este círculo: tamaño y
+  posición (28 px, 8 px arriba y 14 px a la derecha del ícono, en px del lienzo de 1440) los fija esta
+  corrección. Es decorativo para el lector de pantalla: el enlace ya se llama «Carrito, N prendas».
+- La fila del menú móvil dice «Carrito (N)», también con 0; ese texto es su nombre accesible.
+- El botón de la ficha dice «Agregar» en todas las pantallas y «En el carrito» después de agregar (antes, desde lg,
+  «Ya está en el carrito»), un solo texto para los dos anchos.
+
+## 50. Y2K fuera del sitio público y píldoras del catálogo como el wireframe (12/12/2026)
 
 **Hoy:** Y2K tiene página, tarjeta en la portada, lugar en el menú «Colecciones», chip en el catálogo y entrada en el
 sitemap (cambio 45), y 10 prendas, 8 tomadas de Deportivos y Streetwear (cambio 47). Desde lg las píldoras de estilo del

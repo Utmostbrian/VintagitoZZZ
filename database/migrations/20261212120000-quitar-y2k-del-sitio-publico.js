@@ -1,7 +1,7 @@
 import * as y2kCollection from './20261203120000-coleccion-y2k-en-portada.js';
 import * as y2kProducts from './20261208120000-prendas-en-coleccion-y2k.js';
 
-// Pedido del usuario (12/12/2026, CAMBIOS_PRD_TRD cambio 49): Y2K sale del sitio público. Revierte los cambios 45 y 47
+// Pedido del usuario (12/12/2026, CAMBIOS_PRD_TRD cambio 50): Y2K sale del sitio público. Revierte los cambios 45 y 47
 // con sus propias migraciones, que no pisan lo que cambió el panel, y desactiva estilo y colección en lugar de borrarlos:
 // la API pública, el sitemap y la portada ya ocultan lo inactivo, y el panel puede volver a activarlos.
 const STYLE = 'y2k';

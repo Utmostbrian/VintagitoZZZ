@@ -1,5 +1,5 @@
 {
-  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas y condición no venían en el inventario: son datos sintéticos de prueba (pedido del responsable, 26/11/2026) hasta que el cliente cargue los reales desde el panel. El costo queda en null. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas. Y2K quedó inactivo por decisión del usuario del 12/12/2026 (CAMBIOS_PRD_TRD, cambio 49): las 8 prendas que el cambio 47 le había pasado volvieron a Deportivos y Streetwear.",
+  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas y condición no venían en el inventario: son datos sintéticos de prueba (pedido del responsable, 26/11/2026) hasta que el cliente cargue los reales desde el panel. El costo queda en null. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas. Y2K quedó inactivo por decisión del usuario del 12/12/2026 (CAMBIOS_PRD_TRD, cambio 50): las 8 prendas que el cambio 47 le había pasado volvieron a Deportivos y Streetwear.",
   "moneda": {
     "codigo": "BOB",
     "simbolo": "Bs"

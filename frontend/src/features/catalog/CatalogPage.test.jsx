@@ -55,7 +55,7 @@ describe('CatalogPage (P-02)', () => {
     const product = db.products.find((item) => item.estado_stock === 'disponible');
     await user.click(screen.getByRole('button', { name: `Agregar ${product.titulo} al carrito` }));
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    expect(within(dialog).getByRole('button', { name: /Ya está en el carrito/ })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'En el carrito' })).toBeDisabled();
   });
 
   it('solo tiene los controles del wireframe: «Todo», Categorías y estilos, sin panel ni conteo (cambio 7)', async () => {
@@ -209,7 +209,7 @@ describe('CatalogPage (P-02)', () => {
     expect(screen.getByRole('checkbox', { name: 'Todo' })).toBeChecked();
     const [activeStyles, inactiveStyles] = [db.styles.filter((style) => style.activo), db.styles.filter((style) => !style.activo)];
     activeStyles.forEach((style) => expect(screen.getByRole('checkbox', { name: style.nombre })).not.toBeChecked());
-    // Cambio 49: Y2K quedó inactivo en el seed y no aparece en el sitio público.
+    // Cambio 50: Y2K quedó inactivo en el seed y no aparece en el sitio público.
     expect(inactiveStyles.map((style) => style.slug)).toContain('y2k');
     inactiveStyles.forEach((style) => expect(screen.queryByRole('checkbox', { name: style.nombre })).not.toBeInTheDocument());
     await user.click(screen.getByRole('checkbox', { name: 'Vintage' }));

@@ -107,8 +107,8 @@ export function MobileMenu({ id, cartCount, contactLink, collections, presencePr
             )}
           </MenuRow>
           <MenuRow current={atCart}>
-            <Link to="/carrito" aria-label={`Carrito, ${cartCount} prendas`} aria-current={atCart ? 'page' : undefined} className={rowLinkClass}>
-              Carrito
+            <Link to="/carrito" aria-current={atCart ? 'page' : undefined} className={rowLinkClass}>
+              {`Carrito (${cartCount})`}
             </Link>
           </MenuRow>
           <MenuRow current={false}>

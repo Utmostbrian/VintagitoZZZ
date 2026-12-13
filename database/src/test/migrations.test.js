@@ -133,7 +133,7 @@ describe('migraciones (TRD v1.4 §8)', () => {
   it('suma la tarjeta y el banner de Y2K a las bases que ya cargaron la portada, sin pisar lo del panel, y down los quita', async () => {
     const siteContent = memory.db.collection('site_content');
     const collections = memory.db.collection('collections');
-    // Cambio 49: Y2K ya no está en los seeds, así que la migración guarda su tarjeta y su banner.
+    // Cambio 50: Y2K ya no está en los seeds, así que la migración guarda su tarjeta y su banner.
     const { Y2K_CARD: y2kCard, Y2K_BANNER: y2kBanner } = y2kCollection;
     const previousCards = site.colecciones_portada;
     expect(previousCards.some((card) => card.estilo === 'y2k')).toBe(false);
@@ -184,7 +184,7 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await products.deleteMany({ sku: /^COSTO-/ });
   });
 
-  // Pedido del usuario (08/12/2026, cambio 47; revertido por el cambio 49): las bases sembradas antes llevan prendas a Y2K.
+  // Pedido del usuario (08/12/2026, cambio 47; revertido por el cambio 50): las bases sembradas antes llevan prendas a Y2K.
   it('lleva a Y2K las prendas que estaban en otro estilo sin pisar lo del panel, y down las devuelve', async () => {
     await seedCatalog();
     const products = memory.db.collection('products');
@@ -220,7 +220,7 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await y2kProducts.down(memory.db);
     await collections.updateOne({ slug: 'streetwear-renombrada' }, { $set: { slug: 'streetwear' } });
   });
-  // Pedido del usuario (12/12/2026, cambio 49): Y2K sale del sitio público; el panel puede volver a activarlo.
+  // Pedido del usuario (12/12/2026, cambio 50): Y2K sale del sitio público; el panel puede volver a activarlo.
   it('saca Y2K del sitio público sin pisar lo del panel y down lo deja como estaba tras los cambios 45 y 47', async () => {
     await seedCatalog();
     const products = memory.db.collection('products');

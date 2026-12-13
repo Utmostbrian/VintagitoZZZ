@@ -163,7 +163,7 @@ function productPage({ brand, policies, product, related }) {
   const title = `${product.titulo} | ${brand.name}`;
   const description = product.descripcion || brand.description;
   const image = socialImage(product.imagenes[0], product.titulo);
-  // Estilo y colección inactivos llegan como null del populate: sus migas no se publican (cambio 49).
+  // Estilo y colección inactivos llegan como null del populate: sus migas no se publican (cambio 50).
   const crumbs = [
     homeCrumb(brand),
     style && { name: style.nombre, url: siteUrl(catalogPath(style.slug)) },

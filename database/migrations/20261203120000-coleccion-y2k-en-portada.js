@@ -4,7 +4,7 @@ import site from '../../seed/site.json' with { type: 'json' };
 // portada y las colecciones sin ellos. Ninguna de las dos pisa lo que cambió el panel: la tarjeta entra al final solo si
 // la portada no la tiene y le queda lugar, y el banner solo llena una portada vacía.
 const STYLE = 'y2k';
-// Copiados de los seeds del cambio 45: el cambio 49 sacó Y2K de seed/site.json y seed/catalog.json.
+// Copiados de los seeds del cambio 45: el cambio 50 sacó Y2K de seed/site.json y seed/catalog.json.
 export const Y2K_CARD = { estilo: STYLE, cloudinary_public_id: 'products/russell_sudadera_chompa3', orden: 5, visible: true };
 export const Y2K_BANNER = { slug: STYLE, portada: 'products/nike_sudadera_morada3' };
 const { slug, portada } = Y2K_BANNER;

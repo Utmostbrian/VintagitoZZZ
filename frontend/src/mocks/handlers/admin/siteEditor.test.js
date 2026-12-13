@@ -99,7 +99,7 @@ describe('Editar página (mock, RF-26)', () => {
     expect((await patchSite({ colecciones_portada: Array(limits.colecciones + 1).fill(card) })).status).toBe(422);
   });
 
-  // Pedido del usuario (03/12/2026, cambio 45; Y2K fuera desde el cambio 49): cada estilo activo tiene su tarjeta en la
+  // Pedido del usuario (03/12/2026, cambio 45; Y2K fuera desde el cambio 50): cada estilo activo tiene su tarjeta en la
   // portada; las tarjetas del seed caben en el límite y se guardan.
   it('la portada del seed muestra cada estilo activo, sin Y2K, y el límite admite guardarla tal cual', async () => {
     await login();

@@ -34,7 +34,7 @@ const tap = (element) => {
   fireEvent.mouseEnter(element);
 };
 
-// El seed tiene cuatro colecciones en portada desde que Y2K quedó inactivo (cambio 49); el panel puede reactivarlo y
+// El seed tiene cuatro colecciones en portada desde que Y2K quedó inactivo (cambio 50); el panel puede reactivarlo y
 // volver a cinco, que estas pruebas reproducen.
 const addFifthCollection = () => {
   db.styles.find((style) => style.slug === 'y2k').activo = true;

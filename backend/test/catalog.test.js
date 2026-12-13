@@ -169,7 +169,7 @@ describe('Bloque 1: Catálogo público', () => {
     expect(res.body).not.toHaveProperty('publicaciones_vinculadas');
   });
 
-  // Cambio 49: Y2K quedó inactivo con prendas a la venta; el detalle no lleva a un estilo que el sitio ya no muestra.
+  // Cambio 50: Y2K quedó inactivo con prendas a la venta; el detalle no lleva a un estilo que el sitio ya no muestra.
   it('GET /api/productos/:id no expone el estilo ni la colección inactivos', async () => {
     const hiddenStyle = await Style.create({ nombre: 'Estilo Inactivo', slug: 'estilo-inactivo', activo: false, orden: 99 });
     const hiddenCollection = await Coleccion.create({ nombre: 'Colección Inactiva', slug: 'coleccion-inactiva', activa: false, estilo_id: hiddenStyle._id });

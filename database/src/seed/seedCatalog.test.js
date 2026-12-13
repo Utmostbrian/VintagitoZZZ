@@ -37,7 +37,7 @@ describe('seedCatalog (producción)', () => {
     );
   });
 
-  // Pedido del usuario (12/12/2026, cambio 49): Y2K sale del sitio público; sus prendas originales quedan en el estilo inactivo.
+  // Pedido del usuario (12/12/2026, cambio 50): Y2K sale del sitio público; sus prendas originales quedan en el estilo inactivo.
   it('siembra Y2K inactivo y devuelve a su estilo las 8 prendas que el cambio 47 había llevado a Y2K', async () => {
     const y2k = await Style.findOne({ slug: 'y2k' }).lean();
     expect(y2k.activo).toBe(false);

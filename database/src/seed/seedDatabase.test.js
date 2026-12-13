@@ -53,7 +53,7 @@ describe('seedDatabase', () => {
     expect(covers.items.find((card) => card.estilo === 'deportivos').cloudinary_public_id).toBe('site/home-collection-sports');
   });
 
-  // Pedido del usuario (03/12/2026, cambio 45; Y2K fuera desde el cambio 49): cada estilo activo tiene su tarjeta en la portada.
+  // Pedido del usuario (03/12/2026, cambio 45; Y2K fuera desde el cambio 50): cada estilo activo tiene su tarjeta en la portada.
   it('trae una tarjeta visible de portada por cada estilo activo del catálogo, dentro del límite de la portada', async () => {
     const covers = await SiteContent.findOne({ bloque: 'colecciones_portada' }).lean();
     const visibleStyles = covers.items.filter((card) => card.visible).map((card) => card.estilo);

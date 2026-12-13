@@ -77,7 +77,7 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     const covers = screen.getByRole('list', { name: 'Colecciones de portada' });
     expect(within(covers).getByText('Streetwear')).toBeInTheDocument();
     expect(within(covers).getByText('Old Money')).toBeInTheDocument();
-    // Cambio 49: Y2K está inactivo y no tiene tarjeta en la portada.
+    // Cambio 50: Y2K está inactivo y no tiene tarjeta en la portada.
     expect(within(covers).queryByText('Y2K')).not.toBeInTheDocument();
   });
 
