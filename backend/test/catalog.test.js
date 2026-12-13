@@ -111,6 +111,28 @@ describe('Bloque 1: Catálogo público', () => {
     expect(resInexistente.body.items).toHaveLength(0);
   });
 
+  // Cambio 50: para el listado público, un estilo o colección inactivos son como uno que no existe; la URL que
+  // generaba su chip (/catalogo?estilo=y2k) no puede seguir listando sus prendas.
+  it('GET /api/productos no filtra por un estilo ni una colección inactivos', async () => {
+    const hiddenStyle = await Style.create({ nombre: 'Estilo Retirado', slug: 'estilo-retirado', activo: false, orden: 98 });
+    const hiddenCollection = await Coleccion.create({ nombre: 'Colección Retirada', slug: 'coleccion-retirada', activa: false, estilo_id: hiddenStyle._id });
+    const garment = { precio: 90, estado_stock: 'disponible', estado_publicacion: 'publicada', tipo_id: garmentType._id };
+    await Product.create([
+      { ...garment, sku: 'VTZ-RETIRADA-01', slug: 'retirada-01', titulo: 'Prenda de estilo retirado', estilo_id: hiddenStyle._id, coleccion_id: hiddenCollection._id },
+      { ...garment, sku: 'VTZ-VIGENTE-01', slug: 'vigente-01', titulo: 'Prenda de estilo vigente', estilo_id: style._id, coleccion_id: collection._id },
+    ]);
+    const listedSkus = async (query) => (await request(app).get(`/api/productos?${query}&limite=60`)).body.items.map((item) => item.sku);
+
+    expect(await listedSkus(`estilo=${hiddenStyle.slug}`)).toEqual([]);
+    expect(await listedSkus(`estilo=${hiddenStyle._id}`)).toEqual([]);
+    expect(await listedSkus(`coleccion=${hiddenCollection.slug}`)).toEqual([]);
+    expect(await listedSkus(`coleccion=${hiddenCollection._id}`)).toEqual([]);
+
+    const mixed = await listedSkus(`estilo=${hiddenStyle.slug},${style.slug}`);
+    expect(mixed).toContain('VTZ-VIGENTE-01');
+    expect(mixed).not.toContain('VTZ-RETIRADA-01');
+  });
+
   it('paginación por cursor estable con orden por precio', async () => {
     await Promise.all([
       Product.create({

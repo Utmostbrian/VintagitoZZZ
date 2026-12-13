@@ -30,13 +30,13 @@ export function useFilters() {
   }, [params]);
 
   const update = useCallback(
-    (key, nextValue) =>
+    (key, nextValue, navigateOptions) =>
       setParams((current) => {
         const next = new URLSearchParams(current);
         if (nextValue) next.set(key, nextValue);
         else next.delete(key);
         return next;
-      }),
+      }, navigateOptions),
     [setParams],
   );
 

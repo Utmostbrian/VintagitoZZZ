@@ -285,6 +285,30 @@ describe('CatalogPage (P-02)', () => {
     await waitFor(() => expect(cards()).toHaveLength(expected));
   });
 
+  // Cambio 50: /catalogo?estilo=y2k es la URL que generaba el chip retirado. Sin píldora, ese filtro no se podría ver ni
+  // quitar (cambio 7): se descarta de la URL y el catálogo queda en «Todo».
+  it('descarta de la URL el estilo que ya no tiene píldora y muestra todo el catálogo', async () => {
+    const user = userEvent.setup();
+    const { router } = renderCatalog('/catalogo?estilo=y2k&q=');
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    await waitFor(() => expect(cards()).toHaveLength(db.products.filter(listed).length));
+    expect(within(styles).queryByRole('button', { pressed: true })).not.toBeInTheDocument();
+    expect(router.state.location.search).not.toContain('estilo');
+
+    await user.click(within(styles).getByRole('button', { name: 'Vintage' }));
+    expect(router.state.location.search).toContain('estilo=vintage');
+    const expected = db.products.filter((product) => product.estilo === 'vintage' && listed(product)).length;
+    await waitFor(() => expect(cards()).toHaveLength(expected));
+  });
+
+  it('conserva los estilos con píldora al descartar el que no la tiene, sin sumar una entrada al historial', async () => {
+    const { router } = renderCatalog('/catalogo?estilo=y2k,vintage');
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    await waitFor(() => expect(router.state.location.search).toBe('?estilo=vintage'));
+    expect(within(styles).getByRole('button', { name: 'Vintage' })).toHaveAttribute('aria-pressed', 'true');
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
   it('filtra por categoría con la caja de despliegue del wireframe, sin el menú nativo (RF-02)', async () => {
     const user = userEvent.setup();
     const { container } = renderCatalog();
@@ -315,8 +339,10 @@ describe('CatalogPage (P-02)', () => {
   });
 
   it('avisa cuando ningún resultado cumple los filtros', async () => {
-    renderCatalog('/catalogo?estilo=estilo-sin-prendas');
+    db.products.filter((product) => product.estilo === 'vintage').forEach((product) => Object.assign(product, { estado_stock: 'vendida' }));
+    renderCatalog('/catalogo?estilo=vintage');
     expect(await screen.findByText(/no encontramos prendas con estos filtros/i)).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Vintage', pressed: true })).toBeInTheDocument();
   });
 
   it('sin resultados por la búsqueda, el aviso la nombra y manda al buscador, no a las categorías (RF-03)', async () => {

@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE_SIZE, grossProfit } from '@vintagitozzz/database';
-import { ACTIVE_COLLECTION_POPULATE, ACTIVE_STYLE_POPULATE } from '../utils/activeTaxonomy.js';
+import { ACTIVE_COLLECTION, ACTIVE_COLLECTION_POPULATE, ACTIVE_STYLE, ACTIVE_STYLE_POPULATE } from '../utils/activeTaxonomy.js';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
 import { effectiveStockState } from '../utils/stockState.js';
@@ -20,6 +20,15 @@ function forRole(product, rol) {
   const { costo, ...visible } = product;
   if (rol !== 'admin') return visible;
   return { ...visible, costo: costo ?? null, ganancia_bruta: grossProfit(product.precio, costo) };
+}
+
+/** IDs de la taxonomía que nombra un filtro del catálogo: IDs o slugs separados por coma, solo entre los `visible`. */
+async function taxonomyIds(Model, filterValue, visible = {}) {
+  const parts = filterValue.split(',').map((part) => part.trim()).filter(Boolean);
+  const ids = parts.filter((part) => mongoose.isValidObjectId(part));
+  const slugs = parts.filter((part) => !mongoose.isValidObjectId(part));
+  const found = await Model.find({ ...visible, $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }] }).select('_id').lean();
+  return found.map((item) => item._id);
 }
 
 class ProductoService {
@@ -52,35 +61,9 @@ class ProductoService {
       query.estado_stock = { $ne: 'vendida' };
     }
 
-    if (estilo) {
-      const parts = estilo.split(',').map((e) => e.trim()).filter(Boolean);
-      const objIds = parts.filter((p) => mongoose.isValidObjectId(p));
-      const slugs = parts.filter((p) => !mongoose.isValidObjectId(p));
-      const styles = await Style.find({
-        $or: [{ _id: { $in: objIds } }, { slug: { $in: slugs } }],
-      }).select('_id').lean();
-      query.estilo_id = { $in: styles.map((s) => s._id) };
-    }
-
-    if (coleccion) {
-      const parts = coleccion.split(',').map((c) => c.trim()).filter(Boolean);
-      const objIds = parts.filter((p) => mongoose.isValidObjectId(p));
-      const slugs = parts.filter((p) => !mongoose.isValidObjectId(p));
-      const collections = await Coleccion.find({
-        $or: [{ _id: { $in: objIds } }, { slug: { $in: slugs } }],
-      }).select('_id').lean();
-      query.coleccion_id = { $in: collections.map((c) => c._id) };
-    }
-
-    if (tipo) {
-      const parts = tipo.split(',').map((t) => t.trim()).filter(Boolean);
-      const objIds = parts.filter((p) => mongoose.isValidObjectId(p));
-      const slugs = parts.filter((p) => !mongoose.isValidObjectId(p));
-      const types = await GarmentType.find({
-        $or: [{ _id: { $in: objIds } }, { slug: { $in: slugs } }],
-      }).select('_id').lean();
-      query.tipo_id = { $in: types.map((t) => t._id) };
-    }
+    if (estilo) query.estilo_id = { $in: await taxonomyIds(Style, estilo, ACTIVE_STYLE) };
+    if (coleccion) query.coleccion_id = { $in: await taxonomyIds(Coleccion, coleccion, ACTIVE_COLLECTION) };
+    if (tipo) query.tipo_id = { $in: await taxonomyIds(GarmentType, tipo) };
 
     if (talla) {
       const tallas = talla.split(',').map((t) => t.trim().toUpperCase()).filter(Boolean);

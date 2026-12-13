@@ -11,6 +11,17 @@ describe('GET /api/productos (mock)', () => {
     expect(JSON.stringify(body)).not.toContain('costo');
   });
 
+  it('no filtra por un estilo ni una colección inactivos, como ProductoService.listar (cambio 50)', async () => {
+    const byStyle = await (await fetch(`${API}/api/productos?estilo=y2k`)).json();
+    const byCollection = await (await fetch(`${API}/api/productos?coleccion=y2k`)).json();
+    expect(byStyle.items).toEqual([]);
+    expect(byCollection.items).toEqual([]);
+
+    const mixed = await (await fetch(`${API}/api/productos?estilo=y2k,vintage&limite=60`)).json();
+    expect(mixed.items.length).toBeGreaterThan(0);
+    expect(mixed.items.every((item) => item.estilo_id === 'sty-vintage')).toBe(true);
+  });
+
   it('pagina por cursor sin repetir prendas', async () => {
     const first = await (await fetch(`${API}/api/productos?limite=5`)).json();
     const second = await (await fetch(`${API}/api/productos?limite=5&cursor=${first.siguiente_cursor}`)).json();

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { catalogPath } from '@/components/seo/paths';
 import { SeoHead } from '@/components/seo/SeoHead';
 import { useSite } from '@/context/SiteContext';
@@ -20,11 +21,22 @@ function CatalogSeo({ banner }) {
   return <SeoHead path={catalogPath()} title={title} description={banner?.subtitulo} image={image} breadcrumbs={[{ name: title, path: catalogPath() }]} />;
 }
 
+// Un estilo de la URL sin píldora (p. ej. Y2K, retirado en el cambio 50) filtraría sin que el comprador pudiera verlo ni
+// quitarlo (cambio 7): se saca de la URL sin sumar una entrada al historial, para que «atrás» no vuelva a él.
+function useDropStylesWithoutChip(styles, selectedSlugs, setValue) {
+  useEffect(() => {
+    if (!styles || !selectedSlugs) return;
+    const withChip = selectedSlugs.filter((slug) => styles.some((style) => style.slug === slug));
+    if (withChip.length < selectedSlugs.length) setValue('estilo', withChip.join(','), { replace: true });
+  }, [styles, selectedSlugs, setValue]);
+}
+
 /** P-02 Catálogo (wireframe CATÁLOGO): banner del sitio, «Todo», categorías, estilos y prendas (RF-01 a RF-03, RF-05). */
 export default function CatalogPage() {
   const site = useSite();
   const types = useAsync(listGarmentTypes, []);
   const { query, toggle, setValue } = useFilters();
+  useDropStylesWithoutChip(site.data?.styles, query.estilo, setValue);
   const banner = site.data?.site.bloques.catalogo;
   const selectedType = query.tipo?.length === 1 ? query.tipo[0] : '';
   const categoryOptions = [{ value: '', label: 'Todo' }, ...(types.data ?? []).map((type) => ({ value: type.slug, label: type.nombre }))];

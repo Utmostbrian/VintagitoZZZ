@@ -1334,6 +1334,10 @@ prendas del cambio 47; y corregir la barra de filtros del catálogo contra el wi
   el sitemap, la portada, el menú y `/colecciones/y2k` (404) ya ocultaban lo inactivo, y el panel puede reactivarlo.
 - La ficha de una prenda (`GET /api/productos/:id`) y su página SEO no exponen un estilo ni una colección inactivos:
   llegan en `null`, las migas no los enlazan y las relacionadas se buscan solo en los activos.
+- El listado público (`GET /api/productos`) trata un estilo o colección inactivos como uno que no existe: `?estilo=y2k`
+  y `?coleccion=y2k` no listan prendas. El catálogo saca de la URL el estilo que ya no tiene píldora, así que
+  `/catalogo?estilo=y2k` (el enlace del chip retirado) abre «Todo» en vez de un filtro que no se puede ver ni quitar
+  (cambio 7).
 - Las 8 prendas del cambio 47 vuelven a Deportivos (VTZ-0001, 0002, 0003, 0006, 0007 y 0013) y Streetwear (VTZ-0012 y
   0024). Quedan Deportivos 15, Streetwear 9, Vintage 5, Old Money 4. VTZ-0019 y VTZ-0020, de la carpeta `FOTOS/…/Y2k`,
   siguen en Y2K inactivo: se venden en «Todo» y por búsqueda, sin colección pública.
