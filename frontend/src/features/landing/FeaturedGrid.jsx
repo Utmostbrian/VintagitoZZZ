@@ -9,7 +9,7 @@ import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { EVENT_NAMES, track } from '@/lib/analytics';
 import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
-import { carouselSlots, isParked, VISIBLE_REACH } from './carouselSlots';
+import { carouselSlots, isParked, VISIBLE_REACH, wrapIndex } from './carouselSlots';
 import { FADE_IN, layoutBox, offsetTransform, slideKeyframes } from './cardMotion';
 import { useSwipe } from './useSwipe';
 
@@ -200,7 +200,7 @@ function FeaturedCarousel({ products }) {
   const [reducedMotion] = useState(prefersReducedMotion);
   const count = products.length;
   // Sin rotación sola: cambia solo cuando la persona lo pide, aunque la tarjeta anterior siga animándose.
-  const moveBy = (step) => setActive((current) => (current + step + count) % count);
+  const moveBy = (step) => setActive((current) => wrapIndex(current + step, count));
   // Desde lg el gesto horizontal pasa de página del sitio (SwipeBetweenPages).
   const swipeHandlers = useSwipe(moveBy);
   const gestureHandlers = useMediaQuery(BELOW_LG_QUERY) ? swipeHandlers : {};

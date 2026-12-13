@@ -8,6 +8,7 @@ import { PRESENCE_FADE_CLASS, usePresence } from '@/hooks/usePresence';
 import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { prefersReducedMotion } from '@/lib/motion';
 import { fadeAcrossKeyframes, layoutBox, slideKeyframes } from './cardMotion';
+import { wrapIndex } from './carouselSlots';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import { useSwipe } from './useSwipe';
 
@@ -86,7 +87,7 @@ function SleepingCat() {
 // de la cascada y la del frente vuelve al fondo; hacia la derecha, al revés.
 function useCascadeRotation(count, enabled) {
   const [shift, setShift] = useState(0);
-  const swipeHandlers = useSwipe((step) => setShift((current) => (current + step + count) % count));
+  const swipeHandlers = useSwipe((step) => setShift((current) => wrapIndex(current + step, count)));
   return {
     positionOf: (index) => {
       const slot = enabled ? (index + shift) % count : index;

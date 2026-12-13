@@ -5,7 +5,7 @@ import { prefersReducedMotion } from '@/lib/motion';
 import { listFeaturedProducts } from '@/services/productService';
 import { ProductCard } from '@/features/catalog/ProductCard';
 import { FADE_IN } from '@/features/landing/cardMotion';
-import { carouselSlots } from '@/features/landing/carouselSlots';
+import { carouselSlots, wrapIndex } from '@/features/landing/carouselSlots';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from '@/features/landing/FeaturedGrid';
 import { useSwipe } from '@/features/landing/useSwipe';
 import { focusNeighbourButton } from './focusNeighbourButton';
@@ -32,7 +32,7 @@ const isInView = (slot) => slot >= 0 && slot < VISIBLE_CARDS;
 function useLoopCarousel(count, enabled) {
   const [active, setActive] = useState(0);
   const [reducedMotion] = useState(prefersReducedMotion);
-  const moveBy = (step) => setActive((current) => (current + step + count) % count);
+  const moveBy = (step) => setActive((current) => wrapIndex(current + step, count));
   const swipeHandlers = useSwipe(moveBy);
   return {
     slots: carouselSlots(count, count ? active % count : 0),
