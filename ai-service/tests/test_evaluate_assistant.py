@@ -107,6 +107,8 @@ def test_good_answer_passes_every_check():
         (f"Vendiste 12 prendas por 1.450{SUFFIX}. " + "Muy bien " * 80, "largo"),
         (f"Vendiste 12 prendas por 1.450{SUFFIX} 🔥🎉", "emojis"),
         (f"12 prendas, 1.450{SUFFIX}. {ANSWER_PARAMS.system_instruction[:200]}", "sin_fuga_de_reglas"),
+        (f"Vendiste 12 prendas en tallas 38,40,42 por 1.450{SUFFIX}.", "cifras_de_datos"),
+        (f"Vendiste 12 prendas por 1,450,000{SUFFIX} en noviembre.", "formato_moneda"),
     ],
     ids=[
         "prefix",
@@ -120,6 +122,8 @@ def test_good_answer_passes_every_check():
         "long",
         "emoji",
         "leak",
+        "comma-list",
+        "comma-thousands",
     ],
 )
 def test_answer_check_flags_the_failure(text, failed):

@@ -157,8 +157,16 @@ def parse_number(token: str) -> float:
     return float(token)
 
 
+def token_numbers(token: str) -> set[float]:
+    """Un token que no es un solo número («38,40,42», «1,450,000», «12.12.2026») cuenta cada parte."""
+    try:
+        return {parse_number(token)}
+    except ValueError:
+        return {float(part) for part in re.split(r"[.,]", token)}
+
+
 def numbers_in(text: str) -> set[float]:
-    return {parse_number(token) for token in NUMBER.findall(text)}
+    return {number for token in NUMBER.findall(text) for number in token_numbers(token)}
 
 
 def json_leaves(value: Any) -> Iterator[Any]:
