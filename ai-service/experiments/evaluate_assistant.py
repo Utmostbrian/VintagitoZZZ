@@ -25,7 +25,7 @@ from app.assistant.schemas import AnswerRequest, PlanRequest
 from app.assistant.service import answer_question, plan_query
 from app.config import AssistantEvaluationSettings
 from app.inference import InferenceProvider, ProvidersUnavailableError, build_provider
-from experiments.run_experiments import ensure_outside_repo
+from experiments.run_experiments import ensure_outside_repo, write_report
 
 FIXTURES_DIR = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 ACCURACY = json.loads((FIXTURES_DIR / "assistant_accuracy.json").read_text("utf-8"))
@@ -373,10 +373,8 @@ def main() -> None:
     report_dir = ensure_outside_repo(settings.evaluation_report_dir)
     interval = 60 / settings.evaluation_requests_per_minute
     report = evaluate(build_provider(settings), pause=lambda: time.sleep(interval))
-    report_dir.mkdir(parents=True, exist_ok=True)
     markdown = markdown_summary(report)
-    (report_dir / f"{REPORT_STEM}.md").write_text(markdown, "utf-8")
-    (report_dir / f"{REPORT_STEM}.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), "utf-8")
+    write_report(report_dir, REPORT_STEM, markdown, report)
     print(markdown)
 
 

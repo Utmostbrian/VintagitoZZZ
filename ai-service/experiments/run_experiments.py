@@ -41,6 +41,12 @@ def ensure_outside_repo(path: Path) -> Path:
     return resolved
 
 
+def write_report(report_dir: Path, stem: str, markdown: str, data: object) -> None:
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / f"{stem}.md").write_text(markdown, "utf-8")
+    (report_dir / f"{stem}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), "utf-8")
+
+
 def evaluate(name: str, rows: pd.DataFrame, settings: ExperimentSettings) -> dict:
     records = rows.astype(object).where(rows.notna(), None).to_dict("records")
     request = ForecastRequest(horizonte_semanas=settings.forecast_default_horizon_weeks, filas=records)
@@ -89,12 +95,8 @@ def main() -> None:
         results = [
             evaluate(name, load(), settings) for name, load in loaders(settings, Path(workdir)).items()
         ]
-    report_dir.mkdir(parents=True, exist_ok=True)
     table = markdown_table(results)
-    (report_dir / f"{REPORT_STEM}.md").write_text(table, "utf-8")
-    (report_dir / f"{REPORT_STEM}.json").write_text(
-        json.dumps(results, ensure_ascii=False, indent=2), "utf-8"
-    )
+    write_report(report_dir, REPORT_STEM, table, results)
     print(table)
 
 
