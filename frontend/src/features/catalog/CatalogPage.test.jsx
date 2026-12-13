@@ -190,6 +190,19 @@ describe('CatalogPage (P-02)', () => {
       .forEach((chip) => expect(chip).toHaveClass('h-[40px]', 'before:absolute', 'before:-inset-y-[4px]'));
   });
 
+  // RF-16 deja crear estilos de hasta 100 caracteres: en 165 px el nombre largo se corta con puntos suspensivos dentro
+  // del borde, sin overflow-hidden en el botón para no recortar el área táctil del pseudo-elemento.
+  it('un nombre de estilo largo se corta dentro de la píldora y conserva el nombre completo', async () => {
+    const longName = 'Streetwear Premium de temporada';
+    db.styles.push({ _id: 'sty-largo', nombre: longName, slug: 'largo', activo: true });
+    renderCatalog();
+    const styles = await screen.findByRole('group', { name: 'Estilos' });
+    const chip = await within(styles).findByRole('button', { name: longName });
+    expect(chip).toHaveAttribute('title', longName);
+    expect(chip.className).not.toMatch(/overflow-hidden/);
+    expect(within(chip).getByText(longName)).toHaveClass('truncate');
+  });
+
   // Wireframe Catálogo móvil: sin «Todo» visible ni píldoras; Categorías y «Filtrar» comparten la fila.
   it('bajo lg cambia el título «Todo» y las píldoras por la caja «Filtrar»', async () => {
     renderCatalog();
