@@ -6,10 +6,11 @@ import * as y2kProducts from './20261208120000-prendas-en-coleccion-y2k.js';
 // la API pública, el sitemap y la portada ya ocultan lo inactivo, y el panel puede volver a activarlos.
 const STYLE = 'y2k';
 
-const setActive = async (db, active) => {
-  await db.collection('styles').updateOne({ slug: STYLE }, { $set: { activo: active } });
-  await db.collection('collections').updateOne({ slug: STYLE }, { $set: { activa: active } });
-};
+const setActive = (db, active) =>
+  Promise.all([
+    db.collection('styles').updateOne({ slug: STYLE }, { $set: { activo: active } }),
+    db.collection('collections').updateOne({ slug: STYLE }, { $set: { activa: active } }),
+  ]);
 
 export async function up(db) {
   await y2kProducts.down(db);
