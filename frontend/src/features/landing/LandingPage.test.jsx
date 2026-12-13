@@ -339,6 +339,18 @@ describe('LandingPage (P-01)', () => {
       expect(centerLink()).toHaveAccessibleName(featured.at(-1).titulo);
       expect(centerLink()).toHaveFocus();
     });
+
+    it.each(['Alt', 'Meta', 'Control', 'Shift'])(
+      'con %s presionada la flecha queda para el navegador y el carrusel no se mueve',
+      async (modifier) => {
+        const user = userEvent.setup();
+        const { featured, centerLink } = await renderFavorites();
+
+        act(() => centerLink().focus());
+        await user.keyboard(`{${modifier}>}{ArrowLeft}{/${modifier}}`);
+        expect(centerLink()).toHaveAccessibleName(featured[0].titulo);
+      },
+    );
   });
 
   describe('transición de cartas del carrusel', () => {

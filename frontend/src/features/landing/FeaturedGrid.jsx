@@ -226,7 +226,9 @@ function FeaturedCarousel({ products }) {
 
   const moveWithArrows = (event) => {
     const step = ARROW_STEPS[event.key];
-    if (!step) return;
+    // Con una tecla modificadora la flecha es un atajo del navegador (Alt/Cmd+← vuelve atrás).
+    const hasModifier = event.altKey || event.metaKey || event.ctrlKey || event.shiftKey;
+    if (!step || hasModifier) return;
     event.preventDefault();
     focusCenterOnMove.current = true;
     moveBy(step);
