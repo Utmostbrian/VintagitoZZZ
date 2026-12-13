@@ -253,7 +253,9 @@ function FeaturedCarousel({ products }) {
                   to={productHref(location, product._id)}
                   aria-current
                   aria-label={product.titulo}
-                  onClick={() => track(EVENT_NAMES.selectItem, { product, listName: FEATURED_LIST, position: index })}
+                  onClick={(event) => {
+                    if (!event.defaultPrevented) track(EVENT_NAMES.selectItem, { product, listName: FEATURED_LIST, position: index });
+                  }}
                   onKeyDown={moveWithArrows}
                   className={CARD_CONTROL_CLASS}
                 />

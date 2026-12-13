@@ -296,6 +296,18 @@ describe('LandingPage (P-01)', () => {
       expect(navigation).toHaveReturnedWith(true);
     });
 
+    // El clic anulado no abre la ficha: un select_item ahí contaría una prenda que nadie abrió (RF-25).
+    it('el clic que suelta un deslizamiento sobre la prenda del centro no registra select_item', async () => {
+      mockBelowLg(true);
+      acceptGa4();
+      onTestFinished(resetGa4);
+      const { centerLink } = await renderFavorites();
+
+      swipe(centerLink(), 1);
+      fireEvent.click(centerLink(), { detail: 1 });
+      expect(gaEvent('select_item')).toBeUndefined();
+    });
+
     // La lateral que sale sigue montada (se desvanece en su lugar) y recibe el clic del mismo gesto.
     it('el clic que suelta un deslizamiento sobre una tarjeta lateral no la trae al centro', async () => {
       mockBelowLg(true);
