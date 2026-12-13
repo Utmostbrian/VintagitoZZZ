@@ -5,7 +5,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CartProvider } from '@/context/CartContext';
 import { FADE_IN } from '@/features/landing/cardMotion';
-import { AUTOPLAY_INTERVAL_MS } from '@/hooks/useAutoplay';
+import { IDLE_WAIT_MS } from '@/test/idle';
 import { env } from '@/lib/env';
 import { formatPrice } from '@/lib/money';
 import { db } from '@/mocks/db';
@@ -682,7 +682,7 @@ describe('CartPage (P-04 a P-06)', () => {
       await renderCarousel();
       const first = slots();
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3));
+      act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
       expect(slots()).toEqual(first);
     });
 
@@ -744,7 +744,7 @@ describe('CartPage (P-04 a P-06)', () => {
       await renderCarousel();
       const cards = recommendedCards();
 
-      act(() => vi.advanceTimersByTime(AUTOPLAY_INTERVAL_MS * 3));
+      act(() => vi.advanceTimersByTime(IDLE_WAIT_MS));
       expect([...cards].every((card) => card.style.getPropertyValue('--slot') === '')).toBe(true);
       expect(cards[0].parentElement).toHaveClass('grid-cols-2', 'lg:grid-cols-4');
       expect(cards[0].parentElement).not.toHaveClass('overflow-x-clip');

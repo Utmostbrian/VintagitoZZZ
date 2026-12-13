@@ -128,15 +128,17 @@ existen, para que nada aparezca ni desaparezca de golpe. El estado final de cada
   las extremas esperan invisibles en la caja de la vecina de su lado (siguen fuera del orden de foco). En categorías,
   la que salta de un lado al otro (tramo lejano o loop de tres) no cruza la pantalla: entra desde opacidad 0 en su caja
   nueva, con la duración de su transición.
-  La pausa del carrusel de favoritas, de la cascada de colecciones y de la franja de marcas es invisible y
-  solo la causa un cursor encima (o el foco de teclado en favoritas y colecciones); un toque no las deja
-  detenidas.
-- **Cascada de «Nuestras Colecciones»** (pedido del 30/11/2026, «como el carrusel de Categorías»): en
-  todos los anchos rota sola cada 2,5 s (`useAutoplay`); cada tarjeta pasa a la caja siguiente de la
-  cascada con `transform` y el tiempo y la curva del tema, y la del frente vuelve al fondo con un fundido.
-  La de más adelante queda encima, como en el SVG. Al tocar o activar con el teclado una tarjeta, pasa al
-  frente y al terminar la transición abre su colección; la del frente la abre en el acto. Con movimiento
-  reducido no rota ni anima y abre en el acto.
+  La pausa de la franja de marcas es invisible y solo la causa un cursor encima; un toque no la deja detenida.
+- **Favoritas a mano** (pedido del 12/12/2026, cambio 50): el carrusel no avanza solo. Cambia al tocar una
+  tarjeta lateral, con las flechas izquierda y derecha del teclado (el foco sigue a la prenda del centro) y,
+  bajo lg, al deslizarlo; desde lg el gesto horizontal pasa de página. Cada cambio vale en el acto aunque la
+  carta anterior siga moviéndose: la animación en curso se cancela y la nueva parte desde donde se ve la carta.
+- **Cascada de «Nuestras Colecciones»** bajo lg (pedidos del 03/12/2026 y del 12/12/2026): quieta hasta que el
+  pulgar la desliza. Cada tarjeta pasa a la caja siguiente con `transform` y el tiempo y la curva de favoritas;
+  la que da la vuelta por el extremo se desvanece donde estaba y reaparece en su caja nueva, sin cruzar las demás.
+  Tocar una tarjeta abre su ventana con un fundido y un leve zoom (como los modales); al cerrarla se desvanece
+  y el foco vuelve en el acto a la tarjeta. Con movimiento reducido nada se desliza y los fundidos duran
+  0,01 ms. Desde lg cada tarjeta lleva directo a su colección.
 - **Equivalentes táctiles.** Lo que el escritorio muestra al pasar el cursor tiene su par bajo el dedo
   con `active:` (crecimiento de tarjetas, zoom de las fotos de estilos, fondo de botones, subrayado del
   pie) y no queda pegado: el `hover:` de Tailwind solo aplica con puntero que permite hover, y los que
