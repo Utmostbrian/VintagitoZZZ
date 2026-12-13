@@ -132,6 +132,20 @@ def test_answer_check_flags_the_failure(text, failed):
     assert checks[failed] is False
 
 
+def test_correct_amount_followed_by_a_number_keeps_the_money_format():
+    stock = ANSWER_CASES["A03"]
+    rows = stock["solicitud"]["datos"]["detalle"]["filas"]
+    listed = "\n".join(f"- {row[0]} · {row[1]} · {row[4]}" for row in rows)
+
+    next_sentence = evaluation.answer_checks(
+        ANSWER_CASES["A01"], f"En noviembre vendiste 1.450{SUFFIX}. 12 prendas salieron ese mes.", SUFFIX
+    )
+    next_line = evaluation.answer_checks(stock, f"Van las 3 más nuevas:\n{listed}\n8 en total.", SUFFIX)
+
+    assert next_sentence["formato_moneda"] is True
+    assert next_line["formato_moneda"] is True
+
+
 def test_number_check_accepts_column_totals_and_days_of_the_period():
     segments = ANSWER_CASES["A14"]
     clients = sum(row[1] for row in segments["solicitud"]["datos"]["filas"])

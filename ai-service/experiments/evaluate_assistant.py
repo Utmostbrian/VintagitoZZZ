@@ -242,8 +242,9 @@ def money_patterns(suffix: str, currency: str) -> tuple[re.Pattern, re.Pattern, 
     exact = re.compile(rf"(?<![\d.,])\d{{1,3}}(?:\.\d{{3}})*(?:,\d{{2}})?{tail}")
     loose = re.compile(rf"\d[\d.,]*\s*{tail}", re.IGNORECASE)
     code = re.escape(currency)
+    # El sufijo pegado a su número («1.450bs. 12 prendas») cierra ese monto: no es prefijo del siguiente.
     misplaced = re.compile(
-        rf"(?<![a-z])(?:{re.escape(suffix)}\.?|\$|{code})\s*\d|\d\s*{code}(?![a-z])", re.IGNORECASE
+        rf"(?<![a-z])(?:(?<!\d){re.escape(suffix)}\.?|\$|{code})\s*\d|\d\s*{code}(?![a-z])", re.IGNORECASE
     )
     return exact, loose, misplaced
 
