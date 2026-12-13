@@ -25,3 +25,18 @@ describe('GET /api/productos?q (mock)', () => {
     expect(body.items.map((item) => item.sku)).toEqual(['VTZ-0002']);
   });
 });
+
+describe('GET /api/productos/:id (mock)', () => {
+  it('devuelve null en estilo y colección inactivos, como ProductoService.obtener (cambio 50)', async () => {
+    const body = await (await fetch(`${API}/api/productos/prd-vtz-0019`)).json();
+    expect(body.sku).toBe('VTZ-0019');
+    expect(body.estilo_id).toBeNull();
+    expect(body.coleccion_id).toBeNull();
+  });
+
+  it('puebla estilo y colección activos con { _id, nombre, slug }', async () => {
+    const body = await (await fetch(`${API}/api/productos/prd-vtz-0001`)).json();
+    expect(body.estilo_id).toEqual({ _id: expect.any(String), nombre: expect.any(String), slug: expect.any(String) });
+    expect(body.coleccion_id).toEqual({ _id: expect.any(String), nombre: expect.any(String), slug: expect.any(String) });
+  });
+});

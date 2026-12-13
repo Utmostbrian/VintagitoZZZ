@@ -12,14 +12,15 @@ const SORTERS = {
   precio_desc: (a, b) => b.precio - a.precio || a.sku.localeCompare(b.sku),
 };
 
-// Como ProductoService.obtener del Core API: estilo, colección y tipo llegan poblados con { _id, nombre, slug }.
-const taxonomyRef = (collection, id) => {
-  const item = collection.find((entry) => entry._id === id);
+// Como ProductoService.obtener del Core API: estilo, colección y tipo llegan poblados con { _id, nombre, slug } y un
+// estilo o colección inactivos llegan como null (activeTaxonomy.js, cambio 50).
+const taxonomyRef = (collection, id, isActive = () => true) => {
+  const item = collection.find((entry) => entry._id === id && isActive(entry));
   return item ? { _id: item._id, nombre: item.nombre, slug: item.slug } : null;
 };
 const populateTaxonomies = (product) => ({
-  estilo_id: taxonomyRef(db.styles, product.estilo_id),
-  coleccion_id: taxonomyRef(db.collections, product.coleccion_id),
+  estilo_id: taxonomyRef(db.styles, product.estilo_id, (style) => style.activo),
+  coleccion_id: taxonomyRef(db.collections, product.coleccion_id, (collection) => collection.activa),
   tipo_id: taxonomyRef(db.types, product.tipo_id),
 });
 
