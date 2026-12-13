@@ -1,8 +1,10 @@
+import json
+
 import pandas as pd
 import pytest
 
 from experiments.datasets import aggregate_transactions, longest_contiguous_weeks, synthetic_weekly_rows
-from experiments.run_experiments import REPO_ROOT, ensure_outside_repo, markdown_table
+from experiments.run_experiments import REPO_ROOT, ensure_outside_repo, markdown_table, write_report
 
 
 def products(*rows):
@@ -85,3 +87,13 @@ def test_report_table_has_one_row_per_dataset():
 
     assert table.count("\n") == 4
     assert "| x | 1 | 1 | 1 | promedio_movil | — | 1.0 | — | 0.1 |" in table
+
+
+def test_write_report_creates_the_dir_and_writes_markdown_and_json(tmp_path):
+    report_dir = tmp_path / "reporte"
+
+    write_report(report_dir, "informe", "| a |\n", [{"dataset": "señal"}])
+
+    assert (report_dir / "informe.md").read_text("utf-8") == "| a |\n"
+    assert json.loads((report_dir / "informe.json").read_text("utf-8")) == [{"dataset": "señal"}]
+    assert "señal" in (report_dir / "informe.json").read_text("utf-8")
