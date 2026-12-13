@@ -150,7 +150,7 @@ equipo UI/UX.
 | Old Money | Página «Colección Old Money», tarjeta en la portada y filtro del catálogo |
 | Streetwear | Página «Colección Streetwear», tarjeta en la portada y filtro del catálogo |
 | Vintage | Página «Colección Vintage», tarjeta en la portada y filtro del catálogo |
-| Y2K | Filtro del catálogo (wireframe Catálogo). Desde el 03/12/2026 también tiene página, tarjeta en la portada y lugar en el menú «Colecciones» (cambio 45). Desde el 08/12/2026 tiene 10 prendas, 8 tomadas de Deportivos y Streetwear (cambio 47) |
+| Y2K | Inactivo desde el 12/12/2026 (cambio 50): fuera del filtro del catálogo, la portada, el menú «Colecciones», su página y el sitemap. Antes tuvo página, tarjeta y menú (cambio 45) y 10 prendas (cambio 47) |
 
 El chip «Henley» del wireframe Ventana emergente no es una colección: en el wireframe del catálogo
 ese lugar lo ocupa Vintage, y henley es un tipo de prenda del inventario (ver el cambio 5).
@@ -1318,7 +1318,87 @@ entre paréntesis cuántos productos se agregaron» (captura de la fila «Carrit
 - El botón de la ficha dice «Agregar» en todas las pantallas y «En el carrito» después de agregar (antes, desde lg,
   «Ya está en el carrito»), un solo texto para los dos anchos.
 
-## 50. Favoritos a mano y animaciones de la cascada de Colecciones (12/12/2026)
+## 50. Y2K fuera del sitio público y píldoras del catálogo como el wireframe (12/12/2026)
+
+**Hoy:** Y2K tiene página, tarjeta en la portada, lugar en el menú «Colecciones», chip en el catálogo y entrada en el
+sitemap (cambio 45), y 10 prendas, 8 tomadas de Deportivos y Streetwear (cambio 47). Desde lg las píldoras de estilo del
+catálogo se estiran hasta el margen derecho, con texto de 18 px y esquinas de 19 px.
+
+**Pedido del usuario (12/12/2026, correcciones ítems 1 y 4):** quitar Y2K del menú «Colecciones», los chips del
+catálogo, la portada, las rutas y el sitemap, en escritorio y móvil, por datos y sin hardcode; devolver a su estilo las 8
+prendas del cambio 47; y corregir la barra de filtros del catálogo contra el wireframe (SVG CATÁLOGO).
+
+**Cambio:**
+
+- Y2K se desactiva, no se borra: `estilos.activo` y `collections.activa` en `false`. La API pública (`/api/estilos`),
+  el sitemap, la portada, el menú y `/colecciones/y2k` (404) ya ocultaban lo inactivo, y el panel puede reactivarlo.
+- La ficha de una prenda (`GET /api/productos/:id`) y su página SEO no exponen un estilo ni una colección inactivos:
+  llegan en `null`, las migas no los enlazan y las relacionadas se buscan solo en los activos.
+- El listado público (`GET /api/productos`) trata un estilo o colección inactivos como uno que no existe: `?estilo=y2k`
+  y `?coleccion=y2k` no listan prendas. El catálogo saca de la URL el estilo que ya no tiene píldora, así que
+  `/catalogo?estilo=y2k` (el enlace del chip retirado) abre «Todo» en vez de un filtro que no se puede ver ni quitar
+  (cambio 7).
+- Las 8 prendas del cambio 47 vuelven a Deportivos (VTZ-0001, 0002, 0003, 0006, 0007 y 0013) y Streetwear (VTZ-0012 y
+  0024). Quedan Deportivos 15, Streetwear 9, Vintage 5, Old Money 4. VTZ-0019 y VTZ-0020, de la carpeta `FOTOS/…/Y2k`,
+  siguen en Y2K inactivo: se venden en «Todo» y por búsqueda, sin colección pública.
+- `seed/catalog.json` y `seed/site.json` quedan así para bases nuevas. Las ya sembradas usan la migración reversible
+  `20261212120000-quitar-y2k-del-sitio-publico`: su `up` corre el `down` de las migraciones de los cambios 45 y 47 (no
+  pisan lo que cambió el panel) y desactiva estilo y colección; su `down` los reactiva y vuelve a correr ambas. La
+  migración `20261203120000` guarda la tarjeta y la portada de Y2K como constantes, porque ya no están en los seeds.
+- `COVER_MAX_COLLECTIONS` sigue en 5 para que el panel pueda reactivar Y2K o sumar otra colección.
+- Píldoras del catálogo desde lg: ancho fijo de 165 px (no se estiran) con rx=19, texto de 24 px y la elegida
+  en negrita, a 28 px entre sí, como el wireframe.
+
+## 51. Última publicación en «Nuestras Redes» (12/12/2026)
+
+**Hoy:** la sección muestra, por red, una captura del perfil (cambio 44) con el título «¡Nuestras Redes!».
+
+**Corrección del responsable (12/12/2026, captura «Nuestras Redes»):** título «Mira lo último en / Nuestras
+Redes» y dos tarjetas negras, Instagram y «Tik Tok», cada una con ícono, nombre, flecha al perfil, la imagen de la
+última publicación y el pie «Ve más en nuestro perfil», con un gato apoyado encima. La sección entra con una
+animación suave.
+
+**Cambio:**
+
+- `social_links.captura` sigue siendo el mismo campo, pero ahora guarda la imagen de la última publicación de la red
+  (no la captura del perfil). El panel la sigue editando igual (P-13).
+- Seed: `site/social-instagram-post` y `site/social-tiktok-post`, recortes de 211 × 263 de la captura del
+  responsable, sin metadatos, subidos a `vintagitozzz/dev` y `vintagitozzz/staging`.
+- Migración `20261212130000-capturas-de-ultima-publicacion`: cambia la captura de perfil del seed por la del seed
+  nuevo solo donde la base todavía tiene la del seed anterior; no pisa una imagen cargada desde el panel. `down` la
+  devuelve.
+- Escritorio: las dos tarjetas en dos columnas a la escala de la captura. Móvil: fila con desplazamiento horizontal
+  de tarjetas de 636 px del lienzo de 892.
+- Animación: las tarjetas suben 8 px y aparecen la primera vez que la sección entra en la vista (TikTok 100 ms
+  después); con `prefers-reduced-motion` se muestran sin movimiento.
+
+**Pendiente:** subir las dos imágenes a `vintagitozzz/prod` antes de correr la migración en producción, y
+reemplazar los recortes por los originales en alta resolución cuando el responsable los entregue.
+
+## 52. Pie con «Escríbenos» y «Redes Sociales» (12/12/2026)
+
+**Hoy:** en el pie, Navegación termina en «Contacto» bajo lg y «Redes sociales» desde lg, y Nosotros en «Contáctanos»;
+los tres bajan al propio pie (`#contacto`) sin salir de la página.
+
+**Pedido del usuario (Correcciones, 12/12/2026):** «En NOSOTROS ya no dice "Contáctanos", cambiar a "Escríbenos". En
+NAVEGACIÓN debe decir "Redes Sociales" en lugar de "Contacto", en móvil y escritorio. "Escríbenos" redirige a
+WhatsApp, "Redes sociales" a las publicaciones en el home.»
+
+**Cambio:**
+
+- Navegación del pie: «Redes Sociales» en todas las pantallas, enlace a `/#redes` («Nuestras Redes» del inicio) con
+  desplazamiento animado desde cualquier página, igual que «Redes sociales» del menú de escritorio.
+- Nosotros del pie: «Escríbenos» abre en otra pestaña el chat de WhatsApp del negocio. `GET /api/sitio` suma
+  `whatsapp_url` (`https://wa.me/<WHATSAPP_BUSINESS_PHONE>`, sin mensaje); `WhatsAppService` arma ese enlace y el del
+  pedido desde el mismo número. Mientras el sitio carga, o si la API no lo trae, la fila no se dibuja.
+- El número del negocio pasa a ser público en la API del sitio: ya lo veía cualquier cliente al confirmar un pedido.
+  El pre-render SEO sigue sin él.
+- «Contacto» del menú hamburguesa sigue bajando al pie (`#contacto`); el pedido no lo nombra.
+- El subrayado de la opción actual del menú de escritorio (cambio del 03/12/2026) y el triángulo de «Catálogo» en el
+  menú móvil (03/12/2026) ya no están en `dev`; las capturas del pedido muestran un despliegue anterior. Quedan
+  pruebas que fijan ambos.
+
+## 53. Favoritos a mano y animaciones de la cascada de Colecciones (12/12/2026)
 
 **Hoy:** «Algunos de Nuestros Favoritos» avanza solo cada 2,5 s (cambio 17) y bajo lg no responde al dedo: para
 cambiar de prenda hay que tocar una tarjeta lateral o esperar. En la cascada de «Nuestras Colecciones» bajo lg, la

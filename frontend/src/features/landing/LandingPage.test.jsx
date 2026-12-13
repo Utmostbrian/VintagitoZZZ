@@ -15,7 +15,7 @@ import { imageSrcSet, imageUrl } from '@/utils/cloudinary';
 import { BrandStrip } from './BrandStrip';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from './FeaturedGrid';
 import LandingPage from './LandingPage';
-import { renderCatalogRoute } from '@/features/catalog/testing';
+import { renderCatalogRoute, scrollToGridEnd } from '@/features/catalog/testing';
 
 const featuredProducts = () =>
   db.products.filter((product) => product.destacado).sort((a, b) => a.destacado.orden - b.destacado.orden);
@@ -34,6 +34,13 @@ const expectFadesAcross = (keyframes) => {
 const tap = (element) => {
   fireEvent.pointerEnter(element, { pointerType: 'touch' });
   fireEvent.mouseEnter(element);
+};
+
+// El seed tiene cuatro colecciones en portada desde que Y2K quedó inactivo (cambio 50); el panel puede reactivarlo y
+// volver a cinco, que estas pruebas reproducen.
+const addFifthCollection = () => {
+  db.styles.find((style) => style.slug === 'y2k').activo = true;
+  db.site.colecciones_portada.push({ estilo: 'y2k', cloudinary_public_id: 'products/russell_sudadera_chompa3', orden: 5, visible: true });
 };
 
 describe('LandingPage (P-01)', () => {
@@ -123,17 +130,19 @@ describe('LandingPage (P-01)', () => {
 
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     const socialList = social.querySelector(':scope > ul');
-    expect(socialList).toHaveClass('lg:grid-cols-2', 'lg:gap-x-[66px]', 'lg:ml-[123px]', 'lg:mr-[111px]', 'lg:w-auto', 'lg:self-stretch');
-    for (const card of socialList.children) expect(card).toHaveClass('lg:aspect-[570/903]', 'lg:@container');
+    expect(social).toHaveClass('lg:@container');
+    expect(socialList).toHaveClass('lg:grid', 'lg:grid-cols-2', 'lg:w-[calc(546/608*100%)]', 'lg:gap-x-[calc(54/546*100%)]');
+    for (const card of socialList.children) expect(card).toHaveClass('aspect-[246/339]', '@container', '[--u:calc(100cqw/246)]');
     for (const card of socialList.children) expect(`${card.className} ${card.firstElementChild?.nextElementSibling?.className}`).not.toMatch(/(?<!max-)lg:(absolute|w-\[|h-\[)/);
 
     const home = document.body.innerHTML;
     expect(home).not.toMatch(/repeat\(4,266px\)|lg:wf-cx-(720\.5|386|1075)\b/);
   });
 
-  // Pedido del usuario (03/12/2026): con Y2K la portada tiene cinco colecciones. Desde lg la composición del SVG Home se
-  // estira: la primera sigue alta a la izquierda, la última alta a la derecha y el centro apila una tarjeta más.
+  // Pedido del usuario (03/12/2026): con cinco colecciones la composición del SVG Home se estira desde lg: la primera
+  // sigue alta a la izquierda, la última alta a la derecha y el centro apila una tarjeta más.
   it('desde lg con cinco colecciones apila tres al centro y las altas de los costados llegan a la base de la última', async () => {
+    addFifthCollection();
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     const items = await within(collections).findAllByRole('listitem');
@@ -878,8 +887,9 @@ describe('LandingPage (P-01)', () => {
     });
   });
 
-  // Los dos wireframes Home dibujan en la tarjeta la captura del perfil, en móvil y desde lg.
-  it('enlaza los perfiles con la captura de cada red en todos los anchos (RF-13)', async () => {
+  // Corrección del 12/12/2026 (captura «Nuestras Redes»): cada tarjeta muestra la última publicación de su red,
+  // guardada en site.perfiles[].captura, en móvil y desde lg.
+  it('enlaza los perfiles con la imagen de su última publicación en todos los anchos (RF-13)', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     expect(social).toHaveAttribute('id', 'redes');
@@ -897,22 +907,44 @@ describe('LandingPage (P-01)', () => {
     expect([...social.querySelectorAll('img')].some((image) => postImages.includes(image.getAttribute('srcset')))).toBe(false);
   });
 
-  it('si la captura no descarga, la tarjeta muestra el aviso en vez de una imagen rota', async () => {
+  it('titula «Mira lo último en / Nuestras Redes» y cada tarjeta lleva su red y «Ve más en nuestro perfil»', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const social = await screen.findByRole('region', { name: 'Mira lo último en Nuestras Redes' });
+    expect([...within(social).getByRole('heading', { level: 2 }).children].map((line) => line.textContent)).toEqual([
+      'Mira lo último en',
+      'Nuestras Redes',
+    ]);
+    const cards = within(social).getAllByRole('article');
+    expect(cards.map((card) => within(card).getByRole('heading', { level: 3 }).textContent)).toEqual(['Instagram', 'Tik Tok']);
+    for (const card of cards) expect(within(card).getByText('Ve más en nuestro perfil')).toBeInTheDocument();
+  });
+
+  it('las tarjetas entran con un fundido al llegar a la vista, solo con opacidad y desplazamiento', async () => {
+    renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
+    const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
+    const cards = within(social).getAllByRole('article').map((card) => card.closest('li'));
+    for (const card of cards) expect(card).toHaveClass('transition-[opacity,translate]', 'opacity-0', 'translate-y-2');
+    scrollToGridEnd();
+    for (const card of cards) expect(card).not.toHaveClass('opacity-0', 'translate-y-2');
+    expect(cards[1].className).toMatch(/(^|\s)delay-\d+/);
+  });
+
+  it('si la publicación no descarga, la tarjeta muestra el aviso en vez de una imagen rota', async () => {
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     const [instagram] = db.site.perfiles;
     fireEvent.error(within(social).getByRole('img', { name: instagram.captura.texto_alternativo }));
-    expect(await within(social).findByText('Aún no cargamos la captura de Instagram.')).toBeInTheDocument();
+    expect(await within(social).findByText('Aún no cargamos la última publicación de Instagram.')).toBeInTheDocument();
     expect(within(social).queryByRole('img', { name: instagram.captura.texto_alternativo })).toBeNull();
     expect(within(social).getByRole('img', { name: db.site.perfiles[1].captura.texto_alternativo })).toBeInTheDocument();
   });
 
-  it('sin captura cargada, la tarjeta lo dice en su lugar y sigue enlazando el perfil', async () => {
+  it('sin publicación cargada, la tarjeta lo dice en su lugar y sigue enlazando el perfil', async () => {
     for (const profile of db.site.perfiles) profile.captura = null;
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
-    expect(within(social).getByText('Aún no cargamos la captura de Instagram.')).toBeInTheDocument();
-    expect(within(social).getByText('Aún no cargamos la captura de TikTok.')).toBeInTheDocument();
+    expect(within(social).getByText('Aún no cargamos la última publicación de Instagram.')).toBeInTheDocument();
+    expect(within(social).getByText('Aún no cargamos la última publicación de Tik Tok.')).toBeInTheDocument();
     expect([...social.querySelectorAll('img')].every((image) => image.getAttribute('src').startsWith('/assets/mascot/'))).toBe(true);
     expect(within(social).getAllByRole('link', { name: /^Abrir .+ de @/ })).toHaveLength(db.site.perfiles.length);
   });
@@ -1144,7 +1176,6 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     expect([mobileSize(favoriteIntro), mobileSize(favoriteName)]).toEqual(['70', '70']);
     const [socialIntro, socialName] = screen.getByRole('heading', { level: 2, name: /Nuestras Redes/ }).children;
     expect([mobileSize(socialIntro), mobileSize(socialName)]).toEqual(['50', '70']);
-    expect(mobileSize(screen.getByRole('heading', { level: 3, name: 'Instagram' }))).toBe('50');
     expect(screen.getByRole('link', { name: 'Ver Catálogo' }).firstElementChild).toHaveClass('max-lg:font-sans', 'max-lg:font-semibold', 'max-lg:text-[40px]');
   });
 
@@ -1175,13 +1206,12 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     }
   });
 
-  it('las redes son una fila que se desliza: Instagram entera y TikTok asomando 78 px más abajo', async () => {
+  it('las redes son una fila que se desliza: Instagram entera y Tik Tok asomando a su lado, del mismo tamaño', async () => {
     renderLanding();
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     const [instagram, tiktok] = within(social).getAllByRole('article').map((card) => card.closest('li'));
     expect(instagram.parentElement).toHaveClass('max-lg:flex', 'max-lg:snap-x', 'max-lg:overflow-x-auto');
-    expect(instagram).toHaveClass('max-lg:w-[636px]', 'max-lg:snap-start');
-    expect(tiktok).toHaveClass('max-lg:w-[509px]', 'max-lg:mt-[78px]');
+    for (const card of [instagram, tiktok]) expect(card).toHaveClass('max-lg:w-[636px]', 'max-lg:shrink-0', 'max-lg:snap-start');
   });
 
   it('el aviso de carga va fuera del lienzo, como en Nosotros, y el lienzo recortado por fuera', async () => {
@@ -1192,7 +1222,7 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
   });
 
   // El lienzo se dibuja a 360/892 del tamaño en el teléfono más angosto: un texto del lienzo debe medir 12 px reales ahí.
-  it('el aviso de captura pendiente mide 12 px reales o más a 360 px', async () => {
+  it('el aviso de publicación pendiente y «Ve más en nuestro perfil» miden 12 px reales o más a 360 px', async () => {
     const mobileWireframeWidth = Number(
       readFileSync(path.resolve(import.meta.dirname, '../../styles/theme.css'), 'utf8').match(/--mobile-wireframe-width: (\d+);/)[1],
     );
@@ -1200,16 +1230,19 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
     for (const profile of db.site.perfiles) profile.captura = null;
     renderLanding();
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
-    for (const notice of within(social).getAllByText(/^Aún no cargamos la captura de /)) expect(realSizeAt360(notice)).toBeGreaterThanOrEqual(12);
+    const texts = [...within(social).getAllByText(/^Aún no cargamos la última publicación de /), ...within(social).getAllByText('Ve más en nuestro perfil')];
+    expect(texts).toHaveLength(4);
+    for (const text of texts) expect(realSizeAt360(text)).toBeGreaterThanOrEqual(12);
   });
 
-  it('la captura llena el panel blanco de la tarjeta y su anillo de foco queda por dentro del recorte', async () => {
+  it('la publicación llena su caja de 211 × 263 y su anillo de foco queda por dentro del recorte', async () => {
     renderLanding();
     const social = await screen.findByRole('region', { name: /Nuestras Redes/ });
     for (const profile of db.site.perfiles) {
       const capture = within(social).getByRole('img', { name: profile.captura.texto_alternativo });
-      expect(capture).toHaveClass('size-full', 'object-cover', 'object-top');
+      expect(capture).toHaveClass('size-full', 'object-cover');
       expect(capture.closest('a')).toHaveClass('focus-visible:outline-offset-[-3px]');
+      expect(capture.closest('a').parentElement).toHaveClass('aspect-[211/263]');
     }
   });
 
@@ -1260,6 +1293,7 @@ describe('LandingPage bajo lg (cambio 43, «01 · Home — MÓVIL»)', () => {
 
   // Hallazgo N1 de la re-QA de la PR #68: un alto fijo de cuatro tarjetas dejaba hueco con una a tres.
   it.each([1, 2, 3, 4, 5])('con %i colecciones la lista bajo lg mide hasta la base de su última tarjeta', async (count) => {
+    addFifthCollection();
     db.site.colecciones_portada = db.site.colecciones_portada.slice(0, count);
     renderLanding();
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
@@ -1597,7 +1631,7 @@ describe('«Nuestras Colecciones» bajo lg: cascada por gesto y ventana de la co
   });
 });
 
-// Pedido del usuario (03/12/2026): con Y2K son cinco colecciones y la cascada del SVG tiene cuatro lugares. La quinta
+// Pedido del usuario (03/12/2026): con cinco colecciones y cuatro lugares en la cascada del SVG, la quinta
 // espera detrás de la del fondo y entra a la cascada al deslizar; con el teclado sube al frente cuando recibe el foco.
 describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en la cascada', () => {
   const SLOT_CLASSES = ['max-lg:ml-[573.2px]', 'max-lg:ml-[299.8px]', 'max-lg:ml-[19.2px]', 'max-lg:-ml-[247px]'];
@@ -1618,6 +1652,7 @@ describe('«Nuestras Colecciones» bajo lg con más colecciones que lugares en l
   });
 
   it('la quinta espera detrás de la del fondo, entra al deslizar y la del frente pasa detrás con un fundido', async () => {
+    addFifthCollection();
     renderCatalogRoute({ path: '/', element: <LandingPage />, url: '/' });
     const collections = await screen.findByRole('region', { name: 'Nuestras Colecciones' });
     const cards = await within(collections).findAllByRole('listitem');

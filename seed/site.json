@@ -74,8 +74,7 @@
     { "estilo": "streetwear", "cloudinary_public_id": "products/nike_sudadera_morada1", "orden": 1, "visible": true },
     { "estilo": "deportivos", "cloudinary_public_id": "site/home-collection-sports", "orden": 2, "visible": true },
     { "estilo": "vintage", "cloudinary_public_id": "products/liquid_blue_90s1", "orden": 3, "visible": true },
-    { "estilo": "old-money", "cloudinary_public_id": "products/polo_ralph_lauren_big_logo_azul1", "orden": 4, "visible": true },
-    { "estilo": "y2k", "cloudinary_public_id": "products/russell_sudadera_chompa3", "orden": 5, "visible": true }
+    { "estilo": "old-money", "cloudinary_public_id": "products/polo_ralph_lauren_big_logo_azul1", "orden": 4, "visible": true }
   ],
   "perfiles": [
     {
@@ -86,8 +85,8 @@
       "visible": true,
       "orden": 1,
       "captura": {
-        "cloudinary_public_id": "site/social-instagram-profile",
-        "texto_alternativo": "Perfil de Instagram de VintagitoZzz: gato de la marca, 66 publicaciones, 38 seguidores, historias Drop y Envíos y las primeras publicaciones"
+        "cloudinary_public_id": "site/social-instagram-post",
+        "texto_alternativo": "Última publicación de Instagram: chaqueta de jean PEROE de los 90, talla L"
       }
     },
     {
@@ -98,8 +97,8 @@
       "visible": true,
       "orden": 2,
       "captura": {
-        "cloudinary_public_id": "site/social-tiktok-profile",
-        "texto_alternativo": "Perfil de TikTok de vintagitozzz: gato de la marca, 139 seguidores, 8905 me gusta, historia Drop y los videos Drop 04 y Drop 03"
+        "cloudinary_public_id": "site/social-tiktok-post",
+        "texto_alternativo": "Último video de TikTok: anuncio del Drop 04, domingo 8 de noviembre a las 10:00 pm, con prendas apiladas"
       }
     }
   ],

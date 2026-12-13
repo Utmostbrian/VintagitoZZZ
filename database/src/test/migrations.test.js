@@ -11,6 +11,8 @@ import * as socialCaptures from '../../migrations/20261202120000-capturas-de-per
 import * as y2kCollection from '../../migrations/20261203120000-coleccion-y2k-en-portada';
 import * as productCost from '../../migrations/20261204120000-costo-de-compra-en-productos';
 import * as y2kProducts from '../../migrations/20261208120000-prendas-en-coleccion-y2k';
+import * as removeY2k from '../../migrations/20261212120000-quitar-y2k-del-sitio-publico';
+import * as latestPosts from '../../migrations/20261212130000-capturas-de-ultima-publicacion';
 import { seedCatalog } from '../seed/seedDatabase';
 
 let memory;
@@ -118,8 +120,7 @@ describe('migraciones (TRD v1.4 §8)', () => {
     const captureOf = async (url) => (await links.findOne({ url })).captura;
 
     await socialCaptures.up(memory.db);
-    expect(instagram.captura).toBeTruthy();
-    expect(await captureOf(instagram.url)).toEqual(instagram.captura);
+    expect(await captureOf(instagram.url)).toEqual(socialCaptures.PROFILE_CAPTURES[instagram.plataforma]);
     expect(await captureOf(tiktok.url)).toEqual(panelCapture);
     expect(await captureOf(otherUrl)).toBeUndefined();
 
@@ -128,13 +129,59 @@ describe('migraciones (TRD v1.4 §8)', () => {
     expect(await captureOf(tiktok.url)).toEqual(panelCapture);
     await links.deleteMany({});
   });
+  // Corrección del 12/12/2026: la tarjeta de «Nuestras Redes» muestra la última publicación en vez del perfil.
+  it('cambia la captura de perfil del seed por la última publicación sin pisar la del panel ni otros perfiles, y down la devuelve', async () => {
+    const links = memory.db.collection('social_links');
+    const [instagram, tiktok] = site.perfiles;
+    const panelCapture = { cloudinary_public_id: 'site/subida-desde-el-panel', texto_alternativo: 'Captura subida desde el panel' };
+    const otherUrl = 'https://www.instagram.com/otra-cuenta';
+    const instagramProfileCapture = socialCaptures.PROFILE_CAPTURES[instagram.plataforma];
+    await links.insertMany([
+      { plataforma: instagram.plataforma, usuario: instagram.usuario, url: instagram.url, captura: instagramProfileCapture },
+      { plataforma: tiktok.plataforma, usuario: tiktok.usuario, url: tiktok.url, captura: panelCapture },
+      { plataforma: 'instagram', usuario: 'otra-cuenta', url: otherUrl, captura: instagramProfileCapture },
+    ]);
+    const captureOf = async (url) => (await links.findOne({ url })).captura;
+
+    await latestPosts.up(memory.db);
+    expect(instagram.captura.cloudinary_public_id).toBe('site/social-instagram-post');
+    expect(await captureOf(instagram.url)).toEqual(instagram.captura);
+    expect(await captureOf(tiktok.url)).toEqual(panelCapture);
+    expect(await captureOf(otherUrl)).toEqual(instagramProfileCapture);
+
+    await latestPosts.down(memory.db);
+    expect(await captureOf(instagram.url)).toEqual(instagramProfileCapture);
+    expect(await captureOf(tiktok.url)).toEqual(panelCapture);
+    await links.deleteMany({});
+  });
+  it('down de 20261202 quita las capturas de perfil aunque el seed ya tenga la última publicación, solo o tras 20261212', async () => {
+    const links = memory.db.collection('social_links');
+    const insertSeededProfiles = () => links.insertMany(site.perfiles.map(({ plataforma, usuario, url }) => ({ plataforma, usuario, url })));
+    const captures = async () => (await links.find({}).sort({ url: 1 }).toArray()).map((link) => link.captura);
+    const nullCaptures = site.perfiles.map(() => null);
+
+    await insertSeededProfiles();
+    await socialCaptures.up(memory.db);
+    await latestPosts.up(memory.db);
+    await latestPosts.down(memory.db);
+    await socialCaptures.down(memory.db);
+    expect(await captures()).toEqual(nullCaptures);
+    await links.deleteMany({});
+
+    await insertSeededProfiles();
+    await socialCaptures.up(memory.db);
+    await socialCaptures.down(memory.db);
+    expect(await captures()).toEqual(nullCaptures);
+    await links.deleteMany({});
+  });
   // Pedido del usuario (03/12/2026): Y2K deja de ser solo filtro del catálogo y tiene tarjeta y banner como las demás.
   it('suma la tarjeta y el banner de Y2K a las bases que ya cargaron la portada, sin pisar lo del panel, y down los quita', async () => {
     const siteContent = memory.db.collection('site_content');
     const collections = memory.db.collection('collections');
-    const y2kCard = site.colecciones_portada.find((card) => card.estilo === 'y2k');
-    const y2kBanner = catalog.estilos.find((style) => style.slug === 'y2k').colecciones[0];
-    const previousCards = site.colecciones_portada.filter((card) => card !== y2kCard);
+    // Cambio 50: Y2K ya no está en los seeds, así que la migración guarda su tarjeta y su banner.
+    const { Y2K_CARD: y2kCard, Y2K_BANNER: y2kBanner } = y2kCollection;
+    const previousCards = site.colecciones_portada;
+    expect(previousCards.some((card) => card.estilo === 'y2k')).toBe(false);
     await siteContent.insertOne({ bloque: 'colecciones_portada', items: previousCards });
     await collections.updateOne({ slug: y2kBanner.slug }, { $set: { portada: null } });
     const storedCards = async () => (await siteContent.findOne({ bloque: 'colecciones_portada' })).items;
@@ -182,7 +229,7 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await products.deleteMany({ sku: /^COSTO-/ });
   });
 
-  // Pedido del usuario (08/12/2026, cambio 47): las bases sembradas antes del cambio terminan con el Y2K de catalog.json.
+  // Pedido del usuario (08/12/2026, cambio 47; revertido por el cambio 50): las bases sembradas antes llevan prendas a Y2K.
   it('lleva a Y2K las prendas que estaban en otro estilo sin pisar lo del panel, y down las devuelve', async () => {
     await seedCatalog();
     const products = memory.db.collection('products');
@@ -203,8 +250,6 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await y2kProducts.up(memory.db);
     const movedToY2k = movedEntries.filter(([sku]) => sku !== panelSku).map(([sku]) => [sku, y2k]);
     expect(await placeBySku()).toEqual({ ...seededBefore, ...Object.fromEntries(movedToY2k) });
-    const catalogY2k = catalog.productos.filter((product) => product.estilo === 'y2k' && product.sku !== panelSku);
-    expect((await products.find(y2k).toArray()).map(({ sku }) => sku).sort()).toEqual(catalogY2k.map(({ sku }) => sku).sort());
 
     await y2kProducts.down(memory.db);
     expect(await placeBySku()).toEqual(seededBefore);
@@ -219,5 +264,51 @@ describe('migraciones (TRD v1.4 §8)', () => {
     for (const sku of streetwearSkus) expect(afterRename[sku]).toEqual(seededBefore[sku]);
     await y2kProducts.down(memory.db);
     await collections.updateOne({ slug: 'streetwear-renombrada' }, { $set: { slug: 'streetwear' } });
+  });
+  // Pedido del usuario (12/12/2026, cambio 50): Y2K sale del sitio público; el panel puede volver a activarlo.
+  it('saca Y2K del sitio público sin pisar lo del panel y down lo deja como estaba tras los cambios 45 y 47', async () => {
+    await seedCatalog();
+    const products = memory.db.collection('products');
+    const siteContent = memory.db.collection('site_content');
+    const y2kStyle = () => memory.db.collection('styles').findOne({ slug: 'y2k' });
+    const y2kCollectionDoc = () => memory.db.collection('collections').findOne({ slug: 'y2k' });
+    const storedCards = async () => (await siteContent.findOne({ bloque: 'colecciones_portada' })).items;
+    const skusIn = async (slug) => {
+      const { _id } = await memory.db.collection('collections').findOne({ slug });
+      return (await products.find({ coleccion_id: _id }, { projection: { sku: 1 } }).toArray()).map(({ sku }) => sku).sort();
+    };
+    const placeIn = async (slug) => {
+      const { _id: coleccion_id, estilo_id } = await memory.db.collection('collections').findOne({ slug });
+      return { coleccion_id, estilo_id };
+    };
+    // Otros tests movieron prendas: todas vuelven a donde las deja seed/catalog.json.
+    for (const { sku, coleccion } of catalog.productos) await products.updateOne({ sku }, { $set: await placeIn(coleccion) });
+    const movedSkus = Object.keys(y2kProducts.PREVIOUS_COLLECTION_BY_SKU);
+    const seededY2kSkus = catalog.productos.filter((product) => product.estilo === 'y2k').map(({ sku }) => sku).sort();
+    // seedCatalog ya cargó la portada del seed; el banner de Y2K vuelve a vacío, como lo deja el seed actual.
+    await memory.db.collection('collections').updateOne({ slug: 'y2k' }, { $set: { portada: null } });
+    expect(await storedCards()).toEqual(site.colecciones_portada);
+
+    await removeY2k.down(memory.db);
+    expect((await y2kStyle()).activo).toBe(true);
+    expect((await y2kCollectionDoc()).activa).toBe(true);
+    expect((await y2kCollectionDoc()).portada).toBe(y2kCollection.Y2K_BANNER.portada);
+    expect((await storedCards()).map(({ estilo }) => estilo)).toContain('y2k');
+    expect(await skusIn('y2k')).toEqual([...seededY2kSkus, ...movedSkus].sort());
+
+    const [panelSku] = movedSkus;
+    await products.updateOne({ sku: panelSku }, { $set: await placeIn('vintage') });
+
+    await removeY2k.up(memory.db);
+    await removeY2k.up(memory.db);
+    expect((await y2kStyle()).activo).toBe(false);
+    expect((await y2kCollectionDoc()).activa).toBe(false);
+    expect((await y2kCollectionDoc()).portada).toBeNull();
+    expect(await storedCards()).toEqual(site.colecciones_portada);
+    expect(await skusIn('y2k')).toEqual(seededY2kSkus);
+    expect(await skusIn('vintage')).toContain(panelSku);
+    for (const [sku, slug] of Object.entries(y2kProducts.PREVIOUS_COLLECTION_BY_SKU)) {
+      if (sku !== panelSku) expect(await skusIn(slug)).toContain(sku);
+    }
   });
 });

@@ -2,6 +2,7 @@ import { MERCHANT_POLICIES_BLOCK, SiteContent, SocialLink, Product } from '@vint
 import config from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
+import WhatsAppService from './WhatsAppService.js';
 
 // envio y devoluciones solo existen en el bloque politicas_comerciales; en el resto quedan fuera del JSON.
 const blockContent = (doc) => ({
@@ -45,6 +46,7 @@ class SitioService {
 
     return {
       moneda: config.CURRENCY_CODE,
+      whatsapp_url: WhatsAppService.construirEnlaceChat(),
       bloques,
       marcas: [...marcas].sort((a, b) => (a.orden || 0) - (b.orden || 0)),
       categorias_portada: [...categorias_portada].sort((a, b) => (a.orden || 0) - (b.orden || 0)),
