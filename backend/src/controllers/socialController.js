@@ -13,7 +13,7 @@ export async function listarPublicaciones(req, res, next) {
 
 export async function crearPublicacion(req, res, next) {
   try {
-    const nuevo = new SocialPost(req.body);
+    const nuevo = new SocialPost({ ...req.body, origen: 'manual' });
     await nuevo.save();
     res.status(201).json(nuevo);
   } catch (error) {
@@ -23,7 +23,10 @@ export async function crearPublicacion(req, res, next) {
 
 export async function editarPublicacion(req, res, next) {
   try {
-    const pub = await SocialPost.findByIdAndUpdate(req.params.id, req.body, { returnDocument: 'after' });
+    const pub = await SocialPost.findByIdAndUpdate(req.params.id, req.body, {
+      returnDocument: 'after',
+      runValidators: true,
+    });
     if (!pub) throw AppError.notFound('Publicacion no encontrada');
     res.status(200).json(pub);
   } catch (error) {

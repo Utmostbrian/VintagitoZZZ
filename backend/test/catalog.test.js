@@ -470,6 +470,17 @@ describe('Bloque 1: Panel de administración de inventario y taxonomías', () =>
     expect(resDuplicado.status).toBe(409);
   });
 
+  it.each([
+    ['/api/admin/estilos', { nombre: '   ' }],
+    ['/api/admin/tipos', { nombre: '   ' }],
+    ['/api/admin/colecciones', { nombre: 'Sin estilo' }],
+  ])('Taxonomías: POST %s con datos incompletos responde 422', async (ruta, cuerpo) => {
+    const res = await request(app).post(ruta).set('Authorization', `Bearer ${adminToken}`).send(cuerpo);
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.codigo).toBe('DATOS_INVALIDOS');
+  });
+
   it('Taxonomías D-04: mover colección actualiza estilo_id en prendas asociadas', async () => {
     const nuevoEstilo = await Style.create({
       nombre: 'Estilo Destino',

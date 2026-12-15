@@ -5,7 +5,6 @@ import { Product, Order, Style, Coleccion, GarmentType, BusinessDocument, User, 
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import app from '../src/app.js';
 import ReporteService from '../src/services/ReporteService.js';
-import DocumentoService from '../src/services/DocumentoService.js';
 import { stripExif } from '../src/utils/stripExif.js';
 import cloudinary from '../src/config/cloudinary.js';
 import { signAccessToken } from '../src/utils/jwt.js';
@@ -451,7 +450,7 @@ describe('Issue #52: Controles de Cloudinary EXIF y fallos en documentos (P1)', 
     expect(limpio[1]).toBe(0xd8);
   });
 
-  it('DocumentoService.eliminar no borra el registro local si Cloudinary falla', async () => {
+  it('DELETE /api/admin/documentos/:id responde 502 y conserva el registro si Cloudinary falla', async () => {
     const adminUser = await User.findOne({ rol: 'admin' });
     const doc = await BusinessDocument.create({
       tipo: 'factura',
@@ -470,7 +469,11 @@ describe('Issue #52: Controles de Cloudinary EXIF y fallos en documentos (P1)', 
       new Error('Cloudinary API Timeout 500'),
     );
 
-    await expect(DocumentoService.eliminar(doc._id)).rejects.toThrow();
+    const res = await request(app)
+      .delete(`/api/admin/documentos/${doc._id}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(res.status).toBe(502);
+    expect(res.body.error.codigo).toBe('SERVICIO_EXTERNO_FALLO');
 
     // El documento local DEBE seguir existiendo en la base de datos para reintento
     const docAunExiste = await BusinessDocument.findById(doc._id);

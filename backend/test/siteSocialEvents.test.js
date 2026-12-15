@@ -242,6 +242,72 @@ describe('Bloque 2: Sitio, redes y eventos', () => {
     await SocialLink.deleteOne({ _id: perfil._id });
   });
 
+  it('POST /api/admin/redes/perfiles rechaza un enlace que no es https de Instagram o TikTok aunque traiga la plataforma', async () => {
+    const res = await request(app)
+      .post('/api/admin/redes/perfiles')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ plataforma: 'instagram', url: 'javascript:alert(1)' });
+
+    expect(res.status).toBe(400);
+    expect(await SocialLink.exists({ url: 'javascript:alert(1)' })).toBeNull();
+
+    const sinUsuario = await request(app)
+      .post('/api/admin/redes/perfiles')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ url: 'https://instagram.com/' });
+    expect(sinUsuario.status).toBe(422);
+  });
+
+  describe('/api/admin/social/publicaciones', () => {
+    const publicaciones = '/api/admin/social/publicaciones';
+    const asAdmin = (req) => req.set('Authorization', `Bearer ${adminToken}`);
+    const validPost = { plataforma: 'instagram', url: 'https://instagram.com/p/panel-valida', texto: 'Drop nuevo' };
+
+    it('rechaza con 422 un cuerpo inválido y no guarda nada', async () => {
+      const res = await asAdmin(request(app).post(publicaciones)).send({ plataforma: 'myspace', url: 'javascript:alert(1)' });
+
+      expect(res.status).toBe(422);
+      expect(res.body.error.codigo).toBe('DATOS_INVALIDOS');
+      expect(await SocialPost.exists({ url: 'javascript:alert(1)' })).toBeNull();
+    });
+
+    it('crea la publicación como manual e ignora los campos que el panel no administra', async () => {
+      const res = await asAdmin(request(app).post(publicaciones)).send({ ...validPost, origen: 'api', id_externo: 'ig-falso' });
+
+      expect(res.status).toBe(201);
+      const saved = await SocialPost.findById(res.body._id).lean();
+      expect(saved).toMatchObject({ plataforma: 'instagram', url: validPost.url, texto: 'Drop nuevo', origen: 'manual', id_externo: null });
+      await SocialPost.deleteOne({ _id: saved._id });
+    });
+
+    it('edita solo con datos válidos y sin tocar campos fuera del esquema', async () => {
+      const post = await SocialPost.create({ ...validPost, origen: 'manual' });
+      const patch = (body) => asAdmin(request(app).patch(`${publicaciones}/${post.id}`)).send(body);
+
+      expect((await patch({ url: 'notaurl' })).status).toBe(422);
+      expect((await patch({ plataforma: 'myspace' })).status).toBe(422);
+
+      const res = await patch({ texto: 'Texto editado', origen: 'api' });
+      expect(res.status).toBe(200);
+      expect(await SocialPost.findById(post.id).lean()).toMatchObject({ texto: 'Texto editado', origen: 'manual', url: validPost.url });
+      await SocialPost.deleteOne({ _id: post._id });
+    });
+
+    it('vincular exige una lista de IDs de prenda válidos', async () => {
+      const post = await SocialPost.create({ ...validPost, origen: 'manual' });
+      const vincular = (body) => asAdmin(request(app).post(`${publicaciones}/${post.id}/vincular`)).send(body);
+
+      expect((await vincular({})).status).toBe(422);
+      expect((await vincular({ product_ids: ['no-es-un-id'] })).status).toBe(422);
+
+      const productId = '507f1f77bcf86cd799439011';
+      const res = await vincular({ product_ids: [productId] });
+      expect(res.status).toBe(200);
+      expect(res.body.product_ids).toEqual([productId]);
+      await SocialPost.deleteOne({ _id: post._id });
+    });
+  });
+
   it('GET /api/social/publicaciones devuelve product_ids como array de IDs, no objetos', async () => {
     const [style, collection, garmentType] = await Promise.all([
       Style.findOne(),

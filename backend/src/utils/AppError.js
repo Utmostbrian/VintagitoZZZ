@@ -40,6 +40,10 @@ export class AppError extends Error {
     return new AppError(415, 'TIPO_NO_ADMITIDO', message);
   }
 
+  static badGateway(message = 'Un servicio externo no respondió como se esperaba') {
+    return new AppError(502, 'SERVICIO_EXTERNO_FALLO', message);
+  }
+
   static serviceUnavailable(message = 'Servicio no disponible temporalmente') {
     return new AppError(503, 'SERVICIO_NO_DISPONIBLE', message);
   }

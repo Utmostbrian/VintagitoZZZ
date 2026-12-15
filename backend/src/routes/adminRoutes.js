@@ -17,6 +17,7 @@ import { validate, validateQuery } from '../middlewares/validate.js';
 import { uploadDocument, uploadProductImages, uploadSalesCsv, uploadSingleProductImage, uploadSiteImage } from '../middlewares/upload.js';
 import { asistenteSchema } from '../schemas/asistenteSchemas.js';
 import { cambiarImagenSchema, editarSitioSchema } from '../schemas/sitioSchemas.js';
+import { crearPublicacionSchema, editarPublicacionSchema, vincularPrendasSchema } from '../schemas/socialSchemas.js';
 import { crearProductoSchema, editarProductoSchema, listarProductosQuerySchema } from '../schemas/productoSchemas.js';
 import { cambiarEstadoPedidoSchema, listarPedidosQuerySchema } from '../schemas/pedidoSchemas.js';
 import {
@@ -111,10 +112,10 @@ router.post(
   asistenteController.responder,
 );
 
-router.post('/social/publicaciones', adminOnly, socialController.crearPublicacion);
-router.patch('/social/publicaciones/:id', adminOnly, socialController.editarPublicacion);
+router.post('/social/publicaciones', adminOnly, validate(crearPublicacionSchema), socialController.crearPublicacion);
+router.patch('/social/publicaciones/:id', adminOnly, validate(editarPublicacionSchema), socialController.editarPublicacion);
 router.delete('/social/publicaciones/:id', adminOnly, socialController.eliminarPublicacion);
-router.post('/social/publicaciones/:id/vincular', adminOnly, socialController.vincularPrendas);
+router.post('/social/publicaciones/:id/vincular', adminOnly, validate(vincularPrendasSchema), socialController.vincularPrendas);
 
 router.get('/redes/perfiles', adminOnly, socialController.listarPerfiles);
 router.post('/redes/perfiles', adminOnly, socialController.crearPerfil);
