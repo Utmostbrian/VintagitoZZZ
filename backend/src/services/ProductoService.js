@@ -34,6 +34,16 @@ function findTaxonomy(Model, filterValue, visible = {}, fields = '_id') {
 const taxonomyIds = async (Model, filterValue, visible) =>
   (await findTaxonomy(Model, filterValue, visible)).map((item) => item._id);
 
+/**
+ * Pide una prenda de más para saber si hay otra página y la descarta. El cursor es la última prenda mostrada: la
+ * consulta siguiente arranca estrictamente después de él, así que usar la descartada la saltaría.
+ */
+function nextPageCursor(datos, tamano) {
+  if (datos.length <= tamano) return null;
+  datos.pop();
+  return datos.at(-1)._id.toString();
+}
+
 class ProductoService {
   /**
    * Catálogo público con proyección limpia, filtros por ID o slug y facetas de talla.
@@ -157,11 +167,7 @@ class ProductoService {
       ]),
     ]);
 
-    let siguiente_cursor = null;
-    if (datos.length > tamano) {
-      const siguienteElemento = datos.pop();
-      siguiente_cursor = siguienteElemento._id.toString();
-    }
+    const siguiente_cursor = nextPageCursor(datos, tamano);
 
     const ahora = new Date();
     const items = datos.map((p) => ({ ...p, estado_stock: effectiveStockState(p, ahora) }));
@@ -319,11 +325,7 @@ class ProductoService {
       Product.find({}, { precio: 1, estado_stock: 1, reservado_hasta: 1 }).lean(),
     ]);
 
-    let siguiente_cursor = null;
-    if (datos.length > tamano) {
-      const siguienteElemento = datos.pop();
-      siguiente_cursor = siguienteElemento._id.toString();
-    }
+    const siguiente_cursor = nextPageCursor(datos, tamano);
 
     const ahora = new Date();
     const items = datos.map((item) => forRole({ ...item, estado_stock: effectiveStockState(item, ahora) }, rol));

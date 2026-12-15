@@ -195,6 +195,58 @@ describe('Bloque 1: Catálogo público', () => {
     expect(page2.body.items[0]._id).not.toBe(page1.body.items[0]._id);
   });
 
+  // Bug del 15/12/2026: el cursor era la prenda sobrante (la primera de la página siguiente) y la consulta siguiente
+  // arranca después de ella, así que cada salto de página perdía una prenda.
+  describe('recorrer todas las páginas no salta ninguna prenda', () => {
+    const PREFIX = 'Paginada';
+    let created;
+
+    beforeAll(async () => {
+      created = await Promise.all(
+        [30, 10, 20, 40].map((precio, index) =>
+          Product.create({
+            sku: `VTZ-PAG${index}`,
+            slug: `paginada-${index}`,
+            titulo: `${PREFIX} ${index}`,
+            precio,
+            estado_stock: 'disponible',
+            estado_publicacion: 'publicada',
+            estilo_id: style._id,
+            coleccion_id: collection._id,
+            tipo_id: garmentType._id,
+            fecha_publicacion: new Date(Date.UTC(2026, 0, index + 1)),
+          }),
+        ),
+      );
+    });
+
+    async function walk(path, token) {
+      const seen = [];
+      let cursor = null;
+      for (let page = 0; page < created.length + 1; page += 1) {
+        const pending = request(app).get(`${path}&limite=1${cursor ? `&cursor=${cursor}` : ''}`);
+        const response = await (token ? pending.set('Authorization', `Bearer ${token}`) : pending);
+        expect(response.status).toBe(200);
+        seen.push(...response.body.items.map((item) => item.titulo));
+        cursor = response.body.siguiente_cursor;
+        if (!cursor) break;
+      }
+      return seen;
+    }
+
+    it.each([
+      ['precio_asc', ['Paginada 1', 'Paginada 2', 'Paginada 0', 'Paginada 3']],
+      ['precio_desc', ['Paginada 3', 'Paginada 0', 'Paginada 2', 'Paginada 1']],
+      ['novedad', ['Paginada 3', 'Paginada 2', 'Paginada 1', 'Paginada 0']],
+    ])('público con orden %s', async (orden, expected) => {
+      expect(await walk(`/api/productos?q=${PREFIX}&orden=${orden}`)).toEqual(expected);
+    });
+
+    it('panel', async () => {
+      expect(await walk(`/api/admin/productos?q=${PREFIX}`, adminToken)).toEqual(['Paginada 3', 'Paginada 2', 'Paginada 1', 'Paginada 0']);
+    });
+  });
+
   it('GET /api/productos/:id expone el campo publicaciones', async () => {
     const prenda = await Product.create({
       sku: 'VTZ-PUB-01',
