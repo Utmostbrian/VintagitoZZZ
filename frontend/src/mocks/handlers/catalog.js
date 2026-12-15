@@ -9,6 +9,15 @@ const isActiveCollection = (collection) => collection.activa;
 const slugsToIds = (slugs, collection, isVisible = () => true) =>
   new Set(collection.filter((item) => slugs.includes(item.slug) && isVisible(item)).map((item) => item._id));
 
+// Como collectionMembersMatch del Core API: los SKU que lista la colección o, si no lista ninguno, las prendas
+// asignadas a ella (cambio 55).
+function collectionMembers(slugs) {
+  const collections = db.collections.filter((item) => slugs.includes(item.slug) && isActiveCollection(item));
+  const listed = new Set(collections.flatMap((item) => item.prendas ?? []));
+  const unlisted = new Set(collections.filter((item) => !item.prendas?.length).map((item) => item._id));
+  return (product) => listed.has(product.sku) || unlisted.has(product.coleccion_id);
+}
+
 const SORTERS = {
   novedad: (a, b) => b.fecha_publicacion.localeCompare(a.fecha_publicacion) || a.sku.localeCompare(b.sku),
   precio_asc: (a, b) => a.precio - b.precio || a.sku.localeCompare(b.sku),
@@ -47,7 +56,7 @@ function matchesFilters(product, filters, ids) {
   return (
     product.estado_publicacion === 'publicada' &&
     (!filters.estilo.length || ids.styles.has(product.estilo_id)) &&
-    (!filters.coleccion.length || ids.collections.has(product.coleccion_id)) &&
+    (!filters.coleccion.length || ids.isCollectionMember(product)) &&
     (!filters.tipo.length || ids.types.has(product.tipo_id)) &&
     (!filters.talla.length || filters.talla.includes(product.talla_etiqueta)) &&
     (!filters.estado.length ? stock !== 'vendida' : filters.estado.includes(stock)) &&
@@ -133,7 +142,7 @@ export const catalogHandlers = [
     const filters = readFilters(url);
     const ids = {
       styles: slugsToIds(filters.estilo, db.styles, isActiveStyle),
-      collections: slugsToIds(filters.coleccion, db.collections, isActiveCollection),
+      isCollectionMember: collectionMembers(filters.coleccion),
       types: slugsToIds(filters.tipo, db.types),
     };
     const matches = db.products.filter((product) => matchesFilters(product, filters, ids)).sort(SORTERS[filters.orden]);

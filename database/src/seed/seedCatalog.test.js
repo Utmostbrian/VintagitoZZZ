@@ -52,6 +52,15 @@ describe('seedCatalog (producción)', () => {
     expect(y2kSkus.some((sku) => sku in PREVIOUS_COLLECTION_BY_SKU)).toBe(false);
   });
 
+  it('cada colección lista solo SKU del catálogo, sin repetir, y la base los guarda tal cual (cambio 55)', async () => {
+    const skus = new Set(catalog.productos.map(({ sku }) => sku));
+    for (const { slug, prendas = [] } of catalog.estilos.flatMap((style) => style.colecciones)) {
+      expect(prendas.filter((sku) => !skus.has(sku))).toEqual([]);
+      expect(new Set(prendas).size).toBe(prendas.length);
+      expect((await Coleccion.findOne({ slug }).lean()).prendas).toEqual(prendas);
+    }
+  });
+
   it('es idempotente', async () => {
     await seedCatalog();
     expect(await Product.countDocuments()).toBe(catalog.productos.length);

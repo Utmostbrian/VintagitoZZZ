@@ -250,6 +250,21 @@ describe('GET /api/seo/render/catalogo/:styleSlug/:collectionSlug?', () => {
     expect(document.querySelector('link[rel="canonical"]').getAttribute('href')).toBe(`${SITE}/catalogo/estilo-seo/coleccion-seo`);
   });
 
+  // Cambio 55: los bots ven las mismas prendas que la página, las de la lista de la colección y no todas las asignadas.
+  it('una colección con lista pre-renderiza solo sus prendas disponibles, también en la página del estilo', async () => {
+    const listedStyle = await Style.create({ nombre: 'Estilo Lista', slug: 'estilo-lista', orden: 92 });
+    await Coleccion.create({
+      nombre: 'Colección Lista', slug: 'coleccion-lista', estilo_id: listedStyle._id,
+      prendas: [products.r1.sku, products.vencida.sku, products.vendida.sku],
+    });
+    const listedUrls = async (path) =>
+      ofType(parseHtml((await request(app).get(path)).text), 'CollectionPage').mainEntity.itemListElement.map(({ url }) => url).sort();
+    const expected = [products.r1, products.vencida].map(({ _id }) => `${SITE}/prenda/${_id}`).sort();
+
+    expect(await listedUrls('/api/seo/render/catalogo/estilo-lista/coleccion-lista')).toEqual(expected);
+    expect(await listedUrls('/api/seo/render/catalogo/estilo-lista')).toEqual(expected);
+  });
+
   it('una portada local (/assets) se comparte sin declarar el tamaño 1200x630 que solo garantiza Cloudinary', async () => {
     await Coleccion.create({ nombre: 'Colección Local', slug: 'coleccion-local', estilo_id: style._id, portada: '/assets/collections/local.webp' });
 

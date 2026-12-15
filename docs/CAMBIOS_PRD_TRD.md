@@ -1462,3 +1462,58 @@ llevó las 12 preguntas de stock a plan exacto, pero «¿Cuántos pedidos pendie
 (4 de 4 corridas; sin la frase, 1 de 4): `pedidos_estado` sin `estado` devuelve la fila de cada estado, así que el
 dato sigue llegando a la respuesta. El plan gratuito de Gemini empieza a devolver 429 tras unas 450 llamadas
 seguidas en el día: una corrida con errores del proveedor no sirve para comparar.
+
+## 55. Ocho prendas por colección, las de los wireframes corregidos (15/12/2026)
+
+**Hoy:** la página de cada colección (`/colecciones/:estilo` y `/catalogo/:estilo[/:coleccion]`) lista todas las
+prendas de su estilo: Deportivos 15, Streetwear 10, Vintage 5 y Old Money 4. Una prenda pertenece a una sola colección
+(`coleccion_id`), así que no puede aparecer en dos.
+
+**Pedido del usuario (correcciones del 15/12/2026, N9):** «Todas las colecciones se cambiaron, pero faltan cambios en
+los banners que aún no hacen. El cambio fue que ahora serán solo 8 prendas por colección», con los wireframes
+`CORREGIDOS/03 · Colección Deportivos|Old Money|Streetwear|Vintage.svg` del 14/12/2026.
+
+**Cambio:**
+
+- Cada colección guarda en `prendas` los SKU que muestra su página. Las prendas se identificaron comparando la foto de
+  cada tarjeta del wireframe con la primera foto de cada prenda; el nombre y el precio del wireframe no siempre
+  coinciden con el inventario (abajo).
+
+  | Colección | SKU |
+  |---|---|
+  | Deportivos | VTZ-0002, VTZ-0014, VTZ-0033, VTZ-0008, VTZ-0005, VTZ-0004, VTZ-0013, VTZ-0032 |
+  | Old Money | VTZ-0018, VTZ-0029, VTZ-0030, VTZ-0031, VTZ-0016, VTZ-0015, VTZ-0020 |
+  | Streetwear | VTZ-0022, VTZ-0012, VTZ-0021, VTZ-0009, VTZ-0025, VTZ-0023, VTZ-0004, VTZ-0020 |
+  | Vintage | VTZ-0028, VTZ-0026, VTZ-0030, VTZ-0017, VTZ-0019, VTZ-0016, VTZ-0001, VTZ-0012 |
+
+- Ninguna prenda se borra ni se mueve: `estilo_id` y `coleccion_id` no cambian, así que las que salen de la página
+  siguen en el catálogo, en su chip de estilo, en el panel y en los reportes. Cinco prendas figuran en dos colecciones
+  (VTZ-0004, VTZ-0012, VTZ-0016, VTZ-0020 y VTZ-0030), y Vintage y Old Money muestran prendas de otros estilos,
+  incluidas VTZ-0019 y VTZ-0020 del estilo Y2K inactivo.
+- `GET /api/productos?coleccion=` y el HTML para bots de `/catalogo/:estilo[/:coleccion]` listan los SKU de la
+  colección; una colección con `prendas` vacía (la Y2K o una creada desde el panel) lista sus prendas asignadas, como
+  antes. La página de un estilo filtra por sus colecciones y no por estilo; sin colecciones activas, por estilo. El
+  frontend no tiene un límite de 8: el número sale de la lista. El mock (`frontend/src/mocks/handlers/catalog.js`) hace
+  lo mismo con `seed/catalog.json`.
+- `seed/catalog.json` trae la lista en cada colección y la migración `20261215120000-ocho-prendas-por-coleccion` la
+  carga en las bases que ya tenían las colecciones. Solo llena una lista vacía; su `down` la vacía solo si sigue igual
+  a la del seed.
+- Banners: la foto que sale de los wireframes corregidos con el mismo recorte del cambio 38 es idéntica byte a byte a
+  `frontend/public/assets/collections/*.webp`, y el gato, el título y el desenfoque no cambiaron. No hay banners que
+  reemplazar ni nada que subir a Cloudinary.
+
+**Observaciones para el cliente:**
+
+- El wireframe de Old Money dibuja 8 prendas, pero la tercera, «Polo Ralph Lauren Mangalarga» (polo bordó de manga
+  larga), no está en el inventario: sus fotos solo aparecen en `FOTOS/COLECIONES/Old Money (5)/img_polovino_chompas*`.
+  Old Money muestra 7 hasta que el cliente la cargue desde el panel y se sume su SKU a la lista.
+- Nombres y precios del wireframe que no coinciden con el inventario (se dejó el del inventario): «Nike Track Pant
+  Azul» es el Track pant Adidas azul (VTZ-0005); el segundo «Nfl Jersey Azul» de Streetwear es el Jersey Champion azul
+  (VTZ-0023, Bs 50, no 100); «Short Nike 90s» cuesta Bs 70, no 30 (VTZ-0014); «Polo Ralph Lauren 90s» es la Sudadera
+  Polo Ralph Lauren azul (VTZ-0018, Bs 50, no 60); «Big pony 90s» cuesta Bs 115, no 70 (VTZ-0029); «Polo Jeans Cargo»
+  cuesta Bs 40 (Old Money lo marca 100); «Fubu Solera 90s» cuesta Bs 45, no 100 (VTZ-0001). El «Nike 90s Solera» de
+  Streetwear es la VTZ-0004 vista de espaldas.
+- Las prendas vendidas siguen fuera del listado (RF-05). En dev y staging los pedidos sintéticos de
+  `seed/orders.dev.json` dejan vendidas VTZ-0001, VTZ-0004, VTZ-0015, VTZ-0016, VTZ-0020, VTZ-0022, VTZ-0029 y
+  VTZ-0032, así que ahí se ven Deportivos 6, Old Money 3, Streetwear 5 y Vintage 6; en producción, sin esos pedidos,
+  se ven las listas completas.

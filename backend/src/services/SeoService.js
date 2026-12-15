@@ -17,6 +17,7 @@ import { MERCHANT_FEED_END, renderMerchantFeedItem, renderMerchantFeedStart, ren
 import { productUrl, siteUrl } from '../utils/siteUrls.js';
 import { availableStockFilter, effectiveStockState } from '../utils/stockState.js';
 import { MINUTE_MS } from '../utils/time.js';
+import { collectionMembersMatch } from './productTaxonomy.js';
 
 // Sitemap y feed son públicos y recorren el catálogo: la caché evita que un bucle anónimo sature la base.
 const PUBLIC_XML_TTL_MS = 20 * MINUTE_MS;
@@ -30,7 +31,7 @@ const NEWEST_FIRST = { _id: -1 };
 
 // Proyecciones explícitas: costo, teléfonos, clientes y campos internos nunca salen de la base.
 const PRODUCT_FIELDS = 'titulo descripcion sku precio imagenes estado_stock reservado_hasta estilo_id coleccion_id';
-const TAXONOMY_FIELDS = 'nombre slug descripcion imagen portada estilo_id';
+const TAXONOMY_FIELDS = 'nombre slug descripcion imagen portada estilo_id prendas';
 const LINK_FIELDS = 'titulo';
 const BRAND_BLOCKS = { seo: 'seo', cover: 'portada' };
 
@@ -313,7 +314,9 @@ class SeoService {
     if (!style) return null;
     const canonicalPath = catalogPath(style.slug, collection?.slug);
     if (canonicalPath !== catalogPath(styleSlug, collectionSlug)) return { redirectTo: siteUrl(canonicalPath) };
-    const filter = collection ? { coleccion_id: collection._id } : { estilo_id: style._id };
+    const collections = collection ? [collection] : await Coleccion.find({ estilo_id: style._id, activa: true }, '_id prendas').lean();
+    // Como CollectionPage: un estilo sin colecciones activas lista sus prendas por estilo.
+    const filter = collections.length ? collectionMembersMatch(collections) : { estilo_id: style._id };
     const [brand, products] = await Promise.all([loadBrand(), findAvailableProducts(filter, PRODUCT_PAGE_SIZE.max)]);
     return { page: catalogPage({ brand, style, collection, products }) };
   }

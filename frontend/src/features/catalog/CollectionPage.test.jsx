@@ -9,13 +9,33 @@ import { renderCatalogRoute } from './testing';
 const renderCollection = (slug, search = '') =>
   renderCatalogRoute({ path: 'colecciones/:slug', element: <CollectionPage />, url: `/colecciones/${slug}${search}` });
 
+// La página lista los SKU de la colección del estilo (cambio 55), menos los vendidos (RF-05).
+const collectionOfStyle = (styleSlug) => db.collections.find((item) => item.estilo_id === db.styles.find((style) => style.slug === styleSlug)._id);
+const listedTitles = (styleSlug) => {
+  const { prendas } = collectionOfStyle(styleSlug);
+  return db.products.filter((product) => prendas.includes(product.sku) && product.estado_stock !== 'vendida').map((product) => product.titulo).sort();
+};
+const shownTitles = () => screen.getAllByRole('article').map((card) => within(card).getByRole('heading', { level: 3 }).textContent).sort();
+
 describe('CollectionPage (P-02 por estilo)', () => {
-  it('muestra el banner «Colección <Estilo>» y solo prendas de ese estilo (RF-01)', async () => {
+  it('muestra el banner «Colección <Estilo>» y solo las prendas que lista su colección (RF-01, cambio 55)', async () => {
     renderCollection('deportivos');
     const style = db.styles.find((item) => item.slug === 'deportivos');
     expect(await screen.findByRole('heading', { level: 1, name: `Colección ${style.nombre}` })).toBeInTheDocument();
-    const expected = db.products.filter((product) => product.estilo === 'deportivos' && product.estado_stock !== 'vendida').length;
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(expected));
+    await waitFor(() => expect(shownTitles()).toEqual(listedTitles('deportivos')));
+  });
+
+  // Wireframes corregidos del 14/12/2026: Vintage muestra prendas asignadas a Streetwear y a Y2K, que siguen en su estilo.
+  it('lista prendas de otro estilo sin moverlas y deja fuera las de su estilo que no están en la lista', async () => {
+    const { prendas } = collectionOfStyle('vintage');
+    const fromOtherStyles = db.products.filter((product) => prendas.includes(product.sku) && product.estilo !== 'vintage');
+    const leftOut = db.products.find((product) => product.estilo === 'vintage' && !prendas.includes(product.sku));
+    leftOut.estado_stock = 'disponible';
+    expect(fromOtherStyles.length).toBeGreaterThan(0);
+    renderCollection('vintage');
+    await waitFor(() => expect(shownTitles()).toEqual(listedTitles('vintage')));
+    expect(shownTitles()).toEqual(expect.arrayContaining(fromOtherStyles.filter((product) => product.estado_stock !== 'vendida').map((product) => product.titulo)));
+    expect(shownTitles()).not.toContain(leftOut.titulo);
   });
 
   // Pedido del responsable (24/11/2026): la foto del banner es la del wireframe de cada colección, no la de su tarjeta de portada.
@@ -89,8 +109,7 @@ describe('CollectionPage (P-02 por estilo)', () => {
 
   it('los filtros escritos en la URL no recortan la colección: la pantalla no tiene con qué mostrarlos ni quitarlos', async () => {
     renderCollection('vintage', '?q=zzzz&tipo=camisetas');
-    const expected = db.products.filter((product) => product.estilo === 'vintage' && product.estado_stock !== 'vendida').length;
-    await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(expected));
+    await waitFor(() => expect(shownTitles()).toEqual(listedTitles('vintage')));
   });
 
   it('un estilo que no existe muestra la 404 (excepción del cambio 7)', async () => {
@@ -115,18 +134,27 @@ describe('CollectionPage (P-02 por estilo)', () => {
       const style = db.styles.find((item) => item.slug === 'vintage');
       renderCatalogPath(style.slug);
       expect(await screen.findByRole('heading', { level: 1, name: `Colección ${style.nombre}` })).toBeInTheDocument();
-      const expected = db.products.filter((product) => product.estilo === 'vintage' && product.estado_stock !== 'vendida').length;
-      await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(expected));
+      await waitFor(() => expect(shownTitles()).toEqual(listedTitles('vintage')));
     });
 
     it('/catalogo/:estilo/:coleccion muestra solo las prendas de esa colección', async () => {
       const style = db.styles.find((item) => item.slug === 'vintage');
-      const collection = db.collections.find((item) => item.estilo_id === style._id);
-      const listed = db.products.filter((product) => product.estilo === 'vintage' && product.estado_stock !== 'vendida');
-      listed[0].coleccion_id = null;
+      const collection = collectionOfStyle('vintage');
+      const removed = collection.prendas.find((sku) => db.products.find((product) => product.sku === sku).estado_stock !== 'vendida');
+      collection.prendas = collection.prendas.filter((sku) => sku !== removed);
       renderCatalogPath(`${style.slug}/${collection.slug}`);
       expect(await screen.findByRole('heading', { level: 1, name: `Colección ${collection.nombre}` })).toBeInTheDocument();
-      await waitFor(() => expect(screen.getAllByRole('article')).toHaveLength(listed.length - 1));
+      await waitFor(() => expect(shownTitles()).toEqual(listedTitles('vintage')));
+      expect(shownTitles()).not.toContain(db.products.find((product) => product.sku === removed).titulo);
+    });
+
+    it('una colección sin lista muestra todas las prendas asignadas a ella', async () => {
+      const style = db.styles.find((item) => item.slug === 'vintage');
+      const collection = collectionOfStyle('vintage');
+      collection.prendas = [];
+      const assigned = db.products.filter((product) => product.coleccion_id === collection._id && product.estado_stock !== 'vendida');
+      renderCatalogPath(`${style.slug}/${collection.slug}`);
+      await waitFor(() => expect(shownTitles()).toEqual(assigned.map((product) => product.titulo).sort()));
     });
 
     it('una colección que no pertenece al estilo muestra la 404', async () => {

@@ -133,6 +133,29 @@ describe('Bloque 1: Catálogo público', () => {
     expect(mixed).not.toContain('VTZ-RETIRADA-01');
   });
 
+  // Cambio 55: una colección con lista muestra solo esas prendas, aunque estén asignadas a otra; sin lista, las suyas.
+  it('GET /api/productos?coleccion lista las prendas de la colección por SKU o, sin lista, las asignadas', async () => {
+    const curatedStyle = await Style.create({ nombre: 'Estilo Curado', slug: 'estilo-curado', orden: 97 });
+    const [curated, plain, other] = await Coleccion.create([
+      { nombre: 'Colección Curada', slug: 'coleccion-curada', estilo_id: curatedStyle._id, prendas: ['VTZ-LISTA-01', 'VTZ-LISTA-02'] },
+      { nombre: 'Colección Sin Lista', slug: 'coleccion-sin-lista', estilo_id: curatedStyle._id },
+      { nombre: 'Colección Ajena', slug: 'coleccion-ajena', estilo_id: style._id },
+    ]);
+    const garment = { precio: 70, estado_stock: 'disponible', estado_publicacion: 'publicada', tipo_id: garmentType._id };
+    await Product.create([
+      { ...garment, sku: 'VTZ-LISTA-01', slug: 'lista-01', titulo: 'Listada propia', estilo_id: curatedStyle._id, coleccion_id: curated._id },
+      { ...garment, sku: 'VTZ-LISTA-02', slug: 'lista-02', titulo: 'Listada de otra colección', estilo_id: style._id, coleccion_id: other._id },
+      { ...garment, sku: 'VTZ-FUERA-01', slug: 'fuera-01', titulo: 'Asignada pero fuera de la lista', estilo_id: curatedStyle._id, coleccion_id: curated._id },
+      { ...garment, sku: 'VTZ-SIN-LISTA-01', slug: 'sin-lista-01', titulo: 'De la colección sin lista', estilo_id: curatedStyle._id, coleccion_id: plain._id },
+    ]);
+    const listedSkus = async (query) => (await request(app).get(`/api/productos?${query}&limite=60`)).body.items.map((item) => item.sku).sort();
+
+    expect(await listedSkus(`coleccion=${curated.slug}`)).toEqual(['VTZ-LISTA-01', 'VTZ-LISTA-02']);
+    expect(await listedSkus(`coleccion=${plain._id}`)).toEqual(['VTZ-SIN-LISTA-01']);
+    expect(await listedSkus(`coleccion=${curated.slug},${plain.slug}`)).toEqual(['VTZ-LISTA-01', 'VTZ-LISTA-02', 'VTZ-SIN-LISTA-01']);
+    expect(await listedSkus(`estilo=${curatedStyle.slug}`)).toEqual(['VTZ-FUERA-01', 'VTZ-LISTA-01', 'VTZ-SIN-LISTA-01']);
+  });
+
   it('paginación por cursor estable con orden por precio', async () => {
     await Promise.all([
       Product.create({
