@@ -101,7 +101,7 @@ function CartSteps() {
               onBack={backToCart}
             />
           }
-          summary={<CartSummary items={items} total={total} showItems className={SUMMARY_CLASS} />}
+          summary={<CartSummary items={items} total={total} className={SUMMARY_CLASS} />}
         />
       );
     }
@@ -110,9 +110,9 @@ function CartSteps() {
         main={<CartItemList items={items} onRemove={removeItem} />}
         summary={
           <CartSummary items={items} total={total} className={SUMMARY_CLASS}>
-            <div className="mt-16 flex justify-center lg:mt-[188.03px] lg:pl-[13px]">
+            <div className="mt-16 flex justify-center lg:mt-[112px] lg:pl-[13px]">
               <Button type="button" size="lg" onClick={() => setStep('form')} className="w-full max-w-[429px] lg:min-h-[79.33px] lg:pb-[4.38px] lg:text-[2.5rem]">
-                Confirmar Compra
+                Confirmar
               </Button>
             </div>
           </CartSummary>

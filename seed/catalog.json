@@ -1,5 +1,5 @@
 {
-  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas y condición no venían en el inventario: son datos sintéticos de prueba (pedido del responsable, 26/11/2026) hasta que el cliente cargue los reales desde el panel. El costo queda en null. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas. Y2K quedó inactivo por decisión del usuario del 12/12/2026 (CAMBIOS_PRD_TRD, cambio 50): las 8 prendas que el cambio 47 le había pasado volvieron a Deportivos y Streetwear. Cada colección lista en prendas los SKU que muestra su página según los wireframes corregidos del 14/12/2026 (cambio 55); las demás prendas de su estilo siguen en el catálogo.",
+  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas y condición no venían en el inventario: son datos sintéticos de prueba (pedido del responsable, 26/11/2026) hasta que el cliente cargue los reales desde el panel. El costo queda en null. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas. Y2K quedó inactivo por decisión del usuario del 12/12/2026 (CAMBIOS_PRD_TRD, cambio 50): las 8 prendas que el cambio 47 le había pasado volvieron a Deportivos y Streetwear. Cada colección lista en prendas los SKU que muestra su página según los wireframes corregidos del 14/12/2026 (cambio 55); las demás prendas de su estilo siguen en el catálogo. El tipo Shorts salió de Categorías el 15/12/2026 (cambio 56): sus prendas son Pantalones.",
   "moneda": {
     "codigo": "BOB",
     "simbolo": "Bs"
@@ -24,11 +24,6 @@
       "slug": "pantalones",
       "nombre": "Pantalones",
       "orden": 4
-    },
-    {
-      "slug": "shorts",
-      "nombre": "Shorts",
-      "orden": 5
     }
   ],
   "estilos": [
@@ -470,7 +465,7 @@
       "slug": "and1-short",
       "titulo": "Short AND1",
       "descripcion": null,
-      "tipo": "shorts",
+      "tipo": "pantalones",
       "estilo": "deportivos",
       "coleccion": "deportivos",
       "talla_etiqueta": "S",
@@ -498,7 +493,7 @@
       "slug": "nike90s-short",
       "titulo": "Short Nike 90s",
       "descripcion": null,
-      "tipo": "shorts",
+      "tipo": "pantalones",
       "estilo": "deportivos",
       "coleccion": "deportivos",
       "talla_etiqueta": "M",
@@ -525,7 +520,7 @@
       "slug": "dickies-cargo",
       "titulo": "Short cargo Dickies",
       "descripcion": null,
-      "tipo": "shorts",
+      "tipo": "pantalones",
       "estilo": "streetwear",
       "coleccion": "streetwear",
       "talla_etiqueta": "L",
@@ -553,7 +548,7 @@
       "slug": "polo-jeans-cargo",
       "titulo": "Short cargo Polo Jeans",
       "descripcion": null,
-      "tipo": "shorts",
+      "tipo": "pantalones",
       "estilo": "streetwear",
       "coleccion": "streetwear",
       "talla_etiqueta": "XL",

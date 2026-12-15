@@ -47,9 +47,9 @@ function recordOrderRequests() {
 }
 
 async function goToOrderForm(user) {
-  await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+  await user.click(await screen.findByRole('button', { name: 'Confirmar' }));
   await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
-  await user.type(screen.getByLabelText(/teléfono/i), '+591 700-00009');
+  await user.type(screen.getByLabelText(/celular/i), '+591 700-00009');
   await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
 }
 
@@ -61,7 +61,7 @@ const announcement = () => screen.getByRole('status');
 
 const cartList = () => screen.getByRole('region', { name: 'Producto' });
 const summarySubtotal = () => within(screen.getByRole('region', { name: 'Resumen del pedido' })).getByText('Subtotal').nextElementSibling;
-const sendOrderButton = () => screen.getByRole('button', { name: 'Enviar pedido por WhatsApp' });
+const sendOrderButton = () => screen.getByRole('button', { name: 'Enviar pedido' });
 
 let openSpy;
 beforeEach(() => {
@@ -107,8 +107,41 @@ describe('CartPage (P-04 a P-06)', () => {
     );
     expect(document.querySelector('main, body').innerHTML).not.toMatch(/wf-cx|lg:w-\[(727|537)px\]|repeat\(4,259px\)/);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Confirmar Compra' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar' }));
     expect(screen.getByRole('form', { name: 'Tus datos' }).parentElement).toBe(layout);
+  });
+
+  // Correcciones del 15/12/2026: el ticket lista cada prenda con su precio antes del subtotal y su botón dice «Confirmar».
+  it('el resumen de la revisión lista cada prenda con su precio antes del subtotal', async () => {
+    const [first, second] = availableProducts();
+    renderCart([first._id, second._id]);
+
+    const summary = await screen.findByRole('region', { name: 'Resumen del pedido' });
+    const rows = await within(summary).findAllByRole('listitem');
+    const spaced = (text) => text.replace(/\s/g, ' ');
+    expect(rows.map((row) => spaced(row.textContent))).toEqual([first, second].map((product) => spaced(`${product.titulo}${price(product.precio)}`)));
+    expect(within(summary).getByRole('button', { name: 'Confirmar' })).toBeInTheDocument();
+  });
+
+  // Los 45 px del wireframe móvil de 892 px se escalan al ancho de la ventana; desde lg vuelven a 45 px.
+  it('la tarjeta «Producto» usa el radio escalado bajo lg y el de escritorio desde lg', async () => {
+    const [product] = availableProducts();
+    renderCart([product._id]);
+    await screen.findByRole('region', { name: 'Resumen del pedido' });
+    expect(screen.getByRole('region', { name: 'Producto' })).toHaveClass('rounded-cart-mobile', 'lg:rounded-cart');
+  });
+
+  it('«Tus datos» pide nombre, celular y aviso, con «Enviar pedido» y «Volver al carrito» como el wireframe corregido', async () => {
+    const user = userEvent.setup();
+    const [product] = availableProducts();
+    renderCart([product._id]);
+    await goToOrderForm(user);
+
+    const form = screen.getByRole('form', { name: 'Tus datos' });
+    expect(within(form).getByLabelText('Nombre')).toBeInTheDocument();
+    expect(within(form).getByLabelText('Celular')).toHaveAccessibleDescription(/código de país/);
+    expect(within(form).getByRole('checkbox', { name: 'Acepto el aviso de privacidad' })).toBeInTheDocument();
+    expect(within(form).getAllByRole('button').map((button) => button.textContent)).toEqual(['Enviar pedido', 'Volver al carrito']);
   });
 
   // El carrito no usa el lienzo de 892 px: bajo lg las recomendadas guardan las medidas de escritorio. Con las del lienzo,
@@ -201,9 +234,9 @@ describe('CartPage (P-04 a P-06)', () => {
     const requests = recordOrderRequests();
     renderCart([product._id]);
 
-    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar' }));
     await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
-    await user.type(screen.getByLabelText(/teléfono/i), '59170000009');
+    await user.type(screen.getByLabelText(/celular/i), '59170000009');
     await user.click(sendOrderButton());
 
     expect(await screen.findByText('Acepta el aviso de privacidad para enviar tu pedido.')).toBeInTheDocument();
@@ -217,9 +250,9 @@ describe('CartPage (P-04 a P-06)', () => {
     const requests = recordOrderRequests();
     renderCart([product._id]);
 
-    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar' }));
     await user.type(screen.getByLabelText(/nombre/i), '   ');
-    await user.type(screen.getByLabelText(/teléfono/i), '59170000009');
+    await user.type(screen.getByLabelText(/celular/i), '59170000009');
     await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
     await user.click(sendOrderButton());
 
@@ -234,14 +267,14 @@ describe('CartPage (P-04 a P-06)', () => {
     const requests = recordOrderRequests();
     renderCart([product._id]);
 
-    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar' }));
     await user.type(screen.getByLabelText(/nombre/i), 'Camila Prueba');
-    await user.type(screen.getByLabelText(/teléfono/i), phone);
+    await user.type(screen.getByLabelText(/celular/i), phone);
     await user.click(screen.getByLabelText(/acepto el aviso de privacidad/i));
     await user.click(sendOrderButton());
 
-    expect(await screen.findByText('Escribe tu teléfono con código de país, por ejemplo 591 70000000.')).toBeInTheDocument();
-    expect(screen.getByLabelText(/teléfono/i)).toHaveFocus();
+    expect(await screen.findByText('Escribe tu celular con código de país, por ejemplo 591 70000000.')).toBeInTheDocument();
+    expect(screen.getByLabelText(/celular/i)).toHaveFocus();
     expect(requests).toHaveLength(0);
   });
 
@@ -280,7 +313,7 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(sendButton).toHaveAttribute('aria-disabled', 'true');
     expect(sendButton).toHaveFocus();
     await screen.findByRole('alert');
-    expect(sendButton).toHaveTextContent('Enviar pedido por WhatsApp');
+    expect(sendButton).toHaveTextContent(/^Enviar pedido$/);
     expect(sendButton).toHaveAttribute('aria-busy', 'false');
   });
 
@@ -434,12 +467,12 @@ describe('CartPage (P-04 a P-06)', () => {
     const user = userEvent.setup();
     const [product] = availableProducts();
     renderCart([product._id]);
-    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar' }));
 
     screen.getByRole('button', { name: 'Volver al carrito' }).focus();
     await user.keyboard('{Enter}');
 
-    expect(screen.getByRole('button', { name: 'Confirmar Compra' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeInTheDocument();
     expect(pageTitle()).toHaveFocus();
   });
 
@@ -465,8 +498,8 @@ describe('CartPage (P-04 a P-06)', () => {
     const added = productAddedBy(addButton);
     await user.click(addButton);
 
-    expect(await screen.findByText(added.titulo)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Confirmar Compra' })).toBeInTheDocument();
+    expect(await within(screen.getByRole('region', { name: 'Producto' })).findByText(added.titulo)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Tus datos' })).not.toBeInTheDocument();
   });
 
@@ -481,7 +514,7 @@ describe('CartPage (P-04 a P-06)', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('No pudimos cargar tu carrito. Recarga la página para intentarlo de nuevo.');
     expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Confirmar Compra' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Confirmar' })).not.toBeInTheDocument();
     expect(storedCartIds()).toEqual([kept._id, failing._id]);
   });
 
@@ -604,7 +637,7 @@ describe('CartPage (P-04 a P-06)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(/no pudimos enviar tu pedido/i);
 
     await user.click(screen.getByRole('button', { name: 'Volver al carrito' }));
-    await user.click(await screen.findByRole('button', { name: 'Confirmar Compra' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar' }));
 
     expect(screen.getByLabelText(/nombre/i)).toHaveValue('');
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
@@ -675,6 +708,25 @@ describe('CartPage (P-04 a P-06)', () => {
       const cardClasses = [...recommendedCards()].map((card) => card.className);
       expect(new Set(cardClasses).size).toBe(1);
       expect(recommendedCards()[0].parentElement).toHaveClass('overflow-x-clip');
+    });
+
+    // Correcciones del 15/12/2026 (captura «Así xd»): el carrusel lleva el indicador y cada tramo trae su prenda.
+    it('muestra un indicador con un tramo por prenda que marca la que está primero y la trae al tocarlo', async () => {
+      mockMedia();
+      const count = await renderCarousel();
+      const steps = within(screen.getByRole('group', { name: 'Elegir prenda' })).getAllByRole('button');
+      expect(steps).toHaveLength(count);
+      expect(steps[0]).toHaveAttribute('aria-pressed', 'true');
+
+      fireEvent.click(steps[1]);
+      expect(slotOf(recommendedCards()[1])).toBe(0);
+      expect(steps[1]).toHaveAttribute('aria-pressed', 'true');
+    });
+
+    it('desde lg las recomendadas son una fila sin indicador', async () => {
+      mockMedia({ belowLg: false });
+      await renderCarousel();
+      expect(screen.queryByRole('group', { name: 'Elegir prenda' })).not.toBeInTheDocument();
     });
 
     it('se queda quieto: no rota solo', async () => {

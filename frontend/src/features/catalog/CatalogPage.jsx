@@ -13,6 +13,7 @@ import { useFilters } from './useFilters';
 
 const LIST_NAME = 'catalogo';
 const PAGE_HEADING = 'Catálogo';
+const ALL_TYPES_LABEL = 'Todo';
 
 // La canónica es /catalogo sin filtros: cada combinación de filtros es la misma página para los buscadores.
 function CatalogSeo({ banner }) {
@@ -31,7 +32,7 @@ function useDropStylesWithoutChip(styles, selectedSlugs, setValue) {
   }, [styles, selectedSlugs, setValue]);
 }
 
-/** P-02 Catálogo (wireframe CATÁLOGO): banner del sitio, «Todo», categorías, estilos y prendas (RF-01 a RF-03, RF-05). */
+/** P-02 Catálogo (wireframe CATÁLOGO): banner del sitio, tipo elegido («Todo»), categorías, estilos y prendas (RF-01 a RF-03, RF-05). */
 export default function CatalogPage() {
   const site = useSite();
   const types = useAsync(listGarmentTypes, []);
@@ -39,7 +40,9 @@ export default function CatalogPage() {
   useDropStylesWithoutChip(site.data?.styles, query.estilo, setValue);
   const banner = site.data?.site.bloques.catalogo;
   const selectedType = query.tipo?.length === 1 ? query.tipo[0] : '';
-  const categoryOptions = [{ value: '', label: 'Todo' }, ...(types.data ?? []).map((type) => ({ value: type.slug, label: type.nombre }))];
+  const categoryOptions = [{ value: '', label: ALL_TYPES_LABEL }, ...(types.data ?? []).map((type) => ({ value: type.slug, label: type.nombre }))];
+  // El rótulo negro nombra el tipo de prenda elegido (pedido del 15/12/2026); sin filtro, «Todo».
+  const listHeading = categoryOptions.find((option) => option.value === selectedType)?.label ?? ALL_TYPES_LABEL;
 
   return (
     <div className="mobile-canvas">
@@ -48,7 +51,7 @@ export default function CatalogPage() {
       {site.status !== 'loading' && !banner && <h1 className="sr-only">{PAGE_HEADING}</h1>}
       <div className="flex flex-col pt-[97px] pb-[244px] lg:pt-14 lg:pb-[76px]">
         <h2 className="flex h-[50px] w-full max-w-[296px] items-center bg-ink px-[7px] font-heading text-[2rem] text-paper max-lg:sr-only lg:ml-[90px] lg:text-[50.5px]">
-          Todo
+          {listHeading}
         </h2>
         <div className="mb-[83px] flex items-center gap-x-[23px] pl-[56px] lg:mt-[21px] lg:mb-8 lg:gap-x-[55px] lg:pr-[60px] lg:pl-[88px]">
           <CategorySelect

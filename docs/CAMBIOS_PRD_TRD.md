@@ -1517,3 +1517,38 @@ los banners que aún no hacen. El cambio fue que ahora serán solo 8 prendas por
   `seed/orders.dev.json` dejan vendidas VTZ-0001, VTZ-0004, VTZ-0015, VTZ-0016, VTZ-0020, VTZ-0022, VTZ-0029 y
   VTZ-0032, así que ahí se ven Deportivos 6, Old Money 3, Streetwear 5 y Vintage 6; en producción, sin esos pedidos,
   se ven las listas completas.
+
+## 56. Correcciones de la interfaz del 15/12/2026: carrito, catálogo, ficha y tipo Shorts (15/12/2026)
+
+**Hoy:** el paso «Tus datos» pide «Teléfono» con una ayuda visible y termina en «Enviar pedido por WhatsApp» a todo el
+ancho; el ticket de la revisión solo muestra el subtotal y «Confirmar Compra»; el rótulo negro del catálogo siempre
+dice «Todo»; la ficha dice «En el carrito» atenuado; las recomendadas del carrito móvil no tienen indicador; la tarjeta
+«Producto» usa 45 px de radio en todas las pantallas; Categorías lista «Shorts».
+
+**Pedido del usuario (Correcciones.pdf, 15/12/2026), con los wireframes de `WIREFRAMES/CORREGIDOS` (14/12/2026):**
+cambiar «Tus datos» y el resumen como el wireframe corregido; «Todo» debe cambiar al tipo de prenda elegido; borde de
+2 px y nombre en DM Sans Regular 16 en las tarjetas; «Agregar» pasa a «Ya está en el carrito»; título de la ficha a
+42; las prendas bajo el carrito móvil son un carrusel; quitar «Shorts» y «Categorías» a 36; la factura lista los
+productos antes del subtotal con «Confirmar»; el cuadro «Producto» móvil con radio de 45 px del Figma.
+
+**Cambio:**
+
+- «Tus datos»: Nombre, Celular, casilla del aviso de privacidad y los botones centrados «Enviar pedido» (394 × 79)
+  y «Volver al carrito» (391 × 76, borde de 3 px). La ayuda del celular queda para el lector de pantalla y el ejemplo
+  `591 70000000` va como placeholder; la validación no cambia.
+- Resumen del pedido: en los dos pasos lista cada prenda con su precio antes del subtotal; el botón dice «Confirmar».
+- Catálogo: el rótulo negro dice el nombre del tipo elegido en Categorías y «Todo» sin filtro. La caja de Categorías
+  móvil pasa de 35 a 36 px.
+- Tarjeta de prenda desde lg: el trazo mide 2 px reales y el título 16 px reales (DM Sans regular), divididos por
+  `--design-scale`; antes se dibujaban al 67 % como el resto de la página.
+- Ficha: «Agregar» negro y, ya agregada, «Ya está en el carrito» blanco con borde de 3 px; el título pasa de 32 a 42
+  px del wireframe desde lg.
+- Carrito móvil: las recomendadas suman el indicador de tramos de «Nuestras Categorías» (`ProgressSteps`, ahora
+  compartido); la tarjeta «Producto» bajo lg usa los 45 px del wireframe móvil de 892 px escalados al ancho de la
+  ventana (`--radius-cart-mobile`), y 45 px desde lg.
+- Datos: migración `20261215130000-quitar-filtro-shorts` pasa las prendas del tipo Shorts a Pantalones, quita sus
+  predicciones del último entrenamiento y borra el tipo; el down lo recrea y devuelve las cuatro prendas del seed
+  (`VTZ-0013` a `VTZ-0016`). El seed ya no tiene el tipo.
+
+**Riesgo:** el down no recupera las predicciones de Shorts (las recalcula el próximo entrenamiento) ni devuelve a
+Shorts las prendas que el panel haya cargado con ese tipo fuera del seed.

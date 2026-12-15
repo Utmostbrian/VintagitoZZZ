@@ -9,6 +9,7 @@ import { useAsync } from '@/hooks/useAsync';
 import { BELOW_LG_QUERY, useMediaQuery } from '@/hooks/useMediaQuery';
 import { listGarmentTypes } from '@/services/productService';
 import { carouselSlots, wrapIndex } from './carouselSlots';
+import { ProgressSteps } from './ProgressSteps';
 import { useSwipe } from './useSwipe';
 
 // Bajo lg la tarjeta central ocupa 500 de los 892 px del lienzo; desde lg, una de las cuatro columnas fluidas.
@@ -93,26 +94,6 @@ function CategoryCard({ card, type, offset, previousOffset }) {
   );
 }
 
-// Bajo lg, un tramo por categoría: el negro marca la que está al centro y cada tramo la trae (alternativa al gesto).
-function ProgressSteps({ types, active, onSelect }) {
-  return (
-    <div role="group" aria-label="Elegir categoría" className="mt-[58px] flex h-[7px] w-[188px] lg:hidden">
-      {types.map((type, index) => (
-        <button
-          key={type.slug}
-          type="button"
-          aria-pressed={index === active}
-          aria-label={`Mostrar ${type.nombre}`}
-          onClick={() => onSelect(index)}
-          className="tap-area flex-1 cursor-pointer [--tap-width:100%]"
-        >
-          <span className={`block size-full transition-colors ${index === active ? 'bg-ink' : 'bg-progress-track'}`} />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function useLoopPosition(count) {
   const [position, setPosition] = useState({ active: 0, previous: 0 });
   const moveTo = (index) => setPosition((current) => ({ active: index, previous: current.active }));
@@ -166,7 +147,14 @@ export function CategoryGrid({ cards }) {
         <span className="max-lg:font-sans max-lg:text-[40px] max-lg:font-semibold max-lg:lowercase max-lg:first-letter:uppercase lg:text-[45px]">Ver Catálogo</span>
       </Button>
       {types.status === 'success' && (
-        <ProgressSteps types={shownCards.map((card) => typeBySlug.get(card.tipo))} active={active} onSelect={moveTo} />
+        // Bajo lg, un tramo por categoría: el negro marca la que está al centro.
+        <ProgressSteps
+          groupLabel="Elegir categoría"
+          labels={shownCards.map((card) => `Mostrar ${typeBySlug.get(card.tipo).nombre}`)}
+          active={active}
+          onSelect={moveTo}
+          className="mt-[58px] h-[7px] w-[188px]"
+        />
       )}
     </section>
   );
