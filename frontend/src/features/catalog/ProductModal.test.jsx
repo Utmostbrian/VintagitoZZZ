@@ -144,18 +144,21 @@ describe('ProductModal (P-03)', () => {
   });
 
   // Correcciones del 12/12/2026: «Agregar» también desde lg, en lugar de «Llevar al carrito».
-  it('el botón dice «Agregar» en todas las pantallas y «En el carrito» después de agregar', async () => {
+  it('el botón dice «Agregar» en todas las pantallas y «Ya está en el carrito» después de agregar', async () => {
     const product = available();
     const user = userEvent.setup();
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     const button = within(dialog).getByRole('button', { name: 'Agregar' });
-    expect(button).toHaveClass('h-[76.26px]', 'w-full', 'max-lg:font-heading', 'text-[40px]', 'max-lg:tap-area');
+    expect(button).toHaveClass('h-[76.26px]', 'w-full', 'max-lg:font-heading', 'text-[40px]', 'max-lg:tap-area', 'bg-ink', 'text-paper');
     expect(button).not.toHaveClass('font-heading');
     expect(within(dialog).queryByText(/Llevar al carrito/)).not.toBeInTheDocument();
     await user.click(button);
     expect(button).toBeDisabled();
-    expect(button).toHaveTextContent(/^En el carrito$/);
+    expect(button).toHaveTextContent(/^Ya está en el carrito$/);
+    // Correcciones del 15/12/2026: al agregar pasa a blanco con borde.
+    expect(button).toHaveClass('bg-paper', 'text-ink', 'border-ink');
+    expect(button).not.toHaveClass('bg-ink');
   });
 
   // Las miniaturas del wireframe miden 37 px reales a 320 px de ancho: el carrusel deja aire alrededor para que su área
@@ -188,7 +191,7 @@ describe('ProductModal (P-03)', () => {
     openProduct(product);
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
     await user.click(within(dialog).getByRole('button', { name: 'Agregar' }));
-    expect(within(dialog).getByRole('button', { name: 'En el carrito' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Ya está en el carrito' })).toBeDisabled();
     expect(JSON.parse(localStorage.getItem('vtz-carrito')).map((entry) => entry.id)).toEqual([product._id]);
     await waitFor(() => expect(db.events.map((event) => event.tipo)).toEqual(expect.arrayContaining(['view_item', 'add_to_cart'])));
   });

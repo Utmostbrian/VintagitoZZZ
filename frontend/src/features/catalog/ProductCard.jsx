@@ -42,6 +42,10 @@ const CARD_VARIANTS = {
   },
 };
 const PHOTO_HEIGHT = 287;
+// Desde lg la página se dibuja a --design-scale: el trazo de 2 px y el título de 16 px del wireframe se veían más delgados
+// y chicos (pedido del 15/12/2026), así que desde lg miden esos px reales en pantalla.
+const STROKE_CLASS = 'lg:border-[length:calc(2px/var(--design-scale))]';
+const TITLE_SIZE_CLASS = 'lg:text-[length:calc(16px/var(--design-scale))]';
 // Dos columnas bajo lg; desde lg la tarjeta ocupa una de las cuatro columnas fluidas: poco menos de un cuarto de la ventana.
 const IMAGE_SIZES = '(min-width: 1024px) 25vw, 50vw';
 
@@ -60,7 +64,7 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
 
   return (
     <article className="relative flex flex-col">
-      <Link to={href} onClick={trackSelect} className={`block overflow-hidden border-2 border-ink max-lg:in-[.mobile-canvas]:border-3 ${card.image}`}>
+      <Link to={href} onClick={trackSelect} className={`block overflow-hidden border-2 border-ink max-lg:in-[.mobile-canvas]:border-3 ${STROKE_CLASS} ${card.image}`}>
         <ResponsiveImage
           source={product.imagenes[0]}
           alt={product.titulo}
@@ -74,8 +78,8 @@ export function ProductCard({ product, listName, position, variant = 'catalog', 
         status={product.estado_stock}
         className={`absolute top-[calc(100%-114px)] flex h-[27px] items-center pt-0 pr-[7.5px] pb-[3px] pl-[7.5px] text-xl leading-none max-lg:in-[.mobile-canvas]:pt-px max-lg:in-[.mobile-canvas]:pb-0 ${card.badge}`}
       />
-      <div className={`relative h-[111px] border-2 border-t-0 border-ink pt-[40px] pr-11 max-lg:in-[.mobile-canvas]:border-3 max-lg:in-[.mobile-canvas]:border-t-0 ${card.body}`}>
-        <h3 className={`truncate font-sans text-base leading-none max-lg:in-[.mobile-canvas]:line-clamp-2 max-lg:in-[.mobile-canvas]:h-[2lh] max-lg:in-[.mobile-canvas]:whitespace-normal ${card.title}`}>
+      <div className={`relative h-[111px] border-2 border-t-0 border-ink pt-[40px] pr-11 max-lg:in-[.mobile-canvas]:border-3 max-lg:in-[.mobile-canvas]:border-t-0 ${STROKE_CLASS} lg:border-t-0 ${card.body}`}>
+        <h3 className={`truncate font-sans text-base leading-none font-normal ${TITLE_SIZE_CLASS} max-lg:in-[.mobile-canvas]:line-clamp-2 max-lg:in-[.mobile-canvas]:h-[2lh] max-lg:in-[.mobile-canvas]:whitespace-normal ${card.title}`}>
           <Link to={href} onClick={trackSelect} className="after:absolute after:inset-0">
             {product.titulo}
           </Link>

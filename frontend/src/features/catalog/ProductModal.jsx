@@ -71,19 +71,23 @@ function Gallery({ title, images }) {
   );
 }
 
+const ADD_CLASS = 'bg-ink text-paper hover:bg-strong active:bg-strong';
+const IN_CART_CLASS = 'border-[3px] border-ink bg-paper text-ink max-lg:text-[26px] lg:text-[calc(30*var(--wf-px))]';
+
 function CartAction({ product }) {
   const { inCart, addToCart } = useAddToCart(product);
   if (product.estado_stock !== 'disponible') {
     return <StockBadge status={product.estado_stock} className="self-start px-4 py-2 text-2xl" />;
   }
+  // «Agregar» negro pasa a «Ya está en el carrito» blanco con borde al agregar (pedido del 15/12/2026).
   return (
     <button
       type="button"
       onClick={addToCart}
       disabled={inCart}
-      className="h-[76.26px] w-full rounded-xl bg-ink text-[40px] text-paper max-lg:tap-area max-lg:pb-[8.86px] max-lg:font-heading lg:h-[calc(77*var(--wf-px))] lg:max-w-[calc(336*var(--wf-px))] lg:text-[calc(36*var(--wf-px))] lg:font-semibold hover:bg-strong active:bg-strong disabled:opacity-60"
+      className={`h-[76.26px] w-full rounded-xl text-[40px] max-lg:tap-area max-lg:pb-[8.86px] max-lg:font-heading lg:h-[calc(77*var(--wf-px))] lg:max-w-[calc(336*var(--wf-px))] lg:text-[calc(36*var(--wf-px))] lg:font-semibold ${inCart ? IN_CART_CLASS : ADD_CLASS}`}
     >
-      {inCart ? 'En el carrito' : 'Agregar'}
+      {inCart ? 'Ya está en el carrito' : 'Agregar'}
     </button>
   );
 }
@@ -131,7 +135,7 @@ function ProductDetails({ product }) {
       <ProductSeo product={product} />
       <Gallery key={product._id} title={product.titulo} images={product.imagenes} />
       <div className="flex h-[522.822px] flex-col text-[24px] leading-[31px] lg:h-[calc(760*var(--wf-px))] lg:text-[calc(32.5*var(--wf-px))] lg:leading-[calc(42*var(--wf-px))]">
-        <p aria-hidden="true" className="-mt-[6.708px] font-display text-[25.65px] leading-[47px] lg:-mt-[calc(9.5*var(--wf-px))] lg:uppercase lg:max-w-[calc(310*var(--wf-px))] lg:text-[calc(32*var(--wf-px))] lg:leading-[calc(59*var(--wf-px))]">
+        <p aria-hidden="true" className="-mt-[6.708px] font-display text-[25.65px] leading-[47px] lg:-mt-[calc(9.5*var(--wf-px))] lg:uppercase lg:max-w-[calc(310*var(--wf-px))] lg:text-[calc(42*var(--wf-px))] lg:leading-[calc(52*var(--wf-px))]">
           {product.titulo}
         </p>
         <div className="mt-[52.73px] lg:mt-[calc(123*var(--wf-px))]">

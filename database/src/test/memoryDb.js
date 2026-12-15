@@ -13,9 +13,10 @@ import * as y2kProducts from '../../migrations/20261208120000-prendas-en-colecci
 import * as removeY2k from '../../migrations/20261212120000-quitar-y2k-del-sitio-publico.js';
 import * as latestPosts from '../../migrations/20261212130000-capturas-de-ultima-publicacion.js';
 import * as curatedCollections from '../../migrations/20261215120000-ocho-prendas-por-coleccion.js';
+import * as removeShorts from '../../migrations/20261215130000-quitar-filtro-shorts.js';
 import { connect, disconnect } from '../lib/connection.js';
 
-export const migrations = [createCollections, loadTaxonomies, expensesIndex, collectionBanners, schemaValidators, merchantPolicies, socialCaptures, y2kCollection, productCost, y2kProducts, removeY2k, latestPosts, curatedCollections];
+export const migrations = [createCollections, loadTaxonomies, expensesIndex, collectionBanners, schemaValidators, merchantPolicies, socialCaptures, y2kCollection, productCost, y2kProducts, removeY2k, latestPosts, curatedCollections, removeShorts];
 
 /** Replica set en memoria como Atlas M0, para probar transacciones. `migrate` aplica las migraciones. */
 export async function startMemoryDb({ migrate = true } = {}) {

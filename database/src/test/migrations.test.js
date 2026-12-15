@@ -14,6 +14,7 @@ import * as y2kProducts from '../../migrations/20261208120000-prendas-en-colecci
 import * as removeY2k from '../../migrations/20261212120000-quitar-y2k-del-sitio-publico';
 import * as latestPosts from '../../migrations/20261212130000-capturas-de-ultima-publicacion';
 import * as curatedCollections from '../../migrations/20261215120000-ocho-prendas-por-coleccion';
+import * as removeShorts from '../../migrations/20261215130000-quitar-filtro-shorts';
 import { seedCatalog } from '../seed/seedDatabase';
 
 let memory;
@@ -334,5 +335,43 @@ describe('migraciones (TRD v1.4 §8)', () => {
     for (const [sku, slug] of Object.entries(y2kProducts.PREVIOUS_COLLECTION_BY_SKU)) {
       if (sku !== panelSku) expect(await skusIn(slug)).toContain(sku);
     }
+  });
+
+  // Pedido del 15/12/2026 (cambio 56): Shorts sale de Categorías y sus prendas pasan a Pantalones sin perderse.
+  it('quita el tipo Shorts, pasa sus prendas a Pantalones y el down las devuelve', async () => {
+    await seedCatalog();
+    const types = memory.db.collection('garment_types');
+    const products = memory.db.collection('products');
+    const typeSlugOf = async (sku) => {
+      const { tipo_id } = await products.findOne({ sku });
+      return (await types.findOne({ _id: tipo_id })).slug;
+    };
+    const productCount = await products.countDocuments();
+
+    await removeShorts.down(memory.db);
+    const shorts = await types.findOne({ slug: 'shorts' });
+    expect(shorts).not.toBeNull();
+    for (const sku of removeShorts.SHORTS_SKUS) expect(await typeSlugOf(sku)).toBe('shorts');
+    const { _id: styleId } = await memory.db.collection('styles').findOne();
+    await memory.db.collection('forecasts').insertOne({
+      fecha_entrenamiento: new Date(),
+      origen: 'modelo',
+      semanas_usadas: 4,
+      predicciones: [
+        { estilo_id: styleId, tipo_id: shorts._id, semana: new Date(), esperado: 1, minimo: 0, maximo: 2 },
+        { estilo_id: styleId, tipo_id: (await types.findOne({ slug: 'pantalones' }))._id, semana: new Date(), esperado: 1, minimo: 0, maximo: 2 },
+      ],
+    });
+
+    await removeShorts.up(memory.db);
+    await removeShorts.up(memory.db);
+    expect(await types.findOne({ slug: 'shorts' })).toBeNull();
+    expect(await types.countDocuments()).toBe(catalog.tipos.length);
+    for (const sku of removeShorts.SHORTS_SKUS) expect(await typeSlugOf(sku)).toBe('pantalones');
+    expect(await products.countDocuments()).toBe(productCount);
+    const [forecast] = await memory.db.collection('forecasts').find().toArray();
+    expect(forecast.predicciones.map(({ tipo_id }) => String(tipo_id))).not.toContain(String(shorts._id));
+    expect(forecast.predicciones).toHaveLength(1);
+    await memory.db.collection('forecasts').deleteMany({});
   });
 });

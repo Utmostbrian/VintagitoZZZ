@@ -7,6 +7,7 @@ import { ProductCard } from '@/features/catalog/ProductCard';
 import { FADE_IN } from '@/features/landing/cardMotion';
 import { carouselSlots, wrapIndex } from '@/features/landing/carouselSlots';
 import { FEATURED_EASING, FEATURED_TRANSITION_MS } from '@/features/landing/FeaturedGrid';
+import { ProgressSteps } from '@/features/landing/ProgressSteps';
 import { useSwipe } from '@/features/landing/useSwipe';
 import { focusNeighbourButton } from './focusNeighbourButton';
 
@@ -34,8 +35,10 @@ function useLoopCarousel(count, enabled) {
   const [reducedMotion] = useState(prefersReducedMotion);
   const moveBy = (step) => setActive((current) => wrapIndex(current + step, count));
   const swipeHandlers = useSwipe(moveBy);
+  const activeIndex = count ? active % count : 0;
   return {
-    slots: carouselSlots(count, count ? active % count : 0),
+    active: activeIndex,
+    slots: carouselSlots(count, activeIndex),
     moveTo: setActive,
     listHandlers: enabled ? swipeHandlers : {},
     reducedMotion,
@@ -76,7 +79,7 @@ export function RecommendedProducts({ excludedIds, onFocusLost, announce }) {
     .slice(0, RECOMMENDED_COUNT);
   const belowLg = useMediaQuery(BELOW_LG_QUERY);
   const isCarousel = belowLg && products.length > VISIBLE_CARDS;
-  const { slots, moveTo, listHandlers, reducedMotion } = useLoopCarousel(products.length, isCarousel);
+  const { active, slots, moveTo, listHandlers, reducedMotion } = useLoopCarousel(products.length, isCarousel);
   const slotById = new Map(isCarousel ? slots.map(({ index, offset }) => [products[index]._id, offset]) : []);
   const registerCard = useJumpWithoutSliding(slotById, reducedMotion);
 
@@ -113,6 +116,16 @@ export function RecommendedProducts({ excludedIds, onFocusLost, announce }) {
           );
         })}
       </ul>
+      {/* Indicador bajo el carrusel del carrito móvil (pedido del 15/12/2026, captura «Así xd»). */}
+      {isCarousel && (
+        <ProgressSteps
+          groupLabel="Elegir prenda"
+          labels={products.map((product) => `Mostrar ${product.titulo}`)}
+          active={active}
+          onSelect={moveTo}
+          className="mx-auto mt-6 h-[3px] w-[82px]"
+        />
+      )}
     </section>
   );
 }

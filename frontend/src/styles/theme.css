@@ -77,6 +77,9 @@
   --radius-panel: 8px;
   --radius-card: 16px;
   --radius-cart: 45px;
+  /* Los mismos 45 px de la tarjeta «Producto» en el wireframe móvil de 892 px, escalados al ancho de la ventana (pedido
+     del 15/12/2026): el carrito no usa mobile-canvas y a escala 1 los 45 px se veían demasiado redondeados. */
+  --radius-cart-mobile: calc(45 / var(--mobile-wireframe-width) * 100vw);
   --radius-modal: 54px;
 
   --shadow-float: 0 12px 24px rgb(0 0 0 / 0.18);

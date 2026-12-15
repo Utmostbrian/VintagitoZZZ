@@ -55,7 +55,7 @@ describe('CatalogPage (P-02)', () => {
     const product = db.products.find((item) => item.estado_stock === 'disponible');
     await user.click(screen.getByRole('button', { name: `Agregar ${product.titulo} al carrito` }));
     const dialog = await screen.findByRole('dialog', { name: product.titulo });
-    expect(within(dialog).getByRole('button', { name: 'En el carrito' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Ya está en el carrito' })).toBeDisabled();
   });
 
   it('solo tiene los controles del wireframe: «Todo», Categorías y estilos, sin panel ni conteo (cambio 7)', async () => {
@@ -65,6 +65,14 @@ describe('CatalogPage (P-02)', () => {
     expect(screen.getByRole('combobox', { name: 'Categorías' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /filtros/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/\d+ resultados?/)).not.toBeInTheDocument();
+  });
+
+  // Correcciones del 15/12/2026: el rótulo negro nombra el tipo elegido y Categorías sigue debajo.
+  it('con un tipo de prenda elegido el título «Todo» pasa a su nombre', async () => {
+    renderCatalog('/catalogo?tipo=camisetas');
+    expect(await screen.findByRole('heading', { level: 2, name: 'Camisetas' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 2, name: 'Todo' })).not.toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Categorías' })).toBeInTheDocument();
   });
 
   // Columnas fluidas (24/11/2026): cuatro prendas por fila con los márgenes y el hueco del SVG CATÁLOGO (86, 76 y 76 px);
