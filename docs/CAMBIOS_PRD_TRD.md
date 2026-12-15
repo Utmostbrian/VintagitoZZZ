@@ -1552,3 +1552,32 @@ productos antes del subtotal con «Confirmar»; el cuadro «Producto» móvil co
 
 **Riesgo:** el down no recupera las predicciones de Shorts (las recalcula el próximo entrenamiento) ni devuelve a
 Shorts las prendas que el panel haya cargado con ese tipo fuera del seed.
+
+## 57. Hotfix de auditoría del 15/12/2026: errores controlados, publicaciones sociales y renovación de sesión (15/12/2026)
+
+**Hoy:** si Cloudinary falla al borrar un documento, `DocumentoService.eliminar` llama a `AppError.badGateway`, que no
+existe, y la API responde 500 en vez de 502; `taxonomiaController` tiene ramas con `AppError.validation` (tampoco
+existe) que los esquemas Zod de las rutas ya hacen inalcanzables. Las rutas `/api/admin/social/publicaciones` guardan
+`req.body` sin validar (el `PATCH` además sin `runValidators`) y `POST /api/admin/redes/perfiles` guarda cualquier URL
+si el cuerpo trae `plataforma`. El panel no renueva el access token (15 min): pasado ese tiempo toda petición da 401.
+
+**Pedido del usuario (auditoría, 15/12/2026):** corregir los tres puntos como hotfix, con pruebas.
+
+**Cambio:**
+
+- `AppError.badGateway` (502, `SERVICIO_EXTERNO_FALLO`); el borrado fallido de Cloudinary responde 502 y conserva el
+  documento. Se quitan las ramas muertas de `AppError.validation`; los datos incompletos siguen dando 422 por Zod.
+- `schemas/socialSchemas.js` valida crear, editar (parcial) y vincular publicaciones: plataforma del catálogo, enlaces
+  https, IDs de prenda (hasta `MAX_PRODUCT_IDS_PER_REQUEST`, lista vacía desvincula). El servidor fija
+  `origen: 'manual'` y descarta campos fuera del esquema; el `PATCH` corre los validadores del modelo. Un perfil nuevo
+  toma la red, la URL y el usuario del enlace validado; sin usuario en el enlace ni en el cuerpo responde 422.
+- `apiRequest` renueva la sesión una vez ante un 401 con access token (fuera de `/api/auth/`) y repite la petición;
+  la renovación es una sola en vuelo (`refreshSession`, ahora en `apiClient` y reexportada por `authService`). Si
+  falla, se propaga el 401 original.
+- `editarEstiloSchema` y `editarColeccionSchema` ya no reponen valores por defecto (en zod 4 un default dentro de
+  `.partial()` igual se aplica): un `PATCH` solo con el nombre conservaba mal la visibilidad y borraba la descripción.
+  Los defaults los pone el modelo (la descripción nueva queda en `null`, como en el seed). El esquema de colecciones
+  acepta `activa`, el campo real del modelo, en vez de `activo`, que se descartaba: el panel ya puede reactivarlas.
+
+**Riesgo:** un perfil creado por API con un enlace sin usuario (`https://instagram.com/`) ya no recibe
+`vintagitozzz` por defecto; el panel no crea perfiles, solo edita su enlace.

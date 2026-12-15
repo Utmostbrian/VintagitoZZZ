@@ -31,14 +31,7 @@ async function parseBody(response) {
   return type.includes('application/json') ? response.json() : response.blob();
 }
 
-/**
- * Petición al Core API. `options` acepta method, query, body (JSON o FormData), headers y
- * anonymous. Envía cookies para el refresh token y el access token en Authorization, salvo con
- * anonymous, que no manda ninguno de los dos. El tiempo máximo es holgado porque el plan
- * gratuito de Render tarda en despertar (TRD v1.4 §7).
- */
-export async function apiRequest(path, options = {}) {
-  const { method = 'GET', query, body, headers = {}, anonymous = false } = options;
+async function send(path, { method = 'GET', query, body, headers = {}, anonymous = false }) {
   const isForm = body instanceof FormData;
   const response = await fetch(buildUrl(path, query), {
     method,
@@ -51,7 +44,46 @@ export async function apiRequest(path, options = {}) {
     body: body && !isForm ? JSON.stringify(body) : body,
     signal: AbortSignal.timeout(env.apiTimeoutMs),
   });
-  const payload = await parseBody(response);
+  return { response, payload: await parseBody(response) };
+}
+
+const AUTH_PATH_PREFIX = '/api/auth/';
+
+// Una sola renovación en vuelo: dos POST con la misma cookie compiten por rotarla (StrictMode monta el
+// efecto dos veces, o varias peticiones vencen a la vez) y el perdedor recibe 401.
+let refreshInFlight = null;
+export const refreshSession = () =>
+  (refreshInFlight ??= apiRequest(`${AUTH_PATH_PREFIX}refresh`, { method: 'POST' })
+    .then((session) => {
+      setAccessToken(session.access_token);
+      return session;
+    })
+    .finally(() => {
+      refreshInFlight = null;
+    }));
+
+// Si otra petición ya renovó el token mientras esta volvía con 401, basta con repetirla.
+const renewAfter = (expiredToken) =>
+  accessToken !== expiredToken ||
+  refreshSession().then(
+    () => true,
+    () => false,
+  );
+
+/**
+ * Petición al Core API. `options` acepta method, query, body (JSON o FormData), headers y
+ * anonymous. Envía cookies para el refresh token y el access token en Authorization, salvo con
+ * anonymous, que no manda ninguno de los dos. El tiempo máximo es holgado porque el plan
+ * gratuito de Render tarda en despertar (TRD v1.4 §7). Un 401 con access token renueva la sesión
+ * una vez y repite la petición; si la renovación falla, se propaga el 401 original.
+ */
+export async function apiRequest(path, options = {}) {
+  const sentToken = options.anonymous ? null : accessToken;
+  let { response, payload } = await send(path, options);
+  const canRenew = response.status === 401 && sentToken && !path.startsWith(AUTH_PATH_PREFIX);
+  if (canRenew && (await renewAfter(sentToken))) {
+    ({ response, payload } = await send(path, options));
+  }
   if (!response.ok) throw new ApiError(response.status, payload);
   return payload;
 }

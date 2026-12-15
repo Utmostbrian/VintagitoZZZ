@@ -68,9 +68,6 @@ export async function listarTiposAdmin(req, res, next) {
 export async function crearEstilo(req, res, next) {
   try {
     const datos = { ...req.body };
-    if (!datos.nombre?.trim()) {
-      throw AppError.validation('El nombre es obligatorio', [{ campo: 'nombre', mensaje: 'El nombre es obligatorio' }]);
-    }
     if (!datos.slug) {
       datos.slug = slugify(datos.nombre);
     }
@@ -130,12 +127,6 @@ export async function eliminarEstilo(req, res, next) {
 export async function crearColeccion(req, res, next) {
   try {
     const datos = { ...req.body };
-    if (!datos.nombre?.trim()) {
-      throw AppError.validation('El nombre es obligatorio', [{ campo: 'nombre', mensaje: 'El nombre es obligatorio' }]);
-    }
-    if (!datos.estilo_id) {
-      throw AppError.validation('El estilo es obligatorio', [{ campo: 'estilo_id', mensaje: 'El estilo es obligatorio' }]);
-    }
     const estiloExiste = await Style.exists({ _id: datos.estilo_id });
     if (!estiloExiste) {
       throw AppError.badRequest('El estilo seleccionado no existe');
@@ -198,9 +189,6 @@ export async function eliminarColeccion(req, res, next) {
 export async function crearTipo(req, res, next) {
   try {
     const datos = { ...req.body };
-    if (!datos.nombre?.trim()) {
-      throw AppError.validation('El nombre es obligatorio', [{ campo: 'nombre', mensaje: 'El nombre es obligatorio' }]);
-    }
     if (!datos.slug) {
       datos.slug = slugify(datos.nombre);
     }

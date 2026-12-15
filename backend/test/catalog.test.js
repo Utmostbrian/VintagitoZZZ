@@ -470,6 +470,43 @@ describe('Bloque 1: Panel de administración de inventario y taxonomías', () =>
     expect(resDuplicado.status).toBe(409);
   });
 
+  it('Taxonomías: un PATCH solo con nombre conserva la descripción y la visibilidad', async () => {
+    const descripcion = 'Descripción que no debe perderse';
+    const estiloOculto = await Style.create({ nombre: 'Estilo Oculto', slug: 'estilo-oculto', descripcion, activo: false });
+    const coleccionOculta = await Coleccion.create({
+      nombre: 'Colección Oculta',
+      slug: 'coleccion-oculta',
+      estilo_id: style._id,
+      descripcion,
+      activa: false,
+    });
+    const patchNombre = (ruta) => request(app).patch(ruta).set('Authorization', `Bearer ${adminToken}`).send({ nombre: 'Renombrada' });
+
+    expect((await patchNombre(`/api/admin/estilos/${estiloOculto._id}`)).status).toBe(200);
+    expect((await patchNombre(`/api/admin/colecciones/${coleccionOculta._id}`)).status).toBe(200);
+
+    expect(await Style.findById(estiloOculto._id).lean()).toMatchObject({ nombre: 'Renombrada', descripcion, activo: false });
+    expect(await Coleccion.findById(coleccionOculta._id).lean()).toMatchObject({ nombre: 'Renombrada', descripcion, activa: false });
+
+    const reactivar = await request(app)
+      .patch(`/api/admin/colecciones/${coleccionOculta._id}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ activa: true });
+    expect(reactivar.status).toBe(200);
+    expect((await Coleccion.findById(coleccionOculta._id).lean()).activa).toBe(true);
+  });
+
+  it.each([
+    ['/api/admin/estilos', { nombre: '   ' }],
+    ['/api/admin/tipos', { nombre: '   ' }],
+    ['/api/admin/colecciones', { nombre: 'Sin estilo' }],
+  ])('Taxonomías: POST %s con datos incompletos responde 422', async (ruta, cuerpo) => {
+    const res = await request(app).post(ruta).set('Authorization', `Bearer ${adminToken}`).send(cuerpo);
+
+    expect(res.status).toBe(422);
+    expect(res.body.error.codigo).toBe('DATOS_INVALIDOS');
+  });
+
   it('Taxonomías D-04: mover colección actualiza estilo_id en prendas asociadas', async () => {
     const nuevoEstilo = await Style.create({
       nombre: 'Estilo Destino',

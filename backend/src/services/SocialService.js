@@ -4,6 +4,7 @@ import logger from '../config/logger.js';
 import { AppError } from '../utils/AppError.js';
 
 const SOCIAL_HOSTS = { instagram: 'instagram.com', tiktok: 'tiktok.com' };
+const INVALID_PROFILE_URL_MESSAGE = 'Pega un enlace https de Instagram o TikTok';
 
 function parseSocialUrl(value) {
   let parsedUrl;
@@ -43,36 +44,20 @@ class SocialService {
   }
 
   async crearPerfil(datos) {
-    let { url, usuario, plataforma, lema, visible = true, orden } = datos;
-
-    if (url) {
-      const parsed = parseSocialUrl(url);
-      if (parsed) {
-        plataforma = plataforma || parsed.plataforma;
-        usuario = usuario || parsed.usuario;
-        url = parsed.url;
-      }
+    // La red sale del enlace validado: una plataforma enviada aparte dejaría guardar cualquier URL.
+    const parsed = parseSocialUrl(datos.url);
+    if (!parsed) {
+      throw AppError.badRequest(INVALID_PROFILE_URL_MESSAGE);
     }
 
-    if (!plataforma) {
-      throw AppError.badRequest('Pega un enlace https de Instagram o TikTok');
-    }
-
-    if (!usuario) {
-      usuario = 'vintagitozzz';
-    }
-
-    if (orden === undefined) {
-      orden = (await SocialLink.countDocuments()) + 1;
-    }
-
+    const { lema, visible = true } = datos;
     const nuevo = new SocialLink({
-      plataforma,
-      usuario,
-      url,
+      plataforma: parsed.plataforma,
+      usuario: datos.usuario || parsed.usuario,
+      url: parsed.url,
       lema: lema ? String(lema).trim() : '',
       visible: Boolean(visible),
-      orden,
+      orden: datos.orden ?? (await SocialLink.countDocuments()) + 1,
     });
 
     await nuevo.save();
@@ -97,7 +82,7 @@ class SocialService {
         perfil.url = parsed.url;
         perfil.usuario = parsed.usuario || perfil.usuario;
       } else {
-        throw AppError.badRequest('Pega un enlace https de Instagram o TikTok');
+        throw AppError.badRequest(INVALID_PROFILE_URL_MESSAGE);
       }
     }
 
