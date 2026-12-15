@@ -1574,6 +1574,10 @@ si el cuerpo trae `plataforma`. El panel no renueva el access token (15 min): pa
 - `apiRequest` renueva la sesión una vez ante un 401 con access token (fuera de `/api/auth/`) y repite la petición;
   la renovación es una sola en vuelo (`refreshSession`, ahora en `apiClient` y reexportada por `authService`). Si
   falla, se propaga el 401 original.
+- `editarEstiloSchema` y `editarColeccionSchema` ya no reponen valores por defecto (en zod 4 un default dentro de
+  `.partial()` igual se aplica): un `PATCH` solo con el nombre conservaba mal la visibilidad y borraba la descripción.
+  Los defaults los pone el modelo (la descripción nueva queda en `null`, como en el seed). El esquema de colecciones
+  acepta `activa`, el campo real del modelo, en vez de `activo`, que se descartaba: el panel ya puede reactivarlas.
 
 **Riesgo:** un perfil creado por API con un enlace sin usuario (`https://instagram.com/`) ya no recibe
 `vintagitozzz` por defecto; el panel no crea perfiles, solo edita su enlace.
