@@ -35,7 +35,9 @@ function CollectionContent({ status, style, collection }) {
   }
 
   const banner = collection ?? style.colecciones.find((item) => item.portada);
-  const filters = collection ? { estilo: [style.slug], coleccion: [collection.slug] } : { estilo: [style.slug] };
+  // Por colección y no por estilo: su lista puede traer prendas de otro estilo (cambio 55).
+  const collections = collection ? [collection] : style.colecciones;
+  const filters = collections.length ? { coleccion: collections.map((item) => item.slug) } : { estilo: [style.slug] };
   return (
     <div className="flex flex-col gap-[62px] pb-[124px] lg:gap-[74px] lg:pb-[92px]">
       <CollectionSeo style={style} collection={collection} />
@@ -52,7 +54,7 @@ function CollectionContent({ status, style, collection }) {
 
 /**
  * P-02 por estilo (/colecciones/:slug y /catalogo/:slug, wireframes «Colección …»): banner «Colección <Estilo>» con la
- * portada de su colección y sus prendas (RF-01). /catalogo/:slug/:collectionSlug muestra una sola colección del estilo.
+ * portada de su colección y las prendas de sus colecciones (RF-01). /catalogo/:slug/:collectionSlug muestra una sola colección del estilo.
  * La 404 queda fuera del lienzo móvil porque tiene su propia escala.
  */
 export default function CollectionPage() {

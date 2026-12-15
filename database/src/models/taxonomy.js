@@ -17,6 +17,9 @@ const collectionSchema = new Schema(
     estilo_id: { type: ObjectId, ref: 'Style', required: true },
     descripcion: nullable(String),
     portada: nullable(String),
+    // SKU de las prendas que muestra su página (cambio 55). Una prenda puede figurar en varias colecciones sin cambiar
+    // su coleccion_id; una colección sin lista muestra todas las asignadas a ella.
+    prendas: { type: [String], default: [] },
     fecha_lanzamiento: nullable(Date),
     activa: { type: Boolean, default: true },
   },

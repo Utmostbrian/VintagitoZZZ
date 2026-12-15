@@ -6,6 +6,7 @@ import { slugify } from '../utils/slugify.js';
 import { effectiveStockState } from '../utils/stockState.js';
 import IndexNowService from './IndexNowService.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
+import { collectionMembersMatch } from './productTaxonomy.js';
 
 const pageSize = (limite) =>
   Math.min(Math.max(parseInt(limite, 10) || PRODUCT_PAGE_SIZE.default, 1), PRODUCT_PAGE_SIZE.max);
@@ -22,14 +23,16 @@ function forRole(product, rol) {
   return { ...visible, costo: costo ?? null, ganancia_bruta: grossProfit(product.precio, costo) };
 }
 
-/** IDs de la taxonomía que nombra un filtro del catálogo: IDs o slugs separados por coma, solo entre los `visible`. */
-async function taxonomyIds(Model, filterValue, visible = {}) {
+/** Taxonomía que nombra un filtro del catálogo: IDs o slugs separados por coma, solo entre los `visible`. */
+function findTaxonomy(Model, filterValue, visible = {}, fields = '_id') {
   const parts = filterValue.split(',').map((part) => part.trim()).filter(Boolean);
   const ids = parts.filter((part) => mongoose.isValidObjectId(part));
   const slugs = parts.filter((part) => !mongoose.isValidObjectId(part));
-  const found = await Model.find({ ...visible, $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }] }).select('_id').lean();
-  return found.map((item) => item._id);
+  return Model.find({ ...visible, $or: [{ _id: { $in: ids } }, { slug: { $in: slugs } }] }).select(fields).lean();
 }
+
+const taxonomyIds = async (Model, filterValue, visible) =>
+  (await findTaxonomy(Model, filterValue, visible)).map((item) => item._id);
 
 class ProductoService {
   /**
@@ -62,7 +65,7 @@ class ProductoService {
     }
 
     if (estilo) query.estilo_id = { $in: await taxonomyIds(Style, estilo, ACTIVE_STYLE) };
-    if (coleccion) query.coleccion_id = { $in: await taxonomyIds(Coleccion, coleccion, ACTIVE_COLLECTION) };
+    if (coleccion) Object.assign(query, collectionMembersMatch(await findTaxonomy(Coleccion, coleccion, ACTIVE_COLLECTION, '_id prendas')));
     if (tipo) query.tipo_id = { $in: await taxonomyIds(GarmentType, tipo) };
 
     if (talla) {

@@ -13,6 +13,7 @@ import * as productCost from '../../migrations/20261204120000-costo-de-compra-en
 import * as y2kProducts from '../../migrations/20261208120000-prendas-en-coleccion-y2k';
 import * as removeY2k from '../../migrations/20261212120000-quitar-y2k-del-sitio-publico';
 import * as latestPosts from '../../migrations/20261212130000-capturas-de-ultima-publicacion';
+import * as curatedCollections from '../../migrations/20261215120000-ocho-prendas-por-coleccion';
 import { seedCatalog } from '../seed/seedDatabase';
 
 let memory;
@@ -60,6 +61,29 @@ describe('migraciones (TRD v1.4 §8)', () => {
     await collectionBanners.up(memory.db);
     expect((await collections.findOne({ slug: edited.slug })).portada).toBe('collections/subida-desde-el-panel');
     for (const { slug, portada } of untouched) expect((await collections.findOne({ slug })).portada).toBe(portada);
+  });
+
+  // Pedido del usuario (15/12/2026, cambio 55): cada colección muestra las 8 prendas de su wireframe corregido.
+  it('da a cada colección la lista de prendas de seed/catalog.json sin pisar otra, y down la vacía', async () => {
+    const collections = memory.db.collection('collections');
+    const garmentsOf = async (slug) => (await collections.findOne({ slug })).prendas;
+    const curated = catalog.estilos.flatMap((style) => style.colecciones).filter((collection) => collection.prendas);
+    expect(curated.length).toBeGreaterThan(0);
+    for (const { slug, prendas } of curated) expect(await garmentsOf(slug)).toEqual(prendas);
+
+    const [edited, ...untouched] = curated;
+    const otherList = ['VTZ-9999'];
+    await collections.updateOne({ slug: edited.slug }, { $set: { prendas: otherList } });
+    await curatedCollections.down(memory.db);
+    expect(await garmentsOf(edited.slug)).toEqual(otherList);
+    for (const { slug } of untouched) expect(await garmentsOf(slug)).toEqual([]);
+
+    await curatedCollections.up(memory.db);
+    await curatedCollections.up(memory.db);
+    expect(await garmentsOf(edited.slug)).toEqual(otherList);
+    for (const { slug, prendas } of untouched) expect(await garmentsOf(slug)).toEqual(prendas);
+
+    await collections.updateOne({ slug: edited.slug }, { $set: { prendas: edited.prendas } });
   });
 
   it('no deja que dos pedidos web repitan la Idempotency-Key, pero sí varias ventas importadas sin clave', async () => {

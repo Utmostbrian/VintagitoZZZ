@@ -1,5 +1,5 @@
 {
-  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas y condición no venían en el inventario: son datos sintéticos de prueba (pedido del responsable, 26/11/2026) hasta que el cliente cargue los reales desde el panel. El costo queda en null. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas. Y2K quedó inactivo por decisión del usuario del 12/12/2026 (CAMBIOS_PRD_TRD, cambio 50): las 8 prendas que el cambio 47 le había pasado volvieron a Deportivos y Streetwear.",
+  "_nota": "Seed de desarrollo y pruebas. Prendas y precios del INVENTARIO entregado por el cliente. Talla, medidas y condición no venían en el inventario: son datos sintéticos de prueba (pedido del responsable, 26/11/2026) hasta que el cliente cargue los reales desde el panel. El costo queda en null. La asignación de estilo sale de las carpetas FOTOS/COLECIONES; las prendas sin carpeta (henley, shorts cargo) las asignó el equipo y el cliente debe validarlas. Y2K quedó inactivo por decisión del usuario del 12/12/2026 (CAMBIOS_PRD_TRD, cambio 50): las 8 prendas que el cambio 47 le había pasado volvieron a Deportivos y Streetwear. Cada colección lista en prendas los SKU que muestra su página según los wireframes corregidos del 14/12/2026 (cambio 55); las demás prendas de su estilo siguen en el catálogo.",
   "moneda": {
     "codigo": "BOB",
     "simbolo": "Bs"
@@ -40,7 +40,17 @@
         {
           "slug": "streetwear",
           "nombre": "Streetwear",
-          "portada": "/assets/collections/streetwear.webp"
+          "portada": "/assets/collections/streetwear.webp",
+          "prendas": [
+            "VTZ-0022",
+            "VTZ-0012",
+            "VTZ-0021",
+            "VTZ-0009",
+            "VTZ-0025",
+            "VTZ-0023",
+            "VTZ-0004",
+            "VTZ-0020"
+          ]
         }
       ]
     },
@@ -52,7 +62,17 @@
         {
           "slug": "deportivos",
           "nombre": "Deportivos",
-          "portada": "/assets/collections/deportivos.webp"
+          "portada": "/assets/collections/deportivos.webp",
+          "prendas": [
+            "VTZ-0002",
+            "VTZ-0014",
+            "VTZ-0033",
+            "VTZ-0008",
+            "VTZ-0005",
+            "VTZ-0004",
+            "VTZ-0013",
+            "VTZ-0032"
+          ]
         }
       ]
     },
@@ -64,7 +84,17 @@
         {
           "slug": "vintage",
           "nombre": "Vintage",
-          "portada": "/assets/collections/vintage.webp"
+          "portada": "/assets/collections/vintage.webp",
+          "prendas": [
+            "VTZ-0028",
+            "VTZ-0026",
+            "VTZ-0030",
+            "VTZ-0017",
+            "VTZ-0019",
+            "VTZ-0016",
+            "VTZ-0001",
+            "VTZ-0012"
+          ]
         }
       ]
     },
@@ -76,7 +106,16 @@
         {
           "slug": "old-money",
           "nombre": "Old Money",
-          "portada": "/assets/collections/old-money.webp"
+          "portada": "/assets/collections/old-money.webp",
+          "prendas": [
+            "VTZ-0018",
+            "VTZ-0029",
+            "VTZ-0030",
+            "VTZ-0031",
+            "VTZ-0016",
+            "VTZ-0015",
+            "VTZ-0020"
+          ]
         }
       ]
     },

@@ -21,6 +21,17 @@ export function taxonomyMatch(filters, fieldPrefix = '') {
 }
 
 /**
+ * Filtro de las prendas que muestran las páginas de `collections` ({ _id, prendas }): las que lista cada una por SKU
+ * o, si no lista ninguna, todas las asignadas a ella (cambio 55). Va dentro de $and porque el stock disponible y el
+ * cursor del listado también usan $or.
+ */
+export function collectionMembersMatch(collections) {
+  const unlisted = collections.filter(({ prendas }) => !prendas?.length).map(({ _id }) => _id);
+  const listed = collections.flatMap(({ prendas }) => prendas ?? []);
+  return { $and: [{ $or: [{ coleccion_id: { $in: unlisted } }, { sku: { $in: listed } }] }] };
+}
+
+/**
  * Etapas que enlazan cada ítem de pedido ya desagregado (`$unwind: '$items'`) con su prenda en `product`.
  * Las ventas importadas por CSV no tienen product_id: se enlazan por SKU.
  */
