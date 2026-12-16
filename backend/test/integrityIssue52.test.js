@@ -193,6 +193,49 @@ describe('Issue #52: Integridad del ciclo de vida de pedidos y concurrencia (P0)
     expect(resConfirmar.body.error.codigo).toBe('CONFLICTO_INVENTARIO');
   });
 
+  it('ciclo completo: la prenda queda reservada, vendida al pagar y no admite saltos de estado', async () => {
+    const prenda = await Product.create({
+      titulo: 'Polera Ciclo Completo',
+      sku: `VTZ-CICLO-${Date.now()}`,
+      slug: `polera-ciclo-${Date.now()}`,
+      estilo_id: estilo._id,
+      coleccion_id: coleccion._id,
+      tipo_id: tipo._id,
+      precio: 120,
+      estado_stock: 'disponible',
+      estado_publicacion: 'publicada',
+      fecha_publicacion: new Date(),
+    });
+    const cambiarEstado = (codigo, estado) =>
+      request(app).patch(`/api/admin/pedidos/${codigo}`).set('Authorization', `Bearer ${adminToken}`).send({ estado });
+
+    const resPedido = await request(app)
+      .post('/api/pedidos')
+      .set('Idempotency-Key', `idem-ciclo-${Date.now()}`)
+      .send({ ids: [prenda._id.toString()], nombre: 'Cliente Ciclo', telefono: '59170001122', consentimiento: { aceptado: true } });
+    expect(resPedido.status).toBe(201);
+    const codigo = resPedido.body.pedido.codigo_orden;
+    expect((await Product.findById(prenda._id)).reservado_orden).toBeTruthy();
+
+    const salto = await cambiarEstado(codigo, 'pagado');
+    expect(salto.status).toBe(409);
+    expect(salto.body.error.codigo).toBe('TRANSICION_INVALIDA');
+
+    expect((await cambiarEstado(codigo, 'confirmado')).status).toBe(200);
+    expect((await cambiarEstado(codigo, 'pagado')).status).toBe(200);
+    const vendida = await Product.findById(prenda._id);
+    expect(vendida.estado_stock).toBe('vendida');
+    expect(vendida.fecha_venta).toBeInstanceOf(Date);
+    expect(vendida.reservado_orden).toBeNull();
+
+    expect((await cambiarEstado(codigo, 'entregado')).status).toBe(200);
+    expect((await cambiarEstado(codigo, 'cancelado')).status).toBe(409);
+    const pedido = await Order.findOne({ codigo_orden: codigo });
+    expect(pedido.historial_estados.map((cambio) => cambio.estado)).toEqual(
+      expect.arrayContaining(['confirmado', 'pagado', 'entregado']),
+    );
+  });
+
   it('cancelar un pedido viejo no libera una prenda que fue re-reservada por un pedido nuevo', async () => {
     const prenda = await Product.create({
       titulo: 'Camisa Seda 70s',

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { ADMIN_PAGE_SIZE, Order, Product } from '@vintagitozzz/database';
+import { ADMIN_PAGE_SIZE, Order, ORDER_TRANSITIONS, Product } from '@vintagitozzz/database';
 import ReservaService from './ReservaService.js';
 import WhatsAppService from './WhatsAppService.js';
 import EventoService from './EventoService.js';
@@ -143,15 +143,7 @@ class PedidoService {
 
       const estadoActual = orden.estado_flujo;
 
-      const transicionesValidas = {
-        pendiente: ['confirmado', 'cancelado'],
-        confirmado: ['pagado', 'cancelado'],
-        pagado: ['entregado'],
-        entregado: [],
-        cancelado: [],
-      };
-
-      if (!transicionesValidas[estadoActual] || !transicionesValidas[estadoActual].includes(nuevoEstado)) {
+      if (!ORDER_TRANSITIONS[estadoActual]?.includes(nuevoEstado)) {
         throw new AppError(
           409,
           'TRANSICION_INVALIDA',
