@@ -135,70 +135,69 @@ class PedidoService {
     const session = await mongoose.startSession();
     try {
       session.startTransaction();
+      const ordenActualizada = await this.transicionar(codigo, nuevoEstado, actor, session);
+      await session.commitTransaction();
+      if (nuevoEstado === 'pagado') await this.notificarPago(ordenActualizada);
+      return ordenActualizada;
+    } catch (error) {
+      await session.abortTransaction();
+      throw error;
+    } finally {
+      session.endSession();
+    }
+  }
 
-      const orden = await Order.findOne({ codigo_orden: codigo }).session(session);
-      if (!orden) {
-        throw AppError.notFound(`Pedido ${codigo} no encontrado`);
-      }
+  /** Un paso del diagrama dentro de la transacción `session` del llamador; un cambio concurrente responde 409. */
+  async transicionar(codigo, nuevoEstado, actor, session) {
+    const orden = await Order.findOne({ codigo_orden: codigo }).session(session);
+    if (!orden) {
+      throw AppError.notFound(`Pedido ${codigo} no encontrado`);
+    }
 
-      const estadoActual = orden.estado_flujo;
+    const estadoActual = orden.estado_flujo;
 
-      if (!ORDER_TRANSITIONS[estadoActual]?.includes(nuevoEstado)) {
+    if (!ORDER_TRANSITIONS[estadoActual]?.includes(nuevoEstado)) {
+      throw new AppError(
+        409,
+        'TRANSICION_INVALIDA',
+        `No es posible pasar del estado '${estadoActual}' a '${nuevoEstado}'`,
+      );
+    }
+
+    const productIds = (orden.items || []).map((i) => i.product_id).filter(Boolean);
+    const ahora = new Date();
+
+    if (nuevoEstado === 'confirmado' || nuevoEstado === 'pagado') {
+      // Comprobar que CADA prenda continúa asociada al pedido mediante reservado_orden
+      // Una acción sobre un pedido viejo no debe modificar una reserva nueva.
+      const prendasAsociadas = await Product.find({
+        _id: { $in: productIds },
+        reservado_orden: orden._id,
+      }).session(session);
+
+      if (prendasAsociadas.length !== productIds.length) {
         throw new AppError(
           409,
-          'TRANSICION_INVALIDA',
-          `No es posible pasar del estado '${estadoActual}' a '${nuevoEstado}'`,
+          'CONFLICTO_INVENTARIO',
+          'Una o más prendas ya no están reservadas por este pedido',
         );
       }
 
-      const productIds = (orden.items || []).map((i) => i.product_id).filter(Boolean);
-      const ahora = new Date();
-
-      if (nuevoEstado === 'confirmado' || nuevoEstado === 'pagado') {
-        // Comprobar que CADA prenda continúa asociada al pedido mediante reservado_orden
-        // Una acción sobre un pedido viejo no debe modificar una reserva nueva.
-        const prendasAsociadas = await Product.find({
-          _id: { $in: productIds },
-          reservado_orden: orden._id,
-        }).session(session);
-
-        if (prendasAsociadas.length !== productIds.length) {
-          throw new AppError(
-            409,
-            'CONFLICTO_INVENTARIO',
-            'Una o más prendas ya no están reservadas por este pedido',
-          );
-        }
-
-        if (nuevoEstado === 'confirmado') {
-          orden.reserva_expira = null;
-          await Product.updateMany(
-            { _id: { $in: productIds }, reservado_orden: orden._id },
-            { $set: { reservado_hasta: null } },
-            { session },
-          );
-        } else if (nuevoEstado === 'pagado') {
-          orden.fecha_pago = ahora;
-          await Product.updateMany(
-            { _id: { $in: productIds }, reservado_orden: orden._id },
-            {
-              $set: {
-                estado_stock: 'vendida',
-                fecha_venta: ahora,
-                reservado_hasta: null,
-                reservado_orden: null,
-              },
-            },
-            { session },
-          );
-        }
-      } else if (nuevoEstado === 'cancelado') {
-        // Solo libera prendas asociadas explícitamente a este pedido
+      if (nuevoEstado === 'confirmado') {
+        orden.reserva_expira = null;
+        await Product.updateMany(
+          { _id: { $in: productIds }, reservado_orden: orden._id },
+          { $set: { reservado_hasta: null } },
+          { session },
+        );
+      } else if (nuevoEstado === 'pagado') {
+        orden.fecha_pago = ahora;
         await Product.updateMany(
           { _id: { $in: productIds }, reservado_orden: orden._id },
           {
             $set: {
-              estado_stock: 'disponible',
+              estado_stock: 'vendida',
+              fecha_venta: ahora,
               reservado_hasta: null,
               reservado_orden: null,
             },
@@ -206,52 +205,59 @@ class PedidoService {
           { session },
         );
       }
-
-      // Concurrencia optimista: asegurar que otra solicitud no haya cambiado el estado en medio
-      const ordenActualizada = await Order.findOneAndUpdate(
-        { _id: orden._id, estado_flujo: estadoActual },
+    } else if (nuevoEstado === 'cancelado') {
+      // Solo libera prendas asociadas explícitamente a este pedido
+      await Product.updateMany(
+        { _id: { $in: productIds }, reservado_orden: orden._id },
         {
           $set: {
-            estado_flujo: nuevoEstado,
-            reserva_expira: nuevoEstado === 'confirmado' ? null : orden.reserva_expira,
-            fecha_pago: nuevoEstado === 'pagado' ? ahora : orden.fecha_pago,
-          },
-          $push: {
-            historial_estados: {
-              estado: nuevoEstado,
-              fecha: ahora,
-              actor,
-            },
+            estado_stock: 'disponible',
+            reservado_hasta: null,
+            reservado_orden: null,
           },
         },
-        { session, returnDocument: 'after' },
+        { session },
       );
+    }
 
-      if (!ordenActualizada) {
-        throw new AppError(
-          409,
-          'CONFLICTO_CONCURRENCIA',
-          'El pedido fue modificado por otra solicitud simultánea',
-        );
-      }
+    // Concurrencia optimista: asegurar que otra solicitud no haya cambiado el estado en medio
+    const ordenActualizada = await Order.findOneAndUpdate(
+      { _id: orden._id, estado_flujo: estadoActual },
+      {
+        $set: {
+          estado_flujo: nuevoEstado,
+          reserva_expira: nuevoEstado === 'confirmado' ? null : orden.reserva_expira,
+          fecha_pago: nuevoEstado === 'pagado' ? ahora : orden.fecha_pago,
+        },
+        $push: {
+          historial_estados: {
+            estado: nuevoEstado,
+            fecha: ahora,
+            actor,
+          },
+        },
+      },
+      { session, returnDocument: 'after' },
+    );
 
-      await session.commitTransaction();
+    if (!ordenActualizada) {
+      throw new AppError(
+        409,
+        'CONFLICTO_CONCURRENCIA',
+        'El pedido fue modificado por otra solicitud simultánea',
+      );
+    }
 
-      if (nuevoEstado === 'pagado') {
-        IndexNowService.notifyProductsChanged(productIds);
-        try {
-          await EventoService.enviarCompra(ordenActualizada);
-        } catch {
-          // Un fallo de GA4 no debe interrumpir el cambio de estado
-        }
-      }
+    return ordenActualizada;
+  }
 
-      return ordenActualizada;
-    } catch (error) {
-      await session.abortTransaction();
-      throw error;
-    } finally {
-      session.endSession();
+  /** Avisos de una venta ya confirmada en la base: IndexNow y GA4. */
+  async notificarPago(orden) {
+    IndexNowService.notifyProductsChanged((orden.items || []).map((i) => i.product_id).filter(Boolean));
+    try {
+      await EventoService.enviarCompra(orden);
+    } catch {
+      // Un fallo de GA4 no debe interrumpir el cambio de estado
     }
   }
 

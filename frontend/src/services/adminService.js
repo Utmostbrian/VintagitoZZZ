@@ -12,14 +12,16 @@ const resource = (path) => ({
 export const getDashboard = (query) => apiRequest('/api/admin/dashboard', { query });
 
 export const adminProducts = resource('/api/admin/productos');
-/** Disponible ↔ Agotado a mano: el Core API registra o anula la venta manual de la prenda. */
-export const changeProductStock = (id, estadoStock) =>
-  apiRequest(`/api/admin/productos/${encodeURIComponent(id)}/estado`, { method: 'PATCH', body: { estado_stock: estadoStock } });
+/** Columna Estado de Inventario: `current` es el estado que vio el admin; si ya cambió, el Core API responde 409. */
+export const changeProductStock = (id, { target, current }) =>
+  apiRequest(`/api/admin/productos/${encodeURIComponent(id)}/estado`, {
+    method: 'PATCH',
+    body: { estado_stock: target, estado_actual: current },
+  });
 export const adminStyles = resource('/api/admin/estilos');
 export const adminCollections = resource('/api/admin/colecciones');
 export const adminGarmentTypes = resource('/api/admin/tipos');
 export const adminSocialProfiles = resource('/api/admin/redes/perfiles');
-export const adminOrders = resource('/api/admin/pedidos');
 
 export const uploadProductImage = (file) => {
   const form = new FormData();

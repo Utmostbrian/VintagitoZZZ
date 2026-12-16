@@ -1633,3 +1633,41 @@ fuera de la web.
 **Riesgo:** el down de la migración quita `manual` del validador; los pedidos manuales que ya existan quedan fuera
 del esquema (la validación es `moderate`, así que solo falla al editarlos). En los movimientos de finanzas la venta
 manual aparece con categoría `manual`.
+
+## 60. La columna Estado es el único control de la prenda (16/12/2026)
+
+**Hoy:** la lista Disponible/Agotado (entrada 59) solo aparecía en prendas disponibles o vendidas a mano. Una prenda
+vendida por un pedido web se veía «Agotado» sin forma de devolverla, y la reservada tenía botones aparte (entrada 58).
+
+**Pedido del usuario (16/12/2026):** «Estado en esa sección tiene que realizarse el cambio»: la columna Estado es
+siempre el control del admin.
+
+**Cambio:**
+
+- Para el admin, cada fila tiene un único `<select>` con Disponible y Agotado; si la prenda está reservada, «Reservada»
+  aparece como valor actual no elegible. Se quitan los botones de pedido de la entrada 58, `orderActions.js`, el mock
+  de `PATCH /api/admin/pedidos` que solo usaban ellos y el campo `venta_manual` del listado. El curador ve la etiqueta.
+- `PATCH /api/admin/productos/:id/estado` decide según el origen, en una transacción:
+  - Disponible → Agotado: venta manual, como en la entrada 59.
+  - Agotado → Disponible: si la venta es manual se anula como antes; si es de un pedido web (`pagado` o `entregado`)
+    es una devolución. `ORDER_TRANSITIONS` no cambia: es una operación explícita del servicio, condicionada al estado
+    previo del pedido y de la prenda. La prenda vuelve a `disponible` con `fecha_venta` en `null`.
+  - Reservada → Agotado: el pedido pasa a `pagado` (por `confirmado` si estaba `pendiente`) con `PedidoService`.
+    Reservada → Disponible: el pedido se cancela y libera sus prendas.
+- **Devolución de un pedido web con varias prendas:** se devuelve solo la prenda elegida. El pedido conserva su estado,
+  saca ese ítem (`$pull`) y baja `total` en su `precio_unitario`, porque finanzas suma los ítems y el dashboard suma
+  `total`. Con una sola prenda el pedido pasa a `cancelado`. En ambos casos `historial_estados` suma una entrada con
+  el actor y `motivo: 'devolucion'` (`ORDER_RETURN_REASON`). Cancelar el pedido entero habría devuelto prendas que el
+  cliente se queda.
+- El cuerpo lleva `estado_actual`, el estado que vio el admin. Si la prenda ya no está así (otro admin la cambió, se
+  cobró el pedido o venció la reserva), responde 409 y el panel muestra el mensaje y recarga la fila. Evita que un
+  «Disponible» pensado para cancelar una reserva se vuelva una devolución tras un cobro concurrente.
+- El modal dice el efecto en Finanzas y, en una prenda reservada, que afecta al pedido completo y cuántas prendas lleva.
+  El select queda deshabilitado mientras el modal está abierto y la petición vuela; «Volver» no manda nada.
+- Sin migración: el validador `$jsonSchema` de `orders` solo cubre campos de primer nivel y `motivo` vive dentro de
+  `historial_estados`; el modelo lo declara.
+
+**Riesgo:** la búsqueda del pedido web vendido de la prenda no usa el índice parcial `manual_sale_by_product` (solo
+cubre pedidos manuales) y recorre `orders`; es una acción manual y poco frecuente del admin. Un pedido devuelto en
+parte sigue `entregado`/`pagado` con menos ítems; el detalle del pedido no muestra la prenda devuelta, solo el
+historial.

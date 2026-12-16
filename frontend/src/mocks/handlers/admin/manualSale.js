@@ -1,32 +1,21 @@
-import { MANUAL_ORDER_ORIGIN } from '@vintagitozzz/database/constants';
+import { MANUAL_ORDER_ORIGIN, ORDER_RETURN_REASON } from '@vintagitozzz/database/constants';
 import { http, HttpResponse } from 'msw';
 import { db, SOLD_STATES } from '../../db';
 import { apiPath, effectiveStock, errorResponse } from '../../http';
 import { currentUser, requireRole } from '../auth';
 import { nextOrderCode, orderItemFrom } from '../orders';
+import { transitionOrder } from './orders';
 
 /**
- * Estado manual de la prenda desde Inventario, como VentaManualService del Core API: Agotado registra un pedido
- * pagado sin cliente (lo cuentan finanzas, el dashboard y la predicción) y Disponible anula solo ese pedido.
+ * Estado de la prenda desde la columna Estado de Inventario, como VentaManualService del Core API: Agotado registra un
+ * pedido pagado sin cliente, Disponible devuelve la venta (manual o web) y una prenda reservada sigue a su pedido.
  */
 const STALE_STOCK_MESSAGE = 'La prenda cambió de estado mientras tanto. Recarga para ver cómo quedó.';
-const WEB_SALE_MESSAGE = 'Esta prenda se vendió por un pedido web: no se puede volver a Disponible desde Inventario.';
 const MANUAL_TARGETS = ['disponible', 'vendida'];
+const STEPS_TO_PAID = { pendiente: ['confirmado', 'pagado'], confirmado: ['pagado'] };
 
 const staleStock = (codigo) => errorResponse(409, codigo, STALE_STOCK_MESSAGE);
 const changed = (estado_stock, order) => HttpResponse.json({ estado_stock, codigo_orden: order.codigo_orden });
-
-const activeManualSale = (product) =>
-  db.orders.find(
-    (order) =>
-      order.origen === MANUAL_ORDER_ORIGIN &&
-      SOLD_STATES.has(order.estado_flujo) &&
-      order.items.some((item) => item.product_id === product._id),
-  );
-
-/** Como conVentaManual del Core API: solo el admin recibe si la prenda vendida se puede volver a Disponible. */
-export const withManualSale = (product) =>
-  currentUser()?.rol === 'admin' ? { ...product, venta_manual: product.estado_stock === 'vendida' && Boolean(activeManualSale(product)) } : product;
 
 function registerSale(product) {
   if (effectiveStock(product) !== 'disponible') return staleStock('NO_DISPONIBLE');
@@ -48,25 +37,51 @@ function registerSale(product) {
   return changed('vendida', order);
 }
 
-function undoSale(product) {
-  const order = activeManualSale(product);
-  if (!order) {
-    return product.estado_stock === 'vendida' ? errorResponse(409, 'VENTA_WEB', WEB_SALE_MESSAGE) : staleStock('NO_VENDIDA');
+function returnSale(product) {
+  const order = db.orders.find(
+    (item) => SOLD_STATES.has(item.estado_flujo) && item.items.some((orderItem) => orderItem.product_id === product._id),
+  );
+  if (!order) return staleStock('NO_VENDIDA');
+  const soleItem = order.items.length === 1;
+  if (soleItem) {
+    order.estado_flujo = 'cancelado';
+  } else {
+    const item = order.items.find((orderItem) => orderItem.product_id === product._id);
+    order.items = order.items.filter((orderItem) => orderItem !== item);
+    order.total -= item.precio_unitario;
   }
-  order.estado_flujo = 'cancelado';
-  order.historial_estados.push({ estado: 'cancelado', fecha: new Date().toISOString(), actor: currentUser().id });
+  order.historial_estados.push({
+    estado: order.estado_flujo,
+    fecha: new Date().toISOString(),
+    actor: currentUser().id,
+    ...(order.origen !== MANUAL_ORDER_ORIGIN && { motivo: ORDER_RETURN_REASON }),
+  });
   Object.assign(product, { estado_stock: 'disponible', fecha_venta: null });
   return changed('disponible', order);
+}
+
+function changeReservation(product, target) {
+  const order = db.orders.find((item) => item._id === product.reservado_orden);
+  const steps = target === 'vendida' ? STEPS_TO_PAID[order?.estado_flujo] : ['cancelado'];
+  if (!order || !steps) return staleStock('NO_RESERVADA');
+  for (const step of steps) {
+    const failed = transitionOrder(order, step);
+    if (failed) return failed;
+  }
+  return changed(target, order);
 }
 
 export const manualSaleHandlers = [
   http.patch(apiPath('/api/admin/productos/:id/estado'), async ({ params, request }) => {
     const denied = requireRole(['admin']);
     if (denied) return denied;
-    const { estado_stock: target } = await request.json();
+    const { estado_stock: target, estado_actual: seenState } = await request.json();
     if (!MANUAL_TARGETS.includes(target)) return errorResponse(422, 'DATOS_INVALIDOS', 'Elige Disponible o Agotado');
     const product = db.products.find((item) => item._id === params.id);
     if (!product) return errorResponse(404, 'NO_ENCONTRADO', 'Prenda no encontrada');
-    return target === 'vendida' ? registerSale(product) : undoSale(product);
+    const current = effectiveStock(product);
+    if (current !== seenState) return staleStock('ESTADO_CAMBIADO');
+    if (current === 'reservada') return changeReservation(product, target);
+    return target === 'vendida' ? registerSale(product) : returnSale(product);
   }),
 ];

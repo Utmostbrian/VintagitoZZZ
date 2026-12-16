@@ -155,14 +155,15 @@ describe('alta, edición y baja de prendas (mock, RF-16 y RF-17)', () => {
   });
 });
 
-describe('PATCH /api/admin/productos/:id/estado (mock, pedido del 16/12/2026)', () => {
-  const setStock = (product, estado_stock) => call(`/api/admin/productos/${product._id}/estado`, { method: 'PATCH', body: { estado_stock } });
+describe('PATCH /api/admin/productos/:id/estado (mock, como VentaManualService)', () => {
+  const setStock = (product, estado_stock, estado_actual = product.estado_stock) =>
+    call(`/api/admin/productos/${product._id}/estado`, { method: 'PATCH', body: { estado_stock, estado_actual } });
   const today = () => new Date().toISOString().slice(0, 10);
   const financeIncome = async () =>
     (await (await call(`/api/admin/reportes/finanzas?desde=${today()}&hasta=${today()}`)).json()).kpis.ingresos.valor;
-  const listedRow = async (product) =>
-    (await (await call(`/api/admin/productos?q=${product.sku}`)).json()).items.find((item) => item._id === product._id);
   const available = () => db.products.find((product) => product.estado_stock === 'disponible');
+  const orderWith = (states, size) => db.orders.find((order) => states.includes(order.estado_flujo) && order.items.length === size);
+  const productsOf = (order) => order.items.map((item) => db.products.find((product) => product._id === item.product_id));
 
   it('Agotado registra un pedido pagado manual sin cliente que finanzas cuenta, y Disponible lo anula', async () => {
     await signIn(ADMIN_EMAIL);
@@ -176,37 +177,54 @@ describe('PATCH /api/admin/productos/:id/estado (mock, pedido del 16/12/2026)', 
     expect(order).toMatchObject({ origen: 'manual', cliente_id: null, estado_flujo: 'pagado', total: product.precio });
     expect(order.items).toEqual([expect.objectContaining({ product_id: product._id, costo_unitario: product.costo })]);
     expect(await financeIncome()).toBe(before + product.precio);
-    expect(await listedRow(product)).toMatchObject({ estado_stock: 'vendida', venta_manual: true });
 
     expect((await setStock(product, 'disponible')).status).toBe(200);
     expect(order.estado_flujo).toBe('cancelado');
+    expect(product).toMatchObject({ estado_stock: 'disponible', fecha_venta: null });
     expect(await financeIncome()).toBe(before);
-    expect(await listedRow(product)).toMatchObject({ estado_stock: 'disponible', venta_manual: false });
+    expect((await setStock(product, 'disponible', 'vendida')).status).toBe(409);
   });
 
-  it('una venta web responde 409 y no se deshace; vender dos veces también da 409', async () => {
+  it('devolver una venta web: con una prenda cancela el pedido; con varias solo saca esa prenda y baja el total', async () => {
     await signIn(ADMIN_EMAIL);
-    const webSold = db.products.find((product) => product.estado_stock === 'vendida');
-    const response = await setStock(webSold, 'disponible');
-    expect(response.status).toBe(409);
-    expect((await response.json()).error.mensaje).toMatch(/pedido web/);
-    expect(webSold.estado_stock).toBe('vendida');
-    expect((await listedRow(webSold)).venta_manual).toBe(false);
+    const single = orderWith(['pagado', 'entregado'], 1);
+    expect((await setStock(productsOf(single)[0], 'disponible')).status).toBe(200);
+    expect(single.estado_flujo).toBe('cancelado');
+    expect(single.historial_estados.at(-1)).toMatchObject({ estado: 'cancelado', motivo: 'devolucion' });
 
-    const product = available();
-    await setStock(product, 'vendida');
-    expect((await setStock(product, 'vendida')).status).toBe(409);
+    const shared = orderWith(['pagado', 'entregado'], 2);
+    const [returned, kept] = productsOf(shared);
+    const { estado_flujo: state, total } = shared;
+    const returnedPrice = shared.items[0].precio_unitario;
+    expect((await setStock(returned, 'disponible')).status).toBe(200);
+    expect(shared).toMatchObject({ estado_flujo: state, total: total - returnedPrice });
+    expect(shared.items.map((item) => item.product_id)).toEqual([kept._id]);
+    expect(returned.estado_stock).toBe('disponible');
+    expect(kept.estado_stock).toBe('vendida');
   });
 
-  it('una reserva vigente da 409; el curador, 403; un estado que no es Disponible ni Agotado, 422', async () => {
+  it('una prenda reservada sigue a su pedido: Agotado lo cobra (confirmándolo si está pendiente) y Disponible lo cancela', async () => {
+    await signIn(ADMIN_EMAIL);
+    const pending = orderWith(['pendiente'], 1);
+    expect((await setStock(productsOf(pending)[0], 'vendida')).status).toBe(200);
+    expect(pending.historial_estados.slice(1).map((entry) => entry.estado)).toEqual(['confirmado', 'pagado']);
+    expect(productsOf(pending)[0]).toMatchObject({ estado_stock: 'vendida', reservado_orden: null });
+
+    const confirmed = orderWith(['confirmado'], 2);
+    expect((await setStock(productsOf(confirmed)[0], 'disponible')).status).toBe(200);
+    expect(confirmed.estado_flujo).toBe('cancelado');
+    productsOf(confirmed).forEach((product) => expect(product).toMatchObject({ estado_stock: 'disponible', reservado_orden: null }));
+  });
+
+  it('si la prenda ya no está como la vio el admin da 409; el curador, 403; un estado que no es Disponible ni Agotado, 422', async () => {
     await signIn(ADMIN_EMAIL);
     const reserved = db.products.find((product) => product.estado_stock === 'reservada' && product.reservado_orden);
-    expect((await setStock(reserved, 'vendida')).status).toBe(409);
+    expect((await setStock(reserved, 'vendida', 'disponible')).status).toBe(409);
+    expect(reserved.estado_stock).toBe('reservada');
     expect((await setStock(available(), 'reservada')).status).toBe(422);
 
     await signIn(CURATOR_EMAIL);
     expect((await setStock(available(), 'vendida')).status).toBe(403);
-    expect((await listedRow(available())).venta_manual).toBeUndefined();
   });
 });
 

@@ -3,11 +3,10 @@ import { Icon } from '@/components/ui/Icon';
 import { STOCK_LABELS } from '@/components/ui/stockLabels';
 import { useIsAdmin } from '@/context/AuthContext';
 import { formatPrice } from '@/lib/money';
-import { ORDER_ACTIONS, ORDER_STATE_LABELS, orderActionsFor } from './orderActions';
 import { formatCell } from '../finance/reportFormat';
 import { CategoryFilter } from './CategoryFilter';
 import { RetryAlert } from './RetryAlert';
-import { MANUAL_STOCK_STATES, canChangeStock } from './stockChange';
+import { MANUAL_STOCK_STATES, ORDER_STATE_LABELS } from './stockChange';
 import { PAGE_SIZE } from './useProductPages';
 
 // El wireframe del panel llama «Agotado» a la prenda vendida.
@@ -34,7 +33,6 @@ const ADMIN_WIDTHS = {
   actions: 'lg:w-[calc(120/1112*100%)]',
 };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
-const ORDER_ACTION_CLASS = 'block min-h-11 text-left underline';
 const STOCK_BADGE_CLASS = 'inline-block min-w-20 rounded-[5px] bg-canvas px-2 text-center text-xs leading-[25px] font-medium text-ink lg:translate-y-[1.5px]';
 // El select conserva la etiqueta del wireframe con puntero fino; al tacto llega a 44 px.
 const STOCK_SELECT_CLASS = 'min-h-11 min-w-20 rounded-[5px] bg-canvas px-2 text-xs font-medium text-ink disabled:opacity-60 lg:pointer-fine:min-h-[25px]';
@@ -72,7 +70,8 @@ function SearchForm({ query, onSearch }) {
 }
 
 function StockState({ product, isAdmin, changingStockId, onStockChange }) {
-  if (!isAdmin || !canChangeStock(product)) return <span className={STOCK_BADGE_CLASS}>{PANEL_STOCK_LABELS[product.estado_stock]}</span>;
+  // El curador no cambia estados (el endpoint es solo del admin): ve la etiqueta.
+  if (!isAdmin) return <span className={STOCK_BADGE_CLASS}>{PANEL_STOCK_LABELS[product.estado_stock]}</span>;
   return (
     <select
       aria-label={`Estado de ${product.titulo}`}
@@ -81,6 +80,7 @@ function StockState({ product, isAdmin, changingStockId, onStockChange }) {
       onChange={(event) => onStockChange({ product, target: event.target.value })}
       className={STOCK_SELECT_CLASS}
     >
+      {product.estado_stock === 'reservada' && <option value="reservada" disabled>{PANEL_STOCK_LABELS.reservada}</option>}
       {MANUAL_STOCK_STATES.map((state) => (
         <option key={state} value={state}>{PANEL_STOCK_LABELS[state]}</option>
       ))}
@@ -88,8 +88,8 @@ function StockState({ product, isAdmin, changingStockId, onStockChange }) {
   );
 }
 
-function ProductRow({ product, isAdmin, onEdit, onDelete, onOrderAction, changingStockId, onStockChange }) {
-  // Solo el admin recibe el pedido (el PATCH de pedidos es adminOnly); una reserva vencida ya se ve disponible.
+function ProductRow({ product, isAdmin, onEdit, onDelete, changingStockId, onStockChange }) {
+  // Solo el admin recibe el pedido; una reserva vencida ya se ve disponible.
   const order = product.estado_stock === 'reservada' ? product.pedido : null;
   return (
     <tr className="border-b border-field lg:h-12 lg:first:h-[50px] lg:first:*:pt-0.5">
@@ -126,11 +126,6 @@ function ProductRow({ product, isAdmin, onEdit, onDelete, onOrderAction, changin
             <Icon name="trash" className={ROW_ICON_CLASS} />
           </button>
         </div>
-        {order && orderActionsFor(order).map((target) => (
-          <button key={target} type="button" onClick={() => onOrderAction({ product, target })} aria-label={`${ORDER_ACTIONS[target].label} ${product.titulo}`} className={ORDER_ACTION_CLASS}>
-            {ORDER_ACTIONS[target].label}
-          </button>
-        ))}
       </td>
     </tr>
   );

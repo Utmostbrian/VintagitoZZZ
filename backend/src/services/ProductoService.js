@@ -6,7 +6,6 @@ import { slugify } from '../utils/slugify.js';
 import { effectiveStockState } from '../utils/stockState.js';
 import IndexNowService from './IndexNowService.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
-import VentaManualService from './VentaManualService.js';
 import { collectionMembersMatch } from './productTaxonomy.js';
 
 const pageSize = (limite) =>
@@ -341,7 +340,7 @@ class ProductoService {
 
     const ahora = new Date();
     const visibles = datos.map((item) => forRole({ ...item, estado_stock: effectiveStockState(item, ahora) }, rol));
-    const items = rol === 'admin' ? await VentaManualService.conVentaManual(visibles.map(withReservationOrder)) : visibles;
+    const items = rol === 'admin' ? visibles.map(withReservationOrder) : visibles;
 
     const counts = { disponible: 0, reservada: 0, vendida: 0 };
     let unsoldValue = 0;

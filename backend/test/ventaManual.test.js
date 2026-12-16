@@ -60,8 +60,37 @@ function createProduct(overrides = {}) {
   });
 }
 
-const setStock = (product, estado_stock, token = adminToken) =>
-  request(app).patch(`/api/admin/productos/${product.id}/estado`).set('Authorization', `Bearer ${token}`).send({ estado_stock });
+// Pedido web sintético: pagado o entregado deja sus prendas vendidas; pendiente o confirmado, reservadas por él.
+async function createWebOrder(estado, products) {
+  const now = new Date();
+  const sold = ['pagado', 'entregado'].includes(estado);
+  const [order] = await Order.create([{
+    codigo_orden: 'ORD-WEB-1',
+    origen: 'web',
+    estado_flujo: estado,
+    fecha_pago: sold ? now : null,
+    reserva_expira: sold ? null : new Date(now.getTime() + 30 * MINUTE_MS),
+    total: products.reduce((total, product) => total + product.precio, 0),
+    items: products.map((product) => ({
+      product_id: product._id, titulo: product.titulo, sku: product.sku, precio_unitario: product.precio,
+    })),
+    historial_estados: [{ estado, fecha: now, actor: 'cliente' }],
+  }]);
+  if (!sold) {
+    await Product.updateMany(
+      { _id: { $in: products.map((product) => product._id) } },
+      { $set: { estado_stock: 'reservada', reservado_hasta: order.reserva_expira, reservado_orden: order._id } },
+    );
+  }
+  return order;
+}
+
+// El admin manda el estado que ve en la fila; por defecto, el opuesto al que pide.
+const setStock = (product, estado_stock, { from = estado_stock === 'vendida' ? 'disponible' : 'vendida', token = adminToken } = {}) =>
+  request(app)
+    .patch(`/api/admin/productos/${product.id}/estado`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ estado_stock, estado_actual: from });
 
 async function financeIncome() {
   const now = Date.now();
@@ -116,7 +145,7 @@ describe('PATCH /api/admin/productos/:id/estado', () => {
     expect(await financeIncome()).toBe(PRODUCT_PRICE);
     expect(await dashboardSales()).toBe(PRODUCT_PRICE);
     expect(await forecastSales()).toBe(1);
-    expect(await adminRow(product)).toMatchObject({ estado_stock: 'vendida', venta_manual: true });
+    expect(await adminRow(product)).toMatchObject({ estado_stock: 'vendida' });
   });
 
   it('volver a Disponible anula el pedido manual y deja de contar en finanzas, dashboard y predicción', async () => {
@@ -136,27 +165,98 @@ describe('PATCH /api/admin/productos/:id/estado', () => {
     expect(await financeIncome()).toBe(0);
     expect(await dashboardSales()).toBe(0);
     expect(await forecastSales()).toBe(0);
-    expect(await adminRow(product)).toMatchObject({ estado_stock: 'disponible', venta_manual: false });
+    expect(await adminRow(product)).toMatchObject({ estado_stock: 'disponible' });
   });
 
-  it('una prenda vendida por un pedido web no vuelve a Disponible: 409 en español y nada cambia', async () => {
+  it('devolver una venta web de una sola prenda cancela el pedido con motivo devolución y descuenta de finanzas', async () => {
     const product = await createProduct({ estado_stock: 'vendida', fecha_venta: new Date() });
-    await Order.create({
-      codigo_orden: 'ORD-WEB-1',
-      origen: 'web',
-      estado_flujo: 'pagado',
-      fecha_pago: new Date(),
-      total: PRODUCT_PRICE,
-      items: [{ product_id: product._id, titulo: product.titulo, sku: product.sku, precio_unitario: PRODUCT_PRICE }],
-    });
+    await createWebOrder('pagado', [product]);
+    expect(await financeIncome()).toBe(PRODUCT_PRICE);
 
     const response = await setStock(product, 'disponible');
 
-    expect(response.status).toBe(409);
-    expect(response.body.error.mensaje).toMatch(/pedido web/);
-    expect((await Product.findById(product.id).lean()).estado_stock).toBe('vendida');
-    expect((await Order.findOne({ codigo_orden: 'ORD-WEB-1' }).lean()).estado_flujo).toBe('pagado');
-    expect(await adminRow(product)).toMatchObject({ venta_manual: false });
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ estado_stock: 'disponible', codigo_orden: 'ORD-WEB-1' });
+    expect(await Product.findById(product.id).lean()).toMatchObject({ estado_stock: 'disponible', fecha_venta: null });
+    const order = await Order.findOne({ codigo_orden: 'ORD-WEB-1' }).lean();
+    expect(order.estado_flujo).toBe('cancelado');
+    expect(order.historial_estados.at(-1)).toMatchObject({ estado: 'cancelado', actor: adminId, motivo: 'devolucion' });
+    expect(await financeIncome()).toBe(0);
+    expect(await dashboardSales()).toBe(0);
+    expect(await forecastSales()).toBe(0);
+  });
+
+  it('devolver una prenda de un pedido web entregado con varias prendas la saca del pedido y baja el total', async () => {
+    const returned = await createProduct({ estado_stock: 'vendida', fecha_venta: new Date() });
+    const kept = await createProduct({ estado_stock: 'vendida', fecha_venta: new Date(), precio: 90 });
+    await createWebOrder('entregado', [returned, kept]);
+
+    const response = await setStock(returned, 'disponible');
+
+    expect(response.status).toBe(200);
+    const order = await Order.findOne({ codigo_orden: 'ORD-WEB-1' }).lean();
+    expect(order).toMatchObject({ estado_flujo: 'entregado', total: 90, items: [{ product_id: kept._id }] });
+    expect(order.historial_estados.at(-1)).toMatchObject({ estado: 'entregado', actor: adminId, motivo: 'devolucion' });
+    expect((await Product.findById(returned.id).lean()).estado_stock).toBe('disponible');
+    expect((await Product.findById(kept.id).lean()).estado_stock).toBe('vendida');
+    expect(await financeIncome()).toBe(90);
+    expect(await dashboardSales()).toBe(90);
+  });
+
+  it('Agotado sobre una prenda reservada por un pedido pendiente lo deja pagado y vende todas sus prendas', async () => {
+    const product = await createProduct();
+    const other = await createProduct();
+    const order = await createWebOrder('pendiente', [product, other]);
+
+    const response = await setStock(product, 'vendida', { from: 'reservada' });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ estado_stock: 'vendida', codigo_orden: order.codigo_orden });
+    const paid = await Order.findById(order._id).lean();
+    expect(paid.estado_flujo).toBe('pagado');
+    expect(paid.fecha_pago).toBeInstanceOf(Date);
+    expect(paid.historial_estados.slice(1).map(({ estado, actor }) => [estado, actor])).toEqual([['confirmado', adminId], ['pagado', adminId]]);
+    for (const item of [product, other]) {
+      expect(await Product.findById(item.id).lean()).toMatchObject({ estado_stock: 'vendida', reservado_orden: null, reservado_hasta: null });
+    }
+    expect(await financeIncome()).toBe(2 * PRODUCT_PRICE);
+    expect(await Order.countDocuments({ origen: 'manual' })).toBe(0);
+  });
+
+  it('Disponible sobre una prenda reservada cancela su pedido y libera todas sus prendas', async () => {
+    const product = await createProduct();
+    const other = await createProduct();
+    const order = await createWebOrder('confirmado', [product, other]);
+
+    const response = await setStock(product, 'disponible', { from: 'reservada' });
+
+    expect(response.status).toBe(200);
+    expect((await Order.findById(order._id).lean()).estado_flujo).toBe('cancelado');
+    for (const item of [product, other]) {
+      expect(await Product.findById(item.id).lean()).toMatchObject({ estado_stock: 'disponible', reservado_orden: null });
+    }
+    expect(await financeIncome()).toBe(0);
+  });
+
+  it('dos admins cambian a la vez una prenda reservada: uno gana y el otro recibe 409', async () => {
+    const product = await createProduct();
+    const order = await createWebOrder('pendiente', [product]);
+
+    const responses = await Promise.all([setStock(product, 'vendida', { from: 'reservada' }), setStock(product, 'disponible', { from: 'reservada' })]);
+
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    const final = await Order.findById(order._id).lean();
+    expect(['pagado', 'cancelado']).toContain(final.estado_flujo);
+  });
+
+  it('dos admins devuelven a la vez la misma venta web: uno gana y el otro recibe 409', async () => {
+    const product = await createProduct({ estado_stock: 'vendida', fecha_venta: new Date() });
+    await createWebOrder('pagado', [product]);
+
+    const responses = await Promise.all([setStock(product, 'disponible'), setStock(product, 'disponible')]);
+
+    expect(responses.map((response) => response.status).sort()).toEqual([200, 409]);
+    expect((await Order.findOne({ codigo_orden: 'ORD-WEB-1' }).lean()).historial_estados).toHaveLength(2);
   });
 
   it('dos admins marcan Agotado a la vez: uno gana y el otro recibe 409, con un solo pedido', async () => {
@@ -212,13 +312,21 @@ describe('PATCH /api/admin/productos/:id/estado', () => {
     expect(await Order.countDocuments()).toBe(0);
   });
 
-  it('el curador recibe 403 y no ve si la venta fue manual', async () => {
+  it('el curador recibe 403 y no recibe el pedido de la prenda', async () => {
     const product = await createProduct();
 
-    expect((await setStock(product, 'vendida', curatorToken)).status).toBe(403);
+    expect((await setStock(product, 'vendida', { token: curatorToken })).status).toBe(403);
     expect((await Product.findById(product.id).lean()).estado_stock).toBe('disponible');
     const list = await request(app).get(`/api/admin/productos?q=${product.sku}`).set('Authorization', `Bearer ${curatorToken}`);
-    expect(list.body.items[0]).not.toHaveProperty('venta_manual');
+    expect(list.body.items[0]).not.toHaveProperty('pedido');
+  });
+
+  it('responde 409 sin tocar nada si la prenda ya no está en el estado que vio el admin', async () => {
+    const product = await createProduct({ estado_stock: 'vendida', fecha_venta: new Date() });
+    await createWebOrder('pagado', [product]);
+
+    expect((await setStock(product, 'disponible', { from: 'reservada' })).status).toBe(409);
+    expect((await Order.findOne({ codigo_orden: 'ORD-WEB-1' }).lean()).estado_flujo).toBe('pagado');
   });
 
   it('rechaza un estado fuera de Disponible y Agotado con 422, y una prenda inexistente con 404', async () => {
@@ -228,7 +336,7 @@ describe('PATCH /api/admin/productos/:id/estado', () => {
     const missing = await request(app)
       .patch(`/api/admin/productos/${new Product()._id}/estado`)
       .set('Authorization', `Bearer ${adminToken}`)
-      .send({ estado_stock: 'vendida' });
+      .send({ estado_stock: 'vendida', estado_actual: 'disponible' });
     expect(missing.status).toBe(404);
   });
 });

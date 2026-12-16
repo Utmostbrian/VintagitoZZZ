@@ -49,7 +49,7 @@ export async function listarAdmin(req, res, next) {
 
 export async function cambiarEstadoStock(req, res, next) {
   try {
-    const resultado = await VentaManualService.cambiarEstado(req.params.id, req.body.estado_stock, req.user.id);
+    const resultado = await VentaManualService.cambiarEstado(req.params.id, req.body, req.user.id);
     res.status(200).json(resultado);
   } catch (error) {
     next(error);

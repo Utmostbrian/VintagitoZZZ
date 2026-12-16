@@ -17,6 +17,8 @@ export const ORDER_TRANSITIONS = {
 /** Venta marcada a mano desde Inventario: el pedido no viene de la web ni de un import. */
 export const MANUAL_ORDER_ORIGIN = 'manual';
 export const ORDER_ORIGINS = ['web', 'importado', MANUAL_ORDER_ORIGIN];
+/** Motivo del historial cuando el admin devuelve a Disponible una prenda vendida por un pedido web. */
+export const ORDER_RETURN_REASON = 'devolucion';
 
 export const CUSTOMER_SEGMENTS = ['recurrente', 'nuevo', 'en_riesgo', 'inactivo'];
 export const DOCUMENT_TYPES = ['comprobante_pago', 'recibo_compra', 'factura', 'otro'];

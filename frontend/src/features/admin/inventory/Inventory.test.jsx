@@ -170,7 +170,7 @@ describe('Inventario: tabla de productos', () => {
     expect(screen.getByRole('table', { name: 'Productos' })).toHaveClass('lg:text-xs');
     expect(screen.getByRole('columnheader', { name: 'Producto' }).closest('thead')).toHaveClass('lg:text-[10px]');
     expect(cells[1]).toHaveClass('text-ink');
-    expect(cells.at(-2).querySelector('span')).toHaveClass('text-xs');
+    expect(cells.at(-2).firstElementChild).toHaveClass('text-xs');
   });
 
   it('conserva el foco en el buscador al buscar con Enter', async () => {
@@ -837,156 +837,19 @@ describe('Inventario: curador (TRD §5)', () => {
   });
 });
 
-describe('Inventario: pedido de la prenda reservada (pedido del 16/12/2026)', () => {
-  /** Primera prenda de un pedido del seed en `state`; `minItems` pide un pedido con varias prendas. */
-  function reservedBy(state, minItems = 1) {
-    const order = db.orders.find((item) => item.estado_flujo === state && item.items.length >= minItems);
-    const product = db.products.find((item) => item._id === order.items[0].product_id);
-    return { order, product };
-  }
-
-  async function renderRow(product, options) {
-    const table = await renderInventory({ path: `/admin/inventario?q=${product.sku}`, ...options });
-    await waitFor(() => expect(productRows(table)).toHaveLength(1));
-    return within(productRows(table)[0]);
-  }
-
-  const orderDialog = (name) => within(screen.getByRole('dialog', { name }));
-  const PATCH_ORDER = apiPath('/api/admin/pedidos/:codigo');
-
-  it('marcar vendida avisa que vende el pedido entero con sus prendas y deja todas agotadas', async () => {
-    const user = userEvent.setup();
-    const confirmSpy = vi.spyOn(window, 'confirm');
-    const { order, product } = reservedBy('confirmado', 2);
-    const row = await renderRow(product);
-    expect(row.getByText(`Pedido ${order.codigo_orden} · Confirmado`)).toBeInTheDocument();
-    expect(row.queryByRole('button', { name: `Confirmar ${product.titulo}` })).not.toBeInTheDocument();
-
-    await user.click(row.getByRole('button', { name: `Marcar vendida ${product.titulo}` }));
-    const dialog = orderDialog('¿Marcar vendida?');
-    expect(dialog.getByText(new RegExp(`${order.codigo_orden}.*${order.items.length} prendas`))).toBeInTheDocument();
-    await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(order.estado_flujo).toBe('pagado');
-    order.items.forEach((item) => expect(db.products.find((p) => p._id === item.product_id).estado_stock).toBe('vendida'));
-    expect(await row.findByText('Agotado')).toBeInTheDocument();
-    expect(row.queryByRole('button', { name: `Cancelar pedido ${product.titulo}` })).not.toBeInTheDocument();
-    expect(confirmSpy).not.toHaveBeenCalled();
-  });
-
-  it('un pedido pendiente se confirma desde la fila y pasa a ofrecer «Marcar vendida»', async () => {
-    const user = userEvent.setup();
-    const { order, product } = reservedBy('pendiente');
-    const row = await renderRow(product);
-    expect(row.getByText(`Pedido ${order.codigo_orden} · Pendiente`)).toBeInTheDocument();
-    expect(row.queryByRole('button', { name: `Marcar vendida ${product.titulo}` })).not.toBeInTheDocument();
-
-    await user.click(row.getByRole('button', { name: `Confirmar ${product.titulo}` }));
-    await user.click(orderDialog('¿Confirmar pedido?').getByRole('button', { name: 'Confirmar' }));
-
-    expect(await row.findByRole('button', { name: `Marcar vendida ${product.titulo}` })).toBeInTheDocument();
-    expect(order.estado_flujo).toBe('confirmado');
-    expect(screen.getByRole('heading', { level: 2, name: 'Productos' })).toHaveFocus();
-  });
-
-  it('cancelar pide confirmación en el modal: «Volver» no toca nada y «Confirmar» libera las prendas', async () => {
-    const user = userEvent.setup();
-    const { order, product } = reservedBy('confirmado', 2);
-    const row = await renderRow(product);
-
-    await user.click(row.getByRole('button', { name: `Cancelar pedido ${product.titulo}` }));
-    expect(orderDialog('¿Cancelar pedido?').getByText(new RegExp(`${order.items.length} prendas`))).toBeInTheDocument();
-    await user.click(orderDialog('¿Cancelar pedido?').getByRole('button', { name: 'Volver' }));
-    expect(order.estado_flujo).toBe('confirmado');
-
-    await user.click(row.getByRole('button', { name: `Cancelar pedido ${product.titulo}` }));
-    await user.click(orderDialog('¿Cancelar pedido?').getByRole('button', { name: 'Confirmar' }));
-    expect(await row.findByText(STOCK_LABELS.disponible)).toBeInTheDocument();
-    expect(order.estado_flujo).toBe('cancelado');
-    order.items.forEach((item) => expect(db.products.find((p) => p._id === item.product_id).reservado_orden).toBeNull());
-  });
-
-  it('el curador ve la prenda reservada sin el pedido ni sus acciones (el PATCH es solo del admin)', async () => {
-    const { order, product } = reservedBy('pendiente');
-    const row = await renderRow(product, { email: CURATOR_EMAIL });
-    expect(row.getByText(STOCK_LABELS.reservada)).toBeInTheDocument();
-    expect(row.queryByText(new RegExp(order.codigo_orden))).not.toBeInTheDocument();
-    expect(row.queryByRole('button', { name: new RegExp(`(Confirmar|Marcar vendida|Cancelar pedido) ${product.titulo}`) })).not.toBeInTheDocument();
-  });
-
-  it('si otro admin ya cambió el pedido, muestra el mensaje del API y recarga la fila con el estado real', async () => {
-    const user = userEvent.setup();
-    const { order, product } = reservedBy('pendiente');
-    const message = `No es posible pasar del estado 'cancelado' a 'confirmado'`;
-    server.use(
-      http.patch(PATCH_ORDER, () => {
-        Object.assign(order, { estado_flujo: 'cancelado' });
-        Object.assign(product, { estado_stock: 'disponible', reservado_orden: null });
-        return HttpResponse.json({ error: { codigo: 'TRANSICION_INVALIDA', mensaje: message } }, { status: 409 });
-      }),
-    );
-    const row = await renderRow(product);
-    await user.click(row.getByRole('button', { name: `Confirmar ${product.titulo}` }));
-    const dialog = orderDialog('¿Confirmar pedido?');
-    await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
-
-    expect(await dialog.findByRole('alert')).toHaveTextContent(message);
-    expect(await row.findByText(STOCK_LABELS.disponible)).toBeInTheDocument();
-    expect(row.queryByRole('button', { name: `Confirmar ${product.titulo}` })).not.toBeInTheDocument();
-    await user.click(dialog.getByRole('button', { name: 'Volver' }));
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  });
-
-  it('el botón del modal queda deshabilitado mientras la petición está en vuelo: un doble clic manda un solo PATCH', async () => {
-    const user = userEvent.setup();
-    const { order, product } = reservedBy('pendiente');
-    let requests = 0;
-    let release;
-    const inFlight = new Promise((resolve) => {
-      release = resolve;
-    });
-    // Sin respuesta propia, MSW sigue con el handler del mock tras soltar la petición.
-    server.use(
-      http.patch(PATCH_ORDER, async () => {
-        requests += 1;
-        await inFlight;
-      }),
-    );
-    const row = await renderRow(product);
-    await user.click(row.getByRole('button', { name: `Confirmar ${product.titulo}` }));
-    const confirm = orderDialog('¿Confirmar pedido?').getByRole('button', { name: 'Confirmar' });
-    await user.dblClick(confirm);
-    expect(confirm).toBeDisabled();
-    release();
-
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(requests).toBe(1);
-    expect(order.estado_flujo).toBe('confirmado');
-  });
-
-  it.each([
-    ['sin pedido', null],
-    ['con un pedido que ya no existe', 'ord-borrado'],
-  ])('una prenda reservada %s se ve sin acciones y sin romper la fila', async (_, orderId) => {
-    const product = db.products.find((item) => item.estado_stock === 'disponible');
-    Object.assign(product, { estado_stock: 'reservada', reservado_orden: orderId });
-    const row = await renderRow(product);
-    expect(row.getByText(STOCK_LABELS.reservada)).toBeInTheDocument();
-    expect(row.queryByText(/^Pedido /)).not.toBeInTheDocument();
-    expect(row.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
-      `Editar ${product.titulo}`,
-      `Eliminar ${product.titulo}`,
-    ]);
-  });
-});
-
-describe('Inventario: estado manual de la prenda (pedido del 16/12/2026)', () => {
+describe('Inventario: la columna Estado cambia la prenda (pedido del 16/12/2026)', () => {
   const PATCH_STOCK = apiPath('/api/admin/productos/:id/estado');
   const stockSelect = (row, product) => row.queryByRole('combobox', { name: `Estado de ${product.titulo}` });
+  const optionLabels = (select) => within(select).getAllByRole('option').map((option) => option.textContent);
+  const stockDialog = (name) => within(screen.getByRole('dialog', { name }));
   const manualSale = (product) =>
     db.orders.find((order) => order.origen === 'manual' && order.items.some((item) => item.product_id === product._id));
   const available = () => db.products.find((product) => product.estado_stock === 'disponible');
+  /** Primera prenda de un pedido del seed en uno de `states` con `size` prendas. */
+  function orderedBy(states, size) {
+    const order = db.orders.find((item) => states.includes(item.estado_flujo) && item.items.length === size);
+    return { order, product: db.products.find((item) => item._id === order.items[0].product_id) };
+  }
 
   async function renderRow(product, options) {
     const table = await renderInventory({ path: `/admin/inventario?q=${product.sku}`, ...options });
@@ -994,20 +857,34 @@ describe('Inventario: estado manual de la prenda (pedido del 16/12/2026)', () =>
     return within(productRows(table)[0]);
   }
 
-  it('el admin marca Agotado desde la lista: confirma en el modal y queda una venta manual pagada', async () => {
+  /** Cuenta los PATCH sin responder: MSW sigue con el handler del mock; `held` los retiene hasta `release()`. */
+  function countStockRequests({ held = false } = {}) {
+    const counter = { requests: 0, release: () => {} };
+    const inFlight = new Promise((resolve) => {
+      counter.release = resolve;
+    });
+    server.use(
+      http.patch(PATCH_STOCK, async () => {
+        counter.requests += 1;
+        if (held) await inFlight;
+      }),
+    );
+    return counter;
+  }
+
+  it('el admin marca Agotado desde la lista: confirma en el modal, se registra la venta y la tabla recupera el foco', async () => {
     const user = userEvent.setup();
     const confirmSpy = vi.spyOn(window, 'confirm');
     const product = available();
     const row = await renderRow(product);
     const select = stockSelect(row, product);
     expect(select).toHaveValue('disponible');
-    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual(['Disponible', 'Agotado']);
+    expect(optionLabels(select)).toEqual(['Disponible', 'Agotado']);
     expect(coarsePointerShrinks(select)).toEqual([]);
 
     await user.selectOptions(select, 'vendida');
-    const dialog = within(screen.getByRole('dialog', { name: '¿Marcar agotada?' }));
-    expect(dialog.getByText(new RegExp(`${product.titulo}.*venta manual`))).toBeInTheDocument();
-    await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
+    expect(stockDialog('¿Marcar agotada?').getByText(/se registra la venta.*cuenta en Finanzas/)).toBeInTheDocument();
+    await user.click(stockDialog('¿Marcar agotada?').getByRole('button', { name: 'Confirmar' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(manualSale(product)).toMatchObject({ estado_flujo: 'pagado', cliente_id: null });
@@ -1016,92 +893,123 @@ describe('Inventario: estado manual de la prenda (pedido del 16/12/2026)', () =>
     expect(confirmSpy).not.toHaveBeenCalled();
   });
 
-  it('«Volver» deja la prenda como estaba, sin petición, y deshacer una venta manual la devuelve a Disponible', async () => {
+  it('«Volver» deja la prenda y el select como estaban, sin petición', async () => {
     const user = userEvent.setup();
     const product = available();
-    let requests = 0;
-    // Sin respuesta propia, MSW sigue con el handler del mock: solo cuenta las peticiones.
-    server.use(
-      http.patch(PATCH_STOCK, () => {
-        requests += 1;
-      }),
-    );
+    const counter = countStockRequests();
     const row = await renderRow(product);
     await user.selectOptions(stockSelect(row, product), 'vendida');
-    await user.click(within(screen.getByRole('dialog', { name: '¿Marcar agotada?' })).getByRole('button', { name: 'Volver' }));
+    await user.click(stockDialog('¿Marcar agotada?').getByRole('button', { name: 'Volver' }));
+
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(stockSelect(row, product)).toHaveValue('disponible');
-    expect(requests).toBe(0);
+    expect(stockSelect(row, product)).toBeEnabled();
+    expect(counter.requests).toBe(0);
+    expect(product.estado_stock).toBe('disponible');
+  });
 
-    await user.selectOptions(stockSelect(row, product), 'vendida');
-    await user.click(within(screen.getByRole('dialog', { name: '¿Marcar agotada?' })).getByRole('button', { name: 'Confirmar' }));
-    await waitFor(() => expect(stockSelect(row, product)).toHaveValue('vendida'));
+  it('una prenda vendida por un pedido web vuelve a Disponible como devolución y deja de contar en Finanzas', async () => {
+    const user = userEvent.setup();
+    const { order, product } = orderedBy(['pagado', 'entregado'], 1);
+    const row = await renderRow(product);
+    expect(stockSelect(row, product)).toHaveValue('vendida');
 
     await user.selectOptions(stockSelect(row, product), 'disponible');
-    const undo = within(screen.getByRole('dialog', { name: '¿Volver a Disponible?' }));
-    expect(undo.getByText(/anula la venta manual/)).toBeInTheDocument();
-    await user.click(undo.getByRole('button', { name: 'Confirmar' }));
+    const dialog = stockDialog('¿Volver a Disponible?');
+    expect(dialog.getByText(/devolución.*la venta deja de contar en Finanzas/)).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
+
     await waitFor(() => expect(stockSelect(row, product)).toHaveValue('disponible'));
-    expect(manualSale(product).estado_flujo).toBe('cancelado');
-    expect(requests).toBe(2);
+    expect(order.estado_flujo).toBe('cancelado');
+    expect(order.historial_estados.at(-1)).toMatchObject({ estado: 'cancelado', motivo: 'devolucion' });
+  });
+
+  it('una prenda reservada muestra «Reservada» no elegible; Agotado cobra el pedido pendiente avisando cuántas prendas lleva', async () => {
+    const user = userEvent.setup();
+    const { order, product } = orderedBy(['pendiente'], 1);
+    const row = await renderRow(product);
+    const select = stockSelect(row, product);
+    expect(select).toHaveValue('reservada');
+    expect(optionLabels(select)).toEqual([STOCK_LABELS.reservada, 'Disponible', 'Agotado']);
+    expect(within(select).getByRole('option', { name: STOCK_LABELS.reservada })).toBeDisabled();
+    expect(row.getByText(`Pedido ${order.codigo_orden} · Pendiente`)).toBeInTheDocument();
+    expect(row.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
+      `Editar ${product.titulo}`,
+      `Eliminar ${product.titulo}`,
+    ]);
+
+    await user.selectOptions(select, 'vendida');
+    const dialog = stockDialog('¿Marcar vendida?');
+    expect(dialog.getByText(new RegExp(`${order.codigo_orden} completo, con 1 prenda: .*registra la venta en Finanzas`))).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
+
+    await waitFor(() => expect(stockSelect(row, product)).toHaveValue('vendida'));
+    expect(order.estado_flujo).toBe('pagado');
+    expect(order.historial_estados.slice(1).map((entry) => entry.estado)).toEqual(['confirmado', 'pagado']);
+    expect(product.estado_stock).toBe('vendida');
+  });
+
+  it('Disponible en una prenda reservada cancela el pedido entero y libera sus prendas', async () => {
+    const user = userEvent.setup();
+    const { order, product } = orderedBy(['confirmado'], 2);
+    const row = await renderRow(product);
+    await user.selectOptions(stockSelect(row, product), 'disponible');
+    const dialog = stockDialog('¿Cancelar pedido?');
+    expect(dialog.getByText(new RegExp(`${order.codigo_orden} completo, con 2 prendas`))).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
+
+    await waitFor(() => expect(stockSelect(row, product)).toHaveValue('disponible'));
+    expect(order.estado_flujo).toBe('cancelado');
+    order.items.forEach((item) =>
+      expect(db.products.find((garment) => garment._id === item.product_id)).toMatchObject({ estado_stock: 'disponible', reservado_orden: null }),
+    );
   });
 
   it.each([
-    ['vendida por un pedido web', () => db.products.find((product) => product.estado_stock === 'vendida'), ADMIN_EMAIL, 'Agotado'],
-    ['reservada con pedido', () => db.products.find((product) => product.estado_stock === 'reservada' && product.reservado_orden), ADMIN_EMAIL, STOCK_LABELS.reservada],
-    ['disponible vista por el curador', available, CURATOR_EMAIL, STOCK_LABELS.disponible],
-  ])('una prenda %s muestra la etiqueta sin select', async (_, productOf, email, label) => {
+    ['disponible', available, STOCK_LABELS.disponible],
+    ['reservada', () => orderedBy(['pendiente'], 1).product, STOCK_LABELS.reservada],
+  ])('el curador ve la prenda %s como etiqueta, sin select ni pedido', async (_, productOf, label) => {
     const product = productOf();
-    const row = await renderRow(product, { email });
+    const row = await renderRow(product, { email: CURATOR_EMAIL });
     expect(row.getByText(label)).toBeInTheDocument();
     expect(stockSelect(row, product)).toBeNull();
+    expect(row.queryByText(/^Pedido /)).not.toBeInTheDocument();
   });
 
-  it('el select queda deshabilitado mientras vuela la petición: un doble clic manda un solo PATCH', async () => {
+  it('el select y el botón quedan deshabilitados mientras vuela la petición: un doble clic manda un solo PATCH', async () => {
     const user = userEvent.setup();
     const product = available();
-    let requests = 0;
-    let release;
-    const inFlight = new Promise((resolve) => {
-      release = resolve;
-    });
-    server.use(
-      http.patch(PATCH_STOCK, async () => {
-        requests += 1;
-        await inFlight;
-      }),
-    );
+    const counter = countStockRequests({ held: true });
     const row = await renderRow(product);
     await user.selectOptions(stockSelect(row, product), 'vendida');
-    const confirm = within(screen.getByRole('dialog', { name: '¿Marcar agotada?' })).getByRole('button', { name: 'Confirmar' });
+    const confirm = stockDialog('¿Marcar agotada?').getByRole('button', { name: 'Confirmar' });
     await user.dblClick(confirm);
     expect(confirm).toBeDisabled();
     expect(stockSelect(row, product)).toBeDisabled();
-    release();
+    counter.release();
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(requests).toBe(1);
+    expect(counter.requests).toBe(1);
     expect(manualSale(product)).toBeDefined();
   });
 
-  it('si otro admin ya la vendió, muestra el mensaje del API y recarga la fila con el estado real', async () => {
+  it('si otro admin ya la cambió, muestra el 409 del API y recarga la fila con el estado real', async () => {
     const user = userEvent.setup();
     const product = available();
     const message = 'La prenda cambió de estado mientras tanto. Recarga para ver cómo quedó.';
     server.use(
       http.patch(PATCH_STOCK, () => {
         Object.assign(product, { estado_stock: 'vendida' });
-        return HttpResponse.json({ error: { codigo: 'NO_DISPONIBLE', mensaje: message } }, { status: 409 });
+        return HttpResponse.json({ error: { codigo: 'ESTADO_CAMBIADO', mensaje: message } }, { status: 409 });
       }),
     );
     const row = await renderRow(product);
     await user.selectOptions(stockSelect(row, product), 'vendida');
-    const dialog = within(screen.getByRole('dialog', { name: '¿Marcar agotada?' }));
+    const dialog = stockDialog('¿Marcar agotada?');
     await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
 
     expect(await dialog.findByRole('alert')).toHaveTextContent(message);
-    expect(await row.findByText('Agotado')).toBeInTheDocument();
-    expect(stockSelect(row, product)).toBeNull();
+    await waitFor(() => expect(stockSelect(row, product)).toHaveValue('vendida'));
     await user.click(dialog.getByRole('button', { name: 'Volver' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
