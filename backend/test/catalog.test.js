@@ -1,4 +1,5 @@
 import { Writable } from 'node:stream';
+import mongoose from 'mongoose';
 import { Coleccion, GarmentType, hashPassword, Order, Product, Style, User } from '@vintagitozzz/database';
 import { startMemoryDb } from '@vintagitozzz/database/testing';
 import request from 'supertest';
@@ -405,6 +406,45 @@ describe('Bloque 1: Panel de administración de inventario y taxonomías', () =>
       expect(byCurator.body).not.toHaveProperty('costo');
       expect(byCurator.body).not.toHaveProperty('ganancia_bruta');
       expect((await Product.findById(created.body._id).select('+costo').lean()).costo).toBe(80);
+    });
+  });
+
+  describe('pedido que reserva cada prenda, para avanzarlo desde Inventario', () => {
+    const reservedProduct = (sku, overrides = {}) => Product.create({
+      sku, slug: sku.toLowerCase(), titulo: `Prenda ${sku}`, coleccion_id: collection._id, estilo_id: style._id,
+      tipo_id: garmentType._id, precio: 80, estado_stock: 'reservada', ...overrides,
+    });
+    const listItem = async (token, sku) => {
+      const res = await request(app).get(`/api/admin/productos?q=${sku}`).set('Authorization', `Bearer ${token}`);
+      expect(res.status).toBe(200);
+      return res.body.items.find((item) => item.sku === sku);
+    };
+
+    it('el admin recibe código, estado y cantidad de prendas del pedido; el curador no', async () => {
+      const [first, second] = await Promise.all([reservedProduct('PED-0001'), reservedProduct('PED-0002')]);
+      const order = await Order.create({
+        codigo_orden: 'ORD-INV-001',
+        items: [first, second].map((p) => ({
+          product_id: p._id, titulo: p.titulo, sku: p.sku, precio_unitario: p.precio,
+        })),
+        total: 160,
+        estado_flujo: 'confirmado',
+        consentimiento: { aceptado: true },
+        cliente: { nombre: 'Comprador Sintético', telefono: '59170000098' },
+      });
+      await Product.updateMany({ _id: { $in: [first._id, second._id] } }, { reservado_orden: order._id });
+
+      expect((await listItem(adminToken, 'PED-0001')).pedido).toEqual({ codigo_orden: 'ORD-INV-001', estado_flujo: 'confirmado', prendas: 2 });
+      expect(await listItem(curadorToken, 'PED-0001')).not.toHaveProperty('pedido');
+    });
+
+    it('sin pedido o con un pedido que ya no existe, pedido llega en null', async () => {
+      await Promise.all([
+        reservedProduct('PED-0003', { reservado_orden: null }),
+        reservedProduct('PED-0004', { reservado_orden: new mongoose.Types.ObjectId() }),
+      ]);
+      expect((await listItem(adminToken, 'PED-0003')).pedido).toBeNull();
+      expect((await listItem(adminToken, 'PED-0004')).pedido).toBeNull();
     });
   });
 

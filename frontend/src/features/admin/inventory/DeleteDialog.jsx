@@ -7,13 +7,16 @@ import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 const DELETE_FRAME = `sm:max-w-[491px] ${WIREFRAME_DIALOG_FRAME} lg:[--dialog-left:586px] lg:[--dialog-right:363px] lg:[--dialog-height:247px] [--radius-modal:30px]`;
 const ACTION_CLASS = 'h-[49px] w-[161px] px-0 pb-0.5 font-sans! text-[1.75rem] font-semibold';
 
-/** Confirmación de borrado del wireframe P-10 («¿Eliminar producto?»). Si `onConfirm` falla, muestra el motivo y deja reintentar. */
-export function DeleteDialog({ item, title, message, onClose, onConfirm }) {
+/**
+ * Confirmación de borrado del wireframe P-10 («¿Eliminar producto?»), reutilizada para avanzar un pedido desde Inventario
+ * con otros rótulos. Si `onConfirm` falla, muestra el motivo y deja reintentar.
+ */
+export function DeleteDialog({ item, title, message, confirmLabel = 'Eliminar', dismissLabel = 'Cancelar', onClose, onConfirm }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
   const cancelRef = useRef(null);
 
-  // Modal enfoca el primer control, «Eliminar»: sin esto, repetir Enter sobre la papelera borra el elemento.
+  // Modal enfoca el primer control, el que confirma: sin esto, repetir Enter sobre la papelera borra el elemento.
   useEffect(() => {
     cancelRef.current.focus();
   }, []);
@@ -45,10 +48,10 @@ export function DeleteDialog({ item, title, message, onClose, onConfirm }) {
         )}
         <div className="mt-[30px] flex flex-col items-center gap-4 sm:-mr-[7px] sm:flex-row sm:justify-between">
           <Button disabled={busy} onClick={handleConfirm} className={ACTION_CLASS}>
-            Eliminar
+            {confirmLabel}
           </Button>
           <Button ref={cancelRef} variant="outline" onClick={onClose} className={ACTION_CLASS}>
-            Cancelar
+            {dismissLabel}
           </Button>
         </div>
       </div>

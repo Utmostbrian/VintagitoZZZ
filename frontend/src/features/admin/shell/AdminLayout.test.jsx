@@ -61,3 +61,18 @@ describe('Márgenes de cada sección del panel desde lg', () => {
     expect(main).toHaveClass('lg:px-0');
   });
 });
+
+// En staging, /admin/pedidos sin sesión dejaba el root vacío: ninguna ruta del panel la atrapaba.
+describe('Ruta inexistente del panel', () => {
+  it('sin sesión lleva al login en vez de dejar la página en blanco', async () => {
+    await endMockSession();
+    renderAdmin('/admin/pedidos');
+    await waitFor(() => expect(screen.getByTestId('location')).toHaveTextContent('/admin/login'));
+    expect(await screen.findByRole('button', { name: /Ingresar|Iniciar sesión/ })).toBeInTheDocument();
+  });
+
+  it('con sesión muestra el 404', async () => {
+    renderAdmin('/admin/pedidos');
+    expect(await screen.findByRole('heading', { name: 'ERROR 404' })).toBeInTheDocument();
+  });
+});
