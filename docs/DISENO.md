@@ -322,6 +322,7 @@ texto (tarjeta de redes, hasta 1,8 px a 2560; campo del chat, 1,6 a 2560) y el p
 | Gráfico de ventas | 01 · Inicio | 728 × 244; huella de 32 px girada 25° en cada semana; subtítulo de 12 px «Ventas semanales durante … · En bolivianos (Bs)» en `x = 307` |
 | Dona de inventario | 01 · Inicio | caja de 200 px; anillo negro de radio 75 y trazo 25, anillo `#b8b8b8` de radio 78 y trazo 18,5; porcentajes en píldoras de 47 × 24 en `(1296, 1199)` y `(1131, 1218)` |
 | Dona de inventario | 04 · Inventario | caja de 282 px; anillo negro de radio 122,2 y trazo 37,6, anillo `#7d7d7d` de radio 126,3 y trazo 28,3; píldoras de 78 × 40 |
+| Desplegable «Estado» de la tabla (admin) | sin wireframe: usa el de «Categoría» de 04 · Inventario (`inventory/Dropdown.jsx`) | botón de 128 × 40 (44 al tacto) con el estado actual; lista negra de 128 con Disponible y Agotado pegada al botón, hacia arriba si abajo no cabe; la columna Estado del admin mide 154/1112. El curador ve la etiqueta gris del wireframe (cambio 62) |
 | Dona de gastos | 05 · Finanzas | caja de 256 px; anillos de radio 111,4, 111 y 113,4 con trazos de 32, 25,5 y 18 |
 | Accesos rápidos | 01 · Inicio | cuatro botones de 243 × 71 al eje del borde (245 × 73 por fuera), radio 19, borde 2, en `x = 284, 571, 858, 1142`, `y = 1512`; cuatro columnas desde lg (1024 px de ventana; `xl` coincide con lg) dentro de la columna de 1103 px, así que miden lo mismo con cualquier ancho; 16 px de margen interior a la derecha |
 
