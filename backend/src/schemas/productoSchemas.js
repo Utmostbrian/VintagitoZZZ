@@ -10,8 +10,10 @@ import {
 import { z } from 'zod';
 
 // La reserva solo nace de un pedido web: a mano, la prenda pasa entre disponible y vendida (Agotado).
+// `estado_actual` es el que vio el admin: si otro lo cambió mientras tanto, su elección ya no aplica.
 export const cambiarEstadoStockSchema = z.object({
   estado_stock: z.enum(STOCK_STATES.filter((state) => state !== 'reservada'), { error: 'Elige Disponible o Agotado' }),
+  estado_actual: z.enum(STOCK_STATES, { error: 'Falta el estado actual de la prenda' }),
 });
 
 export const disponibilidadSchema = z.object({

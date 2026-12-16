@@ -20,6 +20,7 @@ const stateChangeSchema = new Schema(
     estado: { type: String, enum: ORDER_STATES, required: true },
     fecha: { type: Date, required: true },
     actor: { type: String, required: true },
+    motivo: String,
   },
   { _id: false },
 );
