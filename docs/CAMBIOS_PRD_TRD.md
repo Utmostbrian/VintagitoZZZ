@@ -1581,3 +1581,23 @@ si el cuerpo trae `plataforma`. El panel no renueva el access token (15 min): pa
 
 **Riesgo:** un perfil creado por API con un enlace sin usuario (`https://instagram.com/`) ya no recibe
 `vintagitozzz` por defecto; el panel no crea perfiles, solo edita su enlace.
+
+## 58. Avanzar el pedido de una prenda reservada desde Inventario (16/12/2026)
+
+**Hoy:** el backend ya cambia el estado de un pedido (`PATCH /api/admin/pedidos/:codigo`, solo admin), pero el panel
+no tiene cómo llamarlo: una prenda reservada no se puede marcar como vendida ni liberar desde la interfaz. Además, una
+dirección `/admin/*` inexistente deja la página en blanco.
+
+**Pedido del usuario (16/12/2026):** marcar una prenda como vendida desde el panel; botones en Inventario.
+
+**Cambio:**
+
+- `GET /api/admin/productos` trae, solo al admin, `pedido: { codigo_orden, estado_flujo, prendas }` de cada prenda con
+  `reservado_orden`, con un populate acotado a esos campos (sin datos del cliente); `null` si el pedido ya no existe.
+- En Inventario, una prenda reservada muestra «Pedido ORD-… · Estado» y los botones que permite el diagrama de
+  estados: «Confirmar» (pendiente), «Marcar vendida» (confirmado → pagado) y «Cancelar pedido» (pendiente o
+  confirmado). Cada acción pasa por el modal del panel, que avisa que afecta al pedido completo y cuántas prendas tiene.
+  Un 409 se muestra en el modal y la lista se recarga. El curador no ve el pedido ni los botones.
+- Una ruta `/admin/*` inexistente lleva al login sin sesión y al 404 con sesión.
+
+**Riesgo:** «Entregado» sigue sin botón (la prenda ya figura agotada); si hace falta, se agrega al mapa de acciones.

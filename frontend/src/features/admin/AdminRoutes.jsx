@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router';
+import { NotFound } from '@/components/layout/NotFound';
 import { NoIndex } from '@/components/seo/SeoHead';
 import { ROLES } from '@/context/AuthContext';
 import { AdminLayout } from './shell/AdminLayout';
@@ -42,6 +43,8 @@ export default function AdminRoutes() {
           <Route path="finanzas" element={adminOnly(<Finance />)} />
           <Route path="redes-sociales" element={adminOnly(<SocialEditor />)} />
         </Route>
+        {/* Sin esta ruta, una dirección inexistente del panel no pintaba nada: sin sesión va al login. */}
+        <Route path="*" element={<RequireRole><NotFound /></RequireRole>} />
       </Routes>
     </Suspense>
   );

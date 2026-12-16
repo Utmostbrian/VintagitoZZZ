@@ -16,6 +16,7 @@ export const adminStyles = resource('/api/admin/estilos');
 export const adminCollections = resource('/api/admin/colecciones');
 export const adminGarmentTypes = resource('/api/admin/tipos');
 export const adminSocialProfiles = resource('/api/admin/redes/perfiles');
+export const adminOrders = resource('/api/admin/pedidos');
 
 export const uploadProductImage = (file) => {
   const form = new FormData();

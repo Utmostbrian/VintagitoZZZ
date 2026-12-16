@@ -3,6 +3,7 @@ import { Icon } from '@/components/ui/Icon';
 import { STOCK_LABELS } from '@/components/ui/stockLabels';
 import { useIsAdmin } from '@/context/AuthContext';
 import { formatPrice } from '@/lib/money';
+import { ORDER_ACTIONS, ORDER_STATE_LABELS, orderActionsFor } from './orderActions';
 import { formatCell } from '../finance/reportFormat';
 import { CategoryFilter } from './CategoryFilter';
 import { nameById } from './nameById';
@@ -33,6 +34,7 @@ const ADMIN_WIDTHS = {
   actions: 'lg:w-[calc(120/1112*100%)]',
 };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
+const ORDER_ACTION_CLASS = 'block min-h-11 text-left underline';
 const ROW_ICON_CLASS = 'size-[15px] text-muted lg:translate-y-[2.5px]';
 // Caja de 24 px del wireframe; el ::before lleva el área táctil a 44 px de alto.
 const PAGE_BUTTON_CLASS =
@@ -66,7 +68,9 @@ function SearchForm({ query, onSearch }) {
   );
 }
 
-function ProductRow({ product, taxonomies, isAdmin, onEdit, onDelete }) {
+function ProductRow({ product, taxonomies, isAdmin, onEdit, onDelete, onOrderAction }) {
+  // Solo el admin recibe el pedido (el PATCH de pedidos es adminOnly); una reserva vencida ya se ve disponible.
+  const order = product.estado_stock === 'reservada' ? product.pedido : null;
   return (
     <tr className="border-b border-field lg:h-12 lg:first:h-[50px] lg:first:*:pt-0.5">
       <td className="py-1 pr-4 pl-12">
@@ -87,6 +91,11 @@ function ProductRow({ product, taxonomies, isAdmin, onEdit, onDelete }) {
         {PUBLICATION_LABELS[product.estado_publicacion] && (
           <span className="mt-1 block text-xs text-muted">{PUBLICATION_LABELS[product.estado_publicacion]}</span>
         )}
+        {order && (
+          <span className="mt-1 block text-xs text-muted">
+            Pedido {order.codigo_orden} · {ORDER_STATE_LABELS[order.estado_flujo]}
+          </span>
+        )}
       </td>
       <td>
         <div className="flex">
@@ -97,6 +106,11 @@ function ProductRow({ product, taxonomies, isAdmin, onEdit, onDelete }) {
             <Icon name="trash" className={ROW_ICON_CLASS} />
           </button>
         </div>
+        {order && orderActionsFor(order).map((target) => (
+          <button key={target} type="button" onClick={() => onOrderAction({ product, target })} aria-label={`${ORDER_ACTIONS[target].label} ${product.titulo}`} className={ORDER_ACTION_CLASS}>
+            {ORDER_ACTIONS[target].label}
+          </button>
+        ))}
       </td>
     </tr>
   );
@@ -149,7 +163,7 @@ function Pagination({ pages, page }) {
   );
 }
 
-function TableBody({ pages, taxonomies, isAdmin, onEdit, onDelete }) {
+function TableBody({ pages, taxonomies, isAdmin, onEdit, onDelete, onOrderAction }) {
   if (!pages.data) return <tbody />;
   if (!pages.data.items.length) {
     return (
@@ -165,14 +179,14 @@ function TableBody({ pages, taxonomies, isAdmin, onEdit, onDelete }) {
   return (
     <tbody>
       {pages.data.items.map((product) => (
-        <ProductRow key={product._id} product={product} taxonomies={taxonomies} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} />
+        <ProductRow key={product._id} product={product} taxonomies={taxonomies} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} onOrderAction={onOrderAction} />
       ))}
     </tbody>
   );
 }
 
 /** Tarjeta «Productos» del wireframe P-10: búsqueda, filtro por categoría, tabla y paginación. */
-export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, onDelete }) {
+export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, onDelete, onOrderAction }) {
   const isAdmin = useIsAdmin();
   const widths = isAdmin ? ADMIN_WIDTHS : WIREFRAME_WIDTHS;
   return (
@@ -210,7 +224,7 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
               <th scope="col" className={`${widths.actions} rounded-r-[4px] pl-5 font-medium`}>Acciones</th>
             </tr>
           </thead>
-          <TableBody pages={pages} taxonomies={taxonomies} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} />
+          <TableBody pages={pages} taxonomies={taxonomies} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} onOrderAction={onOrderAction} />
         </table>
       </div>
       {pages.data && <Pagination pages={pages} page={pages.data} />}

@@ -7,6 +7,7 @@ import { assistantHandlers } from './admin/assistant';
 import { dashboardHandlers } from './admin/dashboard';
 import { financeHandlers } from './admin/finance';
 import { inventoryHandlers } from './admin/inventory';
+import { orderAdminHandlers } from './admin/orders';
 import { recoveryHandlers } from './admin/recovery';
 import { siteEditorHandlers } from './admin/siteEditor';
 import { socialHandlers } from './admin/social';
@@ -20,6 +21,7 @@ export const handlers = [
   ...recoveryHandlers,
   ...dashboardHandlers,
   ...inventoryHandlers,
+  ...orderAdminHandlers,
   ...financeHandlers,
   ...assistantHandlers,
   ...socialHandlers,

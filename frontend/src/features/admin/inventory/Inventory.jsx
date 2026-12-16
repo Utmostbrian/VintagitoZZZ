@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Presence } from '@/components/ui/Presence';
-import { adminProducts } from '@/services/adminService';
+import { adminOrders, adminProducts } from '@/services/adminService';
 import { DeleteDialog } from './DeleteDialog';
 import { InventorySummary } from './InventorySummary';
+import { ORDER_ACTIONS, orderActionMessage } from './orderActions';
 import { ProductForm } from './ProductForm';
 import { ProductsPanel } from './ProductsPanel';
 import { TaxonomiesRetryAlert } from './RetryAlert';
@@ -18,11 +19,13 @@ export default function Inventory() {
   const taxonomies = useTaxonomies();
   const [form, setForm] = useState(null);
   const [toDelete, setToDelete] = useState(null);
+  const [orderAction, setOrderAction] = useState(null);
   const productsHeadingRef = useRef(null);
-  const deletedRef = useRef(false);
+  const rowChangedRef = useRef(false);
 
   const closeForm = useCallback(() => setForm(null), []);
   const closeDelete = useCallback(() => setToDelete(null), []);
+  const closeOrderAction = useCallback(() => setOrderAction(null), []);
 
   function handleSaved() {
     closeForm();
@@ -32,17 +35,28 @@ export default function Inventory() {
   // Un error sube al diálogo, que lo muestra y deja reintentar.
   async function handleDelete(product) {
     await adminProducts.remove(product._id);
-    deletedRef.current = true;
+    rowChangedRef.current = true;
     closeDelete();
     pages.reloadAfterDelete();
   }
 
-  // Modal devuelve el foco a la papelera de la fila borrada, que desaparece con la recarga: pasa al título de la tabla.
+  // Un 409 (otro admin ya lo cambió, reserva vencida) sube al diálogo; la lista se recarga igual para mostrar el estado real.
+  async function handleOrderAction({ product, target }) {
+    try {
+      await adminOrders.update(product.pedido.codigo_orden, { estado: target });
+      rowChangedRef.current = true;
+      closeOrderAction();
+    } finally {
+      pages.reload();
+    }
+  }
+
+  // Modal devuelve el foco al botón que lo abrió, que desaparece con la recarga: pasa al título de la tabla.
   useEffect(() => {
-    if (toDelete || !deletedRef.current) return;
-    deletedRef.current = false;
+    if (toDelete || orderAction || !rowChangedRef.current) return;
+    rowChangedRef.current = false;
     productsHeadingRef.current?.focus();
-  }, [toDelete]);
+  }, [toDelete, orderAction]);
 
   return (
     <div className="space-y-6 px-4 py-8 sm:px-8 lg:space-y-0 lg:py-0">
@@ -65,6 +79,7 @@ export default function Inventory() {
             onAdd={() => setForm({ product: null })}
             onEdit={(product) => setForm({ product })}
             onDelete={setToDelete}
+            onOrderAction={setOrderAction}
           />
           <Presence when={form}>
             {(openForm) => (
@@ -86,6 +101,17 @@ export default function Inventory() {
             message="Esta acción es permanente. Una vez eliminado, no podrás restaurarlo."
             onClose={closeDelete}
             onConfirm={handleDelete}
+          />
+        )}</Presence>
+      <Presence when={orderAction}>{(action) => (
+          <DeleteDialog
+            item={action}
+            title={ORDER_ACTIONS[action.target].title}
+            message={orderActionMessage(action.product.pedido, action.target)}
+            confirmLabel="Confirmar"
+            dismissLabel="Volver"
+            onClose={closeOrderAction}
+            onConfirm={handleOrderAction}
           />
         )}</Presence>
     </div>

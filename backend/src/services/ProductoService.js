@@ -23,6 +23,16 @@ function forRole(product, rol) {
   return { ...visible, costo: costo ?? null, ganancia_bruta: grossProfit(product.precio, costo) };
 }
 
+// Pedido que reserva la prenda, para que el admin lo avance desde Inventario (el PATCH de pedidos es adminOnly).
+// Basta el código, el estado y cuántas prendas arrastra la acción; null si la prenda no tiene pedido o ya no existe.
+const RESERVATION_ORDER_POPULATE = { path: 'reservado_orden', select: 'codigo_orden estado_flujo items.product_id' };
+
+function withReservationOrder({ reservado_orden: order, ...product }) {
+  if (!order) return { ...product, reservado_orden: null, pedido: null };
+  const pedido = { codigo_orden: order.codigo_orden, estado_flujo: order.estado_flujo, prendas: order.items.length };
+  return { ...product, reservado_orden: order._id, pedido };
+}
+
 /** Taxonomía que nombra un filtro del catálogo: IDs o slugs separados por coma, solo entre los `visible`. */
 function findTaxonomy(Model, filterValue, visible = {}, fields = '_id') {
   const parts = filterValue.split(',').map((part) => part.trim()).filter(Boolean);
@@ -320,6 +330,7 @@ class ProductoService {
         .populate('estilo_id', 'nombre slug')
         .populate('coleccion_id', 'nombre slug')
         .populate('tipo_id', 'nombre slug')
+        .populate(rol === 'admin' ? RESERVATION_ORDER_POPULATE : [])
         .lean(),
       Product.countDocuments(query),
       Product.find({}, { precio: 1, estado_stock: 1, reservado_hasta: 1 }).lean(),
@@ -328,7 +339,10 @@ class ProductoService {
     const siguiente_cursor = nextPageCursor(datos, tamano);
 
     const ahora = new Date();
-    const items = datos.map((item) => forRole({ ...item, estado_stock: effectiveStockState(item, ahora) }, rol));
+    const items = datos.map((item) => {
+      const visible = forRole({ ...item, estado_stock: effectiveStockState(item, ahora) }, rol);
+      return rol === 'admin' ? withReservationOrder(visible) : visible;
+    });
 
     const counts = { disponible: 0, reservada: 0, vendida: 0 };
     let unsoldValue = 0;

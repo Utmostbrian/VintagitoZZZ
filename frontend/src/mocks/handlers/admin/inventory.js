@@ -33,6 +33,14 @@ function toAdminProduct(product) {
   return { ...visible, costo: costo ?? null, ganancia_bruta: grossProfit(product.precio, costo) };
 }
 
+/** Como el listado del backend: el admin recibe el pedido que reserva la prenda, o null si ya no existe. */
+function withReservationOrder(product) {
+  if (!isAdmin()) return product;
+  const order = db.orders.find((item) => item._id === product.reservado_orden);
+  const pedido = order ? { codigo_orden: order.codigo_orden, estado_flujo: order.estado_flujo, prendas: order.items.length } : null;
+  return { ...product, pedido };
+}
+
 /** El siguiente SKU sigue el correlativo del inventario, con el mismo prefijo y relleno. */
 function nextSku() {
   const highest = db.products.map((product) => product.sku).sort().at(-1);
@@ -103,7 +111,7 @@ function listProducts(url) {
   const start = cursor ? matches.findIndex((product) => product._id === cursor) + 1 : 0;
   const page = matches.slice(start, start + limit);
   return {
-    items: page.map(toAdminProduct),
+    items: page.map((product) => withReservationOrder(toAdminProduct(product))),
     total: matches.length,
     siguiente_cursor: start + limit < matches.length ? page.at(-1)._id : null,
     resumen: inventorySummary(),
