@@ -3,7 +3,7 @@ import { Product, Coleccion, GarmentType, Style, SocialPost, Order, PRODUCT_PAGE
 import { ACTIVE_COLLECTION, ACTIVE_COLLECTION_POPULATE, ACTIVE_STYLE, ACTIVE_STYLE_POPULATE } from '../utils/activeTaxonomy.js';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
-import { effectiveStockState } from '../utils/stockState.js';
+import { availableStockFilter, effectiveStockState } from '../utils/stockState.js';
 import IndexNowService from './IndexNowService.js';
 import { MEDIA_FOLDERS, uploadToCloudinary } from './mediaStorage.js';
 import { collectionMembersMatch } from './productTaxonomy.js';
@@ -52,6 +52,50 @@ function nextPageCursor(datos, tamano) {
   if (datos.length <= tamano) return null;
   datos.pop();
   return datos.at(-1)._id.toString();
+}
+
+/** Grupos del listado del panel, en orden: reservas vigentes, disponibles (incluye las vencidas) y agotadas. */
+const STOCK_GROUP_FILTERS = [
+  (at) => ({ estado_stock: 'reservada', $nor: [availableStockFilter(at)] }),
+  availableStockFilter,
+  () => ({ estado_stock: 'vendida' }),
+];
+
+/**
+ * El cursor del panel lleva la hora de la primera página: los grupos se calculan siempre con ella, así una reserva que
+ * vence entre páginas sigue en su grupo y no se repite entre las disponibles. Un cursor inválido vuelve al principio.
+ */
+const toAdminCursor = (startedAt, group, id) => `${startedAt.getTime()}_${group}_${id}`;
+
+function parseAdminCursor(cursor = '') {
+  const [, time, group, lastId] = /^(\d{1,15})_([0-2])_([0-9a-f]{24})$/i.exec(cursor) ?? [];
+  if (!lastId) return { startedAt: new Date(), group: 0, lastId: null };
+  return { startedAt: new Date(Number(time)), group: Number(group), lastId };
+}
+
+/** Prendas de una página recorriendo los grupos desde el cursor, con `_id` descendente dentro de cada uno. */
+async function findAdminPage(query, { cursor, tamano, rol }) {
+  const { startedAt, group: firstGroup, lastId } = parseAdminCursor(cursor);
+  const found = [];
+  for (let group = firstGroup; group < STOCK_GROUP_FILTERS.length && found.length <= tamano; group += 1) {
+    const afterCursor = group === firstGroup && lastId ? { _id: { $lt: lastId } } : {};
+    const products = await Product.find({ $and: [query, STOCK_GROUP_FILTERS[group](startedAt), afterCursor] })
+      .select(costProjection(rol))
+      .sort({ _id: -1 })
+      .limit(tamano + 1 - found.length)
+      .populate('estilo_id', 'nombre slug')
+      .populate('coleccion_id', 'nombre slug')
+      .populate('tipo_id', 'nombre slug')
+      .populate(rol === 'admin' ? RESERVATION_ORDER_POPULATE : [])
+      .lean();
+    found.push(...products.map((product) => ({ product, group })));
+  }
+  const page = found.slice(0, tamano);
+  const last = page.at(-1);
+  return {
+    datos: page.map(({ product }) => product),
+    siguiente_cursor: found.length > tamano ? toAdminCursor(startedAt, last.group, last.product._id) : null,
+  };
 }
 
 class ProductoService {
@@ -316,27 +360,11 @@ class ProductoService {
       query.tipo_id = { $in: types.map((t) => t._id) };
     }
 
-    if (cursor && mongoose.isValidObjectId(cursor)) {
-      query._id = { $lt: new mongoose.Types.ObjectId(cursor) };
-    }
-
-    const tamano = pageSize(limite);
-
-    const [datos, total, todos] = await Promise.all([
-      Product.find(query)
-        .select(costProjection(rol))
-        .sort({ _id: -1 })
-        .limit(tamano + 1)
-        .populate('estilo_id', 'nombre slug')
-        .populate('coleccion_id', 'nombre slug')
-        .populate('tipo_id', 'nombre slug')
-        .populate(rol === 'admin' ? RESERVATION_ORDER_POPULATE : [])
-        .lean(),
+    const [{ datos, siguiente_cursor }, total, todos] = await Promise.all([
+      findAdminPage(query, { cursor, tamano: pageSize(limite), rol }),
       Product.countDocuments(query),
       Product.find({}, { precio: 1, estado_stock: 1, reservado_hasta: 1 }).lean(),
     ]);
-
-    const siguiente_cursor = nextPageCursor(datos, tamano);
 
     const ahora = new Date();
     const visibles = datos.map((item) => forRole({ ...item, estado_stock: effectiveStockState(item, ahora) }, rol));

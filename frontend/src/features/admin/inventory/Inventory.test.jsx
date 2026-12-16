@@ -784,7 +784,7 @@ describe('Inventario: medidas de los SVG de Elegir colección y Añadir colecci�
 
 describe('Inventario: precio de compra y ganancia bruta (TRD §5)', () => {
   it('el admin ve precio de venta, de compra y la ganancia bruta que calcula el API, y «—» si falta el costo', async () => {
-    const [withCost, withoutCost] = db.products;
+    const [withCost, withoutCost] = db.products.filter((product) => product.estado_stock === 'reservada');
     Object.assign(withCost, { precio: 120, costo: 45 });
     Object.assign(withoutCost, { costo: null });
     const table = await renderInventory();

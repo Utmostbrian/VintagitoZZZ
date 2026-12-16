@@ -86,6 +86,24 @@ describe('GET /api/admin/productos (mock, TRD §4 y §5)', () => {
   });
 });
 
+describe('orden del listado del panel (mock, como ProductoService.listarAdmin)', () => {
+  it('reservadas, disponibles y agotadas, también al cruzar páginas, sin repetir ni perder', async () => {
+    await signIn(CURATOR_EMAIL);
+    const listed = [];
+    let cursor = '';
+    do {
+      const page = await (await call(`/api/admin/productos?limite=7&cursor=${cursor}`)).json();
+      listed.push(...page.items);
+      cursor = page.siguiente_cursor;
+    } while (cursor);
+    const states = listed.map((product) => product.estado_stock);
+    expect([...new Set(states)]).toEqual(['reservada', 'disponible', 'vendida']);
+    expect(states).toEqual(['reservada', 'disponible', 'vendida'].flatMap((state) => states.filter((item) => item === state)));
+    expect(new Set(listed.map((product) => product._id)).size).toBe(db.products.length);
+    expect(listed).toHaveLength(db.products.length);
+  });
+});
+
 describe('alta, edición y baja de prendas (mock, RF-16 y RF-17)', () => {
   it('crea la prenda con SKU correlativo y el estilo de su colección', async () => {
     await signIn(ADMIN_EMAIL);
