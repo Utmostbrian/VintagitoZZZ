@@ -5,6 +5,16 @@ import config from '../config/env.js';
 import { availableStockFilter } from '../utils/stockState.js';
 import { MINUTE_MS } from '../utils/time.js';
 
+/** Línea de pedido con el precio y el costo de la prenda al momento de venderla (la prenda trae `+costo`). */
+export const orderItemFrom = (prenda) => ({
+  product_id: prenda._id,
+  titulo: prenda.titulo,
+  sku: prenda.sku,
+  talla: prenda.talla_etiqueta ?? null,
+  precio_unitario: prenda.precio,
+  costo_unitario: prenda.costo ?? null,
+});
+
 class ReservaService {
   async siguienteCodigo(session) {
     const anio = new Date().getFullYear();
@@ -85,14 +95,7 @@ class ReservaService {
         );
       }
 
-      itemsReservados.push({
-        product_id: prenda._id,
-        titulo: prenda.titulo,
-        sku: prenda.sku,
-        talla: prenda.talla_etiqueta ?? null,
-        precio_unitario: prenda.precio,
-        costo_unitario: prenda.costo != null ? prenda.costo : null,
-      });
+      itemsReservados.push(orderItemFrom(prenda));
     }
 
     // El total se calcula en el servidor

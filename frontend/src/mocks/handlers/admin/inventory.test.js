@@ -155,6 +155,61 @@ describe('alta, edición y baja de prendas (mock, RF-16 y RF-17)', () => {
   });
 });
 
+describe('PATCH /api/admin/productos/:id/estado (mock, pedido del 16/12/2026)', () => {
+  const setStock = (product, estado_stock) => call(`/api/admin/productos/${product._id}/estado`, { method: 'PATCH', body: { estado_stock } });
+  const today = () => new Date().toISOString().slice(0, 10);
+  const financeIncome = async () =>
+    (await (await call(`/api/admin/reportes/finanzas?desde=${today()}&hasta=${today()}`)).json()).kpis.ingresos.valor;
+  const listedRow = async (product) =>
+    (await (await call(`/api/admin/productos?q=${product.sku}`)).json()).items.find((item) => item._id === product._id);
+  const available = () => db.products.find((product) => product.estado_stock === 'disponible');
+
+  it('Agotado registra un pedido pagado manual sin cliente que finanzas cuenta, y Disponible lo anula', async () => {
+    await signIn(ADMIN_EMAIL);
+    const product = available();
+    const before = await financeIncome();
+
+    const sold = await setStock(product, 'vendida');
+    expect(sold.status).toBe(200);
+    const { codigo_orden: orderCode } = await sold.json();
+    const order = db.orders.find((item) => item.codigo_orden === orderCode);
+    expect(order).toMatchObject({ origen: 'manual', cliente_id: null, estado_flujo: 'pagado', total: product.precio });
+    expect(order.items).toEqual([expect.objectContaining({ product_id: product._id, costo_unitario: product.costo })]);
+    expect(await financeIncome()).toBe(before + product.precio);
+    expect(await listedRow(product)).toMatchObject({ estado_stock: 'vendida', venta_manual: true });
+
+    expect((await setStock(product, 'disponible')).status).toBe(200);
+    expect(order.estado_flujo).toBe('cancelado');
+    expect(await financeIncome()).toBe(before);
+    expect(await listedRow(product)).toMatchObject({ estado_stock: 'disponible', venta_manual: false });
+  });
+
+  it('una venta web responde 409 y no se deshace; vender dos veces también da 409', async () => {
+    await signIn(ADMIN_EMAIL);
+    const webSold = db.products.find((product) => product.estado_stock === 'vendida');
+    const response = await setStock(webSold, 'disponible');
+    expect(response.status).toBe(409);
+    expect((await response.json()).error.mensaje).toMatch(/pedido web/);
+    expect(webSold.estado_stock).toBe('vendida');
+    expect((await listedRow(webSold)).venta_manual).toBe(false);
+
+    const product = available();
+    await setStock(product, 'vendida');
+    expect((await setStock(product, 'vendida')).status).toBe(409);
+  });
+
+  it('una reserva vigente da 409; el curador, 403; un estado que no es Disponible ni Agotado, 422', async () => {
+    await signIn(ADMIN_EMAIL);
+    const reserved = db.products.find((product) => product.estado_stock === 'reservada' && product.reservado_orden);
+    expect((await setStock(reserved, 'vendida')).status).toBe(409);
+    expect((await setStock(available(), 'reservada')).status).toBe(422);
+
+    await signIn(CURATOR_EMAIL);
+    expect((await setStock(available(), 'vendida')).status).toBe(403);
+    expect((await listedRow(available())).venta_manual).toBeUndefined();
+  });
+});
+
 describe('POST /api/admin/productos/imagenes (mock, TRD v1.4 4.7)', () => {
   it('devuelve el public_id de la foto subida', async () => {
     await signIn(CURATOR_EMAIL);

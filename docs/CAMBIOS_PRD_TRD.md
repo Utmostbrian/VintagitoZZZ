@@ -1617,3 +1617,19 @@ fuera de la web.
 
 - Inventario y el selector de destacados leen el nombre de la referencia poblada; el formulario de edición toma su
   `_id`. Se borra `nameById`, que ya no tiene uso. Los mocks del listado público y del panel devuelven la forma real.
+- La columna Estado de Inventario es, para el admin, una lista con Disponible y Agotado. Pasar a Agotado registra
+  en una transacción un pedido `pagado` de origen `manual` (nuevo valor de `ORDER_ORIGINS`), sin cliente, con el
+  precio y el costo de la prenda: lo cuentan finanzas, el dashboard y la predicción, que leen pedidos vendidos.
+  Volver a Disponible cancela solo ese pedido (queda en el historial); una prenda vendida por un pedido web responde
+  409 y la lista no la ofrece. Endpoint `PATCH /api/admin/productos/:id/estado` (solo admin; 422 si pide
+  `reservada`). Ambos cambios piden confirmación en el modal de siempre («Confirmar» / «Volver»).
+- La prenda reservada con pedido sigue con las acciones del pedido (entrada 58); el curador ve la etiqueta. Una reserva
+  vencida cuenta como disponible y se puede vender a mano. No se exige que la prenda esté publicada: la venta fuera
+  de la web no pasa por el catálogo.
+- `listarAdmin` marca `venta_manual` en las prendas vendidas que se pueden deshacer (solo para el admin).
+- Migración `20261216120000-origen-manual-en-pedidos`: agrega `manual` al enum de `origen` en el validador de
+  `orders` y crea el índice parcial `manual_sale_by_product` (`items.product_id`, solo pedidos manuales).
+
+**Riesgo:** el down de la migración quita `manual` del validador; los pedidos manuales que ya existan quedan fuera
+del esquema (la validación es `moderate`, así que solo falla al editarlos). En los movimientos de finanzas la venta
+manual aparece con categoría `manual`.

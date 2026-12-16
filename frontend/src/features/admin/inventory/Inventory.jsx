@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Presence } from '@/components/ui/Presence';
-import { adminOrders, adminProducts } from '@/services/adminService';
+import { adminOrders, adminProducts, changeProductStock } from '@/services/adminService';
 import { DeleteDialog } from './DeleteDialog';
 import { InventorySummary } from './InventorySummary';
 import { ORDER_ACTIONS, orderActionMessage } from './orderActions';
 import { ProductForm } from './ProductForm';
 import { ProductsPanel } from './ProductsPanel';
+import { STOCK_CHANGE_DIALOGS } from './stockChange';
 import { TaxonomiesRetryAlert } from './RetryAlert';
 import { useProductPages } from './useProductPages';
 import { useTaxonomies } from './useTaxonomies';
@@ -20,12 +21,14 @@ export default function Inventory() {
   const [form, setForm] = useState(null);
   const [toDelete, setToDelete] = useState(null);
   const [orderAction, setOrderAction] = useState(null);
+  const [stockChange, setStockChange] = useState(null);
   const productsHeadingRef = useRef(null);
   const rowChangedRef = useRef(false);
 
   const closeForm = useCallback(() => setForm(null), []);
   const closeDelete = useCallback(() => setToDelete(null), []);
   const closeOrderAction = useCallback(() => setOrderAction(null), []);
+  const closeStockChange = useCallback(() => setStockChange(null), []);
 
   function handleSaved() {
     closeForm();
@@ -41,22 +44,27 @@ export default function Inventory() {
   }
 
   // Un 409 (otro admin ya lo cambió, reserva vencida) sube al diálogo; la lista se recarga igual para mostrar el estado real.
-  async function handleOrderAction({ product, target }) {
+  async function changeRow(request, closeDialog) {
     try {
-      await adminOrders.update(product.pedido.codigo_orden, { estado: target });
+      await request();
       rowChangedRef.current = true;
-      closeOrderAction();
+      closeDialog();
     } finally {
       pages.reload();
     }
   }
 
+  const handleOrderAction = ({ product, target }) =>
+    changeRow(() => adminOrders.update(product.pedido.codigo_orden, { estado: target }), closeOrderAction);
+
+  const handleStockChange = ({ product, target }) => changeRow(() => changeProductStock(product._id, target), closeStockChange);
+
   // Modal devuelve el foco al botón que lo abrió, que desaparece con la recarga: pasa al título de la tabla.
   useEffect(() => {
-    if (toDelete || orderAction || !rowChangedRef.current) return;
+    if (toDelete || orderAction || stockChange || !rowChangedRef.current) return;
     rowChangedRef.current = false;
     productsHeadingRef.current?.focus();
-  }, [toDelete, orderAction]);
+  }, [toDelete, orderAction, stockChange]);
 
   return (
     <div className="space-y-6 px-4 py-8 sm:px-8 lg:space-y-0 lg:py-0">
@@ -80,6 +88,8 @@ export default function Inventory() {
             onEdit={(product) => setForm({ product })}
             onDelete={setToDelete}
             onOrderAction={setOrderAction}
+            changingStockId={stockChange?.product._id}
+            onStockChange={setStockChange}
           />
           <Presence when={form}>
             {(openForm) => (
@@ -112,6 +122,17 @@ export default function Inventory() {
             dismissLabel="Volver"
             onClose={closeOrderAction}
             onConfirm={handleOrderAction}
+          />
+        )}</Presence>
+      <Presence when={stockChange}>{(change) => (
+          <DeleteDialog
+            item={change}
+            title={STOCK_CHANGE_DIALOGS[change.target].title}
+            message={STOCK_CHANGE_DIALOGS[change.target].message(change.product)}
+            confirmLabel="Confirmar"
+            dismissLabel="Volver"
+            onClose={closeStockChange}
+            onConfirm={handleStockChange}
           />
         )}</Presence>
     </div>

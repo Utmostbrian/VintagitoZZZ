@@ -7,6 +7,7 @@ import { db } from '../../db';
 import { apiPath, effectiveStock, errorResponse, productPageSize } from '../../http';
 import { listedTaxonomies } from '../catalog';
 import { currentUser, requireRole } from '../auth';
+import { withManualSale } from './manualSale';
 
 /**
  * Sección Inventario del panel (TRD §4, «Endpoints del panel»): prendas, taxonomías y fotos.
@@ -115,7 +116,7 @@ function listProducts(url) {
   const start = cursor ? matches.findIndex((product) => product._id === cursor) + 1 : 0;
   const page = matches.slice(start, start + limit);
   return {
-    items: page.map((product) => withReservationOrder(toListedAdminProduct(product))),
+    items: page.map((product) => withManualSale(withReservationOrder(toListedAdminProduct(product)))),
     total: matches.length,
     siguiente_cursor: start + limit < matches.length ? page.at(-1)._id : null,
     resumen: inventorySummary(),

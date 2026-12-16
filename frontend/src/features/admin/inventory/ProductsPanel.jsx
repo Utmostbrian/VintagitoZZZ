@@ -7,6 +7,7 @@ import { ORDER_ACTIONS, ORDER_STATE_LABELS, orderActionsFor } from './orderActio
 import { formatCell } from '../finance/reportFormat';
 import { CategoryFilter } from './CategoryFilter';
 import { RetryAlert } from './RetryAlert';
+import { MANUAL_STOCK_STATES, canChangeStock } from './stockChange';
 import { PAGE_SIZE } from './useProductPages';
 
 // El wireframe del panel llama «Agotado» a la prenda vendida.
@@ -34,6 +35,9 @@ const ADMIN_WIDTHS = {
 };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
 const ORDER_ACTION_CLASS = 'block min-h-11 text-left underline';
+const STOCK_BADGE_CLASS = 'inline-block min-w-20 rounded-[5px] bg-canvas px-2 text-center text-xs leading-[25px] font-medium text-ink lg:translate-y-[1.5px]';
+// El select conserva la etiqueta del wireframe con puntero fino; al tacto llega a 44 px.
+const STOCK_SELECT_CLASS = 'min-h-11 min-w-20 rounded-[5px] bg-canvas px-2 text-xs font-medium text-ink disabled:opacity-60 lg:pointer-fine:min-h-[25px]';
 const ROW_ICON_CLASS = 'size-[15px] text-muted lg:translate-y-[2.5px]';
 // Caja de 24 px del wireframe; el ::before lleva el área táctil a 44 px de alto.
 const PAGE_BUTTON_CLASS =
@@ -67,7 +71,24 @@ function SearchForm({ query, onSearch }) {
   );
 }
 
-function ProductRow({ product, isAdmin, onEdit, onDelete, onOrderAction }) {
+function StockState({ product, isAdmin, changingStockId, onStockChange }) {
+  if (!isAdmin || !canChangeStock(product)) return <span className={STOCK_BADGE_CLASS}>{PANEL_STOCK_LABELS[product.estado_stock]}</span>;
+  return (
+    <select
+      aria-label={`Estado de ${product.titulo}`}
+      value={product.estado_stock}
+      disabled={changingStockId === product._id}
+      onChange={(event) => onStockChange({ product, target: event.target.value })}
+      className={STOCK_SELECT_CLASS}
+    >
+      {MANUAL_STOCK_STATES.map((state) => (
+        <option key={state} value={state}>{PANEL_STOCK_LABELS[state]}</option>
+      ))}
+    </select>
+  );
+}
+
+function ProductRow({ product, isAdmin, onEdit, onDelete, onOrderAction, changingStockId, onStockChange }) {
   // Solo el admin recibe el pedido (el PATCH de pedidos es adminOnly); una reserva vencida ya se ve disponible.
   const order = product.estado_stock === 'reservada' ? product.pedido : null;
   return (
@@ -86,7 +107,7 @@ function ProductRow({ product, isAdmin, onEdit, onDelete, onOrderAction }) {
         </>
       )}
       <td className="pr-4">
-        <span className="inline-block min-w-20 rounded-[5px] bg-canvas px-2 text-center text-xs leading-[25px] font-medium text-ink lg:translate-y-[1.5px]">{PANEL_STOCK_LABELS[product.estado_stock]}</span>
+        <StockState product={product} isAdmin={isAdmin} changingStockId={changingStockId} onStockChange={onStockChange} />
         {PUBLICATION_LABELS[product.estado_publicacion] && (
           <span className="mt-1 block text-xs text-muted">{PUBLICATION_LABELS[product.estado_publicacion]}</span>
         )}
@@ -162,7 +183,7 @@ function Pagination({ pages, page }) {
   );
 }
 
-function TableBody({ pages, isAdmin, onEdit, onDelete, onOrderAction }) {
+function TableBody({ pages, isAdmin, ...rowActions }) {
   if (!pages.data) return <tbody />;
   if (!pages.data.items.length) {
     return (
@@ -178,14 +199,14 @@ function TableBody({ pages, isAdmin, onEdit, onDelete, onOrderAction }) {
   return (
     <tbody>
       {pages.data.items.map((product) => (
-        <ProductRow key={product._id} product={product} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} onOrderAction={onOrderAction} />
+        <ProductRow key={product._id} product={product} isAdmin={isAdmin} {...rowActions} />
       ))}
     </tbody>
   );
 }
 
 /** Tarjeta «Productos» del wireframe P-10: búsqueda, filtro por categoría, tabla y paginación. */
-export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, onDelete, onOrderAction }) {
+export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, ...rowActions }) {
   const isAdmin = useIsAdmin();
   const widths = isAdmin ? ADMIN_WIDTHS : WIREFRAME_WIDTHS;
   return (
@@ -223,7 +244,7 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
               <th scope="col" className={`${widths.actions} rounded-r-[4px] pl-5 font-medium`}>Acciones</th>
             </tr>
           </thead>
-          <TableBody pages={pages} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} onOrderAction={onOrderAction} />
+          <TableBody pages={pages} isAdmin={isAdmin} {...rowActions} />
         </table>
       </div>
       {pages.data && <Pagination pages={pages} page={pages.data} />}

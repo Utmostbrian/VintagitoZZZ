@@ -14,7 +14,7 @@ function validateOrder(body) {
   return missing;
 }
 
-function nextOrderCode() {
+export function nextOrderCode() {
   db.orderSequence += 1;
   return `ORD-${new Date().getFullYear()}-${800 + db.orderSequence}`;
 }
@@ -33,6 +33,16 @@ function upsertCustomer({ nombre, telefono, consentimiento, utm }) {
   }
   return customer;
 }
+
+/** Como orderItemFrom del Core API: el item congela precio y costo de la prenda al crear el pedido (TRD §5). */
+export const orderItemFrom = (product) => ({
+  product_id: product._id,
+  titulo: product.titulo,
+  sku: product.sku,
+  talla: product.talla_etiqueta,
+  precio_unitario: product.precio,
+  costo_unitario: product.costo,
+});
 
 /** Reserva todo o nada (RF-11): primero verifica cada prenda y solo después escribe. */
 function reserveProducts(ids, orderId, until) {
@@ -69,14 +79,7 @@ export const orderHandlers = [
     }
 
     const customer = upsertCustomer({ ...body, telefono: normalizePhone(body.telefono) });
-    const items = reservation.products.map((product) => ({
-      product_id: product._id,
-      titulo: product.titulo,
-      sku: product.sku,
-      talla: product.talla_etiqueta,
-      precio_unitario: product.precio,
-      costo_unitario: product.costo,
-    }));
+    const items = reservation.products.map(orderItemFrom);
     const total = items.reduce((sum, item) => sum + item.precio_unitario, 0);
     const code = nextOrderCode();
     const message = buildWhatsappMessage(body.nombre.trim().split(/\s+/)[0], code, items, total);

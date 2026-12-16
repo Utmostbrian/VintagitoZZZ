@@ -980,3 +980,129 @@ describe('Inventario: pedido de la prenda reservada (pedido del 16/12/2026)', ()
     ]);
   });
 });
+
+describe('Inventario: estado manual de la prenda (pedido del 16/12/2026)', () => {
+  const PATCH_STOCK = apiPath('/api/admin/productos/:id/estado');
+  const stockSelect = (row, product) => row.queryByRole('combobox', { name: `Estado de ${product.titulo}` });
+  const manualSale = (product) =>
+    db.orders.find((order) => order.origen === 'manual' && order.items.some((item) => item.product_id === product._id));
+  const available = () => db.products.find((product) => product.estado_stock === 'disponible');
+
+  async function renderRow(product, options) {
+    const table = await renderInventory({ path: `/admin/inventario?q=${product.sku}`, ...options });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    return within(productRows(table)[0]);
+  }
+
+  it('el admin marca Agotado desde la lista: confirma en el modal y queda una venta manual pagada', async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, 'confirm');
+    const product = available();
+    const row = await renderRow(product);
+    const select = stockSelect(row, product);
+    expect(select).toHaveValue('disponible');
+    expect(within(select).getAllByRole('option').map((option) => option.textContent)).toEqual(['Disponible', 'Agotado']);
+    expect(coarsePointerShrinks(select)).toEqual([]);
+
+    await user.selectOptions(select, 'vendida');
+    const dialog = within(screen.getByRole('dialog', { name: '¿Marcar agotada?' }));
+    expect(dialog.getByText(new RegExp(`${product.titulo}.*venta manual`))).toBeInTheDocument();
+    await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(manualSale(product)).toMatchObject({ estado_flujo: 'pagado', cliente_id: null });
+    await waitFor(() => expect(stockSelect(row, product)).toHaveValue('vendida'));
+    expect(screen.getByRole('heading', { level: 2, name: 'Productos' })).toHaveFocus();
+    expect(confirmSpy).not.toHaveBeenCalled();
+  });
+
+  it('«Volver» deja la prenda como estaba, sin petición, y deshacer una venta manual la devuelve a Disponible', async () => {
+    const user = userEvent.setup();
+    const product = available();
+    let requests = 0;
+    // Sin respuesta propia, MSW sigue con el handler del mock: solo cuenta las peticiones.
+    server.use(
+      http.patch(PATCH_STOCK, () => {
+        requests += 1;
+      }),
+    );
+    const row = await renderRow(product);
+    await user.selectOptions(stockSelect(row, product), 'vendida');
+    await user.click(within(screen.getByRole('dialog', { name: '¿Marcar agotada?' })).getByRole('button', { name: 'Volver' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(stockSelect(row, product)).toHaveValue('disponible');
+    expect(requests).toBe(0);
+
+    await user.selectOptions(stockSelect(row, product), 'vendida');
+    await user.click(within(screen.getByRole('dialog', { name: '¿Marcar agotada?' })).getByRole('button', { name: 'Confirmar' }));
+    await waitFor(() => expect(stockSelect(row, product)).toHaveValue('vendida'));
+
+    await user.selectOptions(stockSelect(row, product), 'disponible');
+    const undo = within(screen.getByRole('dialog', { name: '¿Volver a Disponible?' }));
+    expect(undo.getByText(/anula la venta manual/)).toBeInTheDocument();
+    await user.click(undo.getByRole('button', { name: 'Confirmar' }));
+    await waitFor(() => expect(stockSelect(row, product)).toHaveValue('disponible'));
+    expect(manualSale(product).estado_flujo).toBe('cancelado');
+    expect(requests).toBe(2);
+  });
+
+  it.each([
+    ['vendida por un pedido web', () => db.products.find((product) => product.estado_stock === 'vendida'), ADMIN_EMAIL, 'Agotado'],
+    ['reservada con pedido', () => db.products.find((product) => product.estado_stock === 'reservada' && product.reservado_orden), ADMIN_EMAIL, STOCK_LABELS.reservada],
+    ['disponible vista por el curador', available, CURATOR_EMAIL, STOCK_LABELS.disponible],
+  ])('una prenda %s muestra la etiqueta sin select', async (_, productOf, email, label) => {
+    const product = productOf();
+    const row = await renderRow(product, { email });
+    expect(row.getByText(label)).toBeInTheDocument();
+    expect(stockSelect(row, product)).toBeNull();
+  });
+
+  it('el select queda deshabilitado mientras vuela la petición: un doble clic manda un solo PATCH', async () => {
+    const user = userEvent.setup();
+    const product = available();
+    let requests = 0;
+    let release;
+    const inFlight = new Promise((resolve) => {
+      release = resolve;
+    });
+    server.use(
+      http.patch(PATCH_STOCK, async () => {
+        requests += 1;
+        await inFlight;
+      }),
+    );
+    const row = await renderRow(product);
+    await user.selectOptions(stockSelect(row, product), 'vendida');
+    const confirm = within(screen.getByRole('dialog', { name: '¿Marcar agotada?' })).getByRole('button', { name: 'Confirmar' });
+    await user.dblClick(confirm);
+    expect(confirm).toBeDisabled();
+    expect(stockSelect(row, product)).toBeDisabled();
+    release();
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(requests).toBe(1);
+    expect(manualSale(product)).toBeDefined();
+  });
+
+  it('si otro admin ya la vendió, muestra el mensaje del API y recarga la fila con el estado real', async () => {
+    const user = userEvent.setup();
+    const product = available();
+    const message = 'La prenda cambió de estado mientras tanto. Recarga para ver cómo quedó.';
+    server.use(
+      http.patch(PATCH_STOCK, () => {
+        Object.assign(product, { estado_stock: 'vendida' });
+        return HttpResponse.json({ error: { codigo: 'NO_DISPONIBLE', mensaje: message } }, { status: 409 });
+      }),
+    );
+    const row = await renderRow(product);
+    await user.selectOptions(stockSelect(row, product), 'vendida');
+    const dialog = within(screen.getByRole('dialog', { name: '¿Marcar agotada?' }));
+    await user.click(dialog.getByRole('button', { name: 'Confirmar' }));
+
+    expect(await dialog.findByRole('alert')).toHaveTextContent(message);
+    expect(await row.findByText('Agotado')).toBeInTheDocument();
+    expect(stockSelect(row, product)).toBeNull();
+    await user.click(dialog.getByRole('button', { name: 'Volver' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
+});
