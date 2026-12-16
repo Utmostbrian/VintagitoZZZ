@@ -5,6 +5,7 @@ import { useIsAdmin } from '@/context/AuthContext';
 import { formatPrice } from '@/lib/money';
 import { formatCell } from '../finance/reportFormat';
 import { CategoryFilter } from './CategoryFilter';
+import { Dropdown } from './Dropdown';
 import { RetryAlert } from './RetryAlert';
 import { MANUAL_STOCK_STATES, ORDER_STATE_LABELS } from './stockChange';
 import { PAGE_SIZE } from './useProductPages';
@@ -23,19 +24,17 @@ const WIREFRAME_WIDTHS = {
   actions: 'lg:w-[calc(127.5/1112*100%)]',
 };
 const ADMIN_WIDTHS = {
-  product: 'lg:w-[calc(236/1112*100%)]',
+  product: 'lg:w-[calc(226/1112*100%)]',
   type: 'lg:w-[calc(124/1112*100%)]',
   collection: 'lg:w-[calc(128/1112*100%)]',
   price: 'lg:w-[calc(124/1112*100%)]',
   cost: 'lg:w-[calc(132/1112*100%)]',
   profit: 'lg:w-[calc(124/1112*100%)]',
-  state: 'lg:w-[calc(124/1112*100%)]',
-  actions: 'lg:w-[calc(120/1112*100%)]',
+  state: 'lg:w-[calc(154/1112*100%)]',
+  actions: 'lg:w-[calc(100/1112*100%)]',
 };
 const ACTION_CLASS = 'flex size-11 items-center justify-center rounded-full hover:bg-canvas';
 const STOCK_BADGE_CLASS = 'inline-block min-w-20 rounded-[5px] bg-canvas px-2 text-center text-xs leading-[25px] font-medium text-ink lg:translate-y-[1.5px]';
-// El select conserva la etiqueta del wireframe con puntero fino; al tacto llega a 44 px.
-const STOCK_SELECT_CLASS = 'min-h-11 min-w-20 rounded-[5px] bg-canvas px-2 text-xs font-medium text-ink disabled:opacity-60 lg:pointer-fine:min-h-[25px]';
 const ROW_ICON_CLASS = 'size-[15px] text-muted lg:translate-y-[2.5px]';
 // Caja de 24 px del wireframe; el ::before lleva el área táctil a 44 px de alto.
 const PAGE_BUTTON_CLASS =
@@ -73,18 +72,19 @@ function StockState({ product, isAdmin, changingStockId, onStockChange }) {
   // El curador no cambia estados (el endpoint es solo del admin): ve la etiqueta.
   if (!isAdmin) return <span className={STOCK_BADGE_CLASS}>{PANEL_STOCK_LABELS[product.estado_stock]}</span>;
   return (
-    <select
-      aria-label={`Estado de ${product.titulo}`}
-      value={product.estado_stock}
+    <Dropdown
+      label={
+        <>
+          <span className="sr-only">Estado de {product.titulo}:</span> {PANEL_STOCK_LABELS[product.estado_stock]}
+        </>
+      }
+      legend={`Estado de ${product.titulo}`}
+      type="radio"
+      options={MANUAL_STOCK_STATES.map((state) => ({ value: state, label: PANEL_STOCK_LABELS[state], checked: state === product.estado_stock }))}
+      onSelect={(target) => onStockChange({ product, target })}
       disabled={changingStockId === product._id}
-      onChange={(event) => onStockChange({ product, target: event.target.value })}
-      className={STOCK_SELECT_CLASS}
-    >
-      {product.estado_stock === 'reservada' && <option value="reservada" disabled>{PANEL_STOCK_LABELS.reservada}</option>}
-      {MANUAL_STOCK_STATES.map((state) => (
-        <option key={state} value={state}>{PANEL_STOCK_LABELS[state]}</option>
-      ))}
-    </select>
+      floating
+    />
   );
 }
 
@@ -106,7 +106,7 @@ function ProductRow({ product, isAdmin, onEdit, onDelete, changingStockId, onSto
           <td className="pr-4 whitespace-nowrap">{formatCell(product.ganancia_bruta, 'moneda')}</td>
         </>
       )}
-      <td className="pr-4">
+      <td className="py-1 pr-4">
         <StockState product={product} isAdmin={isAdmin} changingStockId={changingStockId} onStockChange={onStockChange} />
         {PUBLICATION_LABELS[product.estado_publicacion] && (
           <span className="mt-1 block text-xs text-muted">{PUBLICATION_LABELS[product.estado_publicacion]}</span>

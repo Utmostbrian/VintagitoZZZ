@@ -71,4 +71,21 @@ describe('Dropdown', () => {
     document.removeEventListener('keydown', onDialogKey);
     expect(onDialogKey).toHaveBeenCalledTimes(1);
   });
+
+  it('deshabilitado no abre la lista', async () => {
+    render(<Dropdown label="Estado" legend="Estado" type="radio" options={OPTIONS} onSelect={vi.fn()} disabled />);
+    const button = screen.getByRole('button', { name: 'Estado' });
+    expect(button).toBeDisabled();
+    await userEvent.click(button);
+    expect(screen.queryByRole('group', { name: 'Estado' })).toBeNull();
+  });
+
+  it('solo con `floating` la lista sale del contenedor con scroll; sin él cuelga del botón como siempre', async () => {
+    const { rerender } = render(<Dropdown label="Estado" legend="Estado" type="radio" options={OPTIONS} onSelect={vi.fn()} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Estado' }));
+    expect(screen.getByRole('group', { name: 'Estado' })).toHaveClass('absolute', 'top-full', 'left-0');
+    rerender(<Dropdown label="Estado" legend="Estado" type="radio" options={OPTIONS} onSelect={vi.fn()} floating />);
+    expect(screen.getByRole('group', { name: 'Estado' })).toHaveClass('fixed', '[position-try-fallbacks:flip-block]');
+    expect(screen.getByRole('group', { name: 'Estado' })).not.toHaveClass('absolute');
+  });
 });

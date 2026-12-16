@@ -1689,3 +1689,22 @@ historial.
 
 **Riesgo:** si una prenda cambia de estado de verdad (se reserva o se vende) mientras alguien pagina, puede repetirse o
 faltar hasta recargar. El carrito vive en el navegador del cliente: el panel solo conoce la prenda cuando hay reserva.
+
+## 62. El control de Estado usa el desplegable del panel (16/12/2026)
+
+**Hoy:** la columna Estado del admin era un `<select>` nativo (cambio 60), con la lista del navegador.
+
+**Pedido del usuario (16/12/2026):** que el control tenga el estilo de VintagitoZZZ.
+
+**Cambio:**
+
+- Estado usa `inventory/Dropdown.jsx`, el mismo de «Categoría» y del formulario de prenda. El botón muestra el estado
+  actual y se anuncia «Estado de {título}: {estado}». La lista trae solo Disponible y Agotado: «Reservada» se ve en el
+  botón y no se puede elegir. El curador sigue viendo la etiqueta.
+- `Dropdown` suma `disabled` y `floating`. Con `floating` la lista se ancla al botón con CSS y sale del contenedor con
+  scroll de la tabla, que la recortaba; se abre hacia arriba si abajo no cabe. Los demás usos no cambian.
+- El control se deshabilita solo mientras vuela la petición. Antes también con el modal abierto, y el navegador perdía
+  el foco: «Volver» no lo devolvía al control.
+- En la tabla del admin, Estado pasa de 124 a 154 de 1112, a costa de Producto (226) y Acciones (100).
+
+**Riesgo:** un navegador sin anclaje CSS abre la lista siempre hacia abajo.

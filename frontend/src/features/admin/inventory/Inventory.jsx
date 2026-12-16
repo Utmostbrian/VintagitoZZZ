@@ -20,6 +20,7 @@ export default function Inventory() {
   const [form, setForm] = useState(null);
   const [toDelete, setToDelete] = useState(null);
   const [stockChange, setStockChange] = useState(null);
+  const [changingStockId, setChangingStockId] = useState(null);
   const productsHeadingRef = useRef(null);
   const rowChangedRef = useRef(false);
 
@@ -42,11 +43,13 @@ export default function Inventory() {
 
   // Un 409 (otro admin ya la cambió, reserva vencida) sube al diálogo; la lista se recarga igual para mostrar el estado real.
   async function handleStockChange({ product, target }) {
+    setChangingStockId(product._id);
     try {
       await changeProductStock(product._id, { target, current: product.estado_stock });
       rowChangedRef.current = true;
       closeStockChange();
     } finally {
+      setChangingStockId(null);
       pages.reload();
     }
   }
@@ -79,7 +82,7 @@ export default function Inventory() {
             onAdd={() => setForm({ product: null })}
             onEdit={(product) => setForm({ product })}
             onDelete={setToDelete}
-            changingStockId={stockChange?.product._id}
+            changingStockId={changingStockId}
             onStockChange={setStockChange}
           />
           <Presence when={form}>
