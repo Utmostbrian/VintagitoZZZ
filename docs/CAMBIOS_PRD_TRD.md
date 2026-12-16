@@ -1601,3 +1601,19 @@ dirección `/admin/*` inexistente deja la página en blanco.
 - Una ruta `/admin/*` inexistente lleva al login sin sesión y al 404 con sesión.
 
 **Riesgo:** «Entregado» sigue sin botón (la prenda ya figura agotada); si hace falta, se agrega al mapa de acciones.
+
+## 59. Categoría y colección en Inventario, y estado manual de la prenda (16/12/2026)
+
+**Hoy:** `GET /api/admin/productos` (como el listado público) devuelve `tipo_id`, `coleccion_id` y `estilo_id`
+poblados con `{ _id, nombre, slug }`, pero el panel los trataba como ids: Inventario mostraba «—» en Categoría y
+Colección, el selector de destacados de «Mi página» dejaba esas celdas vacías y editar una prenda reenviaba el objeto,
+que el esquema rechaza con 422 «Elige una categoría». Los mocks devolvían ids planos y por eso las pruebas no lo
+veían.
+
+**Pedido del usuario (16/12/2026):** que el dueño cambie a mano el estado de la prenda con una lista cuando la vende
+fuera de la web.
+
+**Cambio:**
+
+- Inventario y el selector de destacados leen el nombre de la referencia poblada; el formulario de edición toma su
+  `_id`. Se borra `nameById`, que ya no tiene uso. Los mocks del listado público y del panel devuelven la forma real.

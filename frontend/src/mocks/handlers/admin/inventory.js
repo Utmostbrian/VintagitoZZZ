@@ -5,6 +5,7 @@ import { env } from '@/lib/env';
 import { ACCEPTED_IMAGE_TYPES, MISSING_PHOTO_MESSAGE, lacksRequiredPhoto, maxImageBytes } from '@/lib/imageUpload';
 import { db } from '../../db';
 import { apiPath, effectiveStock, errorResponse, productPageSize } from '../../http';
+import { listedTaxonomies } from '../catalog';
 import { currentUser, requireRole } from '../auth';
 
 /**
@@ -32,6 +33,9 @@ function toAdminProduct(product) {
   if (!isAdmin()) return visible;
   return { ...visible, costo: costo ?? null, ganancia_bruta: grossProfit(product.precio, costo) };
 }
+
+/** Como listarAdmin y obtenerAdmin del Core API: categoría, colección y estilo llegan poblados con { _id, nombre, slug }. */
+const toListedAdminProduct = (product) => ({ ...toAdminProduct(product), ...listedTaxonomies(product) });
 
 /** Como el listado del backend: el admin recibe el pedido que reserva la prenda, o null si ya no existe. */
 function withReservationOrder(product) {
@@ -111,7 +115,7 @@ function listProducts(url) {
   const start = cursor ? matches.findIndex((product) => product._id === cursor) + 1 : 0;
   const page = matches.slice(start, start + limit);
   return {
-    items: page.map((product) => withReservationOrder(toAdminProduct(product))),
+    items: page.map((product) => withReservationOrder(toListedAdminProduct(product))),
     total: matches.length,
     siguiente_cursor: start + limit < matches.length ? page.at(-1)._id : null,
     resumen: inventorySummary(),
@@ -125,7 +129,7 @@ const productHandlers = [
     const denied = requireRole(EDITORS);
     if (denied) return denied;
     const product = db.products.find((item) => item._id === params.id);
-    return product ? HttpResponse.json(toAdminProduct(product)) : notFound('La prenda');
+    return product ? HttpResponse.json(toListedAdminProduct(product)) : notFound('La prenda');
   }),
 
   http.post(apiPath('/api/admin/productos/imagenes'), async ({ request }) => {

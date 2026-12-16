@@ -173,7 +173,9 @@ describe('Mi página (P-14, RF-06 y RF-26)', () => {
     await user.type(within(dialog).getByRole('searchbox', { name: 'Buscar por nombre o SKU' }), 'vtz-0002');
     expect(await within(dialog).findByText('Mostrando 1–1 de 1 productos')).toBeInTheDocument();
     const row = within(dialog).getByRole('row', { name: /VTZ-0002/ });
+    const product = db.products.find((item) => item.sku === 'VTZ-0002');
     expect(await within(row).findByText('Soleras')).toBeInTheDocument();
+    expect(within(row).getByText(db.collections.find((item) => item._id === product.coleccion_id).nombre)).toBeInTheDocument();
     await user.click(within(row).getByRole('button', { name: 'Seleccionar' }));
 
     expect(within(featured).getByText('Solera Adidas NFL')).toBeInTheDocument();

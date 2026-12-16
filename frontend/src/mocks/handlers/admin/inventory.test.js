@@ -72,7 +72,7 @@ describe('GET /api/admin/productos (mock, TRD §4 y §5)', () => {
     expect(bySku.items.map((item) => item._id)).toEqual([target._id]);
     const type = db.types.find((item) => item._id === target.tipo_id);
     const byType = await (await call(`/api/admin/productos?tipo=${type.slug}&limite=60`)).json();
-    expect(byType.items.every((item) => item.tipo_id === type._id)).toBe(true);
+    expect(byType.items.every((item) => item.tipo_id._id === type._id)).toBe(true);
     expect(byType.total).toBe(db.products.filter((product) => product.tipo_id === type._id).length);
   });
 
@@ -196,7 +196,7 @@ describe('taxonomías (mock, TRD §4)', () => {
     const style = await (await call('/api/admin/estilos', { method: 'POST', body: { nombre: 'Estilo sintético' } })).json();
     await call(`/api/admin/colecciones/${coleccion_id}`, { method: 'PATCH', body: { estilo_id: style._id } });
     const product = await (await call(`/api/admin/productos/${productId}`)).json();
-    expect(product.estilo_id).toBe(style._id);
+    expect(product.estilo_id._id).toBe(style._id);
     expect(db.products.some((item) => item.estilo_id === oldStyle && item.coleccion_id === coleccion_id)).toBe(false);
   });
 

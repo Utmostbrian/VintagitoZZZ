@@ -446,6 +446,30 @@ describe('Inventario: alta y edición de prendas (RF-16, RF-17)', () => {
     expect(await form.findByRole('alert')).toHaveTextContent('El nombre es obligatorio');
   });
 
+  it('con las taxonomías pobladas del Core API, la fila nombra categoría y colección y editar reenvía sus ids sin 422', async () => {
+    const user = userEvent.setup();
+    const target = db.products[1];
+    const typeName = db.types.find((type) => type._id === target.tipo_id).nombre;
+    const collectionName = db.collections.find((collection) => collection._id === target.coleccion_id).nombre;
+    let sent;
+    server.use(
+      http.patch(apiPath('/api/admin/productos/:id'), async ({ request }) => {
+        sent = await request.clone().json();
+      }),
+    );
+    const table = await renderInventory({ path: `/admin/inventario?q=${target.sku}` });
+    await waitFor(() => expect(productRows(table)).toHaveLength(1));
+    const cells = within(productRows(table)[0]).getAllByRole('cell').map((cell) => cell.textContent);
+    expect(cells.slice(1, 3)).toEqual([typeName, collectionName]);
+
+    await user.click(table.getByRole('button', { name: `Editar ${target.titulo}` }));
+    const form = within(await screen.findByRole('dialog', { name: 'Editar prenda' }));
+    await user.type(form.getByRole('spinbutton', { name: 'Precio de venta' }), '1');
+    await user.click(form.getByRole('button', { name: 'Guardar cambios' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(sent).toMatchObject({ tipo_id: target.tipo_id, coleccion_id: target.coleccion_id });
+  });
+
   it('edita el precio de una prenda existente', async () => {
     const user = userEvent.setup();
     const target = db.products[1];

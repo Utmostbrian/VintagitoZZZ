@@ -6,7 +6,6 @@ import { formatPrice } from '@/lib/money';
 import { ORDER_ACTIONS, ORDER_STATE_LABELS, orderActionsFor } from './orderActions';
 import { formatCell } from '../finance/reportFormat';
 import { CategoryFilter } from './CategoryFilter';
-import { nameById } from './nameById';
 import { RetryAlert } from './RetryAlert';
 import { PAGE_SIZE } from './useProductPages';
 
@@ -68,7 +67,7 @@ function SearchForm({ query, onSearch }) {
   );
 }
 
-function ProductRow({ product, taxonomies, isAdmin, onEdit, onDelete, onOrderAction }) {
+function ProductRow({ product, isAdmin, onEdit, onDelete, onOrderAction }) {
   // Solo el admin recibe el pedido (el PATCH de pedidos es adminOnly); una reserva vencida ya se ve disponible.
   const order = product.estado_stock === 'reservada' ? product.pedido : null;
   return (
@@ -77,8 +76,8 @@ function ProductRow({ product, taxonomies, isAdmin, onEdit, onDelete, onOrderAct
         <p className="text-[15px] leading-5 font-medium text-ink">{product.titulo}</p>
         <p className="text-[10px] text-muted">{product.sku}</p>
       </td>
-      <td className="pr-4 text-ink">{nameById(taxonomies.types, product.tipo_id)}</td>
-      <td className="pr-4">{nameById(taxonomies.collections, product.coleccion_id)}</td>
+      <td className="pr-4 text-ink">{product.tipo_id?.nombre ?? '—'}</td>
+      <td className="pr-4">{product.coleccion_id?.nombre ?? '—'}</td>
       <td className="pr-4 whitespace-nowrap">{formatPrice(product.precio)}</td>
       {isAdmin && (
         <>
@@ -163,7 +162,7 @@ function Pagination({ pages, page }) {
   );
 }
 
-function TableBody({ pages, taxonomies, isAdmin, onEdit, onDelete, onOrderAction }) {
+function TableBody({ pages, isAdmin, onEdit, onDelete, onOrderAction }) {
   if (!pages.data) return <tbody />;
   if (!pages.data.items.length) {
     return (
@@ -179,7 +178,7 @@ function TableBody({ pages, taxonomies, isAdmin, onEdit, onDelete, onOrderAction
   return (
     <tbody>
       {pages.data.items.map((product) => (
-        <ProductRow key={product._id} product={product} taxonomies={taxonomies} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} onOrderAction={onOrderAction} />
+        <ProductRow key={product._id} product={product} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} onOrderAction={onOrderAction} />
       ))}
     </tbody>
   );
@@ -224,7 +223,7 @@ export function ProductsPanel({ pages, taxonomies, headingRef, onAdd, onEdit, on
               <th scope="col" className={`${widths.actions} rounded-r-[4px] pl-5 font-medium`}>Acciones</th>
             </tr>
           </thead>
-          <TableBody pages={pages} taxonomies={taxonomies} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} onOrderAction={onOrderAction} />
+          <TableBody pages={pages} isAdmin={isAdmin} onEdit={onEdit} onDelete={onDelete} onOrderAction={onOrderAction} />
         </table>
       </div>
       {pages.data && <Pagination pages={pages} page={pages.data} />}
