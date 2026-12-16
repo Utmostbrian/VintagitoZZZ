@@ -619,3 +619,89 @@ describe('Bloque 1: Panel de administración de inventario y taxonomías', () =>
     expect(res.status).toBe(409);
   });
 });
+
+describe('GET /api/admin/productos: reservadas, luego disponibles y al final agotadas (pedido del 16/12/2026)', () => {
+  const PREFIX = 'Agrupada';
+  const MINUTE = 60 * 1000;
+  // Cada grupo conserva el orden de siempre (_id descendente); una reserva vencida ya cuenta como disponible.
+  const EXPECTED = ['Agrupada 5', 'Agrupada 1', 'Agrupada 6', 'Agrupada 3', 'Agrupada 2', 'Agrupada 4', 'Agrupada 0'];
+  let created;
+  let otherType;
+
+  beforeAll(async () => {
+    otherType = await GarmentType.findOne({ _id: { $ne: garmentType._id } });
+    const stock = [
+      { estado_stock: 'vendida' },
+      { estado_stock: 'reservada', reservado_hasta: new Date(Date.now() + 30 * MINUTE) },
+      { estado_stock: 'disponible' },
+      { estado_stock: 'reservada', reservado_hasta: new Date(Date.now() - MINUTE) },
+      { estado_stock: 'vendida' },
+      { estado_stock: 'reservada', reservado_hasta: new Date(Date.now() + 30 * MINUTE) },
+      { estado_stock: 'disponible' },
+    ];
+    created = [];
+    for (const [index, state] of stock.entries()) {
+      created.push(await Product.create({
+        sku: `VTZ-AGR${index}`,
+        slug: `agrupada-${index}`,
+        titulo: `${PREFIX} ${index}`,
+        precio: 50,
+        ...state,
+        estado_publicacion: 'publicada',
+        estilo_id: style._id,
+        coleccion_id: collection._id,
+        tipo_id: [1, 2, 4].includes(index) ? otherType._id : garmentType._id,
+      }));
+    }
+  });
+
+  /** Recorre las páginas con el cursor; `betweenPages` corre después de cada una. */
+  async function walk(path, { token = adminToken, limite = 2, betweenPages = async () => {} } = {}) {
+    const seen = [];
+    let cursor = null;
+    for (let page = 0; page <= created.length; page += 1) {
+      const response = await request(app)
+        .get(`${path}&limite=${limite}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`)
+        .set('Authorization', `Bearer ${token}`);
+      expect(response.status).toBe(200);
+      seen.push(...response.body.items.map((item) => item.titulo));
+      cursor = response.body.siguiente_cursor;
+      if (!cursor) break;
+      await betweenPages();
+    }
+    return seen;
+  }
+
+  it.each([['admin'], ['curador']])('en una página, para el %s', async (role) => {
+    const token = role === 'admin' ? adminToken : curadorToken;
+    const response = await request(app).get(`/api/admin/productos?q=${PREFIX}&limite=20`).set('Authorization', `Bearer ${token}`);
+    expect(response.body.items.map((item) => item.titulo)).toEqual(EXPECTED);
+    expect(response.body.siguiente_cursor).toBeNull();
+  });
+
+  it('paginando de a 2 cruza de reservadas a disponibles y a agotadas sin repetir ni perder', async () => {
+    expect(await walk(`/api/admin/productos?q=${PREFIX}`)).toEqual(EXPECTED);
+    expect(await walk(`/api/admin/productos?q=${PREFIX}`, { limite: 1, token: curadorToken })).toEqual(EXPECTED);
+  });
+
+  it('respeta q y tipo', async () => {
+    expect(await walk(`/api/admin/productos?q=${PREFIX}&tipo=${otherType.slug}`, { limite: 1 }))
+      .toEqual(['Agrupada 1', 'Agrupada 2', 'Agrupada 4']);
+    expect(await walk('/api/admin/productos?q=VTZ-AGR[0-3]')).toEqual(['Agrupada 1', 'Agrupada 3', 'Agrupada 2', 'Agrupada 0']);
+  });
+
+  it('una reserva ya mostrada que vence entre páginas no vuelve a salir entre las disponibles', async () => {
+    const shown = created[5];
+    await Product.updateOne({ _id: shown._id }, { reservado_hasta: new Date(Date.now() + MINUTE) });
+    onTestFinished(async () => {
+      vi.useRealTimers();
+      await Product.updateOne({ _id: shown._id }, { reservado_hasta: shown.reservado_hasta });
+    });
+    const afterExpiry = Date.now() + 2 * MINUTE;
+    const seen = await walk(`/api/admin/productos?q=${PREFIX}`, {
+      limite: 1,
+      betweenPages: async () => vi.setSystemTime(afterExpiry),
+    });
+    expect(seen).toEqual(EXPECTED);
+  });
+});

@@ -1671,3 +1671,21 @@ siempre el control del admin.
 cubre pedidos manuales) y recorre `orders`; es una acción manual y poco frecuente del admin. Un pedido devuelto en
 parte sigue `entregado`/`pagado` con menos ítems; el detalle del pedido no muestra la prenda devuelta, solo el
 historial.
+
+## 61. Orden de Inventario: reservadas, disponibles y agotadas (16/12/2026)
+
+**Hoy:** `GET /api/admin/productos` ordenaba solo por `_id` descendente y mezclaba los estados.
+
+**Pedido del usuario (16/12/2026):** las prendas que alguien tiene reservadas van primero y después las disponibles.
+
+**Cambio:**
+
+- El listado del panel recorre tres grupos: reservas vigentes, disponibles (con las reservas vencidas, que ya se ven
+  así) y agotadas. Dentro de cada uno sigue `_id` descendente. Vale para el admin y el curador, con `q` y `tipo`.
+- `siguiente_cursor` pasa a ser `<hora de la primera página>_<grupo>_<_id>`; el panel lo reenvía sin leerlo. Los grupos
+  se calculan con esa hora en todas las páginas: una reserva que vence entre páginas no se repite ni se pierde, y su
+  etiqueta muestra el estado real. Un cursor con otro formato vuelve a la primera página.
+- `total` cuenta todas las prendas del filtro en cada página; antes contaba solo las que quedaban tras el cursor.
+
+**Riesgo:** si una prenda cambia de estado de verdad (se reserva o se vende) mientras alguien pagina, puede repetirse o
+faltar hasta recargar. El carrito vive en el navegador del cliente: el panel solo conoce la prenda cuando hay reserva.

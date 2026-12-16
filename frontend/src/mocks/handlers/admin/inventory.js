@@ -100,16 +100,21 @@ function inventorySummary() {
   };
 }
 
+// Como ProductoService.listarAdmin: reservas vigentes, disponibles y al final agotadas.
+const STOCK_ORDER = ['reservada', 'disponible', 'vendida'];
+
 function listProducts(url) {
   const params = url.searchParams;
   const query = params.get('q')?.trim().toLowerCase() ?? '';
   const typeSlugs = params.get('tipo')?.split(',').filter(Boolean) ?? [];
   const typeIds = new Set(db.types.filter((type) => typeSlugs.includes(type.slug)).map((type) => type._id));
-  const matches = db.products.filter(
-    (product) =>
-      (!query || `${product.titulo} ${product.sku}`.toLowerCase().includes(query)) &&
-      (!typeSlugs.length || typeIds.has(product.tipo_id)),
-  );
+  const matches = db.products
+    .filter(
+      (product) =>
+        (!query || `${product.titulo} ${product.sku}`.toLowerCase().includes(query)) &&
+        (!typeSlugs.length || typeIds.has(product.tipo_id)),
+    )
+    .sort((a, b) => STOCK_ORDER.indexOf(effectiveStock(a)) - STOCK_ORDER.indexOf(effectiveStock(b)));
   const limit = productPageSize(params.get('limite'));
   const cursor = params.get('cursor');
   const start = cursor ? matches.findIndex((product) => product._id === cursor) + 1 : 0;
