@@ -1,4 +1,4 @@
-import { ProductoService } from '../services/index.js';
+import { ProductoService, VentaManualService } from '../services/index.js';
 
 export async function listar(req, res, next) {
   try {
@@ -41,6 +41,15 @@ export async function listarAdmin(req, res, next) {
   try {
     const rol = req.user?.rol || 'admin';
     const resultado = await ProductoService.listarAdmin(req.query, rol);
+    res.status(200).json(resultado);
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function cambiarEstadoStock(req, res, next) {
+  try {
+    const resultado = await VentaManualService.cambiarEstado(req.params.id, req.body.estado_stock, req.user.id);
     res.status(200).json(resultado);
   } catch (error) {
     next(error);

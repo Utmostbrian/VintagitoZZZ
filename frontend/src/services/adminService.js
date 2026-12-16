@@ -12,6 +12,9 @@ const resource = (path) => ({
 export const getDashboard = (query) => apiRequest('/api/admin/dashboard', { query });
 
 export const adminProducts = resource('/api/admin/productos');
+/** Disponible ↔ Agotado a mano: el Core API registra o anula la venta manual de la prenda. */
+export const changeProductStock = (id, estadoStock) =>
+  apiRequest(`/api/admin/productos/${encodeURIComponent(id)}/estado`, { method: 'PATCH', body: { estado_stock: estadoStock } });
 export const adminStyles = resource('/api/admin/estilos');
 export const adminCollections = resource('/api/admin/colecciones');
 export const adminGarmentTypes = resource('/api/admin/tipos');

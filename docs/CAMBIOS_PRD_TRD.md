@@ -1601,3 +1601,35 @@ dirección `/admin/*` inexistente deja la página en blanco.
 - Una ruta `/admin/*` inexistente lleva al login sin sesión y al 404 con sesión.
 
 **Riesgo:** «Entregado» sigue sin botón (la prenda ya figura agotada); si hace falta, se agrega al mapa de acciones.
+
+## 59. Categoría y colección en Inventario, y estado manual de la prenda (16/12/2026)
+
+**Hoy:** `GET /api/admin/productos` (como el listado público) devuelve `tipo_id`, `coleccion_id` y `estilo_id`
+poblados con `{ _id, nombre, slug }`, pero el panel los trataba como ids: Inventario mostraba «—» en Categoría y
+Colección, el selector de destacados de «Mi página» dejaba esas celdas vacías y editar una prenda reenviaba el objeto,
+que el esquema rechaza con 422 «Elige una categoría». Los mocks devolvían ids planos y por eso las pruebas no lo
+veían.
+
+**Pedido del usuario (16/12/2026):** que el dueño cambie a mano el estado de la prenda con una lista cuando la vende
+fuera de la web.
+
+**Cambio:**
+
+- Inventario y el selector de destacados leen el nombre de la referencia poblada; el formulario de edición toma su
+  `_id`. Se borra `nameById`, que ya no tiene uso. Los mocks del listado público y del panel devuelven la forma real.
+- La columna Estado de Inventario es, para el admin, una lista con Disponible y Agotado. Pasar a Agotado registra
+  en una transacción un pedido `pagado` de origen `manual` (nuevo valor de `ORDER_ORIGINS`), sin cliente, con el
+  precio y el costo de la prenda: lo cuentan finanzas, el dashboard y la predicción, que leen pedidos vendidos.
+  Volver a Disponible cancela solo ese pedido (queda en el historial); una prenda vendida por un pedido web responde
+  409 y la lista no la ofrece. Endpoint `PATCH /api/admin/productos/:id/estado` (solo admin; 422 si pide
+  `reservada`). Ambos cambios piden confirmación en el modal de siempre («Confirmar» / «Volver»).
+- La prenda reservada con pedido sigue con las acciones del pedido (entrada 58); el curador ve la etiqueta. Una reserva
+  vencida cuenta como disponible y se puede vender a mano. No se exige que la prenda esté publicada: la venta fuera
+  de la web no pasa por el catálogo.
+- `listarAdmin` marca `venta_manual` en las prendas vendidas que se pueden deshacer (solo para el admin).
+- Migración `20261216120000-origen-manual-en-pedidos`: agrega `manual` al enum de `origen` en el validador de
+  `orders` y crea el índice parcial `manual_sale_by_product` (`items.product_id`, solo pedidos manuales).
+
+**Riesgo:** el down de la migración quita `manual` del validador; los pedidos manuales que ya existan quedan fuera
+del esquema (la validación es `moderate`, así que solo falla al editarlos). En los movimientos de finanzas la venta
+manual aparece con categoría `manual`.

@@ -5,8 +5,14 @@ import {
   PRODUCT_CONDITION_RANGE,
   PRODUCT_PAGE_SIZE,
   PUBLICATION_STATES,
+  STOCK_STATES,
 } from '@vintagitozzz/database';
 import { z } from 'zod';
+
+// La reserva solo nace de un pedido web: a mano, la prenda pasa entre disponible y vendida (Agotado).
+export const cambiarEstadoStockSchema = z.object({
+  estado_stock: z.enum(STOCK_STATES.filter((state) => state !== 'reservada'), { error: 'Elige Disponible o Agotado' }),
+});
 
 export const disponibilidadSchema = z.object({
   ids: z.array(z.string().trim().min(1, 'ID no puede estar vacío')).min(1, 'Se requiere al menos un ID').max(MAX_PRODUCT_IDS_PER_REQUEST),

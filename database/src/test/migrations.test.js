@@ -15,6 +15,7 @@ import * as removeY2k from '../../migrations/20261212120000-quitar-y2k-del-sitio
 import * as latestPosts from '../../migrations/20261212130000-capturas-de-ultima-publicacion';
 import * as curatedCollections from '../../migrations/20261215120000-ocho-prendas-por-coleccion';
 import * as removeShorts from '../../migrations/20261215130000-quitar-filtro-shorts';
+import * as manualOrders from '../../migrations/20261216120000-origen-manual-en-pedidos';
 import { seedCatalog } from '../seed/seedDatabase';
 
 let memory;
@@ -29,7 +30,7 @@ describe('migraciones (TRD v1.4 §8)', () => {
   it('crea todas las colecciones con sus índices', async () => {
     const collections = (await memory.db.listCollections().toArray()).map(({ name }) => name);
     expect(collections).toEqual(expect.arrayContaining(Object.keys(INDEXES)));
-    const expected = { ...INDEXES, documents: [...INDEXES.documents, EXPENSES_INDEX] };
+    const expected = { ...INDEXES, documents: [...INDEXES.documents, EXPENSES_INDEX], orders: [...INDEXES.orders, manualOrders.MANUAL_SALE_INDEX] };
     for (const [name, indexes] of Object.entries(expected)) {
       expect(await indexNames(name)).toEqual(['_id_', ...indexes.map((index) => index.name)].sort());
     }
@@ -373,5 +374,23 @@ describe('migraciones (TRD v1.4 §8)', () => {
     expect(forecast.predicciones.map(({ tipo_id }) => String(tipo_id))).not.toContain(String(shorts._id));
     expect(forecast.predicciones).toHaveLength(1);
     await memory.db.collection('forecasts').deleteMany({});
+  });
+
+  // Pedido del usuario (16/12/2026): la venta marcada a mano en Inventario se guarda como pedido de origen manual.
+  it('acepta pedidos de origen manual sin abrir otros orígenes, y down lo revierte', async () => {
+    const orders = memory.db.collection('orders');
+    const order = (codigo_orden, origen) => ({ codigo_orden, total: 100, estado_flujo: 'pagado', origen });
+
+    await manualOrders.down(memory.db);
+    expect(await indexNames('orders')).not.toContain(manualOrders.MANUAL_SALE_INDEX.name);
+    await expect(orders.insertOne(order('ORD-MANUAL-1', 'manual'))).rejects.toThrow(/Document failed validation/);
+
+    await manualOrders.up(memory.db);
+    await manualOrders.up(memory.db);
+    await orders.insertOne(order('ORD-MANUAL-1', 'manual'));
+    await expect(orders.insertOne(order('ORD-OTRO-1', 'tienda'))).rejects.toThrow(/Document failed validation/);
+    await expect(orders.insertOne({ origen: 'manual' })).rejects.toThrow(/Document failed validation/);
+    await orders.deleteMany({ codigo_orden: /^ORD-MANUAL-/ });
+    expect(await indexNames('orders')).toContain(manualOrders.MANUAL_SALE_INDEX.name);
   });
 });

@@ -18,7 +18,7 @@ import { uploadDocument, uploadProductImages, uploadSalesCsv, uploadSingleProduc
 import { asistenteSchema } from '../schemas/asistenteSchemas.js';
 import { cambiarImagenSchema, editarSitioSchema } from '../schemas/sitioSchemas.js';
 import { crearPublicacionSchema, editarPublicacionSchema, vincularPrendasSchema } from '../schemas/socialSchemas.js';
-import { crearProductoSchema, editarProductoSchema, listarProductosQuerySchema } from '../schemas/productoSchemas.js';
+import { cambiarEstadoStockSchema, crearProductoSchema, editarProductoSchema, listarProductosQuerySchema } from '../schemas/productoSchemas.js';
 import { cambiarEstadoPedidoSchema, listarPedidosQuerySchema } from '../schemas/pedidoSchemas.js';
 import {
   crearColeccionSchema,
@@ -58,6 +58,7 @@ router.patch(
   validate(editarProductoSchema),
   productoController.editar,
 );
+router.patch('/productos/:id/estado', adminOnly, validate(cambiarEstadoStockSchema), productoController.cambiarEstadoStock);
 router.delete('/productos/:id', staffOnly, productoController.eliminar);
 
 router.get('/estilos', staffOnly, taxonomiaController.listarEstilosAdmin);

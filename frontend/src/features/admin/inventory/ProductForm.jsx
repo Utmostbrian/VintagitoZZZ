@@ -27,8 +27,8 @@ const toNumberOrNull = (value) => (value === '' ? null : Number(value));
 function draftFrom(product) {
   return {
     titulo: product?.titulo ?? '',
-    tipo_id: product?.tipo_id ?? '',
-    coleccion_id: product?.coleccion_id ?? '',
+    tipo_id: product?.tipo_id?._id ?? '',
+    coleccion_id: product?.coleccion_id?._id ?? '',
     talla_etiqueta: product?.talla_etiqueta ?? '',
     condicion: product?.condicion ?? '',
     largo: product?.medidas_cm?.largo ?? '',

@@ -14,7 +14,9 @@ export const ORDER_TRANSITIONS = {
   entregado: [],
   cancelado: [],
 };
-export const ORDER_ORIGINS = ['web', 'importado'];
+/** Venta marcada a mano desde Inventario: el pedido no viene de la web ni de un import. */
+export const MANUAL_ORDER_ORIGIN = 'manual';
+export const ORDER_ORIGINS = ['web', 'importado', MANUAL_ORDER_ORIGIN];
 
 export const CUSTOMER_SEGMENTS = ['recurrente', 'nuevo', 'en_riesgo', 'inactivo'];
 export const DOCUMENT_TYPES = ['comprobante_pago', 'recibo_compra', 'factura', 'otro'];

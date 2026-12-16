@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { Modal } from '@/components/ui/Modal';
 import { STOCK_LABELS } from '@/components/ui/stockLabels';
 import { useAsync } from '@/hooks/useAsync';
 import { formatPrice } from '@/lib/money';
-import { listGarmentTypes, listProducts, listStyles } from '@/services/productService';
+import { listProducts } from '@/services/productService';
 import { PAGE_SIZE } from '../inventory/useProductPages';
 import { WIREFRAME_DIALOG_FRAME } from '../wireframeDialog';
 import { PAGE_GAP, visiblePages } from './visiblePages';
@@ -12,16 +12,6 @@ import { PAGE_GAP, visiblePages } from './visiblePages';
 const SEARCH_DELAY_MS = 300;
 // Caja de 28 px del wireframe con mouse en escritorio; en pantallas táctiles, 44 px (RNF-04).
 const PAGE_BUTTON_CLASS = 'min-h-11 min-w-11 px-1 lg:pointer-fine:min-h-7 lg:pointer-fine:min-w-7';
-
-const namesById = (items) => new Map(items.map((item) => [item._id, item.nombre]));
-
-function useTaxonomyNames() {
-  const { data } = useAsync(() => Promise.all([listGarmentTypes(), listStyles()]), []);
-  return useMemo(() => {
-    const [types = [], styles = []] = data ?? [];
-    return { types: namesById(types), collections: namesById(styles.flatMap((style) => style.colecciones)) };
-  }, [data]);
-}
 
 function useDebouncedValue(value) {
   const [debounced, setDebounced] = useState(value);
@@ -49,7 +39,7 @@ function usePagedProducts(search, page) {
   }, [search, page]);
 }
 
-function ProductRow({ product, names, selected, onSelect }) {
+function ProductRow({ product, selected, onSelect }) {
   return (
     // El wireframe pega el nombre arriba de la fila y deja el resto de las celdas 1 px bajo el centro.
     <tr className="h-12 border-b border-field [&>td+td]:pt-0.5 [&>td+td]:text-xs">
@@ -57,8 +47,8 @@ function ProductRow({ product, names, selected, onSelect }) {
         <p className="truncate">{product.titulo}</p>
         <p className="mt-0.5 text-[0.625rem] text-line">{product.sku}</p>
       </td>
-      <td className="pr-4">{names.types.get(product.tipo_id)}</td>
-      <td className="pr-4">{names.collections.get(product.coleccion_id)}</td>
+      <td className="pr-4">{product.tipo_id?.nombre}</td>
+      <td className="pr-4">{product.coleccion_id?.nombre}</td>
       <td className="pr-4 whitespace-nowrap">{formatPrice(product.precio)}</td>
       <td className="text-center">
         <span className="inline-flex h-6.25 w-20 items-center justify-center rounded-[5px] bg-canvas pt-0.5">{STOCK_LABELS[product.estado_stock]}</span>
@@ -109,7 +99,6 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const search = useDebouncedValue(query.trim());
-  const names = useTaxonomyNames();
   const { status, data } = usePagedProducts(search, page - 1);
 
   // El pie se queda mientras carga la página siguiente, con el rango de la que está a la vista.
@@ -160,7 +149,7 @@ export function ProductPickerModal({ selectedIds, onSelect, onClose }) {
             <tbody>
               {status === 'success' &&
                 data.items.map((product) => (
-                  <ProductRow key={product._id} product={product} names={names} selected={selectedIds.includes(product._id)} onSelect={onSelect} />
+                  <ProductRow key={product._id} product={product} selected={selectedIds.includes(product._id)} onSelect={onSelect} />
                 ))}
             </tbody>
           </table>

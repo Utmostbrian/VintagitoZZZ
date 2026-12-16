@@ -7,7 +7,7 @@ describe('GET /api/productos (mock)', () => {
     const response = await fetch(`${API}/api/productos?estilo=vintage,old-money&limite=60`);
     const body = await response.json();
     expect(body.items.length).toBe(body.total);
-    expect(body.items.every((item) => ['sty-vintage', 'sty-old-money'].includes(item.estilo_id))).toBe(true);
+    expect(body.items.every((item) => ['sty-vintage', 'sty-old-money'].includes(item.estilo_id._id))).toBe(true);
     expect(JSON.stringify(body)).not.toContain('costo');
   });
 
@@ -19,7 +19,7 @@ describe('GET /api/productos (mock)', () => {
 
     const mixed = await (await fetch(`${API}/api/productos?estilo=y2k,vintage&limite=60`)).json();
     expect(mixed.items.length).toBeGreaterThan(0);
-    expect(mixed.items.every((item) => item.estilo_id === 'sty-vintage')).toBe(true);
+    expect(mixed.items.every((item) => item.estilo_id._id === 'sty-vintage')).toBe(true);
   });
 
   it('pagina por cursor sin repetir prendas', async () => {

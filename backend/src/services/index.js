@@ -10,4 +10,5 @@ export { default as ReservaService } from './ReservaService.js';
 export { default as SeoService } from './SeoService.js';
 export { default as SitioService } from './SitioService.js';
 export { default as SocialService } from './SocialService.js';
+export { default as VentaManualService } from './VentaManualService.js';
 export { default as WhatsAppService } from './WhatsAppService.js';

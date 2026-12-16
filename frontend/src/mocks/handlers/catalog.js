@@ -35,6 +35,12 @@ const populateTaxonomies = (product) => ({
   coleccion_id: taxonomyRef(db.collections, product.coleccion_id, isActiveCollection),
   tipo_id: taxonomyRef(db.types, product.tipo_id),
 });
+/** Como el listado, los destacados y el listado del panel: el populate simple también trae estilos y colecciones inactivos. */
+export const listedTaxonomies = (product) => ({
+  estilo_id: taxonomyRef(db.styles, product.estilo_id),
+  coleccion_id: taxonomyRef(db.collections, product.coleccion_id),
+  tipo_id: taxonomyRef(db.types, product.tipo_id),
+});
 
 function readFilters(url) {
   const params = url.searchParams;
@@ -74,9 +80,7 @@ const toCard = (product) => ({
   precio: product.precio,
   talla_etiqueta: product.talla_etiqueta,
   estado_stock: effectiveStock(product),
-  estilo_id: product.estilo_id,
-  coleccion_id: product.coleccion_id,
-  tipo_id: product.tipo_id,
+  ...listedTaxonomies(product),
   imagenes: product.imagenes.slice(0, 1),
 });
 
